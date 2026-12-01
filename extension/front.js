@@ -198,10 +198,15 @@
     return [...document.querySelectorAll('mat-form-field, .mat-form-field')].find(ff => { const l = ff.querySelector('mat-label, label'); return l && sinTilde(l.textContent).startsWith(b) && ff.querySelector('mat-select, [role=listbox], [role=combobox]'); });
   }
   const opcionesAbiertas = () => [...document.querySelectorAll('mat-option, .mat-option, [role=option]')].filter(visible);
+  // Cierra SOLO la lista desplegable abierta. Nunca toca el cuadro "Cambiar acreditación": su fondo y la tecla Escape
+  // lo cierran y se pierde todo lo llenado. Por eso: nada si no hay lista abierta, y solo el fondo transparente de la lista
+  // (el último que se abrió), nunca el fondo oscuro del cuadro.
   function cerrarLista() {
-    const a = document.activeElement || document.body;
-    a.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
-    const f = document.querySelector('.cdk-overlay-backdrop'); if (f) clic(f);
+    if (!opcionesAbiertas().length) return;
+    const fondos = [...document.querySelectorAll('.cdk-overlay-transparent-backdrop')].filter(visible);
+    const f = fondos[fondos.length - 1];
+    if (f) { clic(f); return; }
+    const panelLista = document.querySelector('.mat-select-panel'); if (panelLista) panelLista.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
   }
   async function elegir(etiqueta, clave, avance) {
     const prueba = typeof clave === 'function' ? clave : OPCION[clave]; if (!prueba) return 'sin regla';
@@ -400,6 +405,9 @@
         if (rN !== true && /no esta en la lista/.test(sinTilde(String(rN)))) { await espera(400); rN = await elegir('Nombre Compania', t => /^otra/.test(t), () => {}); compVista = `Otra (${comp} no está en la lista del Front)`; }
       }
       avance(`Compañía: ${rN === true ? '✓ ' + compVista : '✗ ' + rN}`);
+      // Revisión final: el cuadro debe seguir abierto con los datos puestos (si se cerró, se avisa en vez de decir "listo")
+      await espera(300);
+      if (!dialogoAcred()) throw new Error('el cuadro Cambiar acreditación se cerró antes de terminar. Vuelve a presionar Autorrellenar evaluación');
       const malos = [rT !== true && 'Tipo de acreditación', !rL && 'Cantidad de líneas', !rA && 'Antigüedad', !rC && 'Cargo fijo', rN !== true && 'Compañía'].filter(Boolean);
       // El botón Evaluar queda marcado: lo presiona el ejecutivo después de revisar
       const ev = [...document.querySelectorAll('button')].find(b => /^\s*evaluar\s*$/i.test(b.textContent.replace(/[^a-zA-Z\s]/g, '')) && visible(b));

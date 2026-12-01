@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.56.2 y GoExt 1.69.6, Autorrellenar ya no cierra el cuadro Cambiar acreditación
+
+- Causa: al cerrar una lista desplegable, GoExt presionaba Escape y hacía clic en el fondo de la pantalla. En el Front, ese fondo y Escape cierran el cuadro "Cambiar acreditación" entero, así que todo lo llenado se perdía aunque GoExt dijera "listo".
+- Ahora GoExt cierra solo la lista que está abierta, nunca el cuadro. Al terminar comprueba que el cuadro siga abierto; si se hubiera cerrado, lo avisa en vez de decir "listo".
+
 ### 01-12-2026: ClaroGo! 2.56.1 y GoExt 1.69.5, la oferta de guardar la contraseña del Front no desaparece
 
 - Al iniciar sesión a mano en el Front, la pregunta "¿Quieres que GoExt recuerde la contraseña?" aparece en su propio recuadro, arriba a la izquierda. Antes compartía el recuadro con los avisos de avance y se borraba a los pocos segundos si GoExt seguía trabajando con un cliente. Ahora se queda hasta responder "Sí, guardar" o "Ahora no".
