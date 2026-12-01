@@ -1015,6 +1015,16 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .cf-btn:hover{transform:translateY(-2px)}
 .cf-llamar:hover{box-shadow:0 0 0 3px rgba(255,106,43,.3),0 0 24px rgba(255,90,30,.7)}
 .cf-form:hover{box-shadow:0 0 0 3px rgba(138,92,214,.3),0 0 24px rgba(138,92,214,.7)}
+/* Evaluar en Front: cápsula roja en la ficha y botón en cada fila de la planilla (mediana y compacta) */
+.cf-front{background:linear-gradient(180deg,#ff2a37,#c8000c);box-shadow:0 8px 20px rgba(200,0,12,.38)}
+.cf-front:hover{box-shadow:0 0 0 3px rgba(255,42,55,.3),0 0 24px rgba(255,42,55,.65)}
+#ct-tabla .acc .frt{flex:0 0 auto;padding:0 7px;display:flex;align-items:center;gap:4px;color:#b80010;font-weight:800;font-size:.72rem;background:#fff0f1}
+#ct-tabla .acc .frt:hover{background:#ffdfe2}
+#ct-tabla .acc .frt svg{width:16px;height:16px}
+@media (max-width:1100px){#ct-tabla .acc .frt-t{display:none}}
+#ct-tabla.vm .acc .frt-t{display:none}
+#cli-flot .cf-btn:nth-child(7){animation-delay:.3s}
+#cli-flot.saliendo .cf-btn:nth-child(7){animation-delay:.24s !important}
 @keyframes cfLatido{0%,100%{box-shadow:0 8px 20px rgba(226,72,14,.4),0 0 0 0 rgba(255,106,43,.45)}50%{box-shadow:0 8px 20px rgba(226,72,14,.4),0 0 0 8px rgba(255,106,43,0)}}
 @media (prefers-reduced-motion:reduce){.cf-llamar{animation:none}}
 @media (max-width:640px){.cf-btn{min-width:0;padding-right:14px}.cf-btn small{display:none}}
@@ -1635,7 +1645,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.49.5';
+const APP_VERSION = '2.50.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3825,6 +3835,39 @@ window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-llamar-res') return;
   toast(e.data.ok ? `📞 Llamando a ${e.data.tel} desde Genesys` : `No se pudo marcar solo: ${e.data.paso || 'error'} El número ${e.data.tel} quedó copiado para pegarlo en Genesys.`);
 });
+/* Evaluar en Front: GoExt usa la pestaña del Front que ya esté abierta (o abre una), entra si la sesión se cerró,
+   abre "Nueva intención de venta" y completa RUT, nombre, apellido, móvil y correo del cliente. */
+function frontPartirNombre(n) {
+  const p = String(n || '').trim().split(/\s+/).filter(Boolean);
+  if (p.length <= 1) return { nombre: p[0] || '', apellido: '' };
+  if (p.length === 2) return { nombre: p[0], apellido: p[1] };
+  if (p.length === 3) return { nombre: p[0], apellido: p.slice(1).join(' ') };
+  return { nombre: p.slice(0, p.length - 2).join(' '), apellido: p.slice(-2).join(' ') };
+}
+function frontRut(v) {
+  const s = String(v || '').replace(/[^0-9kK]/g, '').toUpperCase(); if (s.length < 2) return '';
+  const cuerpo = s.slice(0, -1).replace(/^0+/, ''), dv = s.slice(-1);
+  return cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + dv;
+}
+function enviarFront(r) {
+  const rut = frontRut(r.rut);
+  if (!rut) return toast('Esta fila no tiene RUT. Escríbelo primero para evaluar al cliente en el Front.');
+  const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
+  const datos = Object.assign({ rut, tel, mail: String(r.mail || '').trim() }, frontPartirNombre(r.nombre));
+  if (!document.documentElement.dataset.clarogoFront) {
+    try { navigator.clipboard.writeText(rut).catch(() => {}); } catch (e) {}
+    window.open('https://fvc-prod.clarovtrcloud.com/', 'clarogo-front');
+    return toast(`RUT ${rut} copiado. Actualiza GoExt para que los datos del cliente se completen solos en el Front.`);
+  }
+  window.postMessage({ tipo: 'clarogo-front', datos }, location.origin);
+  toast(`Enviando a ${nombreCorto(r.nombre) || rut} al Front para evaluarlo…`);
+}
+window.addEventListener('message', e => {
+  if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-front-res') return;
+  if (!e.data.ok) toast('GoExt no respondió. Actualízala o recárgala y vuelve a intentarlo.');
+});
+// Ícono del Front de ventas (rojo, con la ficha del cliente)
+const ICO_FRONT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="3.5" fill="#e3000f"/><circle cx="9" cy="10.5" r="2.6" fill="#fff"/><path d="M4.8 17.2c.6-2.3 2.2-3.5 4.2-3.5s3.6 1.2 4.2 3.5" fill="#fff"/><path d="M14.5 9h4.5M14.5 12.2h4.5M14.5 15.4h3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
 // Logo de Genesys (naranjo) para los botones de llamar
 const ICO_GEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8" fill="#ff4f1f"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3" fill="#ff4f1f"/></svg>';
 /* Botón flotante "Llamar" (con el logo de Genesys) mientras se ve a un cliente: ficha abierta en Mi Planilla o Script
@@ -3845,6 +3888,7 @@ function cliFlotPinta() {
   f.classList.toggle('ficha', !script);
   f.innerHTML = cap('cf-llamar', 'llamar', ICO_GEN, 'Llamar', `${esc(nombreCorto(r.nombre) || 'Cliente')}${tel ? ' · ' + tel : ''}`, 'Llamar a este cliente desde Genesys (cola de salida)')
     + cap('cf-form', 'form', ICO_GFORM, 'Subir venta', 'Formulario de Google', 'Abre el formulario de ventas de Google con los datos de este cliente')
+    + (script ? '' : cap('cf-front', 'front', ICO_FRONT, 'Evaluar en Front', 'Nueva intención de venta', 'Envía RUT, nombre, móvil y correo de este cliente al Front para evaluarlo'))
     + (script ? cap('cf-planilla', 'planilla', ICO_CF.planilla, 'Mi Planilla', 'Volver a este cliente', 'Vuelve a Mi Planilla con la ficha de este cliente abierta') : cap('cf-script cf-extra', 'script', ICO_CF.script, 'Ir al Script', 'Script de Cierre', 'Abre el Script de Cierre con los datos de este cliente ya cargados')
       + cap('cf-wa cf-extra', 'copiar', ICO_CF.wa, 'Copiar datos', 'Para WhatsApp', 'Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)')
       + cap('cf-arch cf-extra', 'archivo', ICO_CF.archivo, 'Guardar cliente', 'En un archivo', 'Archivo con todos los datos de este cliente, para WhatsApp o para otro computador')
@@ -3864,6 +3908,7 @@ document.addEventListener('click', e => {
   const cf = b.dataset.cf;
   if (cf === 'llamar') return llamarGenesys(r);
   if (cf === 'form') return ventaAbrir(r.id, false);
+  if (cf === 'front') return enviarFront(r);
   if (cf === 'script') return ctAScript(r);
   if (cf === 'copiar') return copyText(ctResumen(r), 'Datos del cliente copiados. Pégalos en WhatsApp con Ctrl+V.');
   if (cf === 'archivo') return ctExportar([r], `clarogo-cliente-${(r.nombre || r.rut || 'sin-nombre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40)}-${hoyISO()}.txt`);
@@ -4660,7 +4705,7 @@ function ctPinta() {
     <td class="c-ag">${r.borrado ? '' : agBoton(r)}</td>
     <td class="c-acc"><div class="acc">${r.borrado
       ? `<button data-ct="restaurar" class="go" title="Recuperar registro">↺</button>`
-      : `<button data-ct="wa" class="wa" title="Abrir WhatsApp Web con este cliente y enviarle la oferta"><svg viewBox="0 0 16 16"><path d="${ICONOS.wa}"/></svg></button><button data-ct="llamar" class="gen" title="📞 Llamar a este número desde Genesys (cola de salida)"><svg class="gico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3"/></svg><span class="gen-t">Llamar</span></button><button data-ct="copiar" class="cop" title="Copiar los datos del cliente para WhatsApp (por ejemplo, para enviarlos a la supervisora)">📋</button><button data-ct="ficha" class="fic${r.id === ctAbierto ? ' on' : ''}" style="--i:${i}" title="${r.id === ctAbierto ? 'Cerrar la ficha' : 'Abrir la ficha con todos los datos del cliente'}"><svg class="fic-fl" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg><span class="fic-t">${r.id === ctAbierto ? ' Cerrar' : ' Ver ficha'}</span></button><button data-ct="rutificador" class="rutif" title="Copiar el RUT y abrir el Rutificador">RUTIFICADOR</button><button data-ct="script" class="go" title="Pasar al Script de Cierre">▶</button><button data-ct="borrar" title="Borrar (se puede recuperar)">✕</button>`}</div></td>
+      : `<button data-ct="wa" class="wa" title="Abrir WhatsApp Web con este cliente y enviarle la oferta"><svg viewBox="0 0 16 16"><path d="${ICONOS.wa}"/></svg></button><button data-ct="llamar" class="gen" title="📞 Llamar a este número desde Genesys (cola de salida)"><svg class="gico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3"/></svg><span class="gen-t">Llamar</span></button><button data-ct="front" class="frt" title="Evaluar en el Front: envía RUT, nombre, móvil y correo a Nueva intención de venta">${ICO_FRONT}<span class="frt-t">Front</span></button><button data-ct="copiar" class="cop" title="Copiar los datos del cliente para WhatsApp (por ejemplo, para enviarlos a la supervisora)">📋</button><button data-ct="ficha" class="fic${r.id === ctAbierto ? ' on' : ''}" style="--i:${i}" title="${r.id === ctAbierto ? 'Cerrar la ficha' : 'Abrir la ficha con todos los datos del cliente'}"><svg class="fic-fl" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg><span class="fic-t">${r.id === ctAbierto ? ' Cerrar' : ' Ver ficha'}</span></button><button data-ct="rutificador" class="rutif" title="Copiar el RUT y abrir el Rutificador">RUTIFICADOR</button><button data-ct="script" class="go" title="Pasar al Script de Cierre">▶</button><button data-ct="borrar" title="Borrar (se puede recuperar)">✕</button>`}</div></td>
   </tr>${r.id === ctAbierto && !r.borrado ? ctFichaHTML(r).replace('<tr class="ficha"', `<tr class="ficha${i % 2 ? ' alt' : ''}${animar ? ' abre' : ''}"`) : ''}`).join('');
   $$('#ct-body textarea.nom').forEach(nomAlto);
   $$('#ct-body .ln-ui').forEach(c => lineasUI(c, c.previousElementSibling, c.dataset.fila ? etiquetaAdic(c.dataset.fila) : null));
@@ -4988,6 +5033,7 @@ function initControl() {
     const r = CT.find(x => x.id === b.closest('tr').dataset.id); if (!r) return;
     if (b.dataset.ct === 'fav') { r.fav = !r.fav; r.favNo = !r.fav; r.upd = Date.now(); if (r.fav) estrellasFiesta(b); ctGuardar(); ctPinta(); return toast(r.fav ? '★ Cliente marcado como favorito' : 'Cliente quitado de favoritos'); }
     if (b.dataset.ct === 'llamar') return llamarGenesys(r);
+    if (b.dataset.ct === 'front') return enviarFront(r);
     if (b.dataset.ct === 'wa') return waDialogo(r);
     if (b.dataset.ct === 'copiar') return copyText(ctResumen(r), 'Datos del cliente copiados. Pégalos en WhatsApp con Ctrl+V.');
     if (b.dataset.ct === 'agenda') return agDialogo(r);

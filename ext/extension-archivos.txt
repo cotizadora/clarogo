@@ -16,3 +16,4 @@ actualizar.html
 actualizar.js
 llamada.js
 conclusion.js
+front.js

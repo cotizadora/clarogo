@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.50.0 y GoExt 1.68.0, evaluar al cliente en el Front
+
+- Nuevo botón "Evaluar en Front": cápsula roja en la ficha de Mi Planilla (también se ve en pantallas chicas) y botón "Front" en cada fila, en la vista mediana y en la compacta.
+- GoExt usa la pestaña del Front que ya esté abierta; si no hay una, la abre al lado de la planilla. Abre "Nueva intención de venta" y completa RUT, nombre, apellido, móvil y correo. Tipo de Cliente y Tipo de Venta los elige el ejecutivo antes de presionar Validar.
+- Si la sesión del Front se cerró, GoExt entra con la cuenta guardada. Al iniciar sesión a mano, GoExt ofrece guardar el RUT y la contraseña. Quedan solo en ese computador, dentro de la extensión, y se pueden olvidar desde la pantalla de inicio de sesión del Front.
+- Con una versión antigua de GoExt, el botón abre el Front y copia el RUT.
+
 ### 01-12-2026: ClaroGo! 2.49.5, la planilla se ensancha de a poco al cerrar la ficha
 
 - Al cerrar la ficha, la planilla vuelve a su ancho completo con una transición suave de casi un segundo (antes se ensanchaba de golpe), y al abrirla se angosta de la misma forma.

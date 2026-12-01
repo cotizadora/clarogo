@@ -320,6 +320,24 @@ chrome.runtime.onMessage.addListener((msg, _de, responder) => {
     }).catch(() => {});
     return;
   }
+  // Evaluar en Front: se guarda el cliente y se usa la pestaña del Front que ya esté abierta; si no hay, se abre una al lado de la planilla
+  if (msg && msg.tipo === 'front-pedido' && msg.datos) {
+    const origen = _de && _de.tab ? _de.tab : null;
+    (async () => {
+      await chrome.storage.local.set({ front_pedido: { datos: msg.datos, ts: Date.now() } });
+      const FRONT = 'https://fvc-prod.clarovtrcloud.com/';
+      let t = null;
+      try { t = (await chrome.tabs.query({ url: FRONT + '*' })).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0] || null; } catch (e) {}
+      if (t) {
+        await chrome.tabs.update(t.id, { active: true });
+        try { const w = await chrome.windows.get(t.windowId); if (w.state === 'minimized') await chrome.windows.update(t.windowId, { state: 'normal' }); await chrome.windows.update(t.windowId, { focused: true }); } catch (e) {}
+        return { ok: true, nueva: false };
+      }
+      await chrome.tabs.create(origen ? { url: FRONT, active: true, index: origen.index + 1, windowId: origen.windowId } : { url: FRONT, active: true });
+      return { ok: true, nueva: true };
+    })().then(responder, () => responder({ ok: false }));
+    return true;
+  }
   if (msg && msg.tipo === 'wa') { abrirWhatsApp(msg.url, msg.img).then(responder, () => responder(false)); return true; }
   if (msg && msg.tipo === 'llamar-genesys' && /^\d{9}$/.test(String(msg.tel || ''))) { llamarEnGenesys(String(msg.tel)).then(responder, () => responder({ ok: false, paso: 'GoExt no pudo marcar en Genesys.' })); return true; }
 });

@@ -83,3 +83,11 @@ window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-llamar' || !/^\d{9}$/.test(String(e.data.tel || ''))) return;
   try { chrome.runtime.sendMessage({ tipo: 'llamar-genesys', tel: String(e.data.tel) }).then(r => window.postMessage(Object.assign({ tipo: 'clarogo-llamar-res', tel: String(e.data.tel) }, r || { ok: false, paso: 'GoExt no respondió.' }), location.origin), () => window.postMessage({ tipo: 'clarogo-llamar-res', tel: String(e.data.tel), ok: false, paso: 'GoExt no respondió. Actualízala o recárgala.' }, location.origin)); } catch (x) {}
 });
+// 9. Evaluar en Front: ClaroGo! manda los datos del cliente y GoExt los completa en "Nueva intención de venta" del Front
+document.documentElement.dataset.clarogoFront = '1';
+window.addEventListener('message', e => {
+  if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-front' || !e.data.datos) return;
+  const d = e.data.datos, s = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const datos = { rut: s(d.rut, 14), nombre: s(d.nombre, 60), apellido: s(d.apellido, 60), tel: s(d.tel, 9).replace(/\D/g, ''), mail: s(d.mail, 80) };
+  try { chrome.runtime.sendMessage({ tipo: 'front-pedido', datos }).then(r => window.postMessage(Object.assign({ tipo: 'clarogo-front-res' }, r || { ok: false }), location.origin), () => window.postMessage({ tipo: 'clarogo-front-res', ok: false }, location.origin)); } catch (x) {}
+});
