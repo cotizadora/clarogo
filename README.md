@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.44.0 y GoExt 1.65.0, llamar desde la planilla
+
+- El botón de Genesys de cada fila ahora llama a ese número: copia el teléfono y GoExt trae Genesys al frente y hace los mismos pasos del ejecutivo (botón del teléfono "Iniciar llamada nueva", escribe 00, elige la cola COLA_CLARO_OUT_MOVIL_NO_CLIENTE_Q001, escribe el número y Enter dos veces). Si algún paso falla, avisa cuál y el número queda copiado para pegarlo a mano.
+- La función anterior de ese botón (traer el teléfono desde Genesys a la fila) pasa a la ficha como "⬇ Traer teléfono desde Genesys".
+
 ### 01-12-2026: ClaroGo! 2.43.1, agenda con el aviso de siempre y láminas cuadradas en la planilla
 
 - Se quitó la franja de láminas de abajo de la pantalla (tapaba los accesos). Vuelve el aviso flotante de siempre ("⏰ Llamar ahora" / "Hoy 14:30").

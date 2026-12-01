@@ -77,3 +77,9 @@ window.addEventListener('message', async e => {
 });
 chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.ofertas_pend && (c.ofertas_pend.newValue || []).length) entregarOfertas(); });
 setTimeout(entregarOfertas, 1500);
+// 8. Llamar desde Mi Planilla: ClaroGo! pide marcar un número y GoExt lo marca en Genesys por la cola de salida
+document.documentElement.dataset.clarogoLlamar = '1';
+window.addEventListener('message', e => {
+  if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-llamar' || !/^\d{9}$/.test(String(e.data.tel || ''))) return;
+  try { chrome.runtime.sendMessage({ tipo: 'llamar-genesys', tel: String(e.data.tel) }).then(r => window.postMessage(Object.assign({ tipo: 'clarogo-llamar-res', tel: String(e.data.tel) }, r || { ok: false, paso: 'GoExt no respondió.' }), location.origin), () => window.postMessage({ tipo: 'clarogo-llamar-res', tel: String(e.data.tel), ok: false, paso: 'GoExt no respondió. Actualízala o recárgala.' }, location.origin)); } catch (x) {}
+});

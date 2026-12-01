@@ -321,6 +321,7 @@ chrome.runtime.onMessage.addListener((msg, _de, responder) => {
     return;
   }
   if (msg && msg.tipo === 'wa') { abrirWhatsApp(msg.url, msg.img).then(responder, () => responder(false)); return true; }
+  if (msg && msg.tipo === 'llamar-genesys' && /^\d{9}$/.test(String(msg.tel || ''))) { llamarEnGenesys(String(msg.tel)).then(responder, () => responder({ ok: false, paso: 'GoExt no pudo marcar en Genesys.' })); return true; }
 });
 
 // Aviso de "Tipificación enviada": además del aviso dentro del formulario, una notificación de Windows que se va sola.
@@ -509,3 +510,64 @@ chrome.notifications.onClicked.addListener(id => {
   else chrome.tabs.create({ url: chrome.runtime.getURL('actualizar.html'), active: true });
 });
 chrome.runtime.onStartup.addListener(() => setTimeout(() => revisarVersion(true), 20000));
+
+// ── Llamar desde Mi Planilla: GoExt marca el número en Genesys por la cola de salida ──
+// Hace lo mismo que el ejecutivo: botón del teléfono (Iniciar llamada nueva) → escribe 00 → elige la primera cola
+// (COLA_CLARO_OUT_MOVIL_NO_CLIENTE_Q001) → escribe el número → Enter y Enter. Trae Genesys al frente (sin ventanas nuevas).
+async function llamarEnGenesys(tel) {
+  const tabs = (await chrome.tabs.query({ url: ['https://*.pure.cloud/*', 'https://*.mypurecloud.com/*', 'https://*.genesys.cloud/*'] })).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  const t = tabs.find(x => /\/\/apps\./.test(x.url || '')) || tabs[0];
+  if (!t) return { ok: false, paso: 'No encontré Genesys abierto. Ábrelo y vuelve a intentarlo.' };
+  await chrome.tabs.update(t.id, { active: true });
+  try { const w = await chrome.windows.get(t.windowId); if (w.state === 'minimized') await chrome.windows.update(t.windowId, { state: 'normal' }); await chrome.windows.update(t.windowId, { focused: true }); } catch (e) {}
+  let res = [];
+  try { res = await chrome.scripting.executeScript({ target: { tabId: t.id, allFrames: true }, func: marcarLlamada, args: [tel] }); } catch (e) { return { ok: false, paso: 'GoExt no pudo entrar a Genesys.' }; }
+  const lista = res.map(x => x && x.result).filter(Boolean);
+  return lista.find(x => x.ok) || lista.sort((a, b) => (b.avance || 0) - (a.avance || 0))[0] || { ok: false, paso: 'No encontré el botón de llamada nueva en Genesys.' };
+}
+// Corre dentro de Genesys (cada marco). Solo actúa en el marco que tiene el botón o el recuadro "Llamar".
+async function marcarLlamada(tel) {
+  const esperar = ms => new Promise(r => setTimeout(r, ms));
+  const todos = () => { const out = []; const walk = r => r.querySelectorAll('*').forEach(e => { out.push(e); if (e.shadowRoot) walk(e.shadowRoot); }); walk(document); return out; };
+  const visible = e => { if (!e || !e.getBoundingClientRect) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const attr = (e, k) => (e.getAttribute && e.getAttribute(k)) || '';
+  const clic = el => { ['pointerdown', 'mousedown', 'pointerup', 'mouseup'].forEach(t => el.dispatchEvent(new MouseEvent(t, { bubbles: true, composed: true, cancelable: true }))); el.click(); };
+  const escribir = (inp, txt) => {
+    inp.focus(); inp.click();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(inp, txt);
+    inp.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, data: txt, inputType: 'insertText' }));
+    inp.dispatchEvent(new KeyboardEvent('keyup', { key: txt.slice(-1), bubbles: true, composed: true }));
+    inp.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  };
+  const enter = el => ['keydown', 'keypress', 'keyup'].forEach(t => el.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, composed: true, cancelable: true })));
+  // Cuadros de texto del recuadro "Llamar" (todos los visibles menos el buscador de arriba de Genesys)
+  const cuadros = () => todos().filter(e => e.tagName === 'INPUT' && e.type !== 'hidden' && e.type !== 'checkbox' && visible(e) && !/buscar p[aá]ginas|search pages/i.test(attr(e, 'placeholder') + attr(e, 'aria-label')));
+  const esperarA = async (q, ms) => { for (let t = 0; t < ms; t += 200) { const x = q(); if (x) return x; await esperar(200); } return null; };
+  // 1. Abrir "Llamar" con el botón del teléfono (si no está abierto)
+  let caja = cuadros()[0];
+  if (!caja) {
+    const boton = todos().find(e => visible(e) && /iniciar llamada nueva|nueva llamada|start a new call|new call/i.test(attr(e, 'aria-label') + ' ' + attr(e, 'title') + ' ' + attr(e, 'data-tooltip')));
+    if (!boton) return { ok: false, avance: 0, paso: 'No encontré el botón del teléfono (Iniciar llamada nueva) junto a Conversaciones.' };
+    clic(boton.closest('button,[role="button"],gux-button') || boton);
+    caja = await esperarA(() => cuadros()[0], 4000);
+    if (!caja) return { ok: false, avance: 1, paso: 'Se apretó el teléfono, pero no se abrió el recuadro "Llamar".' };
+  }
+  // 2. Escribir 00 y elegir la primera cola de salida
+  escribir(caja, '00');
+  const cola = await esperarA(() => {
+    const cand = todos().filter(e => visible(e) && /COLA_CLARO_OUT/i.test(e.textContent || '') && e.querySelectorAll('*').length < 40);
+    const q1 = cand.filter(e => /Q001/i.test(e.textContent)).sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+    return q1 || cand.sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+  }, 5000);
+  if (!cola) return { ok: false, avance: 2, paso: 'Escribí 00, pero no apareció la lista de colas.' };
+  clic(cola.closest('[role="option"],li,button,gux-list-item,[role="button"]') || cola);
+  // 3. Escribir el número en el segundo cuadro y Enter dos veces
+  const num = await esperarA(() => { const c = cuadros(); const vacios = c.filter(x => !/COLA_|^00$/i.test(x.value || '')); return c.length > 1 ? (vacios[vacios.length - 1] || c[c.length - 1]) : (vacios[0] && vacios[0] !== caja ? vacios[0] : null); }, 4000);
+  if (!num) return { ok: false, avance: 3, paso: 'Elegí la cola, pero no apareció el cuadro para el número.' };
+  escribir(num, tel);
+  await esperar(900);
+  enter(num);
+  await esperar(1100);
+  enter(document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement : num);
+  return { ok: true, avance: 4, paso: 'Llamando' };
+}
