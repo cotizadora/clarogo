@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.55.0 y GoExt 1.69.4, eliminar a la izquierda, expandir a la derecha y cápsula amarilla
+
+- Cada fila de Mi Planilla tiene ahora el botón rojo de eliminar (tarro de basura) al extremo izquierdo y, al extremo derecho, un botón azul con flecha para expandir la ficha. Con la ficha abierta, el botón se pone gris con la flecha hacia arriba para contraerla. Las flechas son "expand_more" y "expand_less" de Material Icons de Google (licencia Apache 2.0).
+- GoExt en el Front: la cápsula "Autorrellenar evaluación" es amarilla con texto oscuro y un brillo amarillo, para no confundirse con los botones rojos del Front.
+
 ### 01-12-2026: ClaroGo! 2.54.3 y GoExt 1.69.3, el Front pasa más rápido a Nueva intención de venta
 
 - GoExt ya no se queda pegado en el Dashboard Ejecutivo del Front. Si el Front estaba cargando, gastaba sus intentos antes de tiempo y después se quedaba esperando. Ahora espera a que termine de cargar sin gastar intentos, reintenta cada 2,5 segundos (antes cada 6) y, si el menú no responde, va directo a "Datos del cliente".

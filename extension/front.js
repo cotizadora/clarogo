@@ -341,13 +341,13 @@
       acHost.style.cssText = 'position:fixed;z-index:2147483645';
       acRaiz = acHost.attachShadow({ mode: 'open' });
       acRaiz.innerHTML = `<style>
-        button{font:800 13px Segoe UI,Arial,sans-serif;color:#fff;border:0;border-radius:999px;padding:7px 16px 7px 8px;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;
-          background:linear-gradient(180deg,#ff2a37,#c8000c);box-shadow:0 0 0 2px #fff,0 6px 16px rgba(200,0,12,.35);animation:neon 1.8s ease-in-out infinite}
-        button:hover{transform:translateY(-1px)} button[disabled]{opacity:.7;cursor:wait;animation:none}
-        i{font-style:normal;background:#fff;color:#c8000c;border-radius:999px;padding:2px 7px;font-size:11px}
-        @keyframes neon{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 0 rgba(255,42,55,.55),0 6px 16px rgba(200,0,12,.35)}50%{box-shadow:0 0 0 2px #fff,0 0 0 8px rgba(255,42,55,0),0 0 22px rgba(255,42,55,.75)}}
+        button{font:800 13px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1.5px solid #e0a800;border-radius:999px;padding:6px 18px 6px 6px;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;letter-spacing:.01em;
+          background:linear-gradient(180deg,#fff27a,#ffd21f 55%,#f5b800);box-shadow:0 6px 16px rgba(180,130,0,.35);animation:neon 1.8s ease-in-out infinite;transition:transform .15s}
+        button:hover{transform:translateY(-1px) scale(1.03)} button[disabled]{opacity:.7;cursor:wait;animation:none}
+        i{font-style:normal;background:#3a2a00;color:#ffe45c;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800}
+        @keyframes neon{0%,100%{box-shadow:0 0 0 0 rgba(255,210,31,.6),0 6px 16px rgba(180,130,0,.35)}50%{box-shadow:0 0 0 9px rgba(255,210,31,0),0 0 24px rgba(255,200,0,.85)}}
         @media (prefers-reduced-motion:reduce){button{animation:none}}
-      </style><button type="button" title="GoExt completa Cambiar acreditación: Cliente Competencia, líneas y compañía de Mi Planilla, antigüedad 12 meses y cargo fijo 30000"><i>GoExt</i>⚡ Autorrellenar</button>`;
+      </style><button type="button" title="GoExt completa Cambiar acreditación: Cliente Competencia, líneas y compañía de Mi Planilla, antigüedad 12 meses y cargo fijo 30000"><i>GoExt</i>⚡ Autorrellenar evaluación</button>`;
       acRaiz.querySelector('button').onclick = autorrellenar;
       document.documentElement.appendChild(acHost);
     }
