@@ -1584,7 +1584,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.46.1';
+const APP_VERSION = '2.47.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4281,6 +4281,19 @@ window.clarogoDesdeGenesys = (txt, extra = {}) => {
   if (extra && String(extra.notas || '').trim()) d.notas = selloNota() + '\n' + String(extra.notas).trim().slice(0, 2000);
   if (extra && String(extra.historial || '').trim()) d.histTip = 'Tipificado antes: ' + String(extra.historial).trim().slice(0, 400);
   if (extra && /^[0-9.]{7,14}-?[0-9kK]$/.test(String(extra.rut || '').trim())) { const c = String(extra.rut).replace(/[^0-9kK]/g, '').replace(/^0+/, '').toUpperCase(); d.rut = c.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + c.slice(-1); }
+  // Número escrito a mano en GoExt que ya está en la planilla: no se crea otra fila, se lleva al cliente existente
+  // (el registro más actualizado y, si hay empate, el más completo), en neón, completando lo que le faltaba
+  if (extra && extra.manual && d.telefono) {
+    const t9 = String(d.telefono).replace(/\D/g, '').slice(-9), llenos = r => Object.values(r).filter(v => v !== '' && v != null && v !== false).length;
+    const ya = CT.filter(r => !r.borrado && TEL_CAMPOS.some(k => String(r[k] || '').replace(/\D/g, '').slice(-9) === t9)).sort((a, b) => ((b.upd || 0) - (a.upd || 0)) || (llenos(b) - llenos(a)))[0];
+    if (ya) {
+      ['rut', 'nombre', 'campana', 'origen', 'oferta', 'plan'].forEach(k => { if (d[k] && !ya[k]) ya[k] = d[k]; });
+      if (d.notas) notaAgregar(ya, String(d.notas).replace(/^📅[^\n]*\n/, ''));
+      ya.upd = Date.now(); ctGuardar();
+      setTimeout(() => { agVerFila(ya.id); toast(`⚠️ Este cliente ya existe en tu planilla${ya.nombre ? ': ' + ya.nombre : ''}. Te llevé a su registro.`); }, 120);
+      return 'ok';
+    }
+  }
   setTimeout(() => { ctAgregar(d); if (!d.telefono) toast('Llegaron los datos de Genesys, pero sin teléfono.'); }, 120);
   return d.telefono ? 'ok' : 'sin-telefono';
 };

@@ -133,13 +133,19 @@
   #hist .hist-t { font-size: .7rem; font-weight: 900; letter-spacing: .03em; color: #7a5a00; text-transform: uppercase; }
   #hist .hist-l { display: block; flex-shrink: 0; min-height: 1.35em; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #hist b { color: #1f2430; }
+  /* Número escrito a mano, en la misma línea del estado */
+  .est-fila { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; }
+  .est-fila #estado { flex: 1; min-width: 0; margin: 0; }
+  #tel-man { width: 150px; flex-shrink: 0; padding: 5px 9px; border: 1.5px solid #b3bac7; border-radius: 999px; font: inherit; font-size: .78rem; font-weight: 700; background: #fff; box-shadow: 0 2px 6px rgba(15,20,40,.10); }
+  #tel-man:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(230,0,0,.15); }
+  #tel-man.ok { border-color: #13804a; background: #effaf3; }
 </style>
 </head>
 <body>
 <header><b>GoExt</b><span class="ver" id="version" title="Versión instalada"></span><button type="button" id="historial" title="Ver todos los clientes: Mi Planilla y tipificaciones">📋 Historial</button><button type="button" id="activar" hidden title="Ya descargaste una versión nueva: presiona para empezar a usarla">⟳ Activar versión nueva</button><small title="Herramienta no oficial, no es de Claro Chile">No oficial</small></header>
 <main>
   <div class="col">
-  <p id="estado">Buscando la llamada en Genesys…</p>
+  <div class="est-fila"><p id="estado">Buscando la llamada en Genesys…</p><input id="tel-man" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="📞 Número sin llamada" title="Escribe un número de 9 dígitos para cargarlo sin esperar una llamada (para probar o pasarlo a Mi Planilla)"></div>
   <p id="hist" hidden></p>
   <table id="datos" hidden></table>
   <input id="rut-cli" maxlength="12" placeholder="RUT del cliente (pregúntaselo y anótalo aquí)" autocomplete="off">

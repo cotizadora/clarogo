@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.47.0 y GoExt 1.67.0, número escrito a mano en GoExt
+
+- GoExt tiene un cuadro "📞 Número sin llamada" en la línea de estado: al escribir un número de 9 dígitos se carga como si fuera una llamada (ficha de la planilla, WhatsApp, tipificación y Enviar a Mi Planilla), sin depender de Genesys. Las llamadas siguen funcionando igual.
+- Al enviar a Mi Planilla un número escrito a mano que ya existe, ClaroGo! no crea otra fila: lleva al cliente (el registro más actualizado; si hay empate, el más completo) en neón, avisa "Este cliente ya existe en tu planilla" y le completa lo que le faltaba (RUT, nombre, etc.) y el comentario. Si el número no existe, se crea la fila como siempre.
+
 ### 01-12-2026: ClaroGo! 2.46.1 y GoExt 1.66.0, ficha de la planilla dentro de GoExt
 
 - Se quitó de Mi Planilla el botón y la función "Traer teléfono desde Genesys" (los datos llegan desde GoExt o con "Pegar cliente desde Genesys").

@@ -59,7 +59,7 @@ const conLimite = (p, ms) => Promise.race([p, esperar(ms).then(() => { throw new
 function extraEnvio() {
   let plan = '';
   try { const m = (typeof MENSAJES !== 'undefined' && MENSAJES[+document.querySelector('#wa-plan').value]) || null; if (m && m.id) plan = m.titulo; } catch (e) {}
-  return { plan, notas: (document.querySelector('#comentario').value || '').trim(), rut: (document.querySelector('#rut-cli').value || '').trim().replace(/^[0.]+(?=[1-9])/, ''), historial: HIST_TXT };
+  return { plan, notas: (document.querySelector('#comentario').value || '').trim(), rut: (document.querySelector('#rut-cli').value || '').trim().replace(/^[0.]+(?=[1-9])/, ''), historial: HIST_TXT, manual: MANUAL_NV };
 }
 // Llama a Mi Planilla dentro de la pestaña. Devuelve false si la página no la reconoce.
 async function entregar(tabId) {
@@ -178,7 +178,8 @@ const haceCuanto = ms => { const s = Math.round(ms / 1000); return s < 60 ? `hac
 function marcarTipificada() {
   try { chrome.storage.local.get('ultima_llamada').then(o => { const u = o.ultima_llamada; if (u && TEL_NV && String(u.tel || '') === TEL_NV) { u.tipificada = true; chrome.storage.local.set({ ultima_llamada: u }); } }); } catch (e) {}
 }
-async function pintarLlamada(d, anterior) {
+async function pintarLlamada(d, anterior, manual) {
+  if (!manual) MANUAL_NV = false;   // llamada real: deja de contar el número escrito a mano
   // Algunas bases traen el RUT con ceros a la izquierda (0012345678-9): siempre se quitan
   if (d.RUT_PERSONA) d = Object.assign({}, d, { RUT_PERSONA: String(d.RUT_PERSONA).trim().replace(/^[0.]+(?=[1-9])/, '') });
   // Mismo formato que Ctrl+A en Genesys: CLAVE: y el valor en la línea siguiente
@@ -201,7 +202,7 @@ async function pintarLlamada(d, anterior) {
   ORIGEN_NV = String(d.Segment_of_Origin || '');
   await mostrarHistorial(TEL_NV);
   // Se guarda la llamada actual (si es la misma de antes, se conserva si ya fue tipificada)
-  if (!anterior) {
+  if (!anterior && !manual) {
     try {
       const prev = (await chrome.storage.local.get('ultima_llamada')).ultima_llamada;
       chrome.storage.local.set({ ultima_llamada: { d, tel: TEL_NV, ts: Date.now(), tipificada: !!(prev && prev.tel === TEL_NV && prev.tipificada) } });
@@ -215,7 +216,7 @@ async function pintarLlamada(d, anterior) {
 const NV_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSeWwyqN1vbUn3wOvHTImDsNFbUwVvG0rijrWWggigDqOrgJHQ/viewform';
 const NV_MOTIVOS = ['CLIENTE EMPRESA', 'CLIENTE OFENSIVO', 'CLIENTE PIDE NO SER CONTACTADO', 'CLIENTE CONFORME CON COMPAÑIA ACTUAL', 'CORTE DE LLAMADO', 'LLAMADA MUDA', 'MALA EXPERIENCIA CON CLARO', 'PORTABILIDAD MENOS DE 120 DIAS', 'NO ES TITULAR', 'NO HAY STOCK DE EQUIPO SOLICITADO', 'PAGA MENOS EN LA COMPAÑIA ACTUAL', 'SE ENVIA INFO POR WSP', 'SIN COBERTURA CLARO', 'EXTRANJERO SIN DOCUMENTACION', 'C.I VENCIDO', 'NUMERO NO ACTIVO'];
 const NV_COMPANIAS = ['WOM', 'ENTEL', 'MOVISTAR', 'MUNDO PACIFICO', 'Otros'];
-let TEL_NV = '', ORIGEN_NV = '';
+let TEL_NV = '', ORIGEN_NV = '', MANUAL_NV = false;
 /* ── Tipificaciones: un botón por cada código de conclusión de Genesys y por cada motivo del formulario ──
    El cruce va en ambas direcciones: cada botón marca su código en Genesys (gc) y llena el formulario de no venta (f).
    f.s = 'NO': cliente no evaluado, f.m = motivo de "MOTIVO DE NO VENTA" (o __otro con f.o como texto)
@@ -503,6 +504,16 @@ $('#wa-abrir').onclick = async () => {
   } catch (e) { mostrar('No se pudo abrir WhatsApp Web: ' + e.message, 'mal'); $('#wa-abrir').disabled = false; }
 };
 
+/* Número escrito a mano (sin llamada): se cargan sus datos como si fuera una llamada, para probar o para pasarlo a Mi Planilla.
+   Al enviarlo, si el número ya está en la planilla, ClaroGo! lleva a ese cliente en neón en vez de crear otra fila. */
+$('#tel-man').addEventListener('input', async e => {
+  const t = e.target.value.replace(/\D/g, '').replace(/^56(?=9\d{8}$)/, '').slice(-9);
+  e.target.classList.toggle('ok', /^\d{9}$/.test(t));
+  if (!/^\d{9}$/.test(t) || t === TEL_NV) return;
+  MANUAL_NV = true;
+  await pintarLlamada({ FONO_CONTACTO: t }, null, true);
+  mostrar('✍️ Número escrito a mano: ' + t, 'ok');
+});
 $('#enviar').onclick = enviar;
 // Versión instalada, tomada del manifest: así se ve de inmediato si la extensión se actualizó
 $('#version').textContent = 'v' + chrome.runtime.getManifest().version;
