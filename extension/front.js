@@ -137,10 +137,47 @@
     const mov = campo('Movil');
     if (mov && d.tel) escribir(mov, /^\s*\+56/.test(mov.value) ? '+56' + d.tel : d.tel);
     if (d.mail) escribir(campo('Email'), d.mail);
-    // Se deja el cursor en Tipo de Cliente para que el ejecutivo elija y presione Validar
-    const tipo = [...document.querySelectorAll('mat-form-field, .mat-form-field')].find(ff => /tipo de cliente/i.test(ff.textContent));
-    const sel = tipo && tipo.querySelector('mat-select, select'); if (sel) { try { sel.focus(); } catch (e) {} }
     return true;
+  }
+
+  // ---------- Listas desplegables (Tipo de Cliente y Tipo de Venta) ----------
+  const espera = ms => new Promise(s => setTimeout(s, ms));
+  // Cómo se reconoce cada opción en la lista del Front (sin tildes y en minúsculas)
+  const OPCION = {
+    natural: t => /persona natural/.test(t) || (/natural/.test(t) && !/juridic/.test(t)),
+    port: t => /porta/.test(t) && !/pre/.test(t) && (t.match(/pos/g) || []).length >= 2,
+    portpre: t => /porta/.test(t) && /pre.*pos/.test(t),
+    ln: t => /(venta|linea) nueva|nueva linea/.test(t),
+    migra: t => /migra/.test(t)
+  };
+  const NOMBRE_OPCION = { natural: 'Persona natural', port: 'Portabilidad post-post', portpre: 'Portabilidad pre-post', ln: 'Venta nueva', migra: 'Migración' };
+  function lista(etiqueta) {
+    const b = sinTilde(etiqueta);
+    return [...document.querySelectorAll('mat-form-field, .mat-form-field')].find(ff => { const l = ff.querySelector('mat-label, label'); return l && sinTilde(l.textContent).startsWith(b) && ff.querySelector('mat-select'); });
+  }
+  async function elegir(etiqueta, clave) {
+    const prueba = OPCION[clave]; if (!prueba) return false;
+    // La lista de Tipo de Venta se carga después de elegir el Tipo de Cliente: se espera hasta 6 segundos
+    for (let i = 0; i < 30; i++) {
+      const ff = lista(etiqueta);
+      const sel = ff && ff.querySelector('mat-select');
+      if (sel && sel.getAttribute('aria-disabled') !== 'true') {
+        if (prueba(sinTilde(sel.textContent))) return true;   // ya estaba elegida
+        (ff.querySelector('.mat-select-trigger') || sel).click();
+        for (let j = 0; j < 15; j++) {
+          await espera(200);
+          const ops = [...document.querySelectorAll('.cdk-overlay-container mat-option, .cdk-overlay-container .mat-option')].filter(visible);
+          if (!ops.length) continue;
+          const op = ops.find(o => prueba(sinTilde(o.textContent)));
+          if (op) { op.click(); await espera(400); return true; }
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+          const fondo = document.querySelector('.cdk-overlay-backdrop'); if (fondo) fondo.click();
+          return false;
+        }
+      }
+      await espera(200);
+    }
+    return false;
   }
 
   async function paso() {
@@ -162,10 +199,20 @@
     if (visible($('#seleccRol'))) { panel('<p>Elige tu rol y presiona Continuar. GoExt sigue solo con el cliente.</p>'); enganchar(); return; }
     const h = location.hash || '';
     if (/datos-cliente/.test(h) && campo('RUT')) {
-      if (completarFormulario(pedido.datos || {})) {
-        fin = true; const n = [pedido.datos.nombre, pedido.datos.apellido].filter(Boolean).join(' ');
+      const d = pedido.datos || {};
+      if (completarFormulario(d)) {
+        fin = true; const n = [d.nombre, d.apellido].filter(Boolean).join(' ');
         await terminarPedido();
-        panel(`<p>✅ Datos de <b>${escH(n || pedido.datos.rut)}</b> listos en el formulario.</p><small>Elige Tipo de Cliente y Tipo de Venta, revisa los datos y presiona Validar.</small>`, 12); enganchar();
+        panel(`<p>Completando los datos de <b>${escH(n || d.rut)}</b>…</p>`); enganchar();
+        const tc = d.tcli || 'natural', tv = d.tventa || 'port';
+        const okC = await elegir('Tipo de Cliente', tc);
+        const okV = okC && await elegir('Tipo de Venta', tv);
+        // Los datos de texto se vuelven a escribir por si el Front los limpió al cambiar el tipo
+        completarFormulario(d);
+        const falta = [!okC && `Tipo de Cliente (${NOMBRE_OPCION[tc]})`, !okV && `Tipo de Venta (${NOMBRE_OPCION[tv]})`].filter(Boolean);
+        panel(`<p>✅ Datos de <b>${escH(n || d.rut)}</b> listos en el formulario.</p>`
+          + (falta.length ? `<small>No pude elegir ${escH(falta.join(' ni '))}. Elígelo tú y presiona Validar.</small>` : `<small>${escH(NOMBRE_OPCION[tc])} · ${escH(NOMBRE_OPCION[tv])}. Revisa los datos y presiona Validar.</small>`), falta.length ? 20 : 12);
+        enganchar();
       }
       return;
     }

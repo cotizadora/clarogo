@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.50.1 y GoExt 1.68.1, Tipo de Cliente y Tipo de Venta automáticos en el Front
+
+- Al evaluar en el Front, GoExt elige solo Tipo de Cliente "Persona natural" y Tipo de Venta "Portabilidad post-post", que es el caso normal.
+- Si la ficha del cliente tiene otro tipo de venta (PortIn Pre-Post, Línea nueva o Migración), se elige ese.
+- Si alguna opción no aparece en la lista del Front, GoExt avisa cuál falta para elegirla a mano.
+
 ### 01-12-2026: ClaroGo! 2.50.0 y GoExt 1.68.0, evaluar al cliente en el Front
 
 - Nuevo botón "Evaluar en Front": cápsula roja en la ficha de Mi Planilla (también se ve en pantallas chicas) y botón "Front" en cada fila, en la vista mediana y en la compacta.

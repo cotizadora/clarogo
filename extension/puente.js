@@ -88,6 +88,6 @@ document.documentElement.dataset.clarogoFront = '1';
 window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-front' || !e.data.datos) return;
   const d = e.data.datos, s = (v, n) => String(v == null ? '' : v).slice(0, n);
-  const datos = { rut: s(d.rut, 14), nombre: s(d.nombre, 60), apellido: s(d.apellido, 60), tel: s(d.tel, 9).replace(/\D/g, ''), mail: s(d.mail, 80) };
+  const datos = { rut: s(d.rut, 14), nombre: s(d.nombre, 60), apellido: s(d.apellido, 60), tel: s(d.tel, 9).replace(/\D/g, ''), mail: s(d.mail, 80), tcli: /^(natural)$/.test(d.tcli) ? d.tcli : 'natural', tventa: /^(port|portpre|ln|migra)$/.test(d.tventa) ? d.tventa : 'port' };
   try { chrome.runtime.sendMessage({ tipo: 'front-pedido', datos }).then(r => window.postMessage(Object.assign({ tipo: 'clarogo-front-res' }, r || { ok: false }), location.origin), () => window.postMessage({ tipo: 'clarogo-front-res', ok: false }, location.origin)); } catch (x) {}
 });
