@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.53.0 y GoExt 1.68.8, cantidad de líneas y autorrelleno de Cambiar acreditación
+
+- Mi Planilla: debajo de "Tipo de venta" cada fila tiene la lista "Cantidad de líneas" (1 a 20). Con 2 o más, la ficha muestra un casillero en rojo por cada línea adicional hasta que se escriba su número, y "Subir venta" no avanza mientras falten números.
+- Evaluar en Front envía también la cantidad de líneas y la compañía de origen del cliente.
+- GoExt en el Front: bajo el botón "Cambiar acreditación" aparece la cápsula con neón "⚡ Autorrellenar". Completa siempre Tipo de acreditación "Cliente Competencia", Antigüedad 12 meses y Cargo fijo 30000, y la cantidad de líneas y la compañía donante de Mi Planilla (si el RUT de la pantalla es el del último cliente enviado). El botón Evaluar queda marcado para que el ejecutivo lo presione después de revisar.
+
 ### 01-12-2026: ClaroGo! 2.52.1 y GoExt 1.68.7, Eliminar registro visible y envío con solo RUT
 
 - Ficha de Mi Planilla: "Eliminar registro" vuelve a estar a la vista como cápsula en el grupo lateral, antes de "Cerrar ficha". Pregunta antes de borrar y el registro se puede recuperar en "Ver borrados".

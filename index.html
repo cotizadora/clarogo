@@ -1032,7 +1032,11 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .cf-mb-borrar:hover{box-shadow:0 0 0 3px rgba(227,0,15,.25),0 6px 16px rgba(227,0,15,.3)}
 .cf-wa{background:linear-gradient(180deg,#2bd96f,#1da851);box-shadow:0 8px 20px rgba(29,168,81,.38)}
 /* Tipo de venta en la fila */
-#ct-tabla .tv-sel{width:100%;font-weight:700;font-size:.78rem}
+#ct-tabla .tv-sel{display:block;width:100%;font-weight:700;font-size:.78rem}
+#ct-tabla .nlin-sel{display:block;width:100%;margin-top:3px;font-size:.74rem;font-weight:700;color:#1a56b8}
+/* Líneas pedidas en la fila que todavía no tienen número en la ficha */
+.ln-item.falta input{border-color:#e3000f !important;background:#fff4f4 !important;box-shadow:0 0 0 2px rgba(227,0,15,.12)}
+.ln-cuenta.falta{color:#c8000d;font-weight:800}
 #cli-flot.saliendo .cf-btn:nth-child(7){animation-delay:.24s !important}
 @keyframes cfLatido{0%,100%{box-shadow:0 8px 20px rgba(226,72,14,.4),0 0 0 0 rgba(255,106,43,.45)}50%{box-shadow:0 8px 20px rgba(226,72,14,.4),0 0 0 8px rgba(255,106,43,0)}}
 @media (prefers-reduced-motion:reduce){.cf-llamar{animation:none}}
@@ -1669,7 +1673,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.52.1';
+const APP_VERSION = '2.53.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2911,6 +2915,8 @@ const numerosDe = txt => {
   });
   return out;
 };
+// Cantidad de líneas a portar elegida en la fila (1 a 20); nunca menos que los números ya escritos
+const nLineas = r => Math.min(20, Math.max(+r.nlin || 1, lineasDe(r).length || 1));
 const lineasDe = r => [...new Set([...numerosDe(r.fono || r.telefono).slice(0, 1), ...numerosDe(r.adic)])];
 function ventaURL(r, numero) {
   const sep = r.calle || r.comuna ? r : dirSeparar(dirTexto(r));
@@ -2982,10 +2988,14 @@ function lineasUI(cont, oculto, etiqueta) {
   if (!cont || !oculto || cont.dataset.listo) return; cont.dataset.listo = '1';
   const leer = () => String(oculto.value || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
   const escribir = (nums, tipo) => { oculto.value = nums.map(s => s.trim()).filter(Boolean).join(', '); oculto.dispatchEvent(new Event(tipo, { bubbles: true })); };
+  // En la ficha, la cantidad de líneas elegida en la fila pide un casillero por cada línea adicional
+  const req = () => { const r = cont.dataset.fila && CT.find(x => x.id === cont.dataset.fila); return r ? nLineas(r) - 1 : 0; };
   const pinta = (enfocar) => {
     const nums = leer(); if (enfocar === 'nuevo') nums.push('');
-    cont.innerHTML = nums.map((n, i) => `<span class="ln-item"><i>${i + 2}</i><input value="${esc(n)}" data-i="${i}" inputmode="numeric" placeholder="9XXXXXXXX" aria-label="Línea ${i + 2}">${etiqueta ? `<small class="ln-plan">${esc(etiqueta(i))}</small>` : ''}<button type="button" data-q="${i}" title="Quitar esta línea">✕</button></span>`).join('')
-      + `<button type="button" class="btn sm ln-add" data-add>+ Agregar línea</button><span class="ln-cuenta">${leer().length ? `Total: ${leer().length + 1} líneas (principal + ${leer().length})` : 'Solo la línea principal'}</span>`;
+    while (nums.length < req()) nums.push('');
+    const faltan = nums.slice(0, req()).filter(n => !String(n).trim()).length;
+    cont.innerHTML = nums.map((n, i) => `<span class="ln-item${!String(n).trim() && i < req() ? ' falta' : ''}"><i>${i + 2}</i><input value="${esc(n)}" data-i="${i}" inputmode="numeric" placeholder="9XXXXXXXX" aria-label="Línea ${i + 2}">${etiqueta ? `<small class="ln-plan">${esc(etiqueta(i))}</small>` : ''}<button type="button" data-q="${i}" title="Quitar esta línea">✕</button></span>`).join('')
+      + `<button type="button" class="btn sm ln-add" data-add>+ Agregar línea</button><span class="ln-cuenta${faltan ? ' falta' : ''}">${faltan ? `Faltan ${faltan} ${faltan === 1 ? 'número' : 'números'} de las ${req() + 1} líneas` : leer().length ? `Total: ${leer().length + 1} líneas (principal + ${leer().length})` : 'Solo la línea principal'}</span>`;
     if (enfocar === 'nuevo') { const ins = cont.querySelectorAll('input'); ins[ins.length - 1].focus(); }
   };
   oculto._lnPinta = () => pinta();
@@ -3006,6 +3016,7 @@ function lineasUI(cont, oculto, etiqueta) {
 }
 function ventaAbrir(id, aqui) {
   const r = CT.find(x => x.id === id); if (!r) return toast('Elige un cliente de Mi Planilla.');
+  { const falta = nLineas(r) - lineasDe(r).length; if (falta > 0) { if (ctAbierto !== r.id && location.hash === '#control') { ctAbierto = r.id; ctPinta(); } return toast(`Faltan ${falta} ${falta === 1 ? 'número' : 'números'} a portar: el cliente trae ${nLineas(r)} líneas. Complétalos en la ficha.`); } }
   if (lineasDe(r).length > 1) return lineasAbrir(r.id);
   window.postMessage({ tipo: 'clarogo-venta-lineas', quedan: 0 }, location.origin);
   const url = ventaURL(r);
@@ -3904,7 +3915,7 @@ function enviarFront(r) {
   if (!rut) return toast('Esta fila no tiene RUT. Escríbelo primero para evaluar al cliente en el Front.');
   const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
   // Por defecto: persona natural y portabilidad post a post; si la ficha tiene otro tipo de venta, se usa ese
-  const datos = Object.assign({ rut, tel, mail: String(r.mail || '').trim(), tcli: 'natural', tventa: r.tventa || 'port' }, frontPartirNombre(r.nombre));
+  const datos = Object.assign({ rut, tel, mail: String(r.mail || '').trim(), tcli: 'natural', tventa: r.tventa || 'port', lineas: nLineas(r), origen: String(r.origen || '').trim() }, frontPartirNombre(r.nombre));
   if (!document.documentElement.dataset.clarogoFront) {
     try { navigator.clipboard.writeText(rut).catch(() => {}); } catch (e) {}
     window.open('https://fvc-prod.clarovtrcloud.com/', 'clarogo-front');
@@ -4782,7 +4793,7 @@ function ctPinta() {
     <td class="c-ag">${r.borrado ? '' : agBoton(r)}</td>
     <td class="c-acc">${r.borrado
       ? `<div class="acc"><button data-ct="restaurar" class="go" title="Recuperar registro">↺ Recuperar</button></div>`
-      : `<select data-k="tventa" class="tv-sel" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">${TVENTA.map(([v, t]) => `<option value="${v}"${(r.tventa || 'port') === v ? ' selected' : ''}>${esc(t.replace('PortIn ', 'Porta '))}</option>`).join('')}</select>`}</td>
+      : `<select data-k="tventa" class="tv-sel" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">${TVENTA.map(([v, t]) => `<option value="${v}"${(r.tventa || 'port') === v ? ' selected' : ''}>${esc(t.replace('PortIn ', 'Porta '))}</option>`).join('')}</select><select data-k="nlin" class="nlin-sel" title="Cantidad de líneas que trae el cliente. Con 2 o más, la ficha pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'}</option>`).join('')}</select>`}</td>
   </tr>${r.id === ctAbierto && !r.borrado ? ctFichaHTML(r).replace('<tr class="ficha"', `<tr class="ficha${i % 2 ? ' alt' : ''}${animar ? ' abre' : ''}"`) : ''}`).join('');
   $$('#ct-body textarea.nom').forEach(nomAlto);
   $$('#ct-body .ln-ui').forEach(c => lineasUI(c, c.previousElementSibling, c.dataset.fila ? etiquetaAdic(c.dataset.fila) : null));
@@ -5071,6 +5082,12 @@ function initControl() {
     r.upd = Date.now(); ctGuardar();
     // Dirección corregida a mano: manda sobre la que estaba separada en calle, número, comuna y región
     if (el.dataset.k === 'direccion') ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { delete r[k]; });
+    // Cantidad de líneas cambiada en la fila: la ficha pide al tiro un casillero por cada línea adicional
+    if (el.dataset.k === 'nlin' && e.type === 'change') {
+      r.nlin = +el.value || 1;
+      $$(`#ct-body tr.ficha[data-id="${r.id}"] .ln-filas`).forEach(c => { const o = c.previousElementSibling; if (o && o._lnPinta) o._lnPinta(); });
+      if (r.nlin > 1) toast(`Escribe en la ficha el número de cada una de las ${r.nlin} líneas.`);
+    }
     if (el.dataset.k === 'plan') {
       // Plan cambiado en la fila o en el módulo "Números a portar": se actualizan los dos y el precio de cada línea
       $$(`#ct-body tr[data-id="${r.id}"] .plan-ver`).forEach(pv => { pv.textContent = el.value ? el.value.replace(/^Plan\s+/i, '') : 'Sin plan'; pv.classList.toggle('vacio', !el.value); });

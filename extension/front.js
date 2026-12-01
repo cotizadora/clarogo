@@ -190,7 +190,7 @@
     const f = document.querySelector('.cdk-overlay-backdrop'); if (f) clic(f);
   }
   async function elegir(etiqueta, clave, avance) {
-    const prueba = OPCION[clave]; if (!prueba) return 'sin regla';
+    const prueba = typeof clave === 'function' ? clave : OPCION[clave]; if (!prueba) return 'sin regla';
     // La lista de Tipo de Venta se carga después de elegir el Tipo de Cliente: se espera hasta 8 segundos
     let ff = null, sel = null;
     for (let i = 0; i < 32; i++) {
@@ -281,6 +281,74 @@
     raiz.querySelector('[data-a=otra]').onclick = () => llenar(d);
   }
 
+  // ---------- Cambiar acreditación: botón "Autorrellenar" bajo el botón del Front ----------
+  // Siempre igual: Cliente Competencia, antigüedad 12 meses y cargo fijo 30000. Cambian la cantidad de líneas y la
+  // compañía donante, que salen de Mi Planilla (del último cliente enviado desde ClaroGo!, si es el mismo RUT).
+  const ACRED = { tipo: t => /competencia/.test(t), antig: '12', cargo: '30000' };
+  let acHost = null, acRaiz = null, acOcupado = false;
+  const botonAcred = () => [...document.querySelectorAll('button, a')].find(b => /cambiar acreditaci/.test(sinTilde(b.textContent)) && visible(b));
+  const dialogoAcred = () => { const c = campo('Cantidad de Lineas'); return c && visible(c) ? c : null; };
+  function capsulaAcred() {
+    const b = /sale-detail/.test(location.hash || '') ? botonAcred() : null;
+    if (!b || dialogoAcred()) { if (acHost) acHost.style.display = 'none'; return; }
+    if (!acHost) {
+      acHost = document.createElement('div'); acHost.id = 'goext-acred';
+      acHost.style.cssText = 'position:fixed;z-index:2147483645';
+      acRaiz = acHost.attachShadow({ mode: 'open' });
+      acRaiz.innerHTML = `<style>
+        button{font:800 13px Segoe UI,Arial,sans-serif;color:#fff;border:0;border-radius:999px;padding:7px 16px 7px 8px;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;
+          background:linear-gradient(180deg,#ff2a37,#c8000c);box-shadow:0 0 0 2px #fff,0 6px 16px rgba(200,0,12,.35);animation:neon 1.8s ease-in-out infinite}
+        button:hover{transform:translateY(-1px)} button[disabled]{opacity:.7;cursor:wait;animation:none}
+        i{font-style:normal;background:#fff;color:#c8000c;border-radius:999px;padding:2px 7px;font-size:11px}
+        @keyframes neon{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 0 rgba(255,42,55,.55),0 6px 16px rgba(200,0,12,.35)}50%{box-shadow:0 0 0 2px #fff,0 0 0 8px rgba(255,42,55,0),0 0 22px rgba(255,42,55,.75)}}
+        @media (prefers-reduced-motion:reduce){button{animation:none}}
+      </style><button type="button" title="GoExt completa Cambiar acreditación: Cliente Competencia, líneas y compañía de Mi Planilla, antigüedad 12 meses y cargo fijo 30000"><i>GoExt</i>⚡ Autorrellenar</button>`;
+      acRaiz.querySelector('button').onclick = autorrellenar;
+      document.documentElement.appendChild(acHost);
+    }
+    const r = b.getBoundingClientRect();
+    acHost.style.display = ''; acHost.style.top = Math.round(r.bottom + 8) + 'px';
+    acHost.style.left = Math.round(r.left + r.width / 2 - (acHost.offsetWidth || 150) / 2) + 'px';
+  }
+  async function autorrellenar() {
+    if (acOcupado) return; acOcupado = true;
+    const btn = acRaiz && acRaiz.querySelector('button'); if (btn) btn.disabled = true;
+    const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Completando <b>Cambiar acreditación</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
+    try {
+      // Datos de Mi Planilla: sirven si el RUT de la pantalla es el del último cliente enviado
+      let d = {}; try { const o = await chrome.storage.local.get('front_ultimo'); d = (o.front_ultimo && o.front_ultimo.datos) || {}; } catch (e) {}
+      const rutD = String(d.rut || '').replace(/[^0-9kK]/g, '').toUpperCase(), pagina = document.body.innerText.replace(/[^0-9kK]/g, '').toUpperCase();
+      const mismo = rutD.length > 6 && pagina.includes(rutD);
+      const lineas = mismo ? Math.max(1, +d.lineas || 1) : 1, comp = mismo ? String(d.origen || '').trim() : '';
+      avance(mismo ? `Cliente de Mi Planilla: ${lineas} ${lineas === 1 ? 'línea' : 'líneas'}${comp ? ', ' + comp : ''}` : 'Este RUT no es el último enviado desde ClaroGo!: se usa 1 línea y la compañía la eliges tú');
+      // 1. Abrir el cuadro si no está abierto
+      if (!dialogoAcred()) { const b = botonAcred(); if (b) clic(b); for (let i = 0; i < 25 && !lista('Tipo de acreditacion'); i++) await espera(200); }
+      if (!lista('Tipo de acreditacion')) throw new Error('no se abrió el cuadro Cambiar acreditación');
+      await sinCarga();
+      // 2. Tipo de acreditación
+      const rT = await elegir('Tipo de acreditacion', ACRED.tipo, () => {}); avance(`Tipo de acreditación: ${rT === true ? '✓ Cliente Competencia' : '✗ ' + rT}`);
+      for (let i = 0; i < 20 && !dialogoAcred(); i++) await espera(200);
+      await sinCarga();
+      // 3. Líneas, antigüedad y cargo fijo
+      const rL = await poner('Cantidad de Lineas', String(lineas)); avance(`Cantidad de líneas: ${rL ? '✓ ' + lineas : '✗'}`);
+      const rA = await poner('Antiguedad', ACRED.antig); avance(`Antigüedad: ${rA ? '✓ 12 meses' : '✗'}`);
+      const rC = await poner('Cargo Fijo', ACRED.cargo); avance(`Cargo fijo: ${rC ? '✓ 30000' : '✗'}`);
+      // 4. Compañía donante
+      let rN = 'falta la compañía en Mi Planilla';
+      if (comp) { const c = sinTilde(comp); rN = await elegir('Nombre Compania', t => t.includes(c) || (t.length > 2 && c.includes(t)), () => {}); }
+      avance(`Compañía: ${rN === true ? '✓ ' + comp : '✗ ' + rN}`);
+      const malos = [rT !== true && 'Tipo de acreditación', !rL && 'Cantidad de líneas', !rA && 'Antigüedad', !rC && 'Cargo fijo', rN !== true && 'Compañía'].filter(Boolean);
+      // El botón Evaluar queda marcado: lo presiona el ejecutivo después de revisar
+      const ev = [...document.querySelectorAll('button')].find(b => /^\s*evaluar\s*$/i.test(b.textContent.replace(/[^a-zA-Z\s]/g, '')) && visible(b));
+      if (ev) { ev.style.boxShadow = '0 0 0 3px #fff, 0 0 0 6px #00b8e6, 0 0 22px rgba(0,184,230,.8)'; setTimeout(() => { ev.style.boxShadow = ''; }, 15000); }
+      panel(`<p>${malos.length ? '⚠️' : '✅'} Cambiar acreditación ${malos.length ? 'casi listo' : 'listo'}.</p><small>${pasos.slice(1).map(escH).join('<br>')}</small>`
+        + `<small>${malos.length ? 'Falta: <b>' + escH(malos.join(', ')) + '</b>. Complétalo tú y presiona Evaluar.' : 'Revisa los datos y presiona Evaluar.'}</small>`, malos.length ? 0 : 15);
+      enganchar();
+    } catch (e) {
+      panel(`<p>⚠️ GoExt no pudo completar Cambiar acreditación: ${escH(e && e.message || e)}</p>`); enganchar();
+    } finally { acOcupado = false; if (btn) btn.disabled = false; }
+  }
+
   async function paso() {
     await leerPedido();
     const enLogin = visible($('#loginUser'));
@@ -296,6 +364,7 @@
     if (loginPintado) { loginPintado = ''; cerrarPanel(); }
     if (tecleado) ofrecerGuardar();
     const h = location.hash || '';
+    capsulaAcred();
     const enFormulario = /datos-cliente/.test(h) && !!campo('RUT');
     if (!enFormulario && panelForm && !llenando) { panelForm = ''; if (host) cerrarPanel(); }
     if (enFormulario && !pedido) { ofrecerLlenar(); return; }
@@ -322,6 +391,7 @@
 
   try { chrome.storage.local.get('front_ultimo').then(o => { if (o.front_ultimo && !ultimo) ultimo = o.front_ultimo; }); } catch (e) {}
   setInterval(paso, 800);
+  window.addEventListener('scroll', () => { if (acHost) capsulaAcred(); }, true); window.addEventListener('resize', () => { if (acHost) capsulaAcred(); });
   chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.front_pedido && c.front_pedido.newValue) { fin = false; paso(); } });
   paso();
 })();
