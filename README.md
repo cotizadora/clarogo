@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.48.0, botones de la ficha en cápsulas flotantes
+
+- En PC, los botones de la ficha pasan a una columna de cápsulas flotantes a la derecha, igual que en el Script y en el mismo orden: Llamar (Genesys), Subir venta (Formularios de Google), Ir al Script, Copiar datos para WhatsApp, Guardar cliente en un archivo y Cerrar ficha. Cada una con su ícono en círculo blanco y su color; entran deslizándose desde la derecha y se deslizan suave con brillo al pasar el mouse.
+- La ficha gana alto: se quitó la barra de botones de arriba (queda solo "¿Tiene deuda?") y la ficha deja libre el espacio de las cápsulas. En pantallas bajas las cápsulas se compactan para no tapar la barra de controles. En celular la ficha mantiene sus botones y solo flota "Llamar" y "Subir venta".
+
 ### 01-12-2026: ClaroGo! 2.47.0 y GoExt 1.67.0, número escrito a mano en GoExt
 
 - GoExt tiene un cuadro "📞 Número sin llamada" en la línea de estado: al escribir un número de 9 dígitos se carga como si fuera una llamada (ficha de la planilla, WhatsApp, tipificación y Enviar a Mi Planilla), sin depender de Genesys. Las llamadas siguen funcionando igual.
