@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.52.0 y GoExt 1.68.6, el cliente enviado desde GoExt se abre solo
+
+- Al enviar un cliente desde GoExt ("Enviar a Mi Planilla"), su ficha queda abierta de inmediato y la que estaba abierta se cierra. Si el cliente ya existía, se lleva a su registro con la ficha abierta.
+- Los clientes a los que solo se les envió la oferta desde GoExt, sin conversar, ya no ocupan la planilla aunque traigan nombre o RUT de Genesys. Se ven marcando "Con oferta enviada". Vuelven a aparecer solos apenas se les trabaja: al editar la fila, escribir una observación, agendar, marcar favorito, cargar equipo o tipificar algo distinto de "envío de info".
+- GoExt: el RUT del cliente queda sin puntos ni espacios y con guion (12345678-9). Al pegar, se busca el RUT dentro de todo lo copiado.
+
 ### 01-12-2026: ClaroGo! 2.51.2 y GoExt 1.68.5, el número queda sin espacios
 
 - En el cuadro "Número sin llamada" de GoExt quedan solo los dígitos: al pegar o al escribir se quitan los espacios, el signo + y los guiones.

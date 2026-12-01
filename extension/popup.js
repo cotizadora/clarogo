@@ -164,7 +164,7 @@ async function mostrarHistorial(tel) {
   caja.title = 'Datos de Mi Planilla de ClaroGo! para este teléfono';
   caja.hidden = false;
   // La planilla ya tiene el RUT: se completa el cuadro de RUT de GoExt si está vacío
-  const rc = document.querySelector('#rut-cli'); if (rc && !rc.value && d.rut) rc.value = String(d.rut);
+  const rc = document.querySelector('#rut-cli'); if (rc && !rc.value && d.rut) rc.value = rutLimpio(d.rut);
 }
 // Última llamada leída: si la llamada se corta, se puede tipificar igual durante unos minutos
 const ANTERIOR_MS = 15 * 60000;
@@ -186,7 +186,7 @@ async function pintarLlamada(d, anterior, manual) {
   TEXTO = Object.entries(d).map(([k, v]) => `${k}:\n${v || k}`).join('\n');
   const tel = telFormato(d.FONO_CONTACTO) || telFormato(d.Fono1) || telFormato(d.Fono2) || telFormato(d.LEGACY_ID);
   const nombre = [d.FIRST_NAME, d.SECOND_NAME, d.THIRD_NAME].filter(Boolean).join(' ');
-  if (d.RUT_PERSONA && /\d{6,}/.test(d.RUT_PERSONA) && !document.querySelector('#rut-cli').value) document.querySelector('#rut-cli').value = d.RUT_PERSONA;
+  if (d.RUT_PERSONA && /\d{6,}/.test(d.RUT_PERSONA) && !document.querySelector('#rut-cli').value) document.querySelector('#rut-cli').value = rutLimpio(d.RUT_PERSONA);
   const filas = [['Teléfono', tel || 'No viene'], ['RUT', d.RUT_PERSONA], ['Nombre', nombre], ['Campaña', d.vNombre_Campana || d.CampaignDescription], ['Viene de', d.Segment_of_Origin]].filter(([, v]) => v);
   $('#datos').innerHTML = filas.map(([k, v]) => `<tr><td>${k}</td><td${k === 'Teléfono' ? ' class="tel"' : ''}></td></tr>`).join('');
   [...$('#datos').querySelectorAll('tr')].forEach((tr, i) => { tr.lastChild.textContent = filas[i][1]; });
@@ -535,6 +535,26 @@ $('#tel-man').addEventListener('paste', e => {
   e.target.value = t;
   e.target.dispatchEvent(new Event('input', { bubbles: true }));
 });
+/* RUT del cliente: queda sin puntos ni espacios y con guion (12345678-9).
+   Al pegar, se busca el RUT dentro de todo lo copiado (puede venir con nombre, dirección u otro texto). */
+function rutDeTexto(s) {
+  const txt = String(s || '');
+  const m = txt.match(/(\d{1,2}[.\s]?\d{3}[.\s]?\d{3})\s*[-‐–]\s*([\dkK])(?![\dA-Za-z])/) || txt.match(/(?<![\d.])(\d{7,8})([\dkK])(?![\dA-Za-z])/);
+  if (!m) return '';
+  const cuerpo = m[1].replace(/\D/g, '').replace(/^0+/, '');
+  return cuerpo.length >= 6 ? cuerpo + '-' + m[2].toUpperCase() : '';
+}
+function rutLimpio(v) { const s = String(v || '').replace(/[^0-9kK-]/g, '').toUpperCase(), c = s.replace(/-/g, ''); return c.length < 2 ? s.replace(/-/g, '') : c.slice(0, -1).replace(/^0+/, '') + '-' + c.slice(-1); }
+$('#rut-cli').addEventListener('paste', e => {
+  const cd = e.clipboardData; if (!cd) return;
+  e.preventDefault();
+  const t = rutDeTexto(cd.getData('text/plain'));
+  if (!t) { mostrar('No encontré un RUT en lo que copiaste. Escríbelo a mano, por ejemplo 12345678-9.', 'mal'); return; }
+  e.target.value = t;
+});
+// Al escribir: fuera puntos y espacios; al salir del cuadro, el guion antes del dígito verificador
+$('#rut-cli').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9kK-]/g, '').toUpperCase(); if (v !== e.target.value) e.target.value = v; });
+$('#rut-cli').addEventListener('blur', e => { if (e.target.value) e.target.value = rutLimpio(e.target.value); });
 $('#enviar').onclick = enviar;
 // Versión instalada, tomada del manifest: así se ve de inmediato si la extensión se actualizó
 $('#version').textContent = 'v' + chrome.runtime.getManifest().version;

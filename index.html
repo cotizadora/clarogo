@@ -1667,7 +1667,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.51.2';
+const APP_VERSION = '2.52.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4370,11 +4370,11 @@ function agPinta() {
       <div class="agl-b"><button type="button" data-agb="ver">Ver cliente</button><button type="button" data-agb="mas15">+15 min</button><button type="button" data-agb="cambiar">Cambiar</button><button type="button" class="ok" data-agb="hecho">✓ Ya llamé</button></div></div>`; }).join('')}</div>`;
   const g = p.querySelector('.agl-grid'); if (g) g.scrollTop = sc;
 }
-function agVerFila(id) {
+function agVerFila(id, abrir) {
   if (location.hash !== '#control') location.hash = 'control';
   setTimeout(() => {
     $('#ct-periodo').value = 'todo'; $('#ct-tipo').value = ''; $('#ct-seg').value = ''; $('#ct-q').value = ''; $('#ct-verborr').checked = false; $('#ct-oferta').checked = false;
-    ctNuevo = id; if (id) ctNeon = id; ctPinta();
+    ctNuevo = id; if (id) ctNeon = id; if (id && abrir) ctAbierto = id; ctPinta();   // con abrir: queda con su ficha abierta
     const tr = id ? $(`#ct-body tr[data-id="${id}"]`) : $('#ag-panel');
     if (tr) tr.scrollIntoView({ block: 'center', behavior: 'smooth' });
     // Si se venía de otra sección, la página todavía se está armando: se vuelve a centrar la fila
@@ -4487,11 +4487,13 @@ window.clarogoDesdeGenesys = (txt, extra = {}) => {
       ['rut', 'nombre', 'campana', 'origen', 'oferta', 'plan'].forEach(k => { if (d[k] && !ya[k]) ya[k] = d[k]; });
       if (d.notas) notaAgregar(ya, String(d.notas).replace(/^📅[^\n]*\n/, ''));
       ya.upd = Date.now(); ctGuardar();
-      setTimeout(() => { agVerFila(ya.id); toast(`⚠️ Este cliente ya existe en tu planilla${ya.nombre ? ': ' + ya.nombre : ''}. Te llevé a su registro.`); }, 120);
+      ya.trabajado = true; ctGuardar();
+      setTimeout(() => { agVerFila(ya.id, true); toast(`⚠️ Este cliente ya existe en tu planilla${ya.nombre ? ': ' + ya.nombre : ''}. Te llevé a su registro.`); }, 120);
       return 'ok';
     }
   }
-  setTimeout(() => { ctAgregar(d); if (!d.telefono) toast('Llegaron los datos de Genesys, pero sin teléfono.'); }, 120);
+  setTimeout(() => { const f = ctAgregar(d); if (f && f.id) { ctAbierto = f.id; ctPinta(); }   // el cliente que llega queda con su ficha abierta (la otra se cierra)
+    if (!d.telefono) toast('Llegaron los datos de Genesys, pero sin teléfono.'); }, 120);
   return d.telefono ? 'ok' : 'sin-telefono';
 };
 /* ── Ofertas enviadas por WhatsApp desde GoExt ─────────────────────
@@ -4514,6 +4516,7 @@ window.clarogoOfertaEnviada = (rec = {}) => {
     if (!g.rut && c.length > 6) g.rut = c.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + c.slice(-1);
     if (rec.plan && PLANES_WA().some(x => x.title === rec.plan)) g.plan = rec.plan;
     if (String(rec.notas || '').trim()) g.notas = String(rec.notas).trim().slice(0, 2000);
+    g.porOferta = true;   // nació de un envío de oferta: se oculta hasta conversar con el cliente
     r = ctAgregar(g, true);
     if (!(r.ofertaIds || []).includes(rec.id)) { anotar(r); ctGuardar(); }
   }
@@ -4635,7 +4638,7 @@ function ctAgregar(datos, silencioso) {
   ctNuevo = fila.id; ctPinta();
   if (!datos || (!datos.rut && !datos.telefono)) toast(datos && Object.keys(datos).length === 0 ? 'Cliente nuevo creado: llénalo en la primera fila de la planilla.' : 'No encontré datos de Genesys. Agregué una fila vacía para completar a mano.');
   else if (fila.histTip) toast('🔁 Cliente ya contactado antes. ' + fila.histTip);
-  else toast('Cliente agregado' + (fila.telefono ? ' con su teléfono' : '') + '. Si conversas con él, abre su ficha con ▾.');
+  else toast('Cliente agregado' + (fila.telefono ? ' con su teléfono' : '') + '. Haz clic en su fila para abrir la ficha.');
   return fila;
 }
 function ctRango() {
@@ -4648,7 +4651,11 @@ function ctRango() {
   return ['', ''];
 }
 // Solo se le envió la oferta desde GoExt y no tiene ningún otro dato: no se muestra salvo con "Con oferta enviada" o al buscarlo
-const soloOferta = r => !!r.ofertaEnv && !r.rut && !String(r.nombre || '').trim() && !r.tipo && !r.fav && !r.agenda && !r.mail && !dirTexto(r) && !r.eq && !String(r.notas || '').split('\n').some(l => l.trim() && !NOTA_SELLO_RE.test(l.trim()) && !/^📤/.test(l.trim()));
+// Cliente con solo oferta (enviada desde GoExt, sin conversar): se oculta hasta marcar "Con oferta enviada".
+// Deja de serlo apenas se le trabaja: se edita la fila, llega desde GoExt con "Enviar a Mi Planilla", es favorito, tiene agenda o venta.
+const soloOferta = r => !!r.ofertaEnv && !r.trabajado && !r.fav && !(r.agenda && !r.agendaHecho) && !r.eq && !esVentaTipo(r.tipo)
+  && (!r.tipo || /info|whatsapp|oferta/i.test(r.tipo))
+  && (r.porOferta || !String(r.notas || '').split('\n').some(l => l.trim() && !NOTA_SELLO_RE.test(l.trim()) && !/^📤/.test(l.trim())));
 function ctFiltradas() {
   const [desde, hasta] = ctRango(), tipo = $('#ct-tipo').value, seg = $('#ct-seg').value, q = $('#ct-q').value.trim().toLowerCase(), verBorr = $('#ct-verborr').checked, conOferta = $('#ct-oferta').checked;
   return CT.filter(r => (verBorr ? r.borrado : !r.borrado) && (!conOferta || r.ofertaEnv) && (conOferta || q || verBorr || !soloOferta(r)) && (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta)
@@ -4735,7 +4742,7 @@ function initNotaZoom() {
         z.setSelectionRange(z.value.length, z.value.length); sellado = true; pintaSello();
       }
     }
-    r.notas = z.value; r.upd = Date.now(); ctGuardar(); ubicar();
+    r.notas = z.value; r.trabajado = true; r.upd = Date.now(); ctGuardar(); ubicar();
   });
   z.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); cerrar(); } });
   p.querySelector('.np-listo').addEventListener('click', cerrar);
@@ -5045,6 +5052,7 @@ function initControl() {
   const actualizar = e => {
     const el = e.target.closest('[data-k]'); if (!el) return;
     const r = CT.find(x => x.id === el.closest('tr').dataset.id); if (!r) return;
+    if (e.isTrusted && !r.trabajado) r.trabajado = true;   // al editarla a mano, deja de ser "solo oferta"
     // RUT de la planilla: sin puntos ni espacios (el guion solo si el ejecutivo lo escribe)
     if (el.dataset.k === 'rut') { const v = e.type === 'change' ? rutPlanilla(el.value) : el.value.replace(/[.\s]/g, ''); if (v !== el.value) el.value = v; }
     if (el.dataset.k === 'mail' && el.value !== correoLimpio(el.value)) el.value = correoLimpio(el.value);
