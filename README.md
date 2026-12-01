@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.49.4, cápsula "Mi Planilla" en el Script
+
+- En el Script (con cliente vinculado) se agrega una tercera cápsula flotante "Mi Planilla" (verde azulado, con ícono de planilla) que vuelve a Mi Planilla con la ficha de ese cliente abierta. El aviso de arriba del Script queda solo con el texto y "Desvincular", porque Llamar, Subir venta y volver a Mi Planilla están en las cápsulas. El Script sigue usando todo el ancho.
+
 ### 01-12-2026: ClaroGo! 2.49.3, el Script vuelve a su ancho completo
 
 - El carril libre para las cápsulas queda solo en Mi Planilla. El Script de Cierre vuelve a usar todo el ancho como antes, con sus cápsulas flotantes "Llamar" y "Subir venta" igual que estaban.
