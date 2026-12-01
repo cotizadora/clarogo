@@ -68,6 +68,15 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.54.0 y GoExt 1.69.0, Validar en el Front, todo en una sola observación y tarro de basura
+
+- GoExt en el Front: cuando completa "Datos del cliente" sin faltas, presiona Validar y lee lo que responde el Front (el recuadro de error, "La evaluación falló..." o, si pasa, el monto disponible). La respuesta queda anotada sola en la observación del cliente en Mi Planilla, buscado por RUT o teléfono, aunque ClaroGo! se abra después.
+- Agenda y observación en el mismo lugar: cada agendamiento, cambio, llamada hecha o agenda quitada, con su comentario, queda también en la observación del cliente con fecha y hora. El cuadro de agenda muestra lo último de la observación.
+- El cuadro de observación ya no se pone encima de nada: se abre en su propio espacio bajo el cliente y empuja hacia abajo lo que sigue.
+- La vista previa de la observación en la fila ocupa como máximo dos líneas y muestra primero lo más reciente.
+- Eliminar registro: la X de la fila se cambió por un tarro de basura (ícono "delete" de Material Icons de Google, licencia Apache 2.0), también en la cápsula "Eliminar registro". "Cerrar ficha" sigue igual.
+- Mi Planilla deja un margen a la derecha para que la burbuja "Mejorar ClaroGo!" no tape la tabla.
+
 ### 01-12-2026: ClaroGo! 2.53.1 y GoExt 1.68.9, observaciones en una línea y X roja para eliminar
 
 - Observación: cada comentario queda en una sola línea, con la fecha, dos puntos, un espacio y el comentario ("📅 01-12-2026 18:27: Deuda revisada en WOM..."). Las observaciones guardadas con el formato anterior (fecha en una línea y comentario debajo) se unen solas al abrir ClaroGo!. GoExt también las lee así.

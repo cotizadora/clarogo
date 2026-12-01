@@ -1033,10 +1033,21 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .cf-wa{background:linear-gradient(180deg,#2bd96f,#1da851);box-shadow:0 8px 20px rgba(29,168,81,.38)}
 /* Tipo de venta en la fila */
 #ct-tabla .tv-sel{display:block;width:100%;font-weight:700;font-size:.78rem}
+/* Vista previa de la observación en la fila: dos líneas como máximo (al hacer clic se abre completa) */
+#ct-tabla tbody tr:not(.ficha) textarea.obs{max-height:2.7em !important;overflow:hidden !important;font-size:.74rem;line-height:1.3;resize:none}
+/* Cuadro de observación dentro de su fila: ocupa su propio espacio y empuja lo de abajo (no se superpone) */
+#ct-tabla tr.nota-fila > td{padding:0 !important;border:0 !important;background:transparent !important;height:auto !important}
+#ct-tabla tr.nota-fila #nota-panel{position:static;width:auto;margin:0 0 6px;box-shadow:0 8px 18px rgba(30,45,80,.12)}
+/* Cuadro de agenda: lo último de la observación del cliente */
+.ag-hist{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f5f8ff;border:1px solid #d6e0f5;font-size:.76rem;line-height:1.35;max-height:120px;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.ag-hist[hidden]{display:none}
+.ag-hist b{font-size:.78rem;color:#1a56b8}
 /* X roja para eliminar el registro, al extremo derecho de la fila */
 #ct-tabla .tv-caja{display:flex;align-items:center;gap:6px}
 #ct-tabla .tv-sels{flex:1;min-width:0}
 #ct-tabla .fila-x{flex:0 0 26px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:#e3000f;color:#fff;font:900 .8rem/26px inherit;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(227,0,15,.35);transition:transform .15s,box-shadow .15s}
+#ct-tabla .fila-x{display:flex;align-items:center;justify-content:center;border-radius:8px}
+#ct-tabla .fila-x svg{width:17px;height:17px;display:block}
 #ct-tabla .fila-x:hover{transform:scale(1.12);background:#b8000c;box-shadow:0 0 0 3px rgba(227,0,15,.2),0 0 14px rgba(227,0,15,.55)}
 #ct-tabla .nlin-sel{display:block;width:100%;margin-top:3px;font-size:.74rem;font-weight:700;color:#1a56b8}
 /* Líneas pedidas en la fila que todavía no tienen número en la ficha */
@@ -1080,7 +1091,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
   .ficha .fi-acc{display:none}
   .ficha .fi-top{position:static !important;box-shadow:none;padding:6px 10px;margin-bottom:8px}
   /* Carril libre a la derecha solo para las cápsulas en Mi Planilla (el Script se mantiene como estaba) */
-  #v-control{transition:padding-right .9s cubic-bezier(.45,0,.2,1)}
+  #v-control{padding-right:70px;transition:padding-right .9s cubic-bezier(.45,0,.2,1)}   /* la burbuja "Mejorar ClaroGo!" no tapa la tabla */
   body.con-capsulas #v-control{padding-right:232px}
 }
 @media (max-width:699px){#cli-flot.ficha .cf-extra{display:none}}
@@ -1591,6 +1602,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
     <div class="form2"><div><label for="ag-fecha">Día</label><input type="date" id="ag-fecha"></div><div><label for="ag-hora">Hora</label><input type="time" id="ag-hora" step="300"></div></div>
     <label for="ag-obs" style="margin-top:10px">Observación</label>
     <textarea id="ag-obs" rows="3" placeholder="Ej: Llamar después del almuerzo, quiere el Plan 500"></textarea>
+    <div id="ag-hist" class="ag-hist" hidden></div>
     <div class="d-foot"><button class="btn" id="ag-quitar">Quitar agenda</button><button class="btn" id="ag-hecho">✓ Ya llamé</button><button class="btn red" id="ag-guardar">Guardar</button></div>
     <p class="dim" style="font-size:.76rem;margin:6px 0 0">A la hora agendada suena un aviso suave y aparece un reloj rojo parpadeando en todas las secciones y pestañas de ClaroGo!.</p>
   </div>
@@ -1678,7 +1690,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.53.1';
+const APP_VERSION = '2.54.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3594,7 +3606,8 @@ function notaUnir(s) {
   return out.join('\n');
 }
 // En la celda de la planilla se ven solo los comentarios, sin la fecha y hora (siguen guardadas y se ven al abrir el editor o al pasar el mouse)
-const notaVista = n => notaUnir(n).split('\n').map(sinSello).filter(Boolean).join(' · ');
+// Vista previa de la fila: lo más reciente primero (en dos líneas se ve lo último que pasó con el cliente)
+const notaVista = n => notaUnir(n).split('\n').map(sinSello).filter(Boolean).reverse().join(' · ');
 const notaPoner = (x, s) => { x.value = x.closest('tr.ficha') ? s : notaVista(s); x.title = s || ''; };
 // Nombre en dos líneas dentro de la planilla: nombres arriba y los dos apellidos abajo (se guarda en una sola línea)
 const nombreDos = n => { const p = String(n || '').trim().split(/\s+/).filter(Boolean); if (p.length < 3) return p.join(' '); const c = p.length === 3 ? 1 : p.length - 2; return p.slice(0, c).join(' ') + '\n' + p.slice(c).join(' '); };
@@ -3990,8 +4003,11 @@ function cliFlotPinta() {
       + cap('cf-cerrar', 'cerrar', ICO_CF.cerrar, 'Cerrar ficha', 'Todo queda guardado', 'Cierra la ficha. Todo queda guardado.'));
 }
 // Íconos de las cápsulas de la ficha (en círculo blanco, igual que Genesys y Formularios)
+// Tarro de basura blanco para la fila (ícono "delete" de Material Icons de Google, licencia Apache 2.0)
+const ICO_BASURA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
 const ICO_CF = {
-  borrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M4.5 7h15" stroke="#b3000c" stroke-width="2" stroke-linecap="round"/><path d="M6.5 7l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13z" fill="#e3000f"/><path d="M10 11v6.5M14 11v6.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  // Tarro de basura: ícono "delete" de Material Icons de Google (licencia Apache 2.0), el estándar para eliminar
+  borrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d50000" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>',
   deuda: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h14v19l-2.3-1.6-2.4 1.6-2.3-1.6-2.3 1.6-2.4-1.6L5 21.5z" fill="#d97706"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
   rutif: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3" fill="#334155"/><circle cx="8.5" cy="11" r="2.4" fill="#fff"/><path d="M4.8 17c.6-2 2-3 3.7-3s3.1 1 3.7 3" fill="#fff"/><path d="M14 9.5h4.5M14 12.5h4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
   script: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L19 7v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4a1.5 1.5 0 0 1 1-1.5z" fill="#e3000f"/><path d="M8.5 11.5h7M8.5 14.5h7M8.5 17.5h4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 2.5V7H19z" fill="#ff8a8a"/></svg>',
@@ -4355,11 +4371,19 @@ function agDialogo(r) {
   const d = agFecha(r.agenda) || (() => { const x = new Date(Date.now() + 3600000); x.setMinutes(Math.ceil(x.getMinutes() / 5) * 5, 0, 0); return x; })();
   $('#ag-fecha').value = isoLocal(d); $('#ag-hora').value = d.toTimeString().slice(0, 5);
   $('#ag-obs').value = r.agendaObs || '';
+  // Lo último de la observación del cliente, para agendar sabiendo lo conversado (es el mismo historial)
+  { const ls = notaUnir(r.notas).split('\n').filter(l => l.trim()).slice(-4), h = $('#ag-hist');
+    h.hidden = !ls.length; h.innerHTML = ls.length ? '<b>📝 Observación del cliente</b>' + ls.map(l => `<span>${esc(l.replace(/^📅 /, ''))}</span>`).join('') : ''; }
   $('#ag-para').textContent = [r.nombre, r.telefono].filter(Boolean).join(' · ') || 'Cliente sin datos';
   $('#ag-quitar').hidden = !r.agenda; $('#ag-hecho').hidden = !(r.agenda && !r.agendaHecho);
   abrir('dlg-agenda');
 }
-function agGuardar(r, cambios, msg) { Object.assign(r, cambios, { upd: Date.now() }); ctGuardar(); ctRepintar(); agPinta(); if (msg) toast(msg); }
+// Todo lo de la agenda queda también en la observación del cliente: un solo historial, con fecha y hora
+function agGuardar(r, cambios, msg) {
+  Object.assign(r, cambios, { upd: Date.now() });
+  if (msg) { const obs = String(cambios.agendaObs || '').trim(); notaAgregar(r, '⏰ ' + msg + (obs ? ' · ' + obs : '')); r.trabajado = true; }
+  ctGuardar(); ctRepintar(); agPinta(); if (msg) toast(msg);
+}
 // Sonido: dos notas suaves generadas por el navegador (no necesita archivo de audio)
 let agAudio = null;
 const agDesbloquear = () => { try { agAudio = agAudio || new (window.AudioContext || window.webkitAudioContext)(); if (agAudio.state === 'suspended') agAudio.resume(); } catch (e) {} };
@@ -4562,6 +4586,24 @@ window.clarogoOfertaEnviada = (rec = {}) => {
   try { ctRepintar(); } catch (e) {}
   return 'ok';
 };
+// Respuesta del Front al presionar Validar (GoExt): queda en la observación del cliente, buscado por RUT o teléfono
+window.addEventListener('message', e => {
+  if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-front-resultados' || !Array.isArray(e.data.lista)) return;
+  const ok = [], rk = v => String(v || '').replace(/[^0-9kK]/g, '').replace(/^0+/, '').toUpperCase();
+  e.data.lista.forEach(rec => {
+    if (!rec || !rec.id) return;
+    const rut = rk(rec.rut), tel = ult9(rec.tel);
+    const r = CT.filter(x => !x.borrado && ((rut.length > 6 && rk(x.rut) === rut) || (tel.length === 9 && TEL_CAMPOS.some(k => ult9(x[k]) === tel)))).sort((a, b) => (b.upd || 0) - (a.upd || 0))[0];
+    if (!r) return;
+    if (!(r.frontIds || []).includes(rec.id)) {
+      notaAgregar(r, (rec.ok ? '✅ ' : '🧾 ') + String(rec.texto || '').slice(0, 400));
+      r.frontIds = [...(r.frontIds || []), rec.id].slice(-30); r.trabajado = true; r.upd = Date.now();
+    }
+    ok.push(rec.id);
+  });
+  if (ok.length) { ctGuardar(); try { ctRepintar(); } catch (x) {} }
+  window.postMessage({ tipo: 'clarogo-front-resultados-ok', ids: ok }, location.origin);
+});
 // Entrega desde GoExt (puente.js): una lista de envíos; se responde con los que quedaron anotados
 window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-ofertas' || !Array.isArray(e.data.lista)) return;
@@ -4747,14 +4789,15 @@ function initNotaZoom() {
   const ubicar = () => {
     const tr = trDe(); if (!tr) return;
     tr.classList.add('nota-abierta');
-    const c = tr.getBoundingClientRect();
-    // Nunca más ancho que la planilla a la vista: no se mete bajo las cápsulas de la derecha ni sale de la pantalla
-    const wrap = tr.closest('.ct-wrap'), w = wrap ? wrap.getBoundingClientRect() : c;
-    const carril = document.body.classList.contains('con-capsulas') && innerWidth >= 700 ? 232 : 0;
-    const izq = Math.max(c.left, w.left, 8), der = Math.min(c.right, w.right, document.documentElement.clientWidth - carril - 8);
-    Object.assign(p.style, { left: (izq + scrollX) + 'px', top: (c.bottom + scrollY - 2) + 'px', width: Math.max(260, der - izq) + 'px' });
+    // El cuadro va dentro de la planilla, en su propia fila bajo el cliente: empuja hacia abajo lo que sigue y no tapa nada
+    let fn = tr.nextElementSibling;
+    if (!fn || !fn.classList.contains('nota-fila')) { fn = document.createElement('tr'); fn.className = 'nota-fila'; fn.innerHTML = '<td colspan="11"></td>'; tr.after(fn); }
+    fn.classList.toggle('alt', tr.classList.contains('alt'));
+    if (p.parentElement !== fn.firstElementChild) fn.firstElementChild.appendChild(p);
+    p.style.left = p.style.top = p.style.width = '';
     p.classList.toggle('alt', tr.classList.contains('alt'));
   };
+  window.__notaUbicar = () => { if (fila) ubicar(); };   // la planilla se redibujó con el cuadro abierto: vuelve a su lugar
   const pintaSello = () => { sello.innerHTML = sellado ? '✓ Quedó con fecha y hora' : `Al escribir algo nuevo queda con fecha y hora: <b>${esc(selloNota())}</b>`; };
   const cerrar = () => {
     if (!fila) return;
@@ -4762,6 +4805,7 @@ function initNotaZoom() {
     if (rr) { const s = notaSellar(z.dataset.antes, rr.notas); if (s !== rr.notas) { rr.notas = s; rr.upd = Date.now(); ctGuardar(); } $$(`#ct-body [data-id="${rr.id}"] [data-k="notas"]`).forEach(x => notaPoner(x, rr.notas)); }
     const tr = trDe(); if (tr) tr.classList.remove('nota-abierta');
     fila = ''; p.hidden = true; p.classList.remove('abre'); clearInterval(reloj);
+    document.body.appendChild(p); $$('#ct-body tr.nota-fila').forEach(x => x.remove());
   };
   $('#ct-body').addEventListener('focusin', e => {
     const el = e.target; if (!el.matches('tr:not(.ficha) [data-k="notas"]')) return;
@@ -4820,9 +4864,9 @@ function ctPinta() {
     <td class="c-ag">${r.borrado ? '' : agBoton(r)}</td>
     <td class="c-acc">${r.borrado
       ? `<div class="acc"><button data-ct="restaurar" class="go" title="Recuperar registro">↺ Recuperar</button></div>`
-      : `<div class="tv-caja"><div class="tv-sels"><select data-k="tventa" class="tv-sel" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">${TVENTA.map(([v, t]) => `<option value="${v}"${(r.tventa || 'port') === v ? ' selected' : ''}>${esc(t.replace('PortIn ', 'Porta '))}</option>`).join('')}</select><select data-k="nlin" class="nlin-sel" title="Cantidad de líneas que trae el cliente. Con 2 o más, la ficha pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'}</option>`).join('')}</select></div><button type="button" class="fila-x" data-ct="borrar" title="Eliminar este registro (se puede recuperar en Ver borrados)" aria-label="Eliminar registro">✕</button></div>`}</td>
+      : `<div class="tv-caja"><div class="tv-sels"><select data-k="tventa" class="tv-sel" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">${TVENTA.map(([v, t]) => `<option value="${v}"${(r.tventa || 'port') === v ? ' selected' : ''}>${esc(t.replace('PortIn ', 'Porta '))}</option>`).join('')}</select><select data-k="nlin" class="nlin-sel" title="Cantidad de líneas que trae el cliente. Con 2 o más, la ficha pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'}</option>`).join('')}</select></div><button type="button" class="fila-x" data-ct="borrar" title="Eliminar este registro (se puede recuperar en Ver borrados)" aria-label="Eliminar registro">${ICO_BASURA}</button></div>`}</td>
   </tr>${r.id === ctAbierto && !r.borrado ? ctFichaHTML(r).replace('<tr class="ficha"', `<tr class="ficha${i % 2 ? ' alt' : ''}${animar ? ' abre' : ''}"`) : ''}`).join('');
-  $$('#ct-body textarea.nom').forEach(nomAlto);
+  $$('#ct-body textarea.nom').forEach(nomAlto); if (window.__notaUbicar) window.__notaUbicar();
   $$('#ct-body .ln-ui').forEach(c => lineasUI(c, c.previousElementSibling, c.dataset.fila ? etiquetaAdic(c.dataset.fila) : null));
   $('#ct-vacio').hidden = lista.length > 0;
   // Si el período oculta registros, se dice cuántos hay y se ofrece verlos (los registros nunca se borran solos)

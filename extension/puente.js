@@ -91,3 +91,17 @@ window.addEventListener('message', e => {
   const datos = { rut: s(d.rut, 14), nombre: s(d.nombre, 60), apellido: s(d.apellido, 60), tel: s(d.tel, 9).replace(/\D/g, ''), mail: s(d.mail, 80), tcli: /^(natural)$/.test(d.tcli) ? d.tcli : 'natural', tventa: /^(port|portpre|ln|migra)$/.test(d.tventa) ? d.tventa : 'port', lineas: Math.min(20, Math.max(1, +d.lineas || 1)), origen: s(d.origen, 30) };
   try { chrome.runtime.sendMessage({ tipo: 'front-pedido', datos }).then(r => window.postMessage(Object.assign({ tipo: 'clarogo-front-res' }, r || { ok: false }), location.origin), () => window.postMessage({ tipo: 'clarogo-front-res', ok: false }, location.origin)); } catch (x) {}
 });
+// 10. Respuesta del Front al presionar Validar: se anota en la observación del cliente en Mi Planilla.
+//     Queda en espera (front_resultados) hasta que ClaroGo! confirma; si hay varias pestañas, la página evita repetirla.
+async function entregarFront() {
+  let o = {}; try { o = await chrome.storage.local.get('front_resultados'); } catch (e) { return; }
+  const lista = (o.front_resultados || []).filter(x => x && x.id && Date.now() - (x.ts || 0) < 864e5);
+  if (lista.length) window.postMessage({ tipo: 'clarogo-front-resultados', lista }, location.origin);
+}
+window.addEventListener('message', async e => {
+  if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-front-resultados-ok' || !Array.isArray(e.data.ids)) return;
+  const ok = new Set(e.data.ids);
+  try { const o = await chrome.storage.local.get('front_resultados'); await chrome.storage.local.set({ front_resultados: (o.front_resultados || []).filter(x => !ok.has(x.id) && Date.now() - (x.ts || 0) < 864e5) }); } catch (x) {}
+});
+chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.front_resultados && (c.front_resultados.newValue || []).length) entregarFront(); });
+setTimeout(entregarFront, 2000);

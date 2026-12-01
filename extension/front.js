@@ -227,6 +227,39 @@
 
   // ---------- Completar el formulario "Datos del cliente" ----------
   let llenando = false, ultimo = null, panelForm = '';
+  // ---------- Validar: se presiona el botón y se lee lo que responde el Front ----------
+  // Se anota todo lo que aparece en pantalla después del clic (recuadro de error, "La evaluación falló...")
+  // y, si pasa a la pantalla del cliente, el monto disponible.
+  async function validarYLeer() {
+    const boton = () => [...document.querySelectorAll('button')].find(x => /^validar/.test(sinTilde(x.textContent)) && visible(x));
+    let b = boton(); if (!b) return null;
+    for (let i = 0; i < 24 && b && (b.disabled || b.getAttribute('aria-disabled') === 'true'); i++) { await espera(250); b = boton(); }
+    if (!b || b.disabled) return { ok: false, texto: 'El botón Validar del Front quedó deshabilitado: revisa los datos.' };
+    const nuevos = new Set();
+    const propio = n => (host && (n === host || host.contains(n))) || (acHost && (n === acHost || acHost.contains(n)));
+    const obs = new MutationObserver(ms => ms.forEach(m => {
+      if (m.type === 'characterData') { if (m.target.parentElement) nuevos.add(m.target.parentElement); return; }
+      m.addedNodes.forEach(n => { const el = n.nodeType === 1 ? n : n.parentElement; if (el && !propio(el)) nuevos.add(el); });
+    }));
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    const h0 = location.hash; clic(b);
+    let monto = '';
+    for (const fin = Date.now() + 12000; Date.now() < fin;) {
+      await espera(400);
+      if (location.hash !== h0 && /sale-detail/.test(location.hash)) {
+        for (let i = 0; i < 15 && !monto; i++) { await espera(400); const t = [...document.querySelectorAll('div, section, mat-card')].find(x => /monto disponible/i.test(x.textContent) && x.textContent.length < 200 && visible(x)); const m = t && t.textContent.match(/\$\s*[\d.]+/); if (m) monto = m[0].replace(/\s+/g, ' '); }
+        break;
+      }
+    }
+    await espera(600); obs.disconnect();
+    if (monto || /sale-detail/.test(location.hash)) return { ok: true, texto: `Evaluación aprobada en el Front${monto ? ': monto disponible ' + monto : ''}.` };
+    // Textos nuevos visibles (sin repetir, sin los de "cargando")
+    const lineas = [];
+    nuevos.forEach(el => { if (!el.isConnected || !visible(el)) return; String(el.innerText || '').split('\n').map(s => s.trim()).forEach(s => { if (s.length >= 4 && s.length <= 220 && !/cargando|espere|loading|^validar$/i.test(s) && !lineas.includes(s)) lineas.push(s); }); });
+    const limpias = lineas.filter(s => !lineas.some(o => o !== s && o.includes(s) && o.length < 260)).slice(0, 6);
+    return { ok: false, texto: limpias.length ? 'Front: ' + limpias.join(' · ').slice(0, 400) : 'Se presionó Validar y el Front no mostró ningún mensaje.' };
+  }
+
   async function llenar(d) {
     if (llenando) return; llenando = true; panelForm = 'llenando';
     const n = [d.nombre, d.apellido].filter(Boolean).join(' ') || d.rut;
@@ -262,6 +295,16 @@
       const malos = Object.entries(res).filter(([, ok]) => !ok).map(([k]) => k);
       if (rC !== true) malos.push('Tipo de Cliente'); if (rV !== true) malos.push('Tipo de Venta');
       panelForm = 'listo';
+      // Todo completo: se presiona Validar y lo que responda el Front queda en la observación del cliente en ClaroGo!
+      if (!malos.length) {
+        panel(`<p>✅ Datos de <b>${escH(n)}</b> listos. Presionando <b>Validar</b>…</p>`); enganchar();
+        const r = await validarYLeer();
+        if (r) {
+          try { const o = await chrome.storage.local.get('front_resultados'); const l = (o.front_resultados || []).filter(x => Date.now() - x.ts < 864e5); l.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rut: d.rut, tel: d.tel, texto: r.texto, ok: r.ok, ts: Date.now() }); await chrome.storage.local.set({ front_resultados: l.slice(-50) }); } catch (e) {}
+          panel(`<p>${r.ok ? '✅' : '⚠️'} <b>Respuesta del Front</b> para ${escH(n)}:</p><small>${escH(r.texto)}</small><small>Quedó anotado en la observación del cliente en ClaroGo!.</small>`, r.ok ? 15 : 0);
+          enganchar(); return;
+        }
+      }
       panel(`<p>${malos.length ? '⚠️' : '✅'} Datos de <b>${escH(n)}</b> ${malos.length ? 'casi listos' : 'listos'} en el formulario.</p>`
         + `<small>${pasos.slice(-2).map(escH).join('<br>')}</small>`
         + (malos.length ? `<small>Falta: <b>${escH(malos.join(', '))}</b>. Complétalo tú o vuelve a intentarlo.</small><button class="b" data-a="otra">Volver a completar</button>` : `<small>Revisa los datos y presiona Validar.</small>`), malos.length ? 0 : 12);
