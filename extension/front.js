@@ -19,7 +19,10 @@
       raiz = host.attachShadow({ mode: 'open' });
       document.documentElement.appendChild(host);
     }
-    raiz.innerHTML = `<style>
+    raiz.innerHTML = estiloPanel() + `<div class="p"><div class="t"><i>GoExt ${escH(VER)}</i><span>ClaroGo! en el Front</span><button class="x" data-a="cerrar" title="Cerrar">×</button></div>${html}</div>`;
+    clearTimeout(panel.t); if (segundos) panel.t = setTimeout(cerrarPanel, segundos * 1000);
+  }
+  const estiloPanel = () => `<style>
       .p{font:14px/1.4 Segoe UI,Arial,sans-serif;color:#1f2937;background:#fff;border-radius:18px;padding:14px 16px 14px;width:320px;
         box-shadow:0 18px 40px rgba(15,23,42,.25),0 0 0 1px rgba(227,0,15,.15);animation:entra .45s cubic-bezier(.2,.8,.2,1) both}
       @keyframes entra{from{transform:translateY(24px)}to{transform:none}}
@@ -32,9 +35,21 @@
       .fila{display:flex;gap:6px;align-items:center}.fila button.b{flex:1}
       button.o{border:0;background:none;color:#6b7280;font-size:12px;cursor:pointer;text-decoration:underline;margin-top:6px}
       small{color:#6b7280;display:block;margin-top:8px}
-    </style><div class="p"><div class="t"><i>GoExt ${escH(VER)}</i><span>ClaroGo! en el Front</span><button class="x" data-a="cerrar" title="Cerrar">×</button></div>${html}</div>`;
-    clearTimeout(panel.t); if (segundos) panel.t = setTimeout(cerrarPanel, segundos * 1000);
+    </style>`;
+  // Recuadro aparte para guardar la contraseña: arriba a la izquierda, no lo reemplazan los avisos de avance
+  // y se queda hasta que el ejecutivo responda
+  let gHost = null, gRaiz = null;
+  function panelGuardar(html) {
+    if (!gHost) {
+      gHost = document.createElement('div'); gHost.id = 'goext-guardar';
+      gHost.style.cssText = 'position:fixed;left:22px;top:76px;z-index:2147483647';   // a la izquierda: en el Front ahí no hay campos
+      gRaiz = gHost.attachShadow({ mode: 'open' });
+      document.documentElement.appendChild(gHost);
+    }
+    gRaiz.innerHTML = estiloPanel() + `<style>.p{box-shadow:0 18px 40px rgba(15,23,42,.25),0 0 0 2px #ffd21f}</style><div class="p"><div class="t"><i>GoExt ${escH(VER)}</i><span>Guardar contraseña</span><button class="x" data-a="gcerrar" title="Cerrar">×</button></div>${html}</div>`;
+    gRaiz.querySelectorAll('[data-a=gcerrar]').forEach(b => b.onclick = cerrarGuardar);
   }
+  function cerrarGuardar() { if (gHost) { gHost.remove(); gHost = null; gRaiz = null; } }
   function cerrarPanel() { if (host) { host.remove(); host = null; raiz = null; } }
   const escH = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -97,11 +112,10 @@
     const t = tecleado; tecleado = null;
     const l = await cuentas(); const ya = l.find(c => c.rut === t.rut);
     if (ya && ya.pass === t.pass) { usada(t.rut); return; }
-    panel(`<p>${ya ? 'Cambiaste la contraseña de' : '¿Quieres que GoExt recuerde la contraseña de'} <b>${escH(t.rut)}</b>${ya ? '. ¿La actualizo para entrar más rápido?' : ' para entrar más rápido al Front cuando se cierre la sesión?'}</p>
-      <div class="fila"><button class="b" data-a="guardar">${ya ? 'Actualizar' : 'Sí, guardar'}</button><button class="b g" data-a="cerrar">Ahora no</button></div>
+    panelGuardar(`<p>${ya ? 'Cambiaste la contraseña de' : '¿Quieres que GoExt recuerde la contraseña de'} <b>${escH(t.rut)}</b>${ya ? '. ¿La actualizo para entrar más rápido?' : ' para entrar más rápido al Front cuando se cierre la sesión?'}</p>
+      <div class="fila"><button class="b" data-a="guardar">${ya ? 'Actualizar' : 'Sí, guardar'}</button><button class="b g" data-a="gcerrar">Ahora no</button></div>
       <small>Queda guardada solo en este computador, dentro de GoExt. Puedes olvidarla cuando quieras desde la pantalla de inicio de sesión del Front.</small>`);
-    raiz.querySelector('[data-a=guardar]').onclick = async () => { await guardarCuenta(t.rut, t.pass); panel('<p>✅ Contraseña guardada. La próxima vez GoExt te deja entrar con un clic.</p>', 5); enganchar(); };
-    enganchar();
+    gRaiz.querySelector('[data-a=guardar]').onclick = async () => { await guardarCuenta(t.rut, t.pass); panelGuardar('<p>✅ Contraseña guardada. La próxima vez GoExt te deja entrar con un clic.</p>'); setTimeout(cerrarGuardar, 5000); };
   }
   function enganchar() { if (raiz) raiz.querySelectorAll('[data-a=cerrar]').forEach(b => b.onclick = cerrarPanel); }
 
