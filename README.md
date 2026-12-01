@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.49.1, carril libre para las cápsulas y cliente de prueba completo
+
+- Mientras se ven las cápsulas de la derecha (ficha abierta o Script con cliente), toda la sección (barra de controles, títulos, clientes y ficha) se corre a la izquierda y deja un carril libre a la derecha solo para las cápsulas: nada queda debajo de ellas al subir y bajar.
+- "🧪 Prueba" crea un cliente con todos los datos de una venta: nombre, RUT, nacimiento, correo, trato, contacto, compañía, campaña, 6 líneas (principal y 5 adicionales), plan, tipo de venta, validación, equipo con SKU y precios (del stock publicado si hay), dirección con comuna y región, referencia, despacho, deuda revisada y tipificación Venta. Revisado: no falta ningún campo del formulario de ventas.
+
 ### 01-12-2026: ClaroGo! 2.49.0, Excel en un solo botón, importar inteligente y respaldo en un solo botón
 
 - Barra de Mi Planilla: se quitó "Pegar cliente desde Genesys". "Descargar Excel" y "Guardar clientes en archivo" pasan a ser un solo botón grande verde con el ícono de Excel, "Descargar como Excel": descarga siempre toda la planilla (todo el historial, también los borrados marcados) en la carpeta Descargas con la fecha y hora del respaldo en el nombre ("ClaroGo respaldo AAAA-MM-DD HH-MM.csv"). La última columna guarda cada cliente completo para recuperarlo tal cual.
