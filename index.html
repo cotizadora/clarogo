@@ -1038,6 +1038,9 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 /* Cuadro de observación dentro de su fila: ocupa su propio espacio y empuja lo de abajo (no se superpone) */
 #ct-tabla tr.nota-fila > td{padding:0 !important;border:0 !important;background:transparent !important;height:auto !important}
 #ct-tabla tr.nota-fila #nota-panel{position:static;width:auto;margin:0 0 6px;box-shadow:0 8px 18px rgba(30,45,80,.12)}
+/* Dato obligatorio que falta (RUT para el Front): en rojo hasta que se escriba */
+#ct-tabla .falta-dato{border:2px solid #e3000f !important;background:#fff1f1 !important;box-shadow:0 0 0 3px rgba(227,0,15,.18) !important;animation:faltaLatido 1.2s ease-in-out 3}
+@keyframes faltaLatido{50%{box-shadow:0 0 0 6px rgba(227,0,15,.06),0 0 14px rgba(227,0,15,.45)}}
 /* Cuadro de agenda: lo último de la observación del cliente */
 .ag-hist{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f5f8ff;border:1px solid #d6e0f5;font-size:.76rem;line-height:1.35;max-height:120px;overflow:auto;display:flex;flex-direction:column;gap:3px}
 .ag-hist[hidden]{display:none}
@@ -1690,7 +1693,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.54.1';
+const APP_VERSION = '2.54.2';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3946,10 +3949,29 @@ function frontRut(v) {
   const cuerpo = s.slice(0, -1).replace(/^0+/, ''), dv = s.slice(-1);
   return cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + dv;
 }
+// Correo de respaldo para el Front (el correo es obligatorio para evaluar): el nombre completo, sin espacios ni tildes, @gmail.com
+function correoDeNombre(n) {
+  const base = String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ñ/g, 'n').replace(/[^a-z0-9]/g, '');
+  return base.length >= 3 ? base + '@gmail.com' : '';
+}
+// Marca en rojo el dato que falta en la fila (y en la ficha, si está abierta) y deja el cursor ahí
+function marcarFalta(r, k) {
+  if (ctAbierto !== r.id && location.hash === '#control') { ctAbierto = r.id; ctPinta(); }
+  setTimeout(() => {
+    const els = $$(`#ct-body tr[data-id="${r.id}"] [data-k="${k}"]`);
+    els.forEach(el => { el.classList.add('falta-dato'); el.addEventListener('input', () => $$(`#ct-body [data-k="${k}"].falta-dato`).forEach(x => x.classList.remove('falta-dato')), { once: true }); });
+    if (els[0]) { els[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); els[0].focus(); }
+  }, 250);
+}
 function enviarFront(r) {
   const rut = frontRut(r.rut);
-  if (!rut) return toast('Esta fila no tiene RUT. Escríbelo primero para evaluar al cliente en el Front.');
+  if (!rut) { marcarFalta(r, 'rut'); return toast('⚠️ Falta el RUT: es obligatorio para evaluar en el Front. Escríbelo en el cuadro marcado en rojo.'); }
   const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
+  // Sin correo: se crea uno con el nombre (se puede cambiar después) y queda guardado en la planilla
+  if (!String(r.mail || '').trim()) {
+    const m = correoDeNombre(r.nombre) || correoDeNombre('cliente' + String(r.rut || '').replace(/[^0-9kK]/g, ''));
+    if (m) { r.mail = m; r.upd = Date.now(); ctGuardar(); $$(`#ct-body tr[data-id="${r.id}"] [data-k="mail"]`).forEach(x => { x.value = m; x.title = m; }); toast(`Sin correo: se usará ${m} (puedes cambiarlo).`); }
+  }
   // Por defecto: persona natural y portabilidad post a post; si la ficha tiene otro tipo de venta, se usa ese
   const datos = Object.assign({ rut, tel, mail: String(r.mail || '').trim(), tcli: 'natural', tventa: r.tventa || 'port', lineas: nLineas(r), origen: String(r.origen || '').trim() }, frontPartirNombre(r.nombre));
   if (!document.documentElement.dataset.clarogoFront) {

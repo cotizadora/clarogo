@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.54.2 y GoExt 1.69.2, correo de respaldo y RUT obligatorio para el Front
+
+- Evaluar en Front: si el cliente no tiene correo, se crea uno con su nombre completo, sin espacios ni tildes, más @gmail.com (por ejemplo josemunozpena@gmail.com). Queda guardado en la planilla y se puede cambiar. GoExt hace lo mismo si le llega un cliente sin correo.
+- Si falta el RUT, no se envía: se abre la ficha, el cuadro de RUT queda marcado en rojo con el cursor puesto y un aviso dice que es obligatorio.
+
 ### 01-12-2026: ClaroGo! 2.54.1 y GoExt 1.69.1, compañía "Otra" en Cambiar acreditación
 
 - Autorrellenar de Cambiar acreditación: la lista "Nombre Compania" del Front trae solo Entel, Movistar y Otra. Si la compañía de la planilla no está (por ejemplo WOM), GoExt elige "Otra". Antes quedaba sin elegir y Evaluar no hacía nada.

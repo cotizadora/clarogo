@@ -260,6 +260,8 @@
     return { ok: false, texto: limpias.length ? 'Front: ' + limpias.join(' · ').slice(0, 400) : 'Se presionó Validar y el Front no mostró ningún mensaje.' };
   }
 
+  // Sin correo (es obligatorio en el Front): el nombre completo, sin espacios ni tildes, @gmail.com
+  const correoRespaldo = d => { const b = String([d.nombre, d.apellido].filter(Boolean).join('') || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); return b.length >= 3 ? b + '@gmail.com' : ''; };
   async function llenar(d) {
     if (llenando) return; llenando = true; panelForm = 'llenando';
     const n = [d.nombre, d.apellido].filter(Boolean).join(' ') || d.rut;
@@ -285,7 +287,7 @@
         Nombre: await poner('Nombre', d.nombre),
         Apellido: await poner('Apellido', d.apellido),
         Móvil: mov && d.tel ? await poner('Movil', /^\s*\+56/.test(mov.value) ? '+56' + d.tel : d.tel) : !d.tel,
-        Correo: await poner('Email', d.mail)
+        Correo: await poner('Email', d.mail || correoRespaldo(d))
       });
       // 4. Revisión final: si el Front volvió a limpiar algo, se completa otra vez
       await espera(1200); await sinCarga();
