@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.44.1, llamar desde la lámina de agenda
+
+- Cada lámina de la agenda tiene un botón naranja "Llamar ahora" con el ícono de Genesys, que sigue el mismo flujo del botón de Genesys de la fila (GoExt marca el número por la cola de salida). Todas las láminas siguen del mismo tamaño.
+
 ### 01-12-2026: ClaroGo! 2.44.0 y GoExt 1.65.0, llamar desde la planilla
 
 - El botón de Genesys de cada fila ahora llama a ese número: copia el teléfono y GoExt trae Genesys al frente y hace los mismos pasos del ejecutivo (botón del teléfono "Iniciar llamada nueva", escribe 00, elige la cola COLA_CLARO_OUT_MOVIL_NO_CLIENTE_Q001, escribe el número y Enter dos veces). Si algún paso falla, avisa cuál y el número queda copiado para pegarlo a mano.

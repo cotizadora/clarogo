@@ -997,6 +997,11 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .agl-b button:hover{border-color:#e3000f;box-shadow:0 0 8px rgba(227,0,15,.3)}
 .agl-b button.ok{background:#13804a;border-color:#13804a;color:#fff}
 @media (prefers-reduced-motion:reduce){.agl-card.atrasado,.agl-v{animation:none}}
+/* Botón Llamar de la lámina de agenda: mismo ícono y flujo que el botón de Genesys de la fila */
+.agl-card{height:230px}
+.agl-llamar{display:flex;align-items:center;justify-content:center;gap:6px;height:30px;margin:2px 0 5px;border:0;border-radius:9px;background:linear-gradient(180deg,#ff6a13,#e04e00);color:#fff;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer;box-shadow:0 3px 8px rgba(224,78,0,.3)}
+.agl-llamar .gico{width:14px;height:14px;fill:currentColor}
+.agl-llamar:hover{box-shadow:0 0 0 2px rgba(255,106,19,.25),0 0 14px rgba(255,106,19,.55)}
 </style>
 </head>
 <body data-view="inicio">
@@ -1554,7 +1559,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.44.0';
+const APP_VERSION = '2.44.1';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4110,6 +4115,7 @@ function agPinta() {
       <b class="agl-nom">${esc(r.nombre || 'Cliente sin nombre')}</b>
       <span class="agl-tel">${esc(r.telefono || 'Sin teléfono')}${r.origen ? ' · ' + esc(origenNorm(r.origen)) : ''}</span>
       <span class="agl-obs">${esc(r.agendaObs || r.tipo || '')}</span>
+      <button type="button" class="agl-llamar" data-agb="llamar" title="Llamar a este cliente desde Genesys (cola de salida)"><svg class="gico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3"/></svg> Llamar ahora</button>
       <div class="agl-b"><button type="button" data-agb="ver">Ver cliente</button><button type="button" data-agb="mas15">+15 min</button><button type="button" data-agb="cambiar">Cambiar</button><button type="button" class="ok" data-agb="hecho">✓ Ya llamé</button></div></div>`; }).join('')}</div>`;
   const g = p.querySelector('.agl-grid'); if (g) g.scrollTop = sc;
 }
@@ -4193,6 +4199,7 @@ function initAgenda() {
     const b = e.target.closest('[data-agb]'); if (!b) return;
     const r = CT.find(x => x.id === b.closest('[data-ag]').dataset.ag); if (!r) return;
     if (b.dataset.agb === 'ver') agVerFila(r.id);
+    if (b.dataset.agb === 'llamar') llamarGenesys(r);
     if (b.dataset.agb === 'hecho') agGuardar(r, { agendaHecho: true }, 'Marcada como llamada');
     if (b.dataset.agb === 'cambiar') agDialogo(r);
     if (b.dataset.agb === 'mas15') { const d = new Date(Math.max(Date.now(), +agFecha(r.agenda)) + 900000); agGuardar(r, { agenda: `${isoLocal(d)}T${d.toTimeString().slice(0, 5)}`, agendaAviso: 0 }, `Pospuesta para las ${d.toTimeString().slice(0, 5)}`); }
