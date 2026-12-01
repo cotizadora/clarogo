@@ -596,10 +596,10 @@ body.pf-falta .mute-banner{display:none!important}
 #ct-tabla .acc .go:hover{background:var(--red-dk)}
 /* Botones de cada fila en una sola fila, con su texto. Dirección y Observación se reparten en partes iguales el espacio que queda */
 #ct-tabla td.c-acc{vertical-align:middle}
-.c-n{width:56px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:96px}.c-deu{width:76px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:132px}
+.c-n{width:56px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:96px}.c-deu{width:76px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:156px}
 .c-nombre{width:150px}.c-dir{width:auto}.c-notas{width:auto}
 @media (max-width:1500px){.c-nombre{width:134px} .c-tipo{width:140px} .c-rut{width:86px} .c-deu{width:72px} .c-ag{width:76px}}
-@media (max-width:1100px){.plan-caja{display:none} .c-acc{width:124px} #ct-tabla .acc .gen-t{display:none} .c-dir{width:110px}}
+@media (max-width:1100px){.plan-caja{display:none} .c-acc{width:148px} #ct-tabla .acc .gen-t{display:none} .c-dir{width:110px}}
 @media (max-width:720px){#ct-tabla .tel-nom{display:block;font-size:.66rem;font-weight:700;line-height:1.2;padding:3px 4px 0;white-space:normal;word-break:break-word;color:var(--text)} #ct-tabla td.c-tel{white-space:normal;height:auto}.c-fecha,.c-notas,.c-rut,.c-nombre,.c-dir{display:none}.c-tel{width:auto}.c-tipo{width:80px}.c-n{width:36px}.c-acc{width:140px} #ct-tabla .acc .fic{padding:0 6px} #ct-tabla .acc .fic .fic-t{display:none} #ct-tabla .acc .gen-t{display:none} #ct-tabla .acc .rutif{display:none} #ct-tabla th,#ct-tabla td,#ct-tabla td input,#ct-tabla td select{font-size:.72rem} #ct-tabla td input{padding:0 4px}}
 #ct-resumen .chip b{margin-left:4px}
 .resp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:.84rem}
@@ -849,7 +849,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #ct-tabla.vm tbody tr.t-rojo:not(.ficha) > td.c-n{background:#f6c4c4}
 /* Más aire en la cápsula sin que se corte el borde derecho: botones de acción más justos */
 #ct-tabla.vm .acc .gen-t{display:none}
-#ct-tabla.vm .c-acc{width:132px} #ct-tabla.vm .c-ag{width:70px} #ct-tabla.vm .c-tipo{width:128px} #ct-tabla.vm .c-rut{width:82px}
+#ct-tabla.vm .c-acc{width:156px} #ct-tabla.vm .c-ag{width:70px} #ct-tabla.vm .c-tipo{width:128px} #ct-tabla.vm .c-rut{width:82px}
 #ct-tabla.vm .acc .rutif{font-size:.58rem;padding:0 5px;letter-spacing:0}
 #ct-tabla.vm td.c-dir textarea.nom,#ct-tabla.vm td.c-notas textarea.nom{font-size:.76rem}
 #ct-tabla.vm td input,#ct-tabla.vm td select{font-size:.84rem}
@@ -1033,6 +1033,11 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .cf-wa{background:linear-gradient(180deg,#2bd96f,#1da851);box-shadow:0 8px 20px rgba(29,168,81,.38)}
 /* Tipo de venta en la fila */
 #ct-tabla .tv-sel{display:block;width:100%;font-weight:700;font-size:.78rem}
+/* X roja para eliminar el registro, al extremo derecho de la fila */
+#ct-tabla .tv-caja{display:flex;align-items:center;gap:6px}
+#ct-tabla .tv-sels{flex:1;min-width:0}
+#ct-tabla .fila-x{flex:0 0 26px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:#e3000f;color:#fff;font:900 .8rem/26px inherit;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(227,0,15,.35);transition:transform .15s,box-shadow .15s}
+#ct-tabla .fila-x:hover{transform:scale(1.12);background:#b8000c;box-shadow:0 0 0 3px rgba(227,0,15,.2),0 0 14px rgba(227,0,15,.55)}
 #ct-tabla .nlin-sel{display:block;width:100%;margin-top:3px;font-size:.74rem;font-weight:700;color:#1a56b8}
 /* Líneas pedidas en la fila que todavía no tienen número en la ficha */
 .ln-item.falta input{border-color:#e3000f !important;background:#fff4f4 !important;box-shadow:0 0 0 2px rgba(227,0,15,.12)}
@@ -1673,7 +1678,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.53.0';
+const APP_VERSION = '2.53.1';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3573,8 +3578,23 @@ const FICHA = [
    Los comentarios antiguos sin fecha reciben la fecha y hora del registro del cliente (y la hora de cada
    "Oferta enviada por WhatsApp ... a las HH:MM" si la tenía). */
 const NOTA_SELLO_RE = /^📅 \d{2}-\d{2}-\d{4} \d{2}:\d{2}$/m;
-// En la celda de la planilla se ven solo los comentarios, sin las líneas de fecha y hora (siguen guardadas y se ven al abrir el editor o al pasar el mouse)
-const notaVista = n => String(n || '').split('\n').map(l => l.trim()).filter(l => l && !NOTA_SELLO_RE.test(l)).join(' · ');
+// Formato de cada comentario: "📅 DD-MM-AAAA HH:MM: comentario", todo en una línea
+const SELLO_INI = /^📅 \d{2}-\d{2}-\d{4} \d{2}:\d{2}(:\s*|$)/;
+const sinSello = l => String(l || '').replace(SELLO_INI, '').trim();
+// Formato antiguo (la fecha en una línea y el comentario debajo): se une en una sola línea "fecha: comentario"
+function notaUnir(s) {
+  const ls = String(s || '').split('\n'), out = [];
+  for (let i = 0; i < ls.length; i++) {
+    const l = ls[i].trim();
+    if (NOTA_SELLO_RE.test(l)) {
+      const t = []; while (i + 1 < ls.length && ls[i + 1].trim() && !SELLO_INI.test(ls[i + 1].trim())) t.push(ls[++i].trim());
+      out.push(t.length ? l + ': ' + t.join(' ') : l);
+    } else if (l) out.push(l);
+  }
+  return out.join('\n');
+}
+// En la celda de la planilla se ven solo los comentarios, sin la fecha y hora (siguen guardadas y se ven al abrir el editor o al pasar el mouse)
+const notaVista = n => notaUnir(n).split('\n').map(sinSello).filter(Boolean).join(' · ');
 const notaPoner = (x, s) => { x.value = x.closest('tr.ficha') ? s : notaVista(s); x.title = s || ''; };
 // Nombre en dos líneas dentro de la planilla: nombres arriba y los dos apellidos abajo (se guarda en una sola línea)
 const nombreDos = n => { const p = String(n || '').trim().split(/\s+/).filter(Boolean); if (p.length < 3) return p.join(' '); const c = p.length === 3 ? 1 : p.length - 2; return p.slice(0, c).join(' ') + '\n' + p.slice(c).join(' '); };
@@ -3584,18 +3604,21 @@ const selloDe = (fecha, hora) => { const [a, m, dd] = String(fecha || hoyISO()).
 function notaSellar(antes, ahora) {
   const a = String(antes || '').replace(/\s+$/, ''), n = String(ahora || '');
   if (!n.trim() || n.replace(/\s+$/, '') === a) return n.replace(/\s+$/, '');
-  if (!a) return NOTA_SELLO_RE.test(n.trim().split('\n')[0]) ? n.trim() : selloNota() + '\n' + n.trim();
-  if (n.startsWith(a)) { const extra = n.slice(a.length).replace(/^\s+/, ''); return extra && !NOTA_SELLO_RE.test(extra.split('\n')[0]) ? a + '\n' + selloNota() + '\n' + extra.trim() : n.replace(/\s+$/, ''); }
+  const enLinea = t => String(t).trim().replace(/\s*\n\s*/g, ' ');
+  if (!a) return SELLO_INI.test(n.trim().split('\n')[0]) ? notaUnir(n.trim()) : selloNota() + ': ' + enLinea(n);
+  if (n.startsWith(a)) { const extra = n.slice(a.length).replace(/^\s+/, ''); return extra && !SELLO_INI.test(extra.split('\n')[0]) ? a + '\n' + selloNota() + ': ' + enLinea(extra) : notaUnir(n.replace(/\s+$/, '')); }
   return n.replace(/\s+$/, '');   // se corrigió algo en medio: se respeta tal cual
 }
 // Agrega un comentario completo (botones de observación rápida, WhatsApp, GoExt)
-const notaAgregar = (r, texto) => { r.notas = (String(r.notas || '').trim() ? String(r.notas).replace(/\s+$/, '') + '\n' : '') + selloNota() + '\n' + String(texto).trim(); };
+const notaAgregar = (r, texto) => { r.notas = (String(r.notas || '').trim() ? String(r.notas).replace(/\s+$/, '') + '\n' : '') + selloNota() + ': ' + String(texto).trim().replace(/\s*\n\s*/g, ' '); };
 // Retroactivo: comentarios guardados sin fecha
 function notaRetro(r) {
   const t = String(r.notas || '').trim();
-  if (!t || NOTA_SELLO_RE.test(t)) return false;
+  if (!t) return false;
+  // Formato antiguo con la fecha en otra línea: se une en "fecha: comentario"
+  if (/^📅 \d{2}-\d{2}-\d{4} \d{2}:\d{2}/m.test(t)) { const u = notaUnir(t); if (u === t) return false; r.notas = u; return true; }
   const partes = t.split(/[.\s]*(?=Oferta enviada por WhatsApp)/).map(s => s.trim().replace(/\.$/, '')).filter(Boolean);
-  r.notas = partes.map(s => { const h = (s.match(/^Oferta enviada por WhatsApp.*? a las (\d{1,2}:\d{2})$/) || [])[1]; return selloDe(r.fecha, h || r.hora) + '\n' + (h ? s.replace(/ a las \d{1,2}:\d{2}$/, '') : s); }).join('\n');
+  r.notas = partes.map(s => { const h = (s.match(/^Oferta enviada por WhatsApp.*? a las (\d{1,2}:\d{2})$/) || [])[1]; return selloDe(r.fecha, h || r.hora) + ': ' + (h ? s.replace(/ a las \d{1,2}:\d{2}$/, '') : s); }).join('\n');
   return true;
 }
 function notasRetroTodas() { let n = 0; CT.forEach(r => { if (!r.borrado && notaRetro(r)) { r.upd = Date.now(); n++; } }); if (n) ctGuardar(); return n; }
@@ -4490,7 +4513,7 @@ window.clarogoDesdeGenesys = (txt, extra = {}) => {
   const d = leerGenesys(txt || '');
   if (location.hash !== '#control') location.hash = 'control';
   if (extra && extra.plan && PLANES_WA().some(p => p.title === extra.plan)) d.plan = extra.plan;
-  if (extra && String(extra.notas || '').trim()) d.notas = selloNota() + '\n' + String(extra.notas).trim().slice(0, 2000);
+  if (extra && String(extra.notas || '').trim()) d.notas = selloNota() + ': ' + String(extra.notas).trim().replace(/\s*\n\s*/g, ' ').slice(0, 2000);
   if (extra && String(extra.historial || '').trim()) d.histTip = 'Tipificado antes: ' + String(extra.historial).trim().slice(0, 400);
   if (extra && /^[0-9.]{7,14}-?[0-9kK]$/.test(String(extra.rut || '').trim())) { const c = String(extra.rut).replace(/[^0-9kK]/g, '').replace(/^0+/, '').toUpperCase(); d.rut = c.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + c.slice(-1); }
   // Número escrito a mano en GoExt que ya está en la planilla: no se crea otra fila, se lleva al cliente existente
@@ -4671,7 +4694,7 @@ function ctRango() {
 // Deja de serlo apenas se le trabaja: se edita la fila, llega desde GoExt con "Enviar a Mi Planilla", es favorito, tiene agenda o venta.
 const soloOferta = r => !!r.ofertaEnv && !r.trabajado && !r.fav && !(r.agenda && !r.agendaHecho) && !r.eq && !esVentaTipo(r.tipo)
   && (!r.tipo || /info|whatsapp|oferta/i.test(r.tipo))
-  && (r.porOferta || !String(r.notas || '').split('\n').some(l => l.trim() && !NOTA_SELLO_RE.test(l.trim()) && !/^📤/.test(l.trim())));
+  && (r.porOferta || !String(r.notas || '').split('\n').map(sinSello).some(l => l && !/^📤/.test(l)));
 function ctFiltradas() {
   const [desde, hasta] = ctRango(), tipo = $('#ct-tipo').value, seg = $('#ct-seg').value, q = $('#ct-q').value.trim().toLowerCase(), verBorr = $('#ct-verborr').checked, conOferta = $('#ct-oferta').checked;
   return CT.filter(r => (verBorr ? r.borrado : !r.borrado) && (!conOferta || r.ofertaEnv) && (conOferta || q || verBorr || !soloOferta(r)) && (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta)
@@ -4725,7 +4748,11 @@ function initNotaZoom() {
     const tr = trDe(); if (!tr) return;
     tr.classList.add('nota-abierta');
     const c = tr.getBoundingClientRect();
-    Object.assign(p.style, { left: (c.left + scrollX) + 'px', top: (c.bottom + scrollY - 2) + 'px', width: c.width + 'px' });
+    // Nunca más ancho que la planilla a la vista: no se mete bajo las cápsulas de la derecha ni sale de la pantalla
+    const wrap = tr.closest('.ct-wrap'), w = wrap ? wrap.getBoundingClientRect() : c;
+    const carril = document.body.classList.contains('con-capsulas') && innerWidth >= 700 ? 232 : 0;
+    const izq = Math.max(c.left, w.left, 8), der = Math.min(c.right, w.right, document.documentElement.clientWidth - carril - 8);
+    Object.assign(p.style, { left: (izq + scrollX) + 'px', top: (c.bottom + scrollY - 2) + 'px', width: Math.max(260, der - izq) + 'px' });
     p.classList.toggle('alt', tr.classList.contains('alt'));
   };
   const pintaSello = () => { sello.innerHTML = sellado ? '✓ Quedó con fecha y hora' : `Al escribir algo nuevo queda con fecha y hora: <b>${esc(selloNota())}</b>`; };
@@ -4753,8 +4780,8 @@ function initNotaZoom() {
     const antes = String(z.dataset.antes || '').replace(/\s+$/, '');
     if (!sellado && z.value.startsWith(antes)) {
       const extra = z.value.slice(antes.length).replace(/^\s+/, '');
-      if (extra.trim() && !NOTA_SELLO_RE.test(extra.split('\n')[0])) {
-        z.value = (antes ? antes + '\n' : '') + selloNota() + '\n' + extra;
+      if (extra.trim() && !SELLO_INI.test(extra.split('\n')[0])) {
+        z.value = (antes ? antes + '\n' : '') + selloNota() + ': ' + extra;
         z.setSelectionRange(z.value.length, z.value.length); sellado = true; pintaSello();
       }
     }
@@ -4793,7 +4820,7 @@ function ctPinta() {
     <td class="c-ag">${r.borrado ? '' : agBoton(r)}</td>
     <td class="c-acc">${r.borrado
       ? `<div class="acc"><button data-ct="restaurar" class="go" title="Recuperar registro">↺ Recuperar</button></div>`
-      : `<select data-k="tventa" class="tv-sel" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">${TVENTA.map(([v, t]) => `<option value="${v}"${(r.tventa || 'port') === v ? ' selected' : ''}>${esc(t.replace('PortIn ', 'Porta '))}</option>`).join('')}</select><select data-k="nlin" class="nlin-sel" title="Cantidad de líneas que trae el cliente. Con 2 o más, la ficha pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'}</option>`).join('')}</select>`}</td>
+      : `<div class="tv-caja"><div class="tv-sels"><select data-k="tventa" class="tv-sel" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">${TVENTA.map(([v, t]) => `<option value="${v}"${(r.tventa || 'port') === v ? ' selected' : ''}>${esc(t.replace('PortIn ', 'Porta '))}</option>`).join('')}</select><select data-k="nlin" class="nlin-sel" title="Cantidad de líneas que trae el cliente. Con 2 o más, la ficha pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'}</option>`).join('')}</select></div><button type="button" class="fila-x" data-ct="borrar" title="Eliminar este registro (se puede recuperar en Ver borrados)" aria-label="Eliminar registro">✕</button></div>`}</td>
   </tr>${r.id === ctAbierto && !r.borrado ? ctFichaHTML(r).replace('<tr class="ficha"', `<tr class="ficha${i % 2 ? ' alt' : ''}${animar ? ' abre' : ''}"`) : ''}`).join('');
   $$('#ct-body textarea.nom').forEach(nomAlto);
   $$('#ct-body .ln-ui').forEach(c => lineasUI(c, c.previousElementSibling, c.dataset.fila ? etiquetaAdic(c.dataset.fila) : null));
@@ -5024,7 +5051,7 @@ function initControl() {
       campana: 'CL NC NUEVOS', origen: 'Entel', nac: '15-05-1990', mail: 'prueba@ejemplo.cl', genero: 'M', medio: 'correo electrónico', tventa: 'port', plan: 'Plan 500', tipo: 'Venta',
       sineq: false, calle: 'Las Zinnias', num: '5790', comuna: 'Huechuraba', region: 'Metropolitana de Santiago', direccion: 'Las Zinnias 5790, Huechuraba, Metropolitana de Santiago',
       ref: 'Entre Av. Recoleta y Pedro Fontova', eta: '2 a 3 días hábiles', deuda: 'Entel: sin deuda (prueba)',
-      notas: selloNota() + '\nCliente de prueba completo con 6 líneas y equipo: no enviar el formulario' }, eqDatos));
+      notas: selloNota() + ': Cliente de prueba completo con 6 líneas y equipo: no enviar el formulario' }, eqDatos));
     if (!r) return;
     ctAbierto = r.id; ctNuevo = r.id; ctGuardar(); ctPinta();
     setTimeout(() => { const t = $(`#ct-body tr.ficha[data-id="${r.id}"]`); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 100);

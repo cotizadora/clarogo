@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.53.1 y GoExt 1.68.9, observaciones en una línea y X roja para eliminar
+
+- Observación: cada comentario queda en una sola línea, con la fecha, dos puntos, un espacio y el comentario ("📅 01-12-2026 18:27: Deuda revisada en WOM..."). Las observaciones guardadas con el formato anterior (fecha en una línea y comentario debajo) se unen solas al abrir ClaroGo!. GoExt también las lee así.
+- El cuadro de observación ya no se mete bajo las cápsulas de la derecha: llega solo hasta el borde de la planilla.
+- Cada fila tiene al extremo derecho una X roja para eliminar el registro. Pregunta antes de borrar y se puede recuperar en "Ver borrados".
+
 ### 01-12-2026: ClaroGo! 2.53.0 y GoExt 1.68.8, cantidad de líneas y autorrelleno de Cambiar acreditación
 
 - Mi Planilla: debajo de "Tipo de venta" cada fila tiene la lista "Cantidad de líneas" (1 a 20). Con 2 o más, la ficha muestra un casillero en rojo por cada línea adicional hasta que se escriba su número, y "Subir venta" no avanza mientras falten números.

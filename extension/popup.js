@@ -147,9 +147,10 @@ async function mostrarHistorial(tel) {
   // Lo más completo de la planilla: el registro más reciente, completado con los anteriores
   const d = {}; [...pl].reverse().forEach(r => Object.entries(r).forEach(([k, v]) => { if (v !== '' && v != null) d[k] = v; }));
   if (pl[0]) Object.entries(pl[0]).forEach(([k, v]) => { if (v !== '' && v != null) d[k] = v; });
-  const sello = /^📅 (\d{2}-\d{2})-\d{4} (\d{2}:\d{2})$/;
+  // Formato nuevo "📅 DD-MM-AAAA HH:MM: comentario" (una línea) y el antiguo (fecha en una línea y el comentario debajo)
+  const sello = /^📅 (\d{2}-\d{2})-\d{4} (\d{2}:\d{2})(?::\s*(.*))?$/;
   const obs = []; let cuando = '';
-  String(d.notas || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => { const m = l.match(sello); if (m) cuando = m[1] + ' ' + m[2]; else obs.push((cuando ? cuando + ' · ' : '') + l); });
+  String(d.notas || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => { const m = l.match(sello); if (m) { cuando = m[1] + ' ' + m[2]; if (m[3]) obs.push(cuando + ': ' + m[3]); } else obs.push((cuando ? cuando + ': ' : '') + l); });
   const ultObs = obs.slice(-3);
   const vecesPl = pl.length, vecesTip = h.length;
   const lineas = [];
