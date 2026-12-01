@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.46.0, botón Llamar flotante y ficha con botones fijos
+
+- Mientras se ve a un cliente (ficha abierta en Mi Planilla o Script vinculado), aparece abajo a la derecha un botón flotante grande "Llamar" con el logo de Genesys, el nombre y el teléfono. En el Script aparece además "Subir venta" con el ícono de Formularios de Google. Llamar sigue el mismo flujo del botón de Genesys de la fila.
+- La ficha tiene un botón "Llamar" con el logo de Genesys junto a los demás. Sus botones son más grandes y su barra queda fija arriba (debajo de los títulos) mientras se recorre la ficha.
+
 ### 01-12-2026: ClaroGo! 2.45.0, planilla sin clientes "solo oferta" y estrella automática por deuda
 
 - Los clientes que solo tienen la oferta enviada desde GoExt y ningún otro dato (sin RUT, nombre, tipificación, agenda, correo, dirección, equipo ni observación propia) ya no se muestran por defecto. Se ven al marcar "📤 Con oferta enviada" (que indica cuántos hay) o al buscarlos. Apenas se les agrega un dato pasan a verse como cualquier cliente.

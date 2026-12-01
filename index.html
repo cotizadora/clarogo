@@ -902,7 +902,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #nota-panel.abre{animation:zonaBaja 1.1s cubic-bezier(.33,0,.15,1) both}
 #nota-panel.abre > *{animation:contenidoAparece .7s ease .35s both}
 #ct-tabla .ficha-in{display:grid;grid-template-rows:1fr}
-#ct-tabla .ficha-cont{min-height:0;overflow:hidden}
+#ct-tabla .ficha-cont{min-height:0;overflow:clip}
 #ct-tabla.vm tbody tr.ficha.abre .ficha-in{animation:fichaBaja 1s cubic-bezier(.33,0,.15,1) both}
 @keyframes fichaBaja{0%{grid-template-rows:0fr;opacity:.15;transform:translateY(-6px)}45%{opacity:1}100%{grid-template-rows:1fr;opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#nota-panel.abre,#nota-panel.abre > *,#ct-tabla.vm tbody tr.ficha.abre .ficha-in{animation:none}}
@@ -1002,6 +1002,30 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .agl-llamar{display:flex;align-items:center;justify-content:center;gap:6px;height:30px;margin:2px 0 5px;border:0;border-radius:9px;background:linear-gradient(180deg,#ff6a13,#e04e00);color:#fff;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer;box-shadow:0 3px 8px rgba(224,78,0,.3)}
 .agl-llamar .gico{width:14px;height:14px;fill:currentColor}
 .agl-llamar:hover{box-shadow:0 0 0 2px rgba(255,106,19,.25),0 0 14px rgba(255,106,19,.55)}
+/* Botones flotantes del cliente que se está viendo: Llamar (Genesys) y, en el Script, Subir venta (Formularios de Google) */
+#cli-flot{position:fixed;right:16px;bottom:calc(var(--foot,0px) + 76px);z-index:18;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#cli-flot[hidden]{display:none}
+.cf-btn{display:flex;align-items:center;gap:10px;min-width:200px;padding:8px 18px 8px 8px;border:0;border-radius:999px;color:#fff;font:inherit;text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.cf-btn svg{flex-shrink:0;width:40px;height:40px;padding:7px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.cf-btn b{display:block;font-size:1.05rem;line-height:1.1}
+.cf-btn small{display:block;font-size:.72rem;opacity:.9;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.cf-llamar{background:linear-gradient(180deg,#ff6a2b,#e2480e);box-shadow:0 8px 20px rgba(226,72,14,.4);animation:cfLatido 2.4s ease-in-out infinite}
+.cf-form{background:linear-gradient(180deg,#8a5cd6,#6a3fb5);box-shadow:0 8px 20px rgba(106,63,181,.4)}
+.cf-btn:hover{transform:translateY(-2px)}
+.cf-llamar:hover{box-shadow:0 0 0 3px rgba(255,106,43,.3),0 0 24px rgba(255,90,30,.7)}
+.cf-form:hover{box-shadow:0 0 0 3px rgba(138,92,214,.3),0 0 24px rgba(138,92,214,.7)}
+@keyframes cfLatido{0%,100%{box-shadow:0 8px 20px rgba(226,72,14,.4),0 0 0 0 rgba(255,106,43,.45)}50%{box-shadow:0 8px 20px rgba(226,72,14,.4),0 0 0 8px rgba(255,106,43,0)}}
+@media (prefers-reduced-motion:reduce){.cf-llamar{animation:none}}
+@media (max-width:640px){.cf-btn{min-width:0;padding-right:14px}.cf-btn small{display:none}}
+/* Botón Llamar dentro de la ficha */
+.btn-gen{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #ff4f1f !important;background:#fff4ef !important;color:#c2410c !important;font-weight:800 !important}
+.btn-gen svg{width:18px;height:18px}
+.btn-gen:hover{box-shadow:0 0 0 2px rgba(255,79,31,.2),0 0 14px rgba(255,79,31,.45)}
+/* Ficha abierta: barra de botones más grande y fija arriba mientras se recorre la ficha */
+.ficha .fi-acc .btn{height:40px;padding:0 15px;font-size:.86rem;border-radius:11px}
+@media (min-width:700px){
+  .ficha .fi-top{position:sticky;top:calc(var(--top-h,0px) + var(--gb-h,0px) + var(--cb-h,0px) + var(--th-h,0px) + 4px);z-index:6;box-shadow:0 8px 20px rgba(20,35,70,.16)}
+}
 </style>
 </head>
 <body data-view="inicio">
@@ -1461,6 +1485,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 </dialog>
 
 <button id="ag-reloj" hidden title="Llamadas agendadas"></button>
+<div id="cli-flot" hidden></div>
 <div id="novedades" hidden role="status"><button type="button" class="nv-x" title="Cerrar">✕</button><h3>✨ Novedades de ClaroGo!</h3><div class="nv-ver" id="nv-ver"></div><ul id="nv-lista"></ul><div class="nv-barra"></div></div>
 
 <dialog id="dlg-img"><img id="img-grande" alt=""><div class="d-foot" style="padding:10px"><button class="btn dark" data-close>Cerrar</button></div></dialog>
@@ -1559,7 +1584,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.45.0';
+const APP_VERSION = '2.46.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2657,6 +2682,7 @@ function scPintaVinculo() {
   // El botón para volver a Mi Planilla está siempre: con cliente vinculado abre su ficha; sin cliente, la planilla
   el.innerHTML = r ? `📋 Vinculado con <b>${esc(r.nombre || r.rut || 'cliente sin nombre')}</b> de Mi Planilla. Todo lo que completes aquí queda guardado en su fila. <button type="button" class="btn sm btn-gform" data-sc="form" title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button> <button type="button" class="btn sm red" data-sc="planilla">← Volver a Mi Planilla</button> <button type="button" class="btn sm" data-sc="desv">Desvincular</button>`
     : '📋 Al escribir el RUT o el nombre, el cliente queda guardado solo en Mi Planilla, sea venta o no. También puedes abrirlo desde la planilla con el botón ▶. <button type="button" class="btn sm red" data-sc="planilla">← Volver a Mi Planilla</button>';
+  try { cliFlotPinta(); } catch (x) {}
 }
 let scCargando = false;
 function scCargar(r) {
@@ -3717,7 +3743,7 @@ function ctFichaHTML(r) {
       ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin"><input type="checkbox" data-k="sineq"${r.sineq ? ' checked' : ''}> Sin equipo</label><button type="button" class="btn sm" data-eqpegar${r.sineq ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${r.sineq ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) : ''}</section>`; };
   return `<tr class="ficha" data-id="${r.id}"><td colspan="11"><div class="ficha-in"><div class="ficha-cont">
-    <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="genesys" title="Copia el teléfono en Genesys (Ctrl+A y Ctrl+C) y presiona aquí: reemplaza el teléfono de esta fila">⬇ Traer teléfono desde Genesys</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
+    <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="genesys" title="Copia el teléfono en Genesys (Ctrl+A y Ctrl+C) y presiona aquí: reemplaza el teléfono de esta fila">⬇ Traer teléfono desde Genesys</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
     ${r.histTip ? `<div class="fi-hist">🔁 <b>Contactado antes:</b> ${esc(r.histTip)}</div>` : ''}
     <div class="fi-mods">${FICHA.map(modulo).join('')}
     <section class="fi-mod fi-m-obs"><div class="fi-t">${ICO.obs}<span>Observaciones</span></div><div class="fi-obs"><div class="fi-chips">${OBS_RAPIDAS.map(o => `<button type="button" data-obs="${esc(o)}">+ ${esc(o)}</button>`).join('')}</div><textarea data-k="notas" class="fi-obs-txt" rows="5" placeholder="Pega o escribe aquí todo lo que conversaste con el cliente">${esc(r.notas || '')}</textarea><small class="fi-obs-ayuda">Se ven todos los comentarios. Si son muchos, desliza con la rueda del mouse dentro del cuadro o arrastra la esquina de abajo a la derecha para agrandarlo.</small></div></section></div>
@@ -3737,6 +3763,27 @@ window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-llamar-res') return;
   toast(e.data.ok ? `📞 Llamando a ${e.data.tel} desde Genesys` : `No se pudo marcar solo: ${e.data.paso || 'error'} El número ${e.data.tel} quedó copiado para pegarlo en Genesys.`);
 });
+// Logo de Genesys (naranjo) para los botones de llamar
+const ICO_GEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8" fill="#ff4f1f"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3" fill="#ff4f1f"/></svg>';
+/* Botón flotante "Llamar" (con el logo de Genesys) mientras se ve a un cliente: ficha abierta en Mi Planilla o Script
+   vinculado a un cliente. En el Script también aparece "Subir venta" (Formularios de Google). */
+function cliFlotPinta() {
+  const f = $('#cli-flot'); if (!f) return;
+  const v = (location.hash || '#inicio').slice(1), script = v === 'script';
+  const id = v === 'control' ? ctAbierto : script ? SC_FILA : '';
+  const r = id && CT.find(x => x.id === id && !x.borrado);
+  f.hidden = !r; if (!r) return;
+  const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
+  f.dataset.id = r.id;
+  f.innerHTML = `<button type="button" class="cf-btn cf-llamar" data-cf="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN}<span><b>Llamar</b><small>${esc(nombreCorto(r.nombre) || 'Cliente')}${tel ? ' · ' + tel : ''}</small></span></button>`
+    + (script ? `<button type="button" class="cf-btn cf-form" data-cf="form" title="Abre el formulario de ventas de Google con los datos de este cliente">${ICO_GFORM}<span><b>Subir venta</b><small>Formulario de Google</small></span></button>` : '');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#cli-flot [data-cf]'); if (!b) return;
+  const r = CT.find(x => x.id === $('#cli-flot').dataset.id); if (!r) return;
+  if (b.dataset.cf === 'llamar') llamarGenesys(r); else ventaAbrir(r.id, false);
+});
+window.addEventListener('hashchange', () => setTimeout(cliFlotPinta, 60));
 let ctPegarEnFila = () => {};
 /* ── WhatsApp Web con la oferta ─────────────────────────────────────
    Con la extensión GoExt se reutiliza la pestaña de WhatsApp Web que ya esté abierta.
@@ -4498,6 +4545,7 @@ function ctPinta() {
   const fmtF = iso => { const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : iso; };
   const animar = ctAbierto && ctAbierto !== ctFichaVista; ctFichaVista = ctAbierto;   // la ficha se estira solo cuando recién se abre
   $('#ct-tabla').classList.toggle('enfoque', !!ctAbierto && lista.some(r => r.id === ctAbierto && !r.borrado));
+  cliFlotPinta();
   // Recién abierta: el cliente sube hasta quedar justo debajo de los títulos fijos
   if (animar) setTimeout(() => { const tr = $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`), th = $('#ct-tabla thead'); if (!tr) return; const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, fijo = innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h'), y = tr.getBoundingClientRect().top; if (y < fijo || y > innerHeight * .45) window.scrollTo({ top: scrollY + y - fijo - 10, behavior: 'smooth' }); }, 60);
   $('#ct-body').innerHTML = lista.map((r, i) => `${i ? '<tr class="sep" aria-hidden="true"><td colspan="11"></td></tr>' : ''}<tr data-id="${r.id}" class="${i % 2 ? 'alt ' : ''}${r.id === ctNuevo ? 'nuevo ' : ''}${r.id === ctNeon ? 'neon ' : ''}${esVentaTipo(r.tipo) ? 't-venta ' : ''}${tipoColor(r.tipo)} ${r.fav ? 'fav ' : ''}${r.borrado ? 'borrado ' : ''}${r.id === ctAbierto ? 'abierta' : ''}">
@@ -4663,7 +4711,7 @@ function initControl() {
   $('.ct-vista').addEventListener('click', e => { const b = e.target.closest('[data-vista]'); if (!b) return; try { localStorage.setItem('clarogo_vista_ct', b.dataset.vista); } catch (x) {} vistaPinta(); });
   vistaPinta();
   // Barra de controles y títulos fijos: se miden la barra Deshacer/Guardar y la barra de controles para apilarlas arriba
-  const medirBarras = () => { const gb = $('#v-control .gbarra'), cb = $('#ct-barra'); document.documentElement.style.setProperty('--gb-h', (gb ? gb.offsetHeight : 0) + 'px'); document.documentElement.style.setProperty('--cb-h', (cb ? cb.offsetHeight : 0) + 'px'); };
+  const medirBarras = () => { const gb = $('#v-control .gbarra'), cb = $('#ct-barra'), th = $('#ct-tabla thead'); document.documentElement.style.setProperty('--gb-h', (gb ? gb.offsetHeight : 0) + 'px'); document.documentElement.style.setProperty('--cb-h', (cb ? cb.offsetHeight : 0) + 'px'); document.documentElement.style.setProperty('--th-h', (th ? th.offsetHeight : 0) + 'px'); };
   medirBarras(); if ('ResizeObserver' in window) { const ro = new ResizeObserver(medirBarras); [$('#v-control .gbarra'), $('#ct-barra')].forEach(x => x && ro.observe(x)); } window.addEventListener('resize', medirBarras);
   // Crear cliente nuevo: se sube a la primera fila para que se vea dónde quedó
   $('#ct-nueva').addEventListener('click', () => setTimeout(() => { const t = $('#ct-tabla'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 260, behavior: 'smooth' }); }, 80));
