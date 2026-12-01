@@ -975,7 +975,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
       <p class="truco" id="truco" title="Clic para ver otro truco"></p>
     </div>
     <button type="button" class="pf-alerta" id="pf-alerta" hidden><span class="pf-mano">👆</span><span class="pf-txt"><b>Falta poner TU nombre y TU teléfono.</b><span class="pf-extra"> Tus mensajes de WhatsApp salen con los datos de otra persona. Cámbialos y aprieta 💾 Guardar.</span></span><span class="pf-ir">Cambiar ahora</span></button>
-    <a class="mute-banner" href="#descargas"><span class="mb-i">⬇️</span><span><b>Descargas</b> · GoExt, la extensión con la que ClaroGo! funciona mucho mejor, y MuteReal para tu micrófono</span><span class="mb-b">Ir a Descargas</span></a>
+    <a class="mute-banner" href="#descargas"><span class="mb-i">⬇️</span><span><b>Descargas</b> · GoExt, la extensión con la que ClaroGo! funciona mucho mejor, MuteReal para tu micrófono y RememberGo! para tus datos de acceso</span><span class="mb-b">Ir a Descargas</span></a>
     <div class="tiles" id="tiles"></div>
     <div id="home-links"></div>
   </section>
@@ -1216,7 +1216,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
     <div class="tut" id="t-grid"></div>
   </section>
 
-  <!-- DESCARGAS: GoExt y MuteReal -->
+  <!-- DESCARGAS: GoExt, MuteReal y RememberGo! -->
   <section id="v-descargas" class="view" hidden>
     <h1 class="h dl-titulo">Descargas</h1>
     <p class="sub">Los programas que acompañan a ClaroGo!. Para PC con Windows, sin permisos de administrador.</p>
@@ -1280,6 +1280,31 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
         <li>Descárgalo y ábrelo con doble clic.</li>
         <li>Si Windows avisa "Windows protegió su PC", presiona <b>Más información</b> y luego <b>Ejecutar de todas formas</b>.</li>
         <li>Arrastra el indicador donde te acomode. Con clic derecho ves sus opciones, por ejemplo iniciar con Windows.</li>
+      </ol></div>
+    </div>
+    </div>
+    <div class="dl-bloque" id="dl-remember">
+    <div class="mute-hero">
+      <span class="mute-ico">🔑</span>
+      <div>
+        <h2 class="dl-h">RememberGo! v1.x</h2>
+        <p class="sub">Una ventana pequeña y siempre a mano para guardar los datos que usas a diario, agrupados por etiqueta (por ejemplo <b>FRONT</b> y <b>Genesys</b>), y copiarlos con un clic.</p>
+      </div>
+    </div>
+    <a class="mute-dl" href="descargas/RememberGo.exe" download="RememberGo.exe">⬇ Descargar RememberGo!</a>
+    <p class="mute-nota">Programa para Windows 10 u 11 · Un solo archivo de unos 260 KB · No necesita instalación ni permisos de administrador · Hecho por Eduardo Pérez para ClaroGo!</p>
+    <div class="mute-grid">
+      <div class="card mute-card"><h2>¿Qué hace?</h2><ul>
+        <li>Cada etiqueta guarda dos campos, <b>1</b> y <b>2</b>. Haz clic en un campo y se copia, listo para pegar.</li>
+        <li>Los datos se ven ocultos (••••••); puedes mostrarlos desde el engranaje.</li>
+        <li>Con el botón <b>&gt;|</b>, o arrastrando la ventana al borde derecho, se guarda en el costado y deja una pequeña pestaña roja. Haz clic en la pestaña o arrástrala hacia dentro para recuperarla.</li>
+        <li>Tus datos se guardan <b>solo en tu computador</b>, en tu perfil de Windows. No se envían a ningún lado y el programa no trae datos de nadie.</li>
+      </ul></div>
+      <div class="card mute-card"><h2>Cómo usarlo</h2><ol>
+        <li>Descárgalo y ábrelo con doble clic.</li>
+        <li>Si Windows avisa "Windows protegió su PC", presiona <b>Más información</b> y luego <b>Ejecutar de todas formas</b>.</li>
+        <li>La primera vez verás una breve presentación y las etiquetas FRONT y Genesys vacías. Completa tus datos con el lápiz.</li>
+        <li>Agrega más etiquetas con <b>Nueva Etiqueta</b>. En el engranaje eliges el tamaño, siempre visible, iniciar con Windows y modo oscuro.</li>
       </ol></div>
     </div>
     </div>
@@ -1485,7 +1510,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.41.0';
+const APP_VERSION = '2.42.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 

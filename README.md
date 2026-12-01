@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.42.0, RememberGo! en Descargas
+
+- Se agregó RememberGo! v1.x a Descargas (descargas/RememberGo.exe, compilado el 01-12-2026 desde Documents\apps\RememberGo): ventana pequeña para guardar los datos de acceso por etiqueta y copiarlos con un clic. Tarjeta con qué hace y cómo usarlo, igual que MuteReal. El aviso de Descargas del Inicio también lo menciona.
+
 ### 01-12-2026: ClaroGo! 2.41.0, se quita Black Friday
 
 - Terminó la campaña (23 al 30 de noviembre de 2026): se quitó de todo ClaroGo! la pestaña y el botón de Inicio de Black Friday, la invitación del Inicio, la ventana al entrar a Stock, el catálogo, las láminas de Galería, las gráficas y el aviso al equipo, junto con las 33 fotos de ofertas/bf. Al pegar un equipo en la planilla ya no se marca "(Black Friday)". Si alguien abre el enlace antiguo de Black Friday, llega al Inicio.
