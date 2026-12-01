@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.43.1, agenda con el aviso de siempre y láminas cuadradas en la planilla
+
+- Se quitó la franja de láminas de abajo de la pantalla (tapaba los accesos). Vuelve el aviso flotante de siempre ("⏰ Llamar ahora" / "Hoy 14:30").
+- Al hacer clic en el aviso se llega a la agenda de Mi Planilla, que ahora se ve como láminas cuadradas todas del mismo tamaño en cuadrícula: primero las vencidas (en neón rojo, la más reciente primero) y luego las de hoy (en amarillo) y las próximas. Cada lámina trae los mismos cuatro botones (Ver cliente, +15 min, Cambiar, ✓ Ya llamé) y un clic en ella lleva al cliente. Si son muchas, la agenda tiene su propio desplazamiento para no empujar demasiado la planilla.
+
 ### 01-12-2026: ClaroGo! 2.43.0, favoritos con deuda, láminas de agenda, ficha enfocada, botón de Formularios de Google y novedades
 
 - Favoritos con deuda: cada cliente con estrella que tiene deuda se vuelve a revisar solo cada 30 minutos (uno a la vez, en segundo plano con GoExt y sin avisos mientras siga con deuda). Cuando aparece sin deuda: sonido, voz "Atención. Nombre Apellido, fila N, ya no tiene deuda", aviso y la fila en neón.
