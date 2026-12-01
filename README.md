@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.45.0, planilla sin clientes "solo oferta" y estrella automática por deuda
+
+- Los clientes que solo tienen la oferta enviada desde GoExt y ningún otro dato (sin RUT, nombre, tipificación, agenda, correo, dirección, equipo ni observación propia) ya no se muestran por defecto. Se ven al marcar "📤 Con oferta enviada" (que indica cuántos hay) o al buscarlos. Apenas se les agrega un dato pasan a verse como cualquier cliente.
+- Estrella automática: el cliente cuyo tema es la deuda (tipificación con "deuda", revisión de deuda con deuda o la palabra "deuda" en la observación, sin contar "sin deuda") queda como favorito, y así entra a la revisión automática de deuda. Si el ejecutivo le quita la estrella, no se vuelve a poner sola.
+
 ### 01-12-2026: ClaroGo! 2.44.1, llamar desde la lámina de agenda
 
 - Cada lámina de la agenda tiene un botón naranja "Llamar ahora" con el ícono de Genesys, que sigue el mismo flujo del botón de Genesys de la fila (GoExt marca el número por la cola de salida). Todas las láminas siguen del mismo tamaño.

@@ -1559,7 +1559,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.44.1';
+const APP_VERSION = '2.45.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3136,7 +3136,15 @@ const contactoDefecto = () => CT.forEach(r => {
   if (!r.contacto) { r.contacto = r.telefono; r.contactoAuto = 1; }
   else if (r.contactoAuto && r.contacto !== r.telefono) r.contacto = r.telefono;
 });
-function ctGuardar() { contactoDefecto(); undoRegistrar(); ctGuardarLocal(); gMarcarGuardado(); clearTimeout(ctTimer); ctTimer = setTimeout(() => respSync('edición'), AUTO_EDIT_SEG * 1000); }
+/* Estrella automática: el cliente cuyo tema es la deuda (tipificación con "deuda", revisión con deuda o la palabra
+   "deuda" en la observación, sin contar "sin deuda") queda como favorito. Si el ejecutivo le quita la estrella, se respeta. */
+const temaDeuda = r => /deuda/i.test(r.tipo || '') || /tiene deuda/i.test(r.deuda || '') || String(r.notas || '').split('\n').some(l => /deuda/i.test(l) && !/sin deuda/i.test(l));
+function favPorDeuda() {
+  let n = 0;
+  CT.forEach(r => { if (!r.borrado && !r.fav && !r.favNo && temaDeuda(r)) { r.fav = true; r.favAuto = Date.now(); n++; } });
+  return n;
+}
+function ctGuardar() { contactoDefecto(); const nuevosFav = favPorDeuda(); undoRegistrar(); ctGuardarLocal(); if (nuevosFav) setTimeout(() => { try { ctRepintar(); } catch (e) {} }, 50); gMarcarGuardado(); clearTimeout(ctTimer); ctTimer = setTimeout(() => respSync('edición'), AUTO_EDIT_SEG * 1000); }
 
 /* ── Deshacer y Guardar ─────────────────────────────────────────────
    Antes de cada grupo de cambios (los cambios seguidos con menos de 1,2 segundos entre sí cuentan como uno)
@@ -4383,9 +4391,11 @@ function ctRango() {
   if (per === 'rango') return [$('#ct-desde').value, $('#ct-hasta').value];
   return ['', ''];
 }
+// Solo se le envió la oferta desde GoExt y no tiene ningún otro dato: no se muestra salvo con "Con oferta enviada" o al buscarlo
+const soloOferta = r => !!r.ofertaEnv && !r.rut && !String(r.nombre || '').trim() && !r.tipo && !r.fav && !r.agenda && !r.mail && !dirTexto(r) && !r.eq && !String(r.notas || '').split('\n').some(l => l.trim() && !NOTA_SELLO_RE.test(l.trim()) && !/^📤/.test(l.trim()));
 function ctFiltradas() {
   const [desde, hasta] = ctRango(), tipo = $('#ct-tipo').value, seg = $('#ct-seg').value, q = $('#ct-q').value.trim().toLowerCase(), verBorr = $('#ct-verborr').checked, conOferta = $('#ct-oferta').checked;
-  return CT.filter(r => (verBorr ? r.borrado : !r.borrado) && (!conOferta || r.ofertaEnv) && (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta)
+  return CT.filter(r => (verBorr ? r.borrado : !r.borrado) && (!conOferta || r.ofertaEnv) && (conOferta || q || verBorr || !soloOferta(r)) && (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta)
     && (!tipo || (tipo === '__fav' ? r.fav : tipo === 'Sin tipificar' ? !r.tipo : (r.tipo === tipo || TIPIF_EQUIV[r.tipo] === tipo))) && (!seg || ctSeg(r) === seg)
     && (!q || [r.rut, r.nombre, r.telefono, r.notas, r.mail, r.contacto, r.fono, dirTexto(r), r.eq].join(' ').toLowerCase().includes(q)));
 }
@@ -4483,6 +4493,7 @@ function ctPinta() {
   const segs = [...new Set(CT.filter(r => !r.borrado).map(ctSeg))].sort(), selSeg = $('#ct-seg').value;
   $('#ct-seg').innerHTML = '<option value="">Todos los segmentos</option>' + segs.map(s => `<option${s === selSeg ? ' selected' : ''}>${esc(s)}</option>`).join('');
   const lista = ctFiltradas(), verBorr = $('#ct-verborr').checked;
+  { const ocultos = CT.filter(r => !r.borrado && soloOferta(r)).length, lo = $('#ct-oferta'); if (lo && lo.nextSibling) lo.nextSibling.textContent = ` 📤 Con oferta enviada${ocultos ? ` (${ocultos} solo con oferta)` : ''}`; }
   const opt = (arr, sel, vacio) => `<option value="">${vacio}</option>` + arr.map(x => `<option${x === sel ? ' selected' : ''}>${esc(x)}</option>`).join('');
   const fmtF = iso => { const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : iso; };
   const animar = ctAbierto && ctAbierto !== ctFichaVista; ctFichaVista = ctAbierto;   // la ficha se estira solo cuando recién se abre
@@ -4716,7 +4727,7 @@ function initControl() {
     if (o) { const r = CT.find(x => x.id === o.closest('tr').dataset.id); if (!r) return; notaAgregar(r, o.dataset.obs); r.upd = Date.now(); ctGuardar(); $$(`#ct-body [data-id="${r.id}"] [data-k="notas"]`).forEach(x => notaPoner(x, r.notas)); return; }
     const b = e.target.closest('[data-ct]'); if (!b) return;
     const r = CT.find(x => x.id === b.closest('tr').dataset.id); if (!r) return;
-    if (b.dataset.ct === 'fav') { r.fav = !r.fav; r.upd = Date.now(); if (r.fav) estrellasFiesta(b); ctGuardar(); ctPinta(); return toast(r.fav ? '★ Cliente marcado como favorito' : 'Cliente quitado de favoritos'); }
+    if (b.dataset.ct === 'fav') { r.fav = !r.fav; r.favNo = !r.fav; r.upd = Date.now(); if (r.fav) estrellasFiesta(b); ctGuardar(); ctPinta(); return toast(r.fav ? '★ Cliente marcado como favorito' : 'Cliente quitado de favoritos'); }
     if (b.dataset.ct === 'genesys') return ctPegarEnFila(r.id);
     if (b.dataset.ct === 'llamar') return llamarGenesys(r);
     if (b.dataset.ct === 'wa') return waDialogo(r);
