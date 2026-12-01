@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.50.2 y GoExt 1.68.2, el Front ya no se queda con la lista abierta
+
+- GoExt observa el formulario "Datos del cliente" del Front: elige primero Tipo de Cliente y Tipo de Venta y después escribe RUT, nombre, apellido, móvil y correo.
+- Cada dato se comprueba. Si el Front lo borra, se vuelve a escribir.
+- El recuadro de GoExt muestra cada paso, la versión de GoExt y lo que falte, con un botón "Volver a completar".
+- Si se abre el formulario vacío, GoExt ofrece completarlo con el último cliente enviado desde ClaroGo! (hasta 30 minutos).
+
 ### 01-12-2026: ClaroGo! 2.50.1 y GoExt 1.68.1, Tipo de Cliente y Tipo de Venta automáticos en el Front
 
 - Al evaluar en el Front, GoExt elige solo Tipo de Cliente "Persona natural" y Tipo de Venta "Portabilidad post-post", que es el caso normal.

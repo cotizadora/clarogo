@@ -7,6 +7,7 @@
   if (window.top !== window) return;
   const $ = s => document.querySelector(s);
   const visible = el => !!el && el.getClientRects().length > 0;
+  const VER = (() => { try { return chrome.runtime.getManifest().version; } catch (e) { return ''; } })();
   const MAX_PEDIDO = 4 * 60000;   // un pedido que no se completó en 4 minutos se descarta
 
   // ---------- Panel de GoExt dentro del Front ----------
@@ -31,7 +32,7 @@
       .fila{display:flex;gap:6px;align-items:center}.fila button.b{flex:1}
       button.o{border:0;background:none;color:#6b7280;font-size:12px;cursor:pointer;text-decoration:underline;margin-top:6px}
       small{color:#6b7280;display:block;margin-top:8px}
-    </style><div class="p"><div class="t"><i>GoExt</i><span>ClaroGo! en el Front</span><button class="x" data-a="cerrar" title="Cerrar">×</button></div>${html}</div>`;
+    </style><div class="p"><div class="t"><i>GoExt ${escH(VER)}</i><span>ClaroGo! en el Front</span><button class="x" data-a="cerrar" title="Cerrar">×</button></div>${html}</div>`;
     clearTimeout(panel.t); if (segundos) panel.t = setTimeout(cerrarPanel, segundos * 1000);
   }
   function cerrarPanel() { if (host) { host.remove(); host = null; raiz = null; } }
@@ -129,22 +130,49 @@
   }
   async function terminarPedido() { pedido = null; try { await chrome.storage.local.remove('front_pedido'); } catch (e) {} }
 
-  function completarFormulario(d) {
-    const rut = campo('RUT'); if (!rut) return false;
-    escribir(rut, d.rut || '');
-    if (d.nombre) escribir(campo('Nombre'), d.nombre);
-    if (d.apellido) escribir(campo('Apellido'), d.apellido);
-    const mov = campo('Movil');
-    if (mov && d.tel) escribir(mov, /^\s*\+56/.test(mov.value) ? '+56' + d.tel : d.tel);
-    if (d.mail) escribir(campo('Email'), d.mail);
-    return true;
+
+  // ---------- Clic como el de una persona (Angular Material escucha mousedown y click) ----------
+  function clic(el) {
+    if (!el) return;
+    try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
+    const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 };
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup'].forEach(t => el.dispatchEvent(new (t.startsWith('pointer') ? PointerEvent : MouseEvent)(t, o)));
+    el.click();
+  }
+  const espera = ms => new Promise(s => setTimeout(s, ms));
+  // Espera a que el Front termine de cargar (la pantalla de "cargando" bloquea los clics)
+  async function sinCarga() {
+    for (let i = 0; i < 40; i++) {
+      const c = [...document.querySelectorAll('.block-ui-wrapper.active, .block-ui-spinner, mat-spinner, .mat-progress-spinner')].some(visible);
+      if (!c) return; await espera(250);
+    }
+  }
+
+  // Escribe y comprueba que el texto quedó; si el Front lo borró, se escribe letra por letra
+  async function poner(etiqueta, valor) {
+    if (!valor) return true;
+    const el = campo(etiqueta); if (!el) return false;
+    const limpio = v => String(v || '').replace(/[^0-9a-zA-Z@]/g, '').toLowerCase();
+    const igual = () => limpio(el.value).endsWith(limpio(valor).replace(/^56/, '')) && limpio(el.value).length > 0;
+    escribir(el, valor); await espera(150);
+    if (igual()) return true;
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    el.focus(); set.call(el, ''); el.dispatchEvent(new Event('input', { bubbles: true }));
+    for (const ch of String(valor)) {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true }));
+      set.call(el, el.value + ch);
+      el.dispatchEvent(new InputEvent('input', { bubbles: true, data: ch, inputType: 'insertText' }));
+      el.dispatchEvent(new KeyboardEvent('keyup', { key: ch, bubbles: true }));
+    }
+    el.dispatchEvent(new Event('change', { bubbles: true })); el.dispatchEvent(new Event('blur', { bubbles: true }));
+    await espera(150);
+    return igual();
   }
 
   // ---------- Listas desplegables (Tipo de Cliente y Tipo de Venta) ----------
-  const espera = ms => new Promise(s => setTimeout(s, ms));
   // Cómo se reconoce cada opción en la lista del Front (sin tildes y en minúsculas)
   const OPCION = {
-    natural: t => /persona natural/.test(t) || (/natural/.test(t) && !/juridic/.test(t)),
+    natural: t => /persona natural/.test(t) || (/natural/.test(t) && !/giro|juridic|empresa/.test(t)),
     port: t => /porta/.test(t) && !/pre/.test(t) && (t.match(/pos/g) || []).length >= 2,
     portpre: t => /porta/.test(t) && /pre.*pos/.test(t),
     ln: t => /(venta|linea) nueva|nueva linea/.test(t),
@@ -153,31 +181,96 @@
   const NOMBRE_OPCION = { natural: 'Persona natural', port: 'Portabilidad post-post', portpre: 'Portabilidad pre-post', ln: 'Venta nueva', migra: 'Migración' };
   function lista(etiqueta) {
     const b = sinTilde(etiqueta);
-    return [...document.querySelectorAll('mat-form-field, .mat-form-field')].find(ff => { const l = ff.querySelector('mat-label, label'); return l && sinTilde(l.textContent).startsWith(b) && ff.querySelector('mat-select'); });
+    return [...document.querySelectorAll('mat-form-field, .mat-form-field')].find(ff => { const l = ff.querySelector('mat-label, label'); return l && sinTilde(l.textContent).startsWith(b) && ff.querySelector('mat-select, [role=listbox], [role=combobox]'); });
   }
-  async function elegir(etiqueta, clave) {
-    const prueba = OPCION[clave]; if (!prueba) return false;
-    // La lista de Tipo de Venta se carga después de elegir el Tipo de Cliente: se espera hasta 6 segundos
-    for (let i = 0; i < 30; i++) {
-      const ff = lista(etiqueta);
-      const sel = ff && ff.querySelector('mat-select');
-      if (sel && sel.getAttribute('aria-disabled') !== 'true') {
-        if (prueba(sinTilde(sel.textContent))) return true;   // ya estaba elegida
-        (ff.querySelector('.mat-select-trigger') || sel).click();
-        for (let j = 0; j < 15; j++) {
-          await espera(200);
-          const ops = [...document.querySelectorAll('.cdk-overlay-container mat-option, .cdk-overlay-container .mat-option')].filter(visible);
-          if (!ops.length) continue;
-          const op = ops.find(o => prueba(sinTilde(o.textContent)));
-          if (op) { op.click(); await espera(400); return true; }
-          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
-          const fondo = document.querySelector('.cdk-overlay-backdrop'); if (fondo) fondo.click();
-          return false;
-        }
-      }
-      await espera(200);
+  const opcionesAbiertas = () => [...document.querySelectorAll('mat-option, .mat-option, [role=option]')].filter(visible);
+  function cerrarLista() {
+    const a = document.activeElement || document.body;
+    a.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+    const f = document.querySelector('.cdk-overlay-backdrop'); if (f) clic(f);
+  }
+  async function elegir(etiqueta, clave, avance) {
+    const prueba = OPCION[clave]; if (!prueba) return 'sin regla';
+    // La lista de Tipo de Venta se carga después de elegir el Tipo de Cliente: se espera hasta 8 segundos
+    let ff = null, sel = null;
+    for (let i = 0; i < 32; i++) {
+      ff = lista(etiqueta); sel = ff && ff.querySelector('mat-select, [role=listbox], [role=combobox]');
+      if (sel && sel.getAttribute('aria-disabled') !== 'true' && !sel.classList.contains('mat-select-disabled')) break;
+      sel = null; await espera(250);
     }
-    return false;
+    if (!sel) return ff ? 'la lista sigue bloqueada' : 'no encontré la lista';
+    if (prueba(sinTilde((ff.querySelector('.mat-select-value') || sel).textContent))) return true;   // ya estaba elegida
+    for (let intento = 0; intento < 3; intento++) {
+      await sinCarga();
+      if (!opcionesAbiertas().length) { clic(ff.querySelector('.mat-select-trigger') || sel); }
+      let ops = [];
+      for (let j = 0; j < 20 && !ops.length; j++) { await espera(150); ops = opcionesAbiertas(); }
+      avance(`${etiqueta}: ${ops.length} opciones a la vista`);
+      if (!ops.length) continue;
+      const op = ops.find(o => prueba(sinTilde(o.textContent)));
+      if (!op) { const t = ops.map(o => o.textContent.trim()).join(', '); cerrarLista(); return `no está en la lista (${t})`; }
+      clic(op); await espera(500);
+      if (opcionesAbiertas().length) cerrarLista();
+      await espera(200);
+      if (prueba(sinTilde((ff.querySelector('.mat-select-value') || sel).textContent))) return true;
+    }
+    // Último recurso: con la lista cerrada, las flechas del teclado cambian la opción elegida
+    cerrarLista(); await espera(300); sel.focus();
+    for (let k = 0; k < 8; k++) {
+      sel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, bubbles: true }));
+      await espera(200);
+      if (opcionesAbiertas().length) cerrarLista();
+      if (prueba(sinTilde((ff.querySelector('.mat-select-value') || sel).textContent))) return true;
+    }
+    return 'no se pudo marcar';
+  }
+
+  // ---------- Completar el formulario "Datos del cliente" ----------
+  let llenando = false, ultimo = null, panelForm = '';
+  async function llenar(d) {
+    if (llenando) return; llenando = true; panelForm = 'llenando';
+    const n = [d.nombre, d.apellido].filter(Boolean).join(' ') || d.rut;
+    const pasos = [];
+    const muestra = () => { panel(`<p>Completando los datos de <b>${escH(n)}</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
+    const avance = t => { pasos.push(t); muestra(); };
+    try {
+      muestra(); await sinCarga();
+      const tc = d.tcli || 'natural', tv = d.tventa || 'port';
+      const rC = await elegir('Tipo de Cliente', tc, avance); avance(`Tipo de Cliente: ${rC === true ? '✓ ' + NOMBRE_OPCION[tc] : '✗ ' + rC}`);
+      await sinCarga();
+      const rV = await elegir('Tipo de Venta', tv, avance); avance(`Tipo de Venta: ${rV === true ? '✓ ' + NOMBRE_OPCION[tv] : '✗ ' + rV}`);
+      await sinCarga();
+      const mov = campo('Movil');
+      const res = {
+        RUT: await poner('RUT', d.rut),
+        Nombre: await poner('Nombre', d.nombre),
+        Apellido: await poner('Apellido', d.apellido),
+        Móvil: mov && d.tel ? await poner('Movil', /^\s*\+56/.test(mov.value) ? '+56' + d.tel : d.tel) : !d.tel,
+        Correo: await poner('Email', d.mail)
+      };
+      // El Front puede limpiar los datos al revisar el RUT: se vuelven a mirar un momento después
+      await espera(1200); await sinCarga();
+      for (const [k, et, v] of [['Nombre', 'Nombre', d.nombre], ['Apellido', 'Apellido', d.apellido], ['Correo', 'Email', d.mail]]) { const c = campo(et); if (v && c && !c.value) res[k] = await poner(et, v); }
+      const malos = Object.entries(res).filter(([, ok]) => !ok).map(([k]) => k);
+      if (rC !== true) malos.push('Tipo de Cliente'); if (rV !== true) malos.push('Tipo de Venta');
+      panelForm = 'listo';
+      panel(`<p>${malos.length ? '⚠️' : '✅'} Datos de <b>${escH(n)}</b> ${malos.length ? 'casi listos' : 'listos'} en el formulario.</p>`
+        + `<small>${pasos.slice(-2).map(escH).join('<br>')}</small>`
+        + (malos.length ? `<small>Falta: <b>${escH(malos.join(', '))}</b>. Complétalo tú o vuelve a intentarlo.</small><button class="b" data-a="otra">Volver a completar</button>` : `<small>Revisa los datos y presiona Validar.</small>`), malos.length ? 0 : 12);
+      enganchar(); const o = raiz && raiz.querySelector('[data-a=otra]'); if (o) o.onclick = () => llenar(d);
+    } catch (e) {
+      panel(`<p>⚠️ GoExt no pudo terminar: ${escH(e && e.message || e)}</p><button class="b" data-a="otra">Volver a completar</button>`); enganchar();
+      const o = raiz && raiz.querySelector('[data-a=otra]'); if (o) o.onclick = () => llenar(d);
+    } finally { llenando = false; }
+  }
+  // Mientras se ve el formulario vacío y hay un cliente enviado hace poco desde ClaroGo!, se ofrece completarlo con un clic
+  function ofrecerLlenar() {
+    if (!ultimo || Date.now() - ultimo.ts > 30 * 60000 || llenando || panelForm) return;
+    const r = campo('RUT'); if (!r || r.value.trim()) return;
+    const d = ultimo.datos || {}, n = [d.nombre, d.apellido].filter(Boolean).join(' ') || d.rut;
+    panelForm = 'oferta';
+    panel(`<p>Último cliente enviado desde ClaroGo!: <b>${escH(n)}</b></p><button class="b" data-a="otra">Completar el formulario con sus datos</button>`); enganchar();
+    raiz.querySelector('[data-a=otra]').onclick = () => llenar(d);
   }
 
   async function paso() {
@@ -194,26 +287,19 @@
     }
     if (loginPintado) { loginPintado = ''; cerrarPanel(); }
     if (tecleado) ofrecerGuardar();
+    const h = location.hash || '';
+    const enFormulario = /datos-cliente/.test(h) && !!campo('RUT');
+    if (!enFormulario && panelForm && !llenando) { panelForm = ''; if (host) cerrarPanel(); }
+    if (enFormulario && !pedido) { ofrecerLlenar(); return; }
     if (!pedido || fin) return;
     // Con más de un rol, el ejecutivo elige con cuál opera; GoExt espera
     if (visible($('#seleccRol'))) { panel('<p>Elige tu rol y presiona Continuar. GoExt sigue solo con el cliente.</p>'); enganchar(); return; }
-    const h = location.hash || '';
-    if (/datos-cliente/.test(h) && campo('RUT')) {
+    if (enFormulario) {
+      fin = true; ultimo = pedido;
+      try { await chrome.storage.local.set({ front_ultimo: pedido }); } catch (e) {}
       const d = pedido.datos || {};
-      if (completarFormulario(d)) {
-        fin = true; const n = [d.nombre, d.apellido].filter(Boolean).join(' ');
-        await terminarPedido();
-        panel(`<p>Completando los datos de <b>${escH(n || d.rut)}</b>…</p>`); enganchar();
-        const tc = d.tcli || 'natural', tv = d.tventa || 'port';
-        const okC = await elegir('Tipo de Cliente', tc);
-        const okV = okC && await elegir('Tipo de Venta', tv);
-        // Los datos de texto se vuelven a escribir por si el Front los limpió al cambiar el tipo
-        completarFormulario(d);
-        const falta = [!okC && `Tipo de Cliente (${NOMBRE_OPCION[tc]})`, !okV && `Tipo de Venta (${NOMBRE_OPCION[tv]})`].filter(Boolean);
-        panel(`<p>✅ Datos de <b>${escH(n || d.rut)}</b> listos en el formulario.</p>`
-          + (falta.length ? `<small>No pude elegir ${escH(falta.join(' ni '))}. Elígelo tú y presiona Validar.</small>` : `<small>${escH(NOMBRE_OPCION[tc])} · ${escH(NOMBRE_OPCION[tv])}. Revisa los datos y presiona Validar.</small>`), falta.length ? 20 : 12);
-        enganchar();
-      }
+      await terminarPedido();
+      llenar(d);
       return;
     }
     // Sesión abierta en otra pantalla: se abre el menú y se toma "Nueva intención de venta"
@@ -226,6 +312,7 @@
     }
   }
 
+  try { chrome.storage.local.get('front_ultimo').then(o => { if (o.front_ultimo && !ultimo) ultimo = o.front_ultimo; }); } catch (e) {}
   setInterval(paso, 800);
   chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.front_pedido && c.front_pedido.newValue) { fin = false; paso(); } });
   paso();
