@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.56.0, láminas verdes "Ya pagaron su boleta"
+
+- Cuando un cliente tenía deuda y una nueva revisión sale sin deuda, queda marcado como "Ya pagó".
+- En el sector de las láminas de agenda, al otro extremo y separado por una línea, aparece "✅ Ya pagaron su boleta", con una lámina en neón verde por cada cliente. Cada lámina muestra el ícono de su compañía de origen, el teléfono y hace cuánto pagó, y trae los botones Llamar, Ver ficha, Ir al Script y Listo (para sacarlo de la lista).
+- Al hacer clic en la lámina o en "Ver ficha", se lleva al cliente con su ficha abierta. Ahí la cápsula "Ir al Script" se pone verde con "Ya pagó: lee el contrato".
+- Un cliente sale de la lista al marcar "Listo", al tipificarlo como venta, si vuelve a salir con deuda o después de 7 días.
+
 ### 01-12-2026: ClaroGo! 2.55.0 y GoExt 1.69.4, eliminar a la izquierda, expandir a la derecha y cápsula amarilla
 
 - Cada fila de Mi Planilla tiene ahora el botón rojo de eliminar (tarro de basura) al extremo izquierdo y, al extremo derecho, un botón azul con flecha para expandir la ficha. Con la ficha abierta, el botón se pone gris con la flecha hacia arriba para contraerla. Las flechas son "expand_more" y "expand_less" de Material Icons de Google (licencia Apache 2.0).

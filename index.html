@@ -1041,6 +1041,26 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 /* Dato obligatorio que falta (RUT para el Front): en rojo hasta que se escriba */
 #ct-tabla .falta-dato{border:2px solid #e3000f !important;background:#fff1f1 !important;box-shadow:0 0 0 3px rgba(227,0,15,.18) !important;animation:faltaLatido 1.2s ease-in-out 3}
 @keyframes faltaLatido{50%{box-shadow:0 0 0 6px rgba(227,0,15,.06),0 0 14px rgba(227,0,15,.45)}}
+/* Panel de agenda en dos sectores: agenda a la izquierda y, al otro extremo, los clientes que ya pagaron su boleta */
+.agl-dos{display:flex;gap:18px;align-items:flex-start}
+.agl-sec{flex:1 1 0;min-width:0}
+.agl-dos:not(.dos) .agl-pagos{margin-left:auto;flex:0 1 50%}
+.agl-dos.dos .agl-pagos{padding-left:18px;border-left:2px dashed #b7e4c7}
+.agl-t.pago-t span:first-child{color:#0f7a3a}
+.agl-pagos .agl-t{justify-content:flex-end;gap:10px}
+.agl-pagos .agl-grid{grid-template-columns:repeat(auto-fit,minmax(200px,230px));justify-content:end}
+.agl-t .pago-sub{font-size:.74rem;color:#0f7a3a;font-weight:700;background:#e9f9ef;border-radius:999px;padding:2px 10px}
+.agl-card.pago{border:2px solid #22c55e;background:linear-gradient(180deg,#f3fff7,#fff);animation:pagoNeon 2.2s ease-in-out infinite}
+@keyframes pagoNeon{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.45),0 4px 12px rgba(20,35,70,.10)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0),0 0 20px rgba(34,197,94,.55)}}
+.agl-card.pago .agl-hora{color:#0f7a3a;font-weight:800}
+.agl-card.pago .pago-comp{display:flex;align-items:center;gap:5px}
+.agl-card.pago .pago-comp img,.agl-card.pago .pago-comp svg{width:18px;height:18px;border-radius:4px;flex-shrink:0}
+.agl-card.pago .agl-llamar svg{width:14px;height:14px}
+.agl-b .pago-script{background:#16a34a !important;color:#fff !important;border-color:#16a34a !important;font-weight:800}
+@media (prefers-reduced-motion:reduce){.agl-card.pago{animation:none}}
+@media (max-width:900px){.agl-dos{flex-direction:column}.agl-dos.dos .agl-pagos{padding-left:0;border-left:0;border-top:2px dashed #b7e4c7;padding-top:12px}}
+/* Ficha de un cliente que ya pagó: la cápsula "Ir al Script" invita a leerle el contrato */
+.cf-btn.cf-script.pago-invita{background:linear-gradient(180deg,#22c55e,#15803d) !important;animation:pagoNeon 2s ease-in-out infinite !important}
 /* Cuadro de agenda: lo último de la observación del cliente */
 .ag-hist{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f5f8ff;border:1px solid #d6e0f5;font-size:.76rem;line-height:1.35;max-height:120px;overflow:auto;display:flex;flex-direction:column;gap:3px}
 .ag-hist[hidden]{display:none}
@@ -1701,7 +1721,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.55.0';
+const APP_VERSION = '2.56.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3850,6 +3870,9 @@ window.addEventListener('message', e => {
   // Revisión automática que sigue con deuda: no se anota nada ni se avisa, solo se apaga el "Revisando…"
   if (silencioso && e.data.deuda) { deudaEsperaMarca(r.id, false); const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); return; }
   if (r.fav && teniaDeuda && !e.data.deuda) setTimeout(() => favLibre(r), 400);   // favorito que ya no tiene deuda: aviso con voz y neón
+  // Tenía deuda y ahora no: ya pagó su boleta. Aparece en las láminas verdes "Ya pagó" hasta que el ejecutivo lo marque como listo
+  if (teniaDeuda && !e.data.deuda) { r.pagoTs = Date.now(); r.pagoListo = false; setTimeout(agPinta, 300); }
+  if (e.data.deuda && r.pagoTs) { delete r.pagoTs; }
   const h = new Date(e.data.ts || Date.now());
   r.deuda = `${String(e.data.texto || '').slice(0, 80)} (${String(h.getDate()).padStart(2, '0')}-${String(h.getMonth() + 1).padStart(2, '0')} ${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')})`;
   // Resultado de la revisión (con o sin deuda): queda anotado al tiro en Observación, con la fecha y hora (una sola vez por revisión)
@@ -4009,7 +4032,8 @@ function cliFlotPinta() {
   if (!r) { document.body.classList.remove('con-capsulas'); f.dataset.k = ''; if (!f.hidden && !f.classList.contains('saliendo')) { f.classList.add('saliendo'); setTimeout(() => { if (f.classList.contains('saliendo')) { f.hidden = true; f.classList.remove('saliendo'); } }, 650); } return; }
   f.classList.remove('saliendo'); f.hidden = false; document.body.classList.add('con-capsulas');
   const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
-  const clave = [r.id, script, tel, r.nombre, r.deuda].join('|'); if (f.dataset.k === clave) return; f.dataset.k = clave;   // no se vuelve a dibujar si es el mismo cliente (la entrada se anima una vez)
+  const pago = !!(r.pagoTs && !r.pagoListo);   // ya pagó su boleta: "Ir al Script" invita a leer el contrato
+  const clave = [r.id, script, tel, r.nombre, r.deuda, pago].join('|'); if (f.dataset.k === clave) return; f.dataset.k = clave;   // no se vuelve a dibujar si es el mismo cliente (la entrada se anima una vez)
   f.dataset.id = r.id;
   // Mismo orden en el Script y en la ficha: Llamar, Subir venta y, en la ficha, Script, WhatsApp, archivo y Cerrar
   const cap = (cls, cf, ico, t, s, tit) => `<button type="button" class="cf-btn ${cls}" data-cf="${cf}" title="${tit}">${ico}<span><b>${t}</b><small>${s}</small></span></button>`;
@@ -4025,7 +4049,7 @@ function cliFlotPinta() {
       + cap('cf-rutif', 'rutificador', ICO_CF.rutif, 'Rutificador', 'Nombre y dirección', 'Copia el RUT y busca el nombre completo y la dirección en el Rutificador')
       + '<i class="cf-sep" aria-hidden="true"></i>'
       + cap('cf-form', 'form', ICO_GFORM, 'Subir venta', 'Formulario de Google', 'Abre el formulario de ventas de Google con los datos de este cliente')
-      + cap('cf-script', 'script', ICO_CF.script, 'Ir al Script', 'Script de Cierre', 'Abre el Script de Cierre con los datos de este cliente ya cargados')
+      + cap('cf-script' + (pago ? ' pago-invita' : ''), 'script', ICO_CF.script, 'Ir al Script', pago ? 'Ya pagó: lee el contrato' : 'Script de Cierre', pago ? 'El cliente ya pagó su boleta: llámalo y léele el contrato en el Script de Cierre' : 'Abre el Script de Cierre con los datos de este cliente ya cargados')
       + '<i class="cf-sep" aria-hidden="true"></i>'
       // Acciones de la ficha: botones redondos en una sola línea, para no alargar la columna
       + `<div class="cf-mini">${[['copiar', '📋', 'Copiar los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)'], ['archivo', '💾', 'Guardar este cliente en un archivo, para WhatsApp o para otro computador']].map(([cf, ico, tit]) => `<button type="button" class="cf-mb cf-mb-${cf}" data-cf="${cf}" title="${tit}" aria-label="${tit}">${ico}</button>`).join('')}</div>`
@@ -4450,12 +4474,13 @@ function agPinta() {
   else document.title = TITULO_BASE;
   // Agenda en Mi Planilla: láminas cuadradas iguales, en cuadrícula. Primero las vencidas (la más reciente primero, en neón)
   const p = $('#ag-panel'); if (!p) return;
-  p.hidden = !pend.length;
-  if (!pend.length) return;
+  const pagados = CT.filter(r => !r.borrado && r.pagoTs && !r.pagoListo && !esVentaTipo(r.tipo) && Date.now() - r.pagoTs < 7 * 864e5).sort((a, b) => b.pagoTs - a.pagoTs);
+  p.hidden = !pend.length && !pagados.length;
+  if (!pend.length && !pagados.length) return;
   const vencidas = atr.slice().sort((x, y) => agFecha(y.agenda) - agFecha(x.agenda)), resto = pend.filter(r => agEstado(r) !== 'atrasado');
   const hace = r => { const m = Math.round((Date.now() - agFecha(r.agenda)) / 60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `hace ${Math.floor(m / 1440)} día${m >= 2880 ? 's' : ''}`; };
   const caja = p.querySelector('.agl-grid'), sc = caja ? caja.scrollTop : 0;   // se repinta cada 15 segundos sin perder el desplazamiento
-  p.innerHTML = `<div class="agl-t"><span>⏰ Llamadas agendadas <b>${pend.length}</b></span>${vencidas.length ? `<span class="agl-v">${vencidas.length} vencida${vencidas.length > 1 ? 's' : ''}</span>` : ''}</div>
+  const agendaHTML = !pend.length ? '' : `<div class="agl-t"><span>⏰ Llamadas agendadas <b>${pend.length}</b></span>${vencidas.length ? `<span class="agl-v">${vencidas.length} vencida${vencidas.length > 1 ? 's' : ''}</span>` : ''}</div>
     <div class="agl-grid">${[...vencidas, ...resto].map(r => { const v = agEstado(r) === 'atrasado'; return `<div class="agl-card ${agEstado(r)}" data-ag="${r.id}" title="Clic para ir a este cliente en la planilla">
       <span class="agl-hora">${v ? '⏰ Vencida ' + hace(r) : '🕑 ' + esc(agCuando(r))}</span>
       <b class="agl-nom">${esc(r.nombre || 'Cliente sin nombre')}</b>
@@ -4463,6 +4488,18 @@ function agPinta() {
       <span class="agl-obs">${esc(r.agendaObs || r.tipo || '')}</span>
       <button type="button" class="agl-llamar" data-agb="llamar" title="Llamar a este cliente desde Genesys (cola de salida)"><svg class="gico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3"/></svg> Llamar ahora</button>
       <div class="agl-b"><button type="button" data-agb="ver">Ver cliente</button><button type="button" data-agb="mas15">+15 min</button><button type="button" data-agb="cambiar">Cambiar</button><button type="button" class="ok" data-agb="hecho">✓ Ya llamé</button></div></div>`; }).join('')}</div>`;
+  // Al otro extremo: clientes que ya pagaron su boleta (tenían deuda y la última revisión salió sin deuda)
+  const hacePago = r => { const m = Math.round((Date.now() - r.pagoTs) / 60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h` : `hace ${Math.floor(m / 1440)} d`; };
+  const icoComp = r => { const port = DEUDA_PORTALES.find(x => x[0] === deudaComp(r)); return port ? icoEnlace(port[2]) : ''; };
+  const pagosHTML = !pagados.length ? '' : `<div class="agl-t pago-t"><span>✅ Ya pagaron su boleta <b>${pagados.length}</b></span><span class="pago-sub">Llámalos y léeles el contrato</span></div>
+    <div class="agl-grid">${pagados.map(r => `<div class="agl-card pago" data-ag="${r.id}" title="Clic para ir a la ficha de este cliente">
+      <span class="agl-hora">✅ Pagó ${hacePago(r)}</span>
+      <b class="agl-nom">${esc(r.nombre || 'Cliente sin nombre')}</b>
+      <span class="agl-tel pago-comp">${icoComp(r)}${esc(r.telefono || 'Sin teléfono')}${!icoComp(r) && r.origen ? ' · ' + esc(origenNorm(r.origen)) : ''}</span>
+      <span class="agl-obs">Tu cliente ya pagó su boleta</span>
+      <button type="button" class="agl-llamar" data-agb="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button>
+      <div class="agl-b"><button type="button" data-agb="ficha">Ver ficha</button><button type="button" class="pago-script" data-agb="script">▶ Ir al Script</button><button type="button" class="ok" data-agb="pagolisto" title="Ya lo atendí: sale de esta lista">✓ Listo</button></div></div>`).join('')}</div>`;
+  p.innerHTML = `<div class="agl-dos${pend.length && pagados.length ? ' dos' : ''}">${pend.length ? `<section class="agl-sec">${agendaHTML}</section>` : ''}${pagados.length ? `<section class="agl-sec agl-pagos">${pagosHTML}</section>` : ''}</div>`;
   const g = p.querySelector('.agl-grid'); if (g) g.scrollTop = sc;
 }
 function agVerFila(id, abrir) {
@@ -4540,11 +4577,15 @@ function initAgenda() {
   $('#ag-hecho').onclick = () => { const r = CT.find(x => x.id === agFila); if (r) agGuardar(r, { agendaHecho: true }, 'Marcada como llamada'); $('#dlg-agenda').close(); };
   $('#ag-reloj').onclick = () => { agDesbloquear(); agVerFila(''); };   // lleva a las láminas de la agenda en Mi Planilla
   // Clic en una lámina (fuera de sus botones): lleva a ese cliente en la planilla
-  document.addEventListener('click', e => { const c = e.target.closest('.agl-card'); if (!c || e.target.closest('[data-agb]')) return; agVerFila(c.dataset.ag); });
+  document.addEventListener('click', e => { const c = e.target.closest('.agl-card'); if (!c || e.target.closest('[data-agb]')) return; agVerFila(c.dataset.ag, c.classList.contains('pago')); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-agb]'); if (!b) return;
     const r = CT.find(x => x.id === b.closest('[data-ag]').dataset.ag); if (!r) return;
     if (b.dataset.agb === 'ver') agVerFila(r.id);
+    // Láminas "Ya pagó": ir a su ficha abierta, pasar al Script para leer el contrato o sacarlo de la lista
+    if (b.dataset.agb === 'ficha') agVerFila(r.id, true);
+    if (b.dataset.agb === 'script') ctAScript(r);
+    if (b.dataset.agb === 'pagolisto') { r.pagoListo = true; r.upd = Date.now(); ctGuardar(); agPinta(); cliFlotPinta(); toast('Listo: ' + (r.nombre || 'el cliente') + ' sale de "Ya pagaron".'); }
     if (b.dataset.agb === 'llamar') llamarGenesys(r);
     if (b.dataset.agb === 'hecho') agGuardar(r, { agendaHecho: true }, 'Marcada como llamada');
     if (b.dataset.agb === 'cambiar') agDialogo(r);
