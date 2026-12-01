@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.49.0, Excel en un solo botón, importar inteligente y respaldo en un solo botón
+
+- Barra de Mi Planilla: se quitó "Pegar cliente desde Genesys". "Descargar Excel" y "Guardar clientes en archivo" pasan a ser un solo botón grande verde con el ícono de Excel, "Descargar como Excel": descarga siempre toda la planilla (todo el historial, también los borrados marcados) en la carpeta Descargas con la fecha y hora del respaldo en el nombre ("ClaroGo respaldo AAAA-MM-DD HH-MM.csv"). La última columna guarda cada cliente completo para recuperarlo tal cual.
+- "📂 Importar" reconoce solo el formato: el Excel de ClaroGo! (recupera los clientes completos), un Excel .xlsx o .csv cualquiera con columnas como Nombre, RUT, Teléfono, Correo u Observaciones, o los archivos de clientes .txt/.json. Si el cliente ya existe (mismo registro, RUT o teléfono) se completa o actualiza; si no, se agrega. Nunca borra.
+- Respaldo automático: un mensaje corto y un solo botón ("💾 Activar respaldo automático" o "🔑 Reactivar respaldo"). Activo, queda una sola línea "✅ Respaldo automático activo · último HH:MM". Las copias de cada hora siguen en segundo plano sin avisos.
+- Borrar un cliente ahora pide confirmación con su nombre y avisa que se puede recuperar en "🗑 Ver borrados".
+
 ### 01-12-2026: ClaroGo! 2.48.0, botones de la ficha en cápsulas flotantes
 
 - En PC, los botones de la ficha pasan a una columna de cápsulas flotantes a la derecha, igual que en el Script y en el mismo orden: Llamar (Genesys), Subir venta (Formularios de Google), Ir al Script, Copiar datos para WhatsApp, Guardar cliente en un archivo y Cerrar ficha. Cada una con su ícono en círculo blanco y su color; entran deslizándose desde la derecha y se deslizan suave con brillo al pasar el mouse.

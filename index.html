@@ -1060,6 +1060,13 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
   #cli-flot.ficha .cf-btn svg{width:30px;height:30px;padding:5px}
   #cli-flot.ficha .cf-btn small{display:none}
 }
+/* Botones de Excel e Importar en la barra de la planilla */
+.cb-btn.cb-excel{height:42px;min-width:230px;justify-content:center;padding:0 20px;font-size:.92rem;font-weight:800;color:#fff;border:0;background:linear-gradient(180deg,#21a366,#107c41);box-shadow:0 5px 14px rgba(16,124,65,.35)}
+.cb-btn.cb-excel svg{width:24px;height:24px;border-radius:5px;background:#fff;padding:1px}
+.cb-btn.cb-excel:hover{box-shadow:0 0 0 3px rgba(33,163,102,.25),0 0 20px rgba(33,163,102,.6),0 6px 16px rgba(16,124,65,.35)}
+.cb-btn.cb-imp{height:42px;padding:0 18px;font-size:.88rem;font-weight:800;color:#107c41;border:2px solid #21a366;background:#f0fbf5}
+/* Respaldo automático activo: una sola línea discreta */
+.note.resp.resp-mini{padding:6px 12px;font-size:.8rem}
 </style>
 </head>
 <body data-view="inicio">
@@ -1282,16 +1289,13 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
   <section id="v-control" class="view" hidden>
     <h1 class="h">Mi Planilla de Control</h1>
     <div class="gbarra" data-gbarra><button class="btn sm" data-undo disabled title="Deshacer el último cambio (Ctrl+Z)">↶ Deshacer</button><button class="btn sm dark" data-guardar title="Guardar ahora">💾 Guardar</button><span class="gestado" data-gestado>✓ Todo guardado</span></div>
-    <p class="sub">En Genesys presiona Ctrl+A y Ctrl+C con el cliente en pantalla, y aquí presiona "Pegar desde Genesys". Todo se puede editar y ningún registro se pierde.</p>
+    <p class="sub">Los clientes llegan desde GoExt ("Enviar a Mi Planilla") o con "➕ Crear cliente nuevo". Todo se puede editar y ningún registro se pierde.</p>
     <div id="ct-resp" class="note resp"></div>
     <div class="card ct-barra" id="ct-barra">
       <div class="cb-fila">
         <button class="cb-btn cb-nuevo" id="ct-nueva" title="Agrega un cliente en blanco al comienzo de la planilla para llenarlo a mano">➕ Crear cliente nuevo</button>
-        <button class="cb-btn cb-gen" id="ct-pegar" title="Copia el cliente en Genesys (Ctrl+A y Ctrl+C) y presiona aquí"><svg class="gico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3"/></svg> Pegar cliente desde Genesys</button>
-        <span class="cb-sep" aria-hidden="true"></span>
-        <button class="cb-btn" id="ct-excel" title="Descarga la planilla en un archivo de Excel">📊 Descargar Excel</button>
-        <button class="cb-btn" id="ct-exportar" title="Archivo con todos los datos de los clientes de la lista, para enviarlo por WhatsApp o abrirlo en otro computador">💾 Guardar clientes en archivo</button>
-        <button class="cb-btn" id="ct-importar" title="Cargar clientes desde un archivo guardado con ClaroGo! (por ejemplo, desde otro computador)">📂 Abrir clientes de un archivo</button><input type="file" id="ct-imp-file" accept=".txt,.json,text/plain,application/json" hidden>
+        <button class="cb-btn cb-excel" id="ct-excel" title="Descarga toda la planilla (todo el historial) en un archivo para Excel, con la fecha y hora del respaldo en el nombre"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1d6f42"/><rect x="12" y="3" width="10" height="18" rx="0" fill="#21a366"/><rect x="12" y="3" width="10" height="9" fill="#33c481"/><path d="M5.2 8l2.6 4-2.7 4h2l1.7-2.7 1.7 2.7h2l-2.7-4 2.6-4h-2l-1.6 2.6L7.2 8z" fill="#fff"/></svg> Descargar como Excel</button>
+        <button class="cb-btn cb-imp" id="ct-importar" title="Carga clientes desde un Excel o un archivo de ClaroGo! (de otro computador o de un respaldo). Reconoce el formato solo.">📂 Importar</button><input type="file" id="ct-imp-file" accept=".csv,.xlsx,.txt,.json,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         <button class="cb-btn cb-suave" id="ct-prueba" title="Crea un cliente de prueba con 6 líneas para ver cómo se sube la venta línea por línea">🧪 Prueba</button>
         <div class="ct-vista" role="group" aria-label="Vista de la planilla"><button type="button" data-vista="media" title="Vista mediana: cada cliente en su propia cápsula, con más espacio">▤ Mediana</button><button type="button" data-vista="compacta" title="Una sola línea por cliente, como antes">☰ Compacta</button></div>
       </div>
@@ -1618,7 +1622,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.48.0';
+const APP_VERSION = '2.49.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3393,16 +3397,15 @@ function respPinta() {
   const nom = RESP.handle ? esc(RESP.handle.name) : '';
   const B = (id, txt, cls) => `<button class="btn sm ${cls || ''}" data-resp="${id}">${txt}</button>`;
   const v = {
-    noSoportado: ['red', `⚠️ Este navegador no permite guardar en un archivo del PC. Usa <b>Chrome</b> o <b>Edge</b> para el guardado automático. Mientras tanto los datos quedan solo en este navegador: exporta a Excel al terminar el día.`, ''],
-    sin: ['', `💾 <b>Elige una sola vez dónde guardar tu planilla.</b> Desde ahí se guarda sola. Si ya la creaste en otro navegador de este PC, elige "Usar archivo existente" y selecciona el mismo archivo para que queden sincronizados.`, B('crear', 'Crear archivo nuevo', 'red') + B('usar', 'Usar archivo existente')],
-    permiso: ['', `🔑 Para seguir guardando en <b>${nom}</b>, autoriza el archivo. Si el navegador lo ofrece, elige "Permitir en cada visita" y no te lo volverá a pedir.`, B('autorizar', 'Autorizar', 'red')],
-    ok: ['green', `✅ Guardado automático activo en <b>${nom}</b>${hora ? ' · último guardado ' + hora : ''}. Se guarda al editar, cada ${AUTO_MIN} minutos y al salir.`, B('ahora', 'Guardar ahora') + B('usar', 'Cambiar archivo')],
-    error: ['red', `⚠️ No se pudo guardar en <b>${nom}</b> (${esc(RESP.error)}). Tus datos siguen guardados en este navegador.`, B('ahora', 'Reintentar', 'red') + B('usar', 'Elegir otro archivo')]
+    // Un solo mensaje corto y, cuando hace falta, un solo botón (el ejecutivo no tiene que decidir nada más)
+    noSoportado: ['red', `⚠️ Este navegador no puede hacer el respaldo automático. Usa <b>Chrome</b> o <b>Edge</b>, o presiona "Descargar como Excel" al terminar el día.`, ''],
+    sin: ['', `💾 <b>Activa el respaldo automático:</b> tu planilla se guardará sola en tu computador. Solo aprieta el botón y luego "Guardar".`, B('crear', '💾 Activar respaldo automático', 'red')],
+    permiso: ['', `🔑 <b>Reactiva el respaldo automático</b> (el navegador lo pide de vez en cuando).`, B('autorizar', '🔑 Reactivar respaldo', 'red')],
+    ok: ['green', `✅ <b>Respaldo automático activo</b>${hora ? ' · último ' + hora : ''}`, ''],
+    error: ['red', `⚠️ No se pudo hacer el respaldo. Tus datos siguen guardados en este navegador.`, B('ahora', 'Reintentar', 'red')]
   }[RESP.estado];
-  el.className = 'note resp ' + v[0];
-  const n = PEST.otras.size, otras = n ? `<br><small>🗂️ Hay ${n === 1 ? 'otra pestaña' : n + ' pestañas más'} de ClaroGo! abierta${n === 1 ? '' : 's'}. Los registros se combinan entre todas: ninguna borra lo que guardó otra.</small>` : '';
-  const copia = `<br><small>🕐 Además se guarda en silencio una copia cada hora en este navegador${copiaUltima ? ' · última copia ' + copiaUltima.slice(11, 16) + ' h' + (copiaUltima.slice(0, 10) !== hoyISO() ? ' del ' + copiaUltima.slice(8, 10) + '-' + copiaUltima.slice(5, 7) : '') : ''}.</small>`;
-  el.innerHTML = `<span>${v[1]}${otras}${copia}</span><span class="resp-b">${v[2]}${B('copias', 'Copias automáticas')}</span>`;
+  el.className = 'note resp ' + v[0] + (RESP.estado === 'ok' ? ' resp-mini' : '');
+  el.innerHTML = `<span>${v[1]}</span>${v[2] ? `<span class="resp-b">${v[2]}</span>` : ''}`;
 }
 const PEST = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), otras: new Map(), canal: null };
 function iniciarPestanas() {
@@ -4701,15 +4704,124 @@ function ctImportarTexto(txt) {
   const partes = [nuevos && `${nuevos} ${nuevos === 1 ? 'cliente nuevo' : 'clientes nuevos'}`, actualizados && `${actualizados} actualizado${actualizados === 1 ? '' : 's'}`, recuperados && `${recuperados} recuperado${recuperados === 1 ? '' : 's'} (estaba${recuperados === 1 ? '' : 'n'} borrado${recuperados === 1 ? '' : 's'})`, iguales && `${iguales} ya estaba${iguales === 1 ? '' : 'n'} en tu planilla igual o más nuevo${iguales === 1 ? '' : 's'}`].filter(Boolean);
   toast('Importación lista: ' + (partes.join(', ') || 'el archivo no traía clientes') + '.');
 }
+/* ── Descargar como Excel: respaldo completo ────────────────────────
+   Siempre toda la planilla (todo el historial, sin filtros, también los borrados marcados), con la fecha y hora en el nombre.
+   La última columna guarda cada cliente completo, para que "Importar" lo recupere tal cual en cualquier computador. */
+const XL_COLS = [['fecha', 'Fecha'], ['hora', 'Hora'], ['campana', 'Campaña'], ['cola', 'Cola'], ['rut', 'RUT'], ['nombre', 'Nombre'], ['telefono', 'Teléfono'], ['tipo', 'Tipificación'], ['plan', 'Plan'], ['notas', 'Observaciones'],
+  ['nac', 'Nacimiento'], ['mail', 'Correo'], ['fono', 'Número a portar'], ['contacto', 'Teléfono de contacto'], ['origen', 'Compañía de origen'], ['deuda', 'Revisión de deuda'], ['oferta', 'Oferta de la campaña'], ['medio', 'Validación enviada por'], ['tventa', 'Tipo de venta'], ['adic', 'Líneas adicionales'],
+  ['eq', 'Equipo'], ['eqsku', 'SKU'], ['eqtotal', 'Monto total'], ['eqpie', 'Pago inicial'], ['eqforma', 'Forma de pago'], ['direccion', 'Dirección'], ['ref', 'Referencia'], ['eta', 'Despacho'], ['agenda', 'Llamar el'], ['agendaObs', 'Observación de la agenda'], ['fav', 'Favorito'], ['borrado', 'Borrado']];
+const XL_DATOS = 'Datos ClaroGo (no modificar)';
 function ctExcel() {
-  const lista = ctFiltradas(); if (!lista.length) return toast('No hay filas para exportar');
-  const q = s => /[;"\n]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : s;
-  const cols = [['fecha', 'Fecha'], ['hora', 'Hora'], ['campana', 'Campaña'], ['cola', 'Cola'], ['rut', 'RUT'], ['nombre', 'Nombre'], ['telefono', 'Teléfono'], ['tipo', 'Tipificación'], ['plan', 'Plan'], ['notas', 'Observaciones'],
-    ['nac', 'Nacimiento'], ['mail', 'Correo'], ['fono', 'Número a portar'], ['contacto', 'Teléfono de contacto'], ['origen', 'Compañía de origen'], ['oferta', 'Oferta de la campaña'], ['medio', 'Validación enviada por'], ['tventa', 'Tipo de venta'], ['adic', 'Líneas adicionales'],
-    ['eq', 'Equipo'], ['eqsku', 'SKU'], ['eqtotal', 'Monto total'], ['eqpie', 'Pago inicial'], ['eqforma', 'Forma de pago'], ['direccion', 'Dirección'], ['ref', 'Referencia'], ['eta', 'Despacho'], ['agenda', 'Llamar el'], ['agendaObs', 'Observación de la agenda']];
-  const csv = String.fromCharCode(0xFEFF) + cols.map(c => c[1]).join(';') + '\r\n' + lista.map(r => cols.map(c => q((c[0] === 'direccion' ? dirTexto(r) : c[0] === 'eq' && r.sineq ? 'Sin equipo' : r[c[0]]) || '')).join(';')).join('\r\n') + '\r\n';
-  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `planilla-control-${hoyISO()}.csv`);
-  toast(`${lista.length} registros exportados. Ábrelo con Excel.`);
+  const lista = CT.slice().sort((a, b) => String(b.fecha + b.hora).localeCompare(String(a.fecha + a.hora)));
+  if (!lista.length) return toast('La planilla está vacía: no hay nada que descargar.');
+  const q = s => { s = String(s == null ? '' : s); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const val = (r, k) => k === 'direccion' ? dirTexto(r) : k === 'eq' && r.sineq ? 'Sin equipo' : k === 'fav' || k === 'borrado' ? (r[k] ? 'Sí' : '') : (r[k] || '');
+  const csv = '﻿' + [...XL_COLS.map(c => c[1]), XL_DATOS].join(';') + '\r\n'
+    + lista.map(r => [...XL_COLS.map(c => q(val(r, c[0]))), q(JSON.stringify(r))].join(';')).join('\r\n') + '\r\n';
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `ClaroGo respaldo ${hoyISO()} ${p(d.getHours())}-${p(d.getMinutes())}.csv`);
+  { const n = lista.filter(r => !r.borrado).length; toast(`📊 Respaldo descargado en tu carpeta Descargas: ${n} cliente${n === 1 ? '' : 's'} (todo el historial). Ábrelo con Excel.`); }
+}
+/* ── Importar: reconoce solo el formato ─────────────────────────────
+   Excel de ClaroGo! (.csv), Excel moderno (.xlsx) con columnas como Nombre, RUT, Teléfono…, o archivo de clientes de ClaroGo! (.txt / .json).
+   Si el cliente ya existe (mismo registro, RUT o teléfono) se completa o actualiza; si no, se agrega. Nunca borra nada. */
+const normCol = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const XL_SINONIMOS = { telefono: ['telefono', 'fono', 'celular', 'movil', 'numero', 'numero de telefono', 'telefono movil', 'whatsapp'], nombre: ['nombre', 'nombre completo', 'cliente', 'nombre cliente'], mail: ['correo', 'mail', 'email', 'e mail', 'correo electronico'], notas: ['observaciones', 'observacion', 'notas', 'comentario', 'comentarios'], direccion: ['direccion', 'domicilio'], origen: ['compania de origen', 'compania', 'operador', 'compania actual'], tipo: ['tipificacion', 'estado'], rut: ['rut', 'run', 'rut cliente'] };
+function xlMapa(cab) {
+  const m = {}, usados = new Set();
+  cab.forEach((h, i) => {
+    const n = normCol(h); if (!n) return;
+    if (n === normCol(XL_DATOS)) { m[i] = '__datos'; return; }
+    let k = (XL_COLS.find(c => normCol(c[1]) === n) || [])[0] || Object.keys(XL_SINONIMOS).find(key => XL_SINONIMOS[key].includes(n));
+    if (!k) k = Object.keys(XL_SINONIMOS).find(key => XL_SINONIMOS[key].some(s => n.startsWith(s + ' ')));
+    if (k && !usados.has(k)) { m[i] = k; usados.add(k); }
+  });
+  return m;
+}
+function csvFilas(txt) {
+  txt = String(txt).replace(/^﻿/, '');
+  const prim = txt.split(/\r?\n/)[0] || '', sep = (prim.match(/;/g) || []).length >= (prim.match(/,/g) || []).length ? ';' : ',';
+  const filas = []; let f = [], c = '', dentro = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (dentro) { if (ch === '"') { if (txt[i + 1] === '"') { c += '"'; i++; } else dentro = false; } else c += ch; }
+    else if (ch === '"') dentro = true;
+    else if (ch === sep) { f.push(c); c = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; f.push(c); filas.push(f); f = []; c = ''; }
+    else c += ch;
+  }
+  if (c || f.length) { f.push(c); filas.push(f); }
+  return filas.filter(r => r.some(x => String(x).trim()));
+}
+// Lee la primera hoja de un .xlsx (sin programas externos: el navegador descomprime el archivo)
+async function xlsxFilas(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf); let e = u8.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('El archivo no es un Excel .xlsx válido.');
+  const n = dv.getUint16(e + 10, true), arch = {}; let p = dv.getUint32(e + 16, true);
+  for (let i = 0; i < n; i++) {
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    arch[new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl))] = { met: dv.getUint16(p + 10, true), tam: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+    p += 46 + nl + xl + cl;
+  }
+  const leer = async nom => { const a = arch[nom]; if (!a) return null; const ini = a.off + 30 + dv.getUint16(a.off + 26, true) + dv.getUint16(a.off + 28, true), datos = u8.subarray(ini, ini + a.tam); if (a.met === 0) return new TextDecoder().decode(datos); return new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); };
+  const xml = t => new DOMParser().parseFromString(t, 'application/xml');
+  const ss = await leer('xl/sharedStrings.xml'), S = ss ? [...xml(ss).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  let hoja = 'xl/worksheets/sheet1.xml';
+  try { const wb = xml(await leer('xl/workbook.xml')), rels = xml(await leer('xl/_rels/workbook.xml.rels')), id = wb.getElementsByTagName('sheet')[0].getAttribute('r:id'); const t = [...rels.getElementsByTagName('Relationship')].find(r => r.getAttribute('Id') === id).getAttribute('Target'); hoja = t.startsWith('/') ? t.slice(1) : 'xl/' + t; } catch (x) {}
+  const doc = xml(await leer(hoja) || ''), filas = [];
+  for (const row of doc.getElementsByTagName('row')) {
+    const f = []; let col = -1;
+    for (const c of row.getElementsByTagName('c')) {
+      const ref = c.getAttribute('r'); if (ref) { col = 0; for (const ch of ref.replace(/\d/g, '')) col = col * 26 + ch.charCodeAt(0) - 64; col--; } else col++;
+      const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0];
+      f[col] = t === 's' ? (S[+(v && v.textContent)] || '') : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : (v ? v.textContent : '');
+    }
+    filas.push(Array.from(f, x => x == null ? '' : String(x)));
+  }
+  return filas.filter(r => r.some(x => x.trim()));
+}
+function ctImportarFilas(filas) {
+  if (filas.length < 2) return toast('El archivo no trae clientes (necesita una fila de títulos y al menos un cliente).');
+  // La fila de títulos es la primera que reconoce al menos dos columnas
+  let ini = filas.findIndex(f => Object.keys(xlMapa(f)).length >= 2); if (ini < 0) return toast('No reconocí las columnas. El Excel debe tener títulos como Nombre, RUT o Teléfono.');
+  const mapa = xlMapa(filas[ini]), datosCol = Object.keys(mapa).find(i => mapa[i] === '__datos');
+  // Excel de ClaroGo!: cada fila trae al cliente completo
+  if (datosCol != null) {
+    const clientes = filas.slice(ini + 1).map(f => { try { return JSON.parse(f[datosCol]); } catch (x) { return null; } }).filter(Boolean);
+    if (clientes.length) return ctImportarTexto(JSON.stringify({ app: 'clarogo', version: 1, clientes }));
+  }
+  const n9 = v => String(v || '').replace(/\D/g, '').slice(-9), nr = v => String(v || '').replace(/[^0-9kK]/g, '').replace(/^0+/, '').toUpperCase();
+  let nuevos = 0, completados = 0; const ids = [];
+  filas.slice(ini + 1).forEach(f => {
+    const o = {}; Object.entries(mapa).forEach(([i, k]) => { const v = String(f[i] == null ? '' : f[i]).trim(); if (v && k !== '__datos') o[k] = v; });
+    if (o.fav) o.fav = /^(s|si|sí|x|1|true)$/i.test(o.fav); if (o.borrado) delete o.borrado;
+    if (/^\d{5}(\.\d+)?$/.test(o.fecha || '')) { const d = new Date(Math.round((+o.fecha - 25569) * 864e5)); o.fecha = d.toISOString().slice(0, 10); }
+    else if (/^\d{1,2}[-/]\d{1,2}[-/]\d{4}$/.test(o.fecha || '')) { const [dd, mm, aa] = o.fecha.split(/[-/]/); o.fecha = `${aa}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`; }
+    else if (o.fecha && !/^\d{4}-\d{2}-\d{2}$/.test(o.fecha)) delete o.fecha;
+    if (o.telefono) o.telefono = n9(o.telefono) || o.telefono;
+    if (o.rut) o.rut = rutSinCeros(o.rut);
+    if (!o.telefono && !o.rut && !o.nombre) return;
+    const ya = CT.find(r => !r.borrado && ((o.rut && nr(r.rut) && nr(r.rut) === nr(o.rut)) || (o.telefono && TEL_CAMPOS.some(k => n9(r[k]) === o.telefono))));
+    if (ya) { let c = false; Object.entries(o).forEach(([k, v]) => { if (k === 'notas') { if (!String(ya.notas || '').includes(v)) { notaAgregar(ya, v); c = true; } } else if (!ya[k]) { ya[k] = v; c = true; } }); if (c) { ya.upd = Date.now(); completados++; } ids.push(ya.id); }
+    else { const d = new Date(), p2 = x => String(x).padStart(2, '0'); const r = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fecha: hoyISO(), hora: `${p2(d.getHours())}:${p2(d.getMinutes())}`, tipo: '', plan: '', notas: '' }, o, { upd: Date.now() }); CT.push(r); nuevos++; ids.push(r.id); }
+  });
+  ctGuardar();
+  $('#ct-periodo').value = 'todo'; $('#ct-tipo').value = ''; $('#ct-seg').value = ''; $('#ct-q').value = ''; $('#ct-verborr').checked = false; $('#ct-oferta').checked = false; $('#ct-rango').hidden = true;
+  if (ids.length) { ctNeon = ids[0]; ctNeonApagarAlClic(); }
+  ctPinta();
+  toast(`Importación lista: ${nuevos} cliente${nuevos === 1 ? '' : 's'} nuevo${nuevos === 1 ? '' : 's'}${completados ? ` y ${completados} completado${completados === 1 ? '' : 's'} con datos del archivo` : ''}.`);
+}
+async function ctImportarArchivo(f) {
+  try {
+    const nom = String(f.name || '').toLowerCase();
+    if (/\.xlsx$/.test(nom)) return ctImportarFilas(await xlsxFilas(await f.arrayBuffer()));
+    if (/\.xls$/.test(nom)) return toast('Ese Excel es de un formato antiguo (.xls). Ábrelo en Excel y guárdalo como "Libro de Excel (.xlsx)" o como CSV, y vuelve a importarlo.');
+    const txt = await f.text();
+    const t = txt.replace(/^﻿/, '').trimStart();
+    if (t.includes(CT_MARCA) || t.startsWith('{') || t.startsWith('[')) return ctImportarTexto(txt);
+    return ctImportarFilas(csvFilas(txt));
+  } catch (e) { toast('No pude leer el archivo: ' + (e.message || e)); }
 }
 function initControl() {
   ctListo = true;
@@ -4734,12 +4846,10 @@ function initControl() {
     try { const txt = await leerPortapapeles(); procesar(txt); }
     catch (e) { $('#ct-texto').value = ''; abrir('dlg-pegar'); setTimeout(() => $('#ct-texto').focus(), 50); }
   };
-  $('#ct-pegar').onclick = () => pegarGenesys('');
   $('#dlg-pegar').addEventListener('close', () => setTimeout(() => { destino = ''; }, 0));
   // El cuadro de pegar usa solo el texto copiado
   $('#ct-procesar').onclick = () => { const txt = $('#ct-texto').value, d = destino; $('#dlg-pegar').close(); destino = d; procesar(txt); };
   $('#ct-nueva').onclick = () => ctAgregar({});
-  $('#ct-exportar').onclick = () => ctExportar(ctFiltradas().filter(r => !r.borrado), `clarogo-clientes-${hoyISO()}.txt`);
   $('#ct-importar').onclick = () => $('#ct-imp-file').click();
   // Cliente de prueba: 6 números distintos (principal + 5 adicionales) para ver la subida línea por línea
   $('#ct-prueba').onclick = () => {
@@ -4752,7 +4862,7 @@ function initControl() {
     setTimeout(() => { const t = $(`#ct-body tr.ficha[data-id="${r.id}"]`); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 100);
     toast('🧪 Cliente de prueba creado con 6 líneas. En su ficha presiona "Subir venta" para ver la subida línea por línea.');
   };
-  $('#ct-imp-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 20e6) return toast('El archivo es demasiado grande.'); f.text().then(ctImportarTexto).catch(() => toast('No pude leer el archivo.')); });
+  $('#ct-imp-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 20e6) return toast('El archivo es demasiado grande.'); ctImportarArchivo(f); });
   $('#ct-body').addEventListener('click', e => { const x = e.target.closest('[data-exportar]'); if (!x) return; const r = CT.find(y => y.id === x.closest('tr').dataset.id); if (r) ctExportar([r], `clarogo-cliente-${(r.nombre || r.rut || 'sin-nombre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40)}-${hoyISO()}.txt`); });
   initColumnas();
   // Comentarios antiguos sin fecha: reciben la fecha y hora de su registro (una sola vez)
@@ -4847,7 +4957,9 @@ function initControl() {
     if (b.dataset.ct === 'copiar') return copyText(ctResumen(r), 'Datos del cliente copiados. Pégalos en WhatsApp con Ctrl+V.');
     if (b.dataset.ct === 'agenda') return agDialogo(r);
     if (b.dataset.ct === 'ficha') { ctAbierto = ctAbierto === r.id ? '' : r.id; ctPinta(); if (ctAbierto) { const t = $(`#ct-body tr.ficha[data-id="${r.id}"] input`); if (t) t.focus(); } return; }
-    if (b.dataset.ct === 'borrar') { r.borrado = true; r.upd = Date.now(); ctGuardar(); ctPinta(); toast('Registro borrado. Puedes recuperarlo con "Ver borrados".'); }
+    if (b.dataset.ct === 'borrar') { if (!confirm(`¿Borrar a ${r.nombre || r.telefono || 'este cliente'} de la planilla?
+
+Queda guardado: puedes recuperarlo cuando quieras en "🗑 Ver borrados".`)) return; r.borrado = true; r.upd = Date.now(); ctGuardar(); ctPinta(); toast(`🗑 ${r.nombre || r.telefono || 'Cliente'} quedó borrado. Puedes recuperarlo en "🗑 Ver borrados".`); }
     if (b.dataset.ct === 'restaurar') { r.borrado = false; r.upd = Date.now(); ctGuardar(); ctPinta(); toast('Registro recuperado'); }
     if (b.dataset.ct === 'script') ctAScript(r);
     if (b.dataset.ct === 'rutificador') {
