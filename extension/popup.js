@@ -514,6 +514,25 @@ $('#tel-man').addEventListener('input', async e => {
   await pintarLlamada({ FONO_CONTACTO: t }, null, true);
   mostrar('✍️ Número escrito a mano: ' + t, 'ok');
 });
+/* Pegar desde WhatsApp: lo copiado puede traer una tarjeta de contacto completa (ADDR, TEL, nombre...).
+   Se busca el teléfono dentro de todo lo copiado y queda solo el número de 9 dígitos. */
+function telDeTexto(s) {
+  const txt = String(s || '');
+  const wa = txt.match(/waid=(\d{9,12})/i); if (wa) return wa[1].slice(-9);   // tarjeta de contacto de WhatsApp
+  const tel = txt.match(/TEL[^:\n]*:\s*([+\d][\d\s().-]{7,20})/i);             // línea TEL de la tarjeta
+  const cands = [tel && tel[1], ...(txt.match(/(?:\+?\s*56[\s.-]*)?\(?[2-9]\)?(?:[\s.-]*\d){8}/g) || [])].filter(Boolean)
+    .map(c => c.replace(/\D/g, '').replace(/^56(?=\d{9}$)/, '')).filter(d => /^\d{9}$/.test(d));
+  return cands.find(d => d[0] === '9') || cands[0] || '';
+}
+$('#tel-man').addEventListener('paste', e => {
+  const cd = e.clipboardData; if (!cd) return;
+  const todo = [...new Set(['text/plain', 'text/x-vcard', 'text/vcard', 'text/html'].map(t => { try { return cd.getData(t); } catch (x) { return ''; } }))].join('\n');
+  const t = telDeTexto(todo);
+  e.preventDefault();
+  if (!t) { mostrar('No encontré un número de teléfono en lo que copiaste. Escríbelo a mano (9 dígitos).', 'mal'); return; }
+  e.target.value = t;
+  e.target.dispatchEvent(new Event('input', { bubbles: true }));
+});
 $('#enviar').onclick = enviar;
 // Versión instalada, tomada del manifest: así se ve de inmediato si la extensión se actualizó
 $('#version').textContent = 'v' + chrome.runtime.getManifest().version;

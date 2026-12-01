@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.51.1 y GoExt 1.68.4, pegar un número copiado desde WhatsApp
+
+- En el cuadro "Número sin llamada" de GoExt, al pegar algo copiado desde WhatsApp (que puede traer una tarjeta de contacto completa, con ADDR, TEL y nombre) se busca el teléfono y queda solo el número de 9 dígitos. Si no hay número, GoExt lo avisa.
+
 ### 01-12-2026: ClaroGo! 2.51.0 y GoExt 1.68.3, fila limpia, acciones por grupo y Plan Persona Mayor en el Script
 
 - Mi Planilla: la fila muestra solo los datos del cliente. Los botones de acción salieron de la fila y se agregó la columna "Tipo de venta", que por defecto es Porta Post-Post. La ficha y el formulario de Google también usan Post-Post por defecto.
