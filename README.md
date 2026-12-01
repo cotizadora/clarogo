@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.49.5, la planilla se ensancha de a poco al cerrar la ficha
+
+- Al cerrar la ficha, la planilla vuelve a su ancho completo con una transición suave de casi un segundo (antes se ensanchaba de golpe), y al abrirla se angosta de la misma forma.
+- Las cápsulas de la derecha salen deslizándose hacia el borde, una tras otra, en vez de desaparecer de golpe.
+
 ### 01-12-2026: ClaroGo! 2.49.4, cápsula "Mi Planilla" en el Script
 
 - En el Script (con cliente vinculado) se agrega una tercera cápsula flotante "Mi Planilla" (verde azulado, con ícono de planilla) que vuelve a Mi Planilla con la ficha de ese cliente abierta. El aviso de arriba del Script queda solo con el texto y "Desvincular", porque Llamar, Subir venta y volver a Mi Planilla están en las cápsulas. El Script sigue usando todo el ancho.

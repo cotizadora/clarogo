@@ -1052,7 +1052,8 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
   .ficha .fi-acc{display:none}
   .ficha .fi-top{position:static !important;box-shadow:none;padding:6px 10px;margin-bottom:8px}
   /* Carril libre a la derecha solo para las cápsulas en Mi Planilla (el Script se mantiene como estaba) */
-  body.con-capsulas #v-control{padding-right:232px;transition:padding-right .45s ease}
+  #v-control{transition:padding-right .9s cubic-bezier(.45,0,.2,1)}
+  body.con-capsulas #v-control{padding-right:232px}
 }
 @media (max-width:699px){#cli-flot.ficha .cf-extra{display:none}}
 /* Pantallas bajas: cápsulas más bajas (sin la segunda línea) para que no tapen la barra de controles */
@@ -1074,6 +1075,11 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 @keyframes fichaSube{from{grid-template-rows:1fr;transform:none}to{grid-template-rows:0fr;transform:translateY(-6px)}}
 .cf-planilla{background:linear-gradient(180deg,#14a094,#0f766e);box-shadow:0 8px 20px rgba(15,118,110,.35)}
 .cf-planilla:hover{box-shadow:0 0 0 3px rgba(20,160,148,.28),0 0 22px rgba(20,160,148,.6)}
+/* Cápsulas saliendo: se deslizan hacia la derecha de a poco, una tras otra (sin desvanecerse) */
+#cli-flot.saliendo .cf-btn{animation:cfSale .6s cubic-bezier(.45,0,.2,1) both !important}
+#cli-flot.saliendo .cf-btn:nth-child(2){animation-delay:.04s !important}#cli-flot.saliendo .cf-btn:nth-child(3){animation-delay:.08s !important}#cli-flot.saliendo .cf-btn:nth-child(4){animation-delay:.12s !important}#cli-flot.saliendo .cf-btn:nth-child(5){animation-delay:.16s !important}#cli-flot.saliendo .cf-btn:nth-child(6){animation-delay:.2s !important}
+@keyframes cfSale{from{transform:none}to{transform:translateX(280px)}}
+#cli-flot{overflow:visible}
 </style>
 </head>
 <body data-view="inicio">
@@ -1629,7 +1635,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.49.4';
+const APP_VERSION = '2.49.5';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3828,7 +3834,9 @@ function cliFlotPinta() {
   const v = (location.hash || '#inicio').slice(1), script = v === 'script';
   const id = v === 'control' ? ctAbierto : script ? SC_FILA : '';
   const r = id && CT.find(x => x.id === id && !x.borrado);
-  f.hidden = !r; document.body.classList.toggle('con-capsulas', !!r); if (!r) { f.dataset.k = ''; return; }
+  // Sin cliente: las cápsulas salen deslizándose hacia la derecha y la planilla vuelve a su ancho de a poco
+  if (!r) { document.body.classList.remove('con-capsulas'); f.dataset.k = ''; if (!f.hidden && !f.classList.contains('saliendo')) { f.classList.add('saliendo'); setTimeout(() => { if (f.classList.contains('saliendo')) { f.hidden = true; f.classList.remove('saliendo'); } }, 650); } return; }
+  f.classList.remove('saliendo'); f.hidden = false; document.body.classList.add('con-capsulas');
   const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
   const clave = [r.id, script, tel, r.nombre].join('|'); if (f.dataset.k === clave) return; f.dataset.k = clave;   // no se vuelve a dibujar si es el mismo cliente (la entrada se anima una vez)
   f.dataset.id = r.id;
