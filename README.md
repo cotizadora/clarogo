@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.51.2 y GoExt 1.68.5, el número queda sin espacios
+
+- En el cuadro "Número sin llamada" de GoExt quedan solo los dígitos: al pegar o al escribir se quitan los espacios, el signo + y los guiones.
+
 ### 01-12-2026: ClaroGo! 2.51.1 y GoExt 1.68.4, pegar un número copiado desde WhatsApp
 
 - En el cuadro "Número sin llamada" de GoExt, al pegar algo copiado desde WhatsApp (que puede traer una tarjeta de contacto completa, con ADDR, TEL y nombre) se busca el teléfono y queda solo el número de 9 dígitos. Si no hay número, GoExt lo avisa.

@@ -507,7 +507,9 @@ $('#wa-abrir').onclick = async () => {
 /* Número escrito a mano (sin llamada): se cargan sus datos como si fuera una llamada, para probar o para pasarlo a Mi Planilla.
    Al enviarlo, si el número ya está en la planilla, ClaroGo! lleva a ese cliente en neón en vez de crear otra fila. */
 $('#tel-man').addEventListener('input', async e => {
-  const t = e.target.value.replace(/\D/g, '').replace(/^56(?=9\d{8}$)/, '').slice(-9);
+  // Solo números: sin espacios, signos ni guiones
+  const solo = e.target.value.replace(/\D/g, ''); if (solo !== e.target.value) e.target.value = solo;
+  const t =e.target.value.replace(/\D/g, '').replace(/^56(?=9\d{8}$)/, '').slice(-9);
   e.target.classList.toggle('ok', /^\d{9}$/.test(t));
   if (!/^\d{9}$/.test(t) || t === TEL_NV) return;
   MANUAL_NV = true;
