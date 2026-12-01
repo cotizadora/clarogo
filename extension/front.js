@@ -376,16 +376,20 @@
       const rL = await poner('Cantidad de Lineas', String(lineas)); avance(`Cantidad de líneas: ${rL ? '✓ ' + lineas : '✗'}`);
       const rA = await poner('Antiguedad', ACRED.antig); avance(`Antigüedad: ${rA ? '✓ 12 meses' : '✗'}`);
       const rC = await poner('Cargo Fijo', ACRED.cargo); avance(`Cargo fijo: ${rC ? '✓ 30000' : '✗'}`);
-      // 4. Compañía donante
-      let rN = 'falta la compañía en Mi Planilla';
-      if (comp) { const c = sinTilde(comp); rN = await elegir('Nombre Compania', t => t.includes(c) || (t.length > 2 && c.includes(t)), () => {}); }
-      avance(`Compañía: ${rN === true ? '✓ ' + comp : '✗ ' + rN}`);
+      // 4. Compañía donante. La lista del Front trae solo algunas (Entel, Movistar, Otra): si la de la planilla no está, se elige "Otra"
+      let rN = 'falta la compañía en Mi Planilla', compVista = comp;
+      if (comp) {
+        const c = sinTilde(comp);
+        rN = await elegir('Nombre Compania', t => !/^selecciona/.test(t) && (t.includes(c) || (t.length > 2 && c.includes(t))), () => {});
+        if (rN !== true && /no esta en la lista/.test(sinTilde(String(rN)))) { await espera(400); rN = await elegir('Nombre Compania', t => /^otra/.test(t), () => {}); compVista = `Otra (${comp} no está en la lista del Front)`; }
+      }
+      avance(`Compañía: ${rN === true ? '✓ ' + compVista : '✗ ' + rN}`);
       const malos = [rT !== true && 'Tipo de acreditación', !rL && 'Cantidad de líneas', !rA && 'Antigüedad', !rC && 'Cargo fijo', rN !== true && 'Compañía'].filter(Boolean);
       // El botón Evaluar queda marcado: lo presiona el ejecutivo después de revisar
       const ev = [...document.querySelectorAll('button')].find(b => /^\s*evaluar\s*$/i.test(b.textContent.replace(/[^a-zA-Z\s]/g, '')) && visible(b));
       if (ev) { ev.style.boxShadow = '0 0 0 3px #fff, 0 0 0 6px #00b8e6, 0 0 22px rgba(0,184,230,.8)'; setTimeout(() => { ev.style.boxShadow = ''; }, 15000); }
       panel(`<p>${malos.length ? '⚠️' : '✅'} Cambiar acreditación ${malos.length ? 'casi listo' : 'listo'}.</p><small>${pasos.slice(1).map(escH).join('<br>')}</small>`
-        + `<small>${malos.length ? 'Falta: <b>' + escH(malos.join(', ')) + '</b>. Complétalo tú y presiona Evaluar.' : 'Revisa los datos y presiona Evaluar.'}</small>`, malos.length ? 0 : 15);
+        + `<small>${malos.length ? 'Falta: <b>' + escH(malos.join(', ')) + '</b>. Complétalo tú y luego presiona Evaluar.' : 'Revisa los datos y presiona tú el botón Evaluar (GoExt no lo presiona).'}</small>`, malos.length ? 0 : 15);
       enganchar();
     } catch (e) {
       panel(`<p>⚠️ GoExt no pudo completar Cambiar acreditación: ${escH(e && e.message || e)}</p>`); enganchar();

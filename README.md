@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.54.1 y GoExt 1.69.1, compañía "Otra" en Cambiar acreditación
+
+- Autorrellenar de Cambiar acreditación: la lista "Nombre Compania" del Front trae solo Entel, Movistar y Otra. Si la compañía de la planilla no está (por ejemplo WOM), GoExt elige "Otra". Antes quedaba sin elegir y Evaluar no hacía nada.
+- El botón Evaluar lo presiona siempre el ejecutivo: GoExt solo lo marca y lo dice en su recuadro.
+
 ### 01-12-2026: ClaroGo! 2.54.0 y GoExt 1.69.0, Validar en el Front, todo en una sola observación y tarro de basura
 
 - GoExt en el Front: cuando completa "Datos del cliente" sin faltas, presiona Validar y lee lo que responde el Front (el recuadro de error, "La evaluación falló..." o, si pasa, el monto disponible). La respuesta queda anotada sola en la observación del cliente en Mi Planilla, buscado por RUT o teléfono, aunque ClaroGo! se abra después.
