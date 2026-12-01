@@ -127,6 +127,10 @@ async function iniciar() {
 // Historial de tipificaciones (lo guarda fondo.js al enviar cada registro): avisa si este teléfono ya fue llamado
 let HIST_TXT = '';
 const fechaCorta = ts => { const x = new Date(ts), p = n => String(n).padStart(2, '0'); return `${p(x.getDate())}-${p(x.getMonth() + 1)}-${x.getFullYear()} ${p(x.getHours())}:${p(x.getMinutes())}`; };
+// Ficha de Mi Planilla dentro de GoExt: si el teléfono de la llamada ya está en la planilla (o ya se tipificó antes),
+// se muestran sus datos de contacto, tipificación, deuda, agenda, últimas observaciones y cuántas veces se le llamó.
+// Si la planilla tiene el RUT y el cuadro de RUT está vacío, se completa solo.
+const escH = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 async function mostrarHistorial(tel) {
   HIST_TXT = ''; const caja = document.querySelector('#hist'); if (!caja) return;
   const t9 = String(tel || '').slice(-9); caja.hidden = true; if (t9.length !== 9) return;
@@ -134,19 +138,33 @@ async function mostrarHistorial(tel) {
   try {
     const o = await chrome.storage.local.get(['historial_tip', 'planilla_ct']);
     h = (o.historial_tip || []).filter(x => x.tel === t9).sort((a, b) => b.ts - a.ts);
-    // Lo que ya está en Mi Planilla para este teléfono (se copia en tiempo real desde ClaroGo!)
-    pl = ((o.planilla_ct && o.planilla_ct.filas) || []).filter(r => String(r.telefono || '').replace(/\D/g, '').slice(-9) === t9).sort((a, b) => String(b.fecha + b.hora).localeCompare(String(a.fecha + a.hora)));
+    const n9 = v => String(v || '').replace(/\D/g, '').slice(-9);
+    pl = ((o.planilla_ct && o.planilla_ct.filas) || []).filter(r => [r.telefono, r.contacto, r.fono].some(v => n9(v) === t9)).sort((a, b) => String(b.fecha + b.hora).localeCompare(String(a.fecha + a.hora)));
   } catch (e) {}
   if (!h.length && !pl.length) return;
   const fPl = r => String(r.fecha || '').split('-').reverse().join('-').slice(0, 5);
   HIST_TXT = h.slice(0, 5).map(x => fechaCorta(x.ts) + ' ' + x.motivo).join(' | ');
-  // Una sola línea: lo último de cada fuente. El detalle completo queda al pasar el mouse
-  const partes = [];
-  if (h.length) partes.push(`Tipificado: ${h[0].motivo} · ${fechaCorta(h[0].ts).slice(0, 5)}${h.length > 1 ? ` (${h.length})` : ''}`);
-  if (pl.length) partes.push(`Planilla: ${pl[0].tipo || 'sin tipificar'} · ${fPl(pl[0])}`);
-  caja.textContent = '🔁 ' + partes.join(' | ');
-  caja.title = [...h.slice(0, 8).map(x => fechaCorta(x.ts) + ' · ' + x.motivo), ...pl.slice(0, 8).map(r => `${fPl(r)} ${r.hora || ''} · Planilla: ${r.tipo || 'sin tipificar'}${r.nombre ? ' · ' + r.nombre : ''}${r.notas ? ' · ' + r.notas.slice(0, 60) : ''}`)].join('\n');
+  // Lo más completo de la planilla: el registro más reciente, completado con los anteriores
+  const d = {}; [...pl].reverse().forEach(r => Object.entries(r).forEach(([k, v]) => { if (v !== '' && v != null) d[k] = v; }));
+  if (pl[0]) Object.entries(pl[0]).forEach(([k, v]) => { if (v !== '' && v != null) d[k] = v; });
+  const sello = /^📅 (\d{2}-\d{2})-\d{4} (\d{2}:\d{2})$/;
+  const obs = []; let cuando = '';
+  String(d.notas || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => { const m = l.match(sello); if (m) cuando = m[1] + ' ' + m[2]; else obs.push((cuando ? cuando + ' · ' : '') + l); });
+  const ultObs = obs.slice(-3);
+  const vecesPl = pl.length, vecesTip = h.length;
+  const lineas = [];
+  if (d.nombre || d.rut) lineas.push(`👤 <b>${escH(d.nombre || 'Sin nombre')}</b>${d.rut ? ' · ' + escH(d.rut) : ''}${d.fav ? ' ⭐' : ''}`);
+  if (d.direccion || d.mail) lineas.push(`📍 ${escH([d.direccion, d.mail].filter(Boolean).join(' · '))}`);
+  const estado = [d.tipo, d.plan, d.deuda && String(d.deuda).replace(/\s*\(.*\)$/, ''), d.agenda && !d.agendaHecho && '⏰ ' + String(d.agenda).replace('T', ' ').slice(5)].filter(Boolean);
+  if (estado.length) lineas.push(`🏷️ ${escH(estado.join(' · '))}`);
+  ultObs.forEach(o => lineas.push(`📝 ${escH(o)}`));
+  const veces = [vecesPl && `${vecesPl} ${vecesPl > 1 ? 'veces' : 'vez'} en tu planilla (última ${fPl(pl[0])} ${pl[0].hora || ''})`, vecesTip && `tipificado ${vecesTip} ${vecesTip > 1 ? 'veces' : 'vez'} (último: ${h[0].motivo}, ${fechaCorta(h[0].ts).slice(0, 5)})`].filter(Boolean);
+  if (veces.length) lineas.push(`🔁 Llamado antes: ${escH(veces.join(' · '))}`);
+  caja.innerHTML = `<span class="hist-t">📋 En tu planilla</span>` + lineas.map(l => `<span class="hist-l" title="${l.replace(/<[^>]+>/g, '')}">${l}</span>`).join('');
+  caja.title = 'Datos de Mi Planilla de ClaroGo! para este teléfono';
   caja.hidden = false;
+  // La planilla ya tiene el RUT: se completa el cuadro de RUT de GoExt si está vacío
+  const rc = document.querySelector('#rut-cli'); if (rc && !rc.value && d.rut) rc.value = String(d.rut);
 }
 // Última llamada leída: si la llamada se corta, se puede tipificar igual durante unos minutos
 const ANTERIOR_MS = 15 * 60000;

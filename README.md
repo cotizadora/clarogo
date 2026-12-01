@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.46.1 y GoExt 1.66.0, ficha de la planilla dentro de GoExt
+
+- Se quitó de Mi Planilla el botón y la función "Traer teléfono desde Genesys" (los datos llegan desde GoExt o con "Pegar cliente desde Genesys").
+- GoExt muestra, cuando el teléfono de la llamada ya está en Mi Planilla, un recuadro "📋 En tu planilla" con nombre y RUT (y ⭐ si es favorito), dirección y correo, tipificación, plan, deuda y agenda, las últimas observaciones con su fecha y cuántas veces se le llamó antes (en la planilla y tipificaciones de GoExt). Si la planilla tiene el RUT, el cuadro de RUT de GoExt se completa solo. La planilla busca el teléfono también en contacto y número a portar.
+
 ### 01-12-2026: ClaroGo! 2.46.0, botón Llamar flotante y ficha con botones fijos
 
 - Mientras se ve a un cliente (ficha abierta en Mi Planilla o Script vinculado), aparece abajo a la derecha un botón flotante grande "Llamar" con el logo de Genesys, el nombre y el teléfono. En el Script aparece además "Subir venta" con el ícono de Formularios de Google. Llamar sigue el mismo flujo del botón de Genesys de la fila.

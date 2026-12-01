@@ -36,7 +36,7 @@ chrome.storage.local.get('deuda_pedido').then(o => { if (o.deuda_pedido && Date.
 
 // 5. Mi Planilla para el Historial de la extensión: se copia un resumen de cada cliente (los más recientes, hasta 3.000)
 //    al abrir la planilla, cada vez que se guarda un cambio y cuando otra pestaña la modifica. Así la extensión ve lo mismo en tiempo real.
-const PL_CAMPOS = ['id', 'fecha', 'hora', 'rut', 'nombre', 'telefono', 'origen', 'tipo', 'plan', 'notas', 'deuda', 'histTip', 'direccion', 'mail', 'campana', 'agenda', 'eq', 'tventa', 'upd'];
+const PL_CAMPOS = ['id', 'fecha', 'hora', 'rut', 'nombre', 'telefono', 'contacto', 'fono', 'origen', 'tipo', 'plan', 'notas', 'deuda', 'histTip', 'direccion', 'mail', 'campana', 'agenda', 'agendaObs', 'agendaHecho', 'fav', 'ofertaEnv', 'eq', 'tventa', 'upd'];
 let plTimer = 0;
 function copiarPlanilla() {
   clearTimeout(plTimer);
@@ -45,7 +45,7 @@ function copiarPlanilla() {
     try { filas = JSON.parse(localStorage.getItem('clarogo_control_v1') || '[]'); } catch (e) { return; }
     if (!Array.isArray(filas)) return;
     const resumen = filas.filter(r => r && !r.borrado).sort((a, b) => (b.upd || 0) - (a.upd || 0)).slice(0, 3000).map(r => {
-      const o = {}; PL_CAMPOS.forEach(k => { if (r[k] != null && r[k] !== '') o[k] = typeof r[k] === 'string' ? r[k].slice(0, k === 'notas' || k === 'histTip' ? 400 : 160) : r[k]; });
+      const o = {}; PL_CAMPOS.forEach(k => { if (r[k] != null && r[k] !== '') o[k] = typeof r[k] === 'string' ? r[k].slice(0, k === 'notas' ? 1500 : k === 'histTip' ? 400 : 160) : r[k]; });
       return o;
     });
     try { chrome.storage.local.set({ planilla_ct: { ts: Date.now(), filas: resumen } }); } catch (e) {}
