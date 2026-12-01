@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.49.2, cierre gradual de la ficha y neón moderado
+
+- Al cerrar la ficha (cápsula "Cerrar ficha", botón de la fila o clic en la fila), la ficha se recoge hacia arriba de a poco (casi un segundo, sin desvanecerse) y al terminar la fila de ese cliente queda con neón para saber cuál se cerró.
+- Todos los neón son moderados: solo el borde brilla, sin llenar de luz el interior (filas de la planilla, celdas destacadas y láminas vencidas de la agenda).
+
 ### 01-12-2026: ClaroGo! 2.49.1, carril libre para las cápsulas y cliente de prueba completo
 
 - Mientras se ven las cápsulas de la derecha (ficha abierta o Script con cliente), toda la sección (barra de controles, títulos, clientes y ficha) se corre a la izquierda y deja un carril libre a la derecha solo para las cápsulas: nada queda debajo de ellas al subir y bajar.

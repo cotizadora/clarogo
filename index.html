@@ -43,7 +43,7 @@ main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:16px 12px 40px}
 body[data-view="control"] main{max-width:1680px}
 #ct-tabla tbody tr:not(.ficha) > td{height:48px}
 /* Nombre recién llegado del Rutificador: brillo neón por unos segundos */
-@keyframes neon{0%,100%{box-shadow:inset 0 0 0 2px #00e5ff,0 0 6px #00e5ff,0 0 14px #00e5ff;background:#e6fdff}50%{box-shadow:inset 0 0 0 3px #00b8d4,0 0 14px #00e5ff,0 0 30px #18ffff;background:#c9f9ff}}
+@keyframes neon{0%,100%{box-shadow:inset 0 0 0 2px rgba(0,190,240,.85),0 0 4px rgba(0,200,255,.35)}50%{box-shadow:inset 0 0 0 2px #00a6d6,0 0 9px rgba(0,200,255,.5)}}
 #ct-tabla td.neon{position:relative;z-index:2;animation:neon 1.1s ease-in-out infinite;cursor:pointer}
 
 /* Barra superior */
@@ -580,12 +580,13 @@ body.pf-falta .mute-banner{display:none!important}
 #ct-tabla tbody tr:hover td.c-n{background:#e6ecf5}
 #ct-tabla tr.nuevo:not(.t-verde):not(.t-amarillo):not(.t-rojo) td{background:#eaf1ff}
 /* Fila en neón (después de revisar la deuda o con "Ver fila" de un agendado) */
-#ct-tabla tbody tr.neon td{animation:filaNeon 1.1s ease-in-out infinite;box-shadow:inset 0 3px 0 #00d9ff,inset 0 -3px 0 #00d9ff}
-#ct-tabla tbody tr.neon td:first-child{box-shadow:inset 3px 3px 0 #00d9ff,inset 0 -3px 0 #00d9ff}
-#ct-tabla tbody tr.neon td:last-child{box-shadow:inset -3px 3px 0 #00d9ff,inset 0 -3px 0 #00d9ff}
-@keyframes filaNeon{0%,100%{background:#d9fbff}50%{background:#8cefff}}
-#ct-tabla tbody tr.neon{position:relative;z-index:1;filter:drop-shadow(0 0 7px #00d9ff) drop-shadow(0 0 14px rgba(0,217,255,.6))}
-@media (prefers-reduced-motion:reduce){#ct-tabla tbody tr.neon td{animation:none;background:#b5f5ff}}
+/* Fila en neón moderado: solo el borde de la fila brilla (sin llenar de luz el interior) */
+#ct-tabla tbody tr.neon td{box-shadow:inset 0 2px 0 #00b8e6,inset 0 -2px 0 #00b8e6}
+#ct-tabla tbody tr.neon td:first-child{box-shadow:inset 2px 2px 0 #00b8e6,inset 0 -2px 0 #00b8e6}
+#ct-tabla tbody tr.neon td:last-child{box-shadow:inset -2px 2px 0 #00b8e6,inset 0 -2px 0 #00b8e6}
+#ct-tabla tbody tr.neon{position:relative;z-index:1;animation:filaBorde 1.6s ease-in-out infinite}
+@keyframes filaBorde{0%,100%{filter:drop-shadow(0 0 2px rgba(0,190,240,.45))}50%{filter:drop-shadow(0 0 6px rgba(0,190,240,.7))}}
+@media (prefers-reduced-motion:reduce){#ct-tabla tbody tr.neon{animation:none;filter:drop-shadow(0 0 3px rgba(0,190,240,.6))}}
 #ct-tabla tr.t-venta td.c-n{background:#d8f0dd;color:#1b6b33;font-weight:700}
 #ct-tabla tr.t-venta td.c-tipo select{color:#1b6b33;font-weight:700}
 #ct-tabla .acc{display:flex;gap:4px;height:32px;padding:0 4px}
@@ -985,7 +986,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .agl-card:hover{transform:translateY(-2px);box-shadow:0 0 0 2px rgba(227,0,15,.18),0 0 16px rgba(227,0,15,.3)}
 .agl-card.atrasado{border-color:#ff3b3b;background:linear-gradient(180deg,#fff,#fff4f4);animation:agdNeon 1.6s ease-in-out infinite}
 .agl-card.hoy{border-color:#f0c000;background:linear-gradient(180deg,#fff,#fffbea)}
-@keyframes agdNeon{0%,100%{box-shadow:0 0 0 1px rgba(255,59,59,.5),0 0 8px rgba(255,40,40,.35)}50%{box-shadow:0 0 0 2px rgba(255,59,59,.9),0 0 20px rgba(255,40,40,.7)}}
+@keyframes agdNeon{0%,100%{box-shadow:0 0 0 1.5px rgba(255,59,59,.6),0 0 5px rgba(255,40,40,.28)}50%{box-shadow:0 0 0 2px rgba(255,59,59,.85),0 0 10px rgba(255,40,40,.45)}}
 .agl-hora{font-size:.72rem;font-weight:800;color:#5f6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agl-card.atrasado .agl-hora{color:#d0000d}
 .agl-card.hoy .agl-hora{color:#8a6500}
@@ -1068,6 +1069,9 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .cb-btn.cb-imp{height:42px;padding:0 18px;font-size:.88rem;font-weight:800;color:#107c41;border:2px solid #21a366;background:#f0fbf5}
 /* Respaldo automático activo: una sola línea discreta */
 .note.resp.resp-mini{padding:6px 12px;font-size:.8rem}
+/* Ficha cerrándose: se recoge hacia arriba de a poco, sin desvanecerse */
+#ct-tabla tbody tr.ficha .ficha-in.cierra{animation:fichaSube .9s cubic-bezier(.4,0,.2,1) both !important}
+@keyframes fichaSube{from{grid-template-rows:1fr;transform:none}to{grid-template-rows:0fr;transform:translateY(-6px)}}
 </style>
 </head>
 <body data-view="inicio">
@@ -1623,7 +1627,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.49.1';
+const APP_VERSION = '2.49.2';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3766,6 +3770,18 @@ window.addEventListener('message', e => {
   agVerFila(r.id);
   if (!silencioso) toast((e.data.deuda ? '⚠️ ' : '✅ ') + (r.nombre ? r.nombre + ': ' : '') + e.data.texto);
 });
+/* Cerrar la ficha de a poco: la misma cápsula se recoge hacia arriba (sin desvanecerse) y, al terminar,
+   la fila del cliente queda con un neón moderado en su borde para saber cuál se acaba de cerrar */
+function ctCerrarFicha(id) {
+  const fi = $(`#ct-body tr.ficha[data-id="${id}"] .ficha-in`);
+  let hecho = false;
+  const fin = () => { if (hecho) return; hecho = true; if (ctAbierto !== id) return; ctAbierto = ''; ctNeon = id; ctPinta(); ctNeonApagarAlClic(); };
+  if (!fi || matchMedia('(prefers-reduced-motion: reduce)').matches) return fin();
+  fi.closest('tr').classList.remove('abre');
+  fi.classList.add('cierra');
+  fi.addEventListener('animationend', fin, { once: true });
+  setTimeout(fin, 1200);
+}
 function ctFichaHTML(r) {
   const campo = ([k, l, ph]) => {
     let inp;
@@ -3840,7 +3856,7 @@ document.addEventListener('click', e => {
   if (cf === 'script') return ctAScript(r);
   if (cf === 'copiar') return copyText(ctResumen(r), 'Datos del cliente copiados. Pégalos en WhatsApp con Ctrl+V.');
   if (cf === 'archivo') return ctExportar([r], `clarogo-cliente-${(r.nombre || r.rut || 'sin-nombre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40)}-${hoyISO()}.txt`);
-  if (cf === 'cerrar') { ctAbierto = ''; ctPinta(); }
+  if (cf === 'cerrar') ctCerrarFicha(r.id);
 });
 window.addEventListener('hashchange', () => setTimeout(cliFlotPinta, 60));
 /* ── WhatsApp Web con la oferta ─────────────────────────────────────
@@ -4946,7 +4962,7 @@ function initControl() {
   body.addEventListener('input', actualizar);
   body.addEventListener('change', actualizar);
   body.addEventListener('focusout', () => setTimeout(() => { if (!body.contains(document.activeElement)) { if (ctRepintarPend) ctRepintar(); respSync('edición'); } }, 50));
-  const tocaFicha = tr => { if (!tr || tr.classList.contains('ficha') || !tr.dataset.id) return; ctAbierto = ctAbierto === tr.dataset.id ? '' : tr.dataset.id; ctPinta(); };
+  const tocaFicha = tr => { if (!tr || tr.classList.contains('ficha') || !tr.dataset.id) return; if (ctAbierto === tr.dataset.id) return ctCerrarFicha(tr.dataset.id); ctAbierto = tr.dataset.id; ctPinta(); };
   body.addEventListener('click', e => { if (e.target.tagName === 'TD' && e.target.closest('tr:not(.ficha)')) tocaFicha(e.target.closest('tr')); });
   // Doble clic en un cuadro vacío o en el número de la fila; en un cuadro con texto, el doble clic sigue seleccionando la palabra
   body.addEventListener('dblclick', e => { if (e.target.closest('button, select, .ficha')) return; if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.value.trim()) return; tocaFicha(e.target.closest('tr')); });
@@ -4963,7 +4979,7 @@ function initControl() {
     if (b.dataset.ct === 'wa') return waDialogo(r);
     if (b.dataset.ct === 'copiar') return copyText(ctResumen(r), 'Datos del cliente copiados. Pégalos en WhatsApp con Ctrl+V.');
     if (b.dataset.ct === 'agenda') return agDialogo(r);
-    if (b.dataset.ct === 'ficha') { ctAbierto = ctAbierto === r.id ? '' : r.id; ctPinta(); if (ctAbierto) { const t = $(`#ct-body tr.ficha[data-id="${r.id}"] input`); if (t) t.focus(); } return; }
+    if (b.dataset.ct === 'ficha') { if (ctAbierto === r.id) return ctCerrarFicha(r.id); ctAbierto = r.id; ctPinta(); if (ctAbierto) { const t = $(`#ct-body tr.ficha[data-id="${r.id}"] input`); if (t) t.focus(); } return; }
     if (b.dataset.ct === 'borrar') { if (!confirm(`¿Borrar a ${r.nombre || r.telefono || 'este cliente'} de la planilla?
 
 Queda guardado: puedes recuperarlo cuando quieras en "🗑 Ver borrados".`)) return; r.borrado = true; r.upd = Date.now(); ctGuardar(); ctPinta(); toast(`🗑 ${r.nombre || r.telefono || 'Cliente'} quedó borrado. Puedes recuperarlo en "🗑 Ver borrados".`); }
