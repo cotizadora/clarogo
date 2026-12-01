@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.54.3 y GoExt 1.69.3, el Front pasa más rápido a Nueva intención de venta
+
+- GoExt ya no se queda pegado en el Dashboard Ejecutivo del Front. Si el Front estaba cargando, gastaba sus intentos antes de tiempo y después se quedaba esperando. Ahora espera a que termine de cargar sin gastar intentos, reintenta cada 2,5 segundos (antes cada 6) y, si el menú no responde, va directo a "Datos del cliente".
+- El recuadro de GoExt muestra "Abriendo Nueva intención de venta…" mientras tanto.
+
 ### 01-12-2026: ClaroGo! 2.54.2 y GoExt 1.69.2, correo de respaldo y RUT obligatorio para el Front
 
 - Evaluar en Front: si el cliente no tiene correo, se crea uno con su nombre completo, sin espacios ni tildes, más @gmail.com (por ejemplo josemunozpena@gmail.com). Queda guardado en la planilla y se puede cambiar. GoExt hace lo mismo si le llega un cliente sin correo.

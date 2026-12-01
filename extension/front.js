@@ -428,13 +428,20 @@
       llenar(d);
       return;
     }
-    // Sesión abierta en otra pantalla: se abre el menú y se toma "Nueva intención de venta"
-    if (/#\/home/.test(h) && Date.now() - pasoMenu > 6000 && intentosMenu < 3) {
-      intentosMenu++;
-      const link = [...document.querySelectorAll('a.sidebar-navigation__link')].find(a => /nueva intenci/i.test(a.textContent));
-      if (link) { pasoMenu = Date.now(); link.click(); return; }
+    // Sesión abierta en otra pantalla: se abre "Nueva intención de venta" desde el menú.
+    // Los intentos cuentan solo cuando hay clic; mientras el Front carga se espera sin gastar intentos.
+    // Si el menú no responde, se va directo a "Datos del cliente".
+    if (/#\/home/.test(h) && Date.now() - pasoMenu > 2500 && intentosMenu < 5) {
+      const cargando = [...document.querySelectorAll('.block-ui-wrapper.active, .block-ui-spinner, mat-spinner, .mat-progress-spinner')].some(visible);
+      if (cargando) return;
+      if (intentosMenu === 0) { panel('<p>Abriendo <b>Nueva intención de venta</b>…</p>'); enganchar(); }
+      if (intentosMenu >= 2) { pasoMenu = Date.now(); intentosMenu++; location.hash = '#/home/new-intent-sale/datos-cliente'; return; }
+      const nueva = () => [...document.querySelectorAll('a.sidebar-navigation__link')].find(a => /nueva intenci/i.test(a.textContent));
       const menu = $('button[aria-label="Abrir menú"]');
-      if (menu) { menu.click(); setTimeout(() => { const a = [...document.querySelectorAll('a.sidebar-navigation__link')].find(x => /nueva intenci/i.test(x.textContent)); if (a) { pasoMenu = Date.now(); a.click(); } }, 500); }
+      if (!nueva() && !menu) return;   // el Front todavía no termina de cargar
+      pasoMenu = Date.now(); intentosMenu++;
+      if (menu && !visible(nueva())) { clic(menu); setTimeout(() => { const a = nueva(); if (a) clic(a); }, 450); }
+      else clic(nueva());
     }
   }
 
