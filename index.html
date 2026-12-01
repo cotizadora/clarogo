@@ -1104,6 +1104,8 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .cf-deu{background:linear-gradient(180deg,#f59e0b,#c26a05);box-shadow:0 8px 20px rgba(194,106,5,.35)}
 .cf-deu:hover{box-shadow:0 0 0 3px rgba(245,158,11,.3),0 0 22px rgba(245,158,11,.6)}
 .cf-rutif{background:linear-gradient(180deg,#475569,#273244);box-shadow:0 8px 20px rgba(39,50,68,.35)}
+.cf-borrar{background:linear-gradient(180deg,#9f1239,#6b0a24);box-shadow:0 8px 20px rgba(107,10,36,.35)}
+.cf-borrar:hover{box-shadow:0 0 0 3px rgba(159,18,57,.3),0 0 22px rgba(225,29,72,.55)}
 .cf-rutif:hover{box-shadow:0 0 0 3px rgba(71,85,105,.3),0 0 22px rgba(71,85,105,.55)}
 /* En la ficha caben nueve cápsulas: más bajas y sin sombra larga, en una columna ordenada */
 #cli-flot.ficha{gap:5px}
@@ -1667,7 +1669,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.52.0';
+const APP_VERSION = '2.52.1';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3939,7 +3941,7 @@ function cliFlotPinta() {
     + (script ? cap('cf-form', 'form', ICO_GFORM, 'Subir venta', 'Formulario de Google', 'Abre el formulario de ventas de Google con los datos de este cliente')
       + cap('cf-planilla', 'planilla', ICO_CF.planilla, 'Mi Planilla', 'Volver a este cliente', 'Vuelve a Mi Planilla con la ficha de este cliente abierta')
     // Ficha: acciones agrupadas por tema, con un espacio entre grupos (contacto, evaluación, venta y ficha)
-    : cap('cf-wa', 'wa', ICO_CF.wa, 'WhatsApp', 'Enviar la oferta', 'Abre WhatsApp Web con este cliente para enviarle la oferta')
+    : cap('cf-wa', 'wa', ICO_CF.wa, 'Enviar propuesta', 'Por WhatsApp', 'Abre WhatsApp Web con este cliente para enviarle la propuesta')
       + '<i class="cf-sep" aria-hidden="true"></i>'
       + cap('cf-deu', 'deuda', ICO_CF.deuda, 'Revisar deuda', esc(String(r.deuda || 'Boletas en su compañía').replace(/\s*\(.*\)$/, '')), 'Revisa si el cliente tiene deuda (boletas) en su compañía de origen')
       + cap('cf-front', 'front', ICO_FRONT, 'Evaluar en Front', 'Nueva intención de venta', 'Envía RUT, nombre, móvil y correo de este cliente al Front para evaluarlo')
@@ -3949,11 +3951,13 @@ function cliFlotPinta() {
       + cap('cf-script', 'script', ICO_CF.script, 'Ir al Script', 'Script de Cierre', 'Abre el Script de Cierre con los datos de este cliente ya cargados')
       + '<i class="cf-sep" aria-hidden="true"></i>'
       // Acciones de la ficha: botones redondos en una sola línea, para no alargar la columna
-      + `<div class="cf-mini">${[['copiar', '📋', 'Copiar los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)'], ['archivo', '💾', 'Guardar este cliente en un archivo, para WhatsApp o para otro computador'], ['borrar', '🗑', 'Borrar este cliente de la planilla (se puede recuperar en Ver borrados)']].map(([cf, ico, tit]) => `<button type="button" class="cf-mb cf-mb-${cf}" data-cf="${cf}" title="${tit}" aria-label="${tit}">${ico}</button>`).join('')}</div>`
+      + `<div class="cf-mini">${[['copiar', '📋', 'Copiar los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)'], ['archivo', '💾', 'Guardar este cliente en un archivo, para WhatsApp o para otro computador']].map(([cf, ico, tit]) => `<button type="button" class="cf-mb cf-mb-${cf}" data-cf="${cf}" title="${tit}" aria-label="${tit}">${ico}</button>`).join('')}</div>`
+      + cap('cf-borrar', 'borrar', ICO_CF.borrar, 'Eliminar registro', 'Se puede recuperar', 'Elimina este registro de la planilla. Se puede recuperar en Ver borrados.')
       + cap('cf-cerrar', 'cerrar', ICO_CF.cerrar, 'Cerrar ficha', 'Todo queda guardado', 'Cierra la ficha. Todo queda guardado.'));
 }
 // Íconos de las cápsulas de la ficha (en círculo blanco, igual que Genesys y Formularios)
 const ICO_CF = {
+  borrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M4.5 7h15" stroke="#b3000c" stroke-width="2" stroke-linecap="round"/><path d="M6.5 7l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13z" fill="#e3000f"/><path d="M10 11v6.5M14 11v6.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
   deuda: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h14v19l-2.3-1.6-2.4 1.6-2.3-1.6-2.3 1.6-2.4-1.6L5 21.5z" fill="#d97706"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
   rutif: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3" fill="#334155"/><circle cx="8.5" cy="11" r="2.4" fill="#fff"/><path d="M4.8 17c.6-2 2-3 3.7-3s3.1 1 3.7 3" fill="#fff"/><path d="M14 9.5h4.5M14 12.5h4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
   script: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L19 7v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4a1.5 1.5 0 0 1 1-1.5z" fill="#e3000f"/><path d="M8.5 11.5h7M8.5 14.5h7M8.5 17.5h4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 2.5V7H19z" fill="#ff8a8a"/></svg>',
@@ -4480,9 +4484,10 @@ window.clarogoDesdeGenesys = (txt, extra = {}) => {
   if (extra && /^[0-9.]{7,14}-?[0-9kK]$/.test(String(extra.rut || '').trim())) { const c = String(extra.rut).replace(/[^0-9kK]/g, '').replace(/^0+/, '').toUpperCase(); d.rut = c.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + c.slice(-1); }
   // Número escrito a mano en GoExt que ya está en la planilla: no se crea otra fila, se lleva al cliente existente
   // (el registro más actualizado y, si hay empate, el más completo), en neón, completando lo que le faltaba
-  if (extra && extra.manual && d.telefono) {
-    const t9 = String(d.telefono).replace(/\D/g, '').slice(-9), llenos = r => Object.values(r).filter(v => v !== '' && v != null && v !== false).length;
-    const ya = CT.filter(r => !r.borrado && TEL_CAMPOS.some(k => String(r[k] || '').replace(/\D/g, '').slice(-9) === t9)).sort((a, b) => ((b.upd || 0) - (a.upd || 0)) || (llenos(b) - llenos(a)))[0];
+  if (extra && extra.manual && (d.telefono || d.rut)) {
+    const t9 = String(d.telefono || '').replace(/\D/g, '').slice(-9), llenos = r => Object.values(r).filter(v => v !== '' && v != null && v !== false).length;
+    const rk = v => String(v || '').replace(/[^0-9kK]/g, '').replace(/^0+/, '').toUpperCase(), rd = rk(d.rut);   // con solo RUT también se busca
+    const ya = CT.filter(r => !r.borrado && ((t9.length === 9 && TEL_CAMPOS.some(k => String(r[k] || '').replace(/\D/g, '').slice(-9) === t9)) || (rd.length > 6 && rk(r.rut) === rd))).sort((a, b) => ((b.upd || 0) - (a.upd || 0)) || (llenos(b) - llenos(a)))[0];
     if (ya) {
       ['rut', 'nombre', 'campana', 'origen', 'oferta', 'plan'].forEach(k => { if (d[k] && !ya[k]) ya[k] = d[k]; });
       if (d.notas) notaAgregar(ya, String(d.notas).replace(/^📅[^\n]*\n/, ''));

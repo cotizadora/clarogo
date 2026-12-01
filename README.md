@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.52.1 y GoExt 1.68.7, Eliminar registro visible y envío con solo RUT
+
+- Ficha de Mi Planilla: "Eliminar registro" vuelve a estar a la vista como cápsula en el grupo lateral, antes de "Cerrar ficha". Pregunta antes de borrar y el registro se puede recuperar en "Ver borrados".
+- La cápsula de WhatsApp ahora se llama "Enviar propuesta · Por WhatsApp".
+- GoExt: con solo pegar o escribir un RUT válido se habilita "Enviar a Mi Planilla", aunque no haya llamada ni teléfono, y el cuadro se marca en verde. Si el RUT pegado no se reconoce del todo, se pega igual limpio en vez de dejar el cuadro en blanco.
+- Mi Planilla: un cliente que llega desde GoExt solo con RUT se busca por RUT y, si ya existe, se abre su registro en vez de crear otra fila.
+
 ### 01-12-2026: ClaroGo! 2.52.0 y GoExt 1.68.6, el cliente enviado desde GoExt se abre solo
 
 - Al enviar un cliente desde GoExt ("Enviar a Mi Planilla"), su ficha queda abierta de inmediato y la que estaba abierta se cierra. Si el cliente ya existía, se lleva a su registro con la ficha abierta.

@@ -545,16 +545,24 @@ function rutDeTexto(s) {
   return cuerpo.length >= 6 ? cuerpo + '-' + m[2].toUpperCase() : '';
 }
 function rutLimpio(v) { const s = String(v || '').replace(/[^0-9kK-]/g, '').toUpperCase(), c = s.replace(/-/g, ''); return c.length < 2 ? s.replace(/-/g, '') : c.slice(0, -1).replace(/^0+/, '') + '-' + c.slice(-1); }
+// RUT válido escrito o pegado: se puede enviar a Mi Planilla aunque no haya llamada ni teléfono
+function rutHabilita() {
+  const v = $('#rut-cli').value, ok = /^\d{6,8}-?[\dkK]$/.test(v.replace(/[.\s]/g, ''));
+  $('#rut-cli').classList.toggle('ok', ok);
+  if (ok) { $('#enviar').disabled = false; if (!TEXTO) MANUAL_NV = true; }
+}
 $('#rut-cli').addEventListener('paste', e => {
   const cd = e.clipboardData; if (!cd) return;
   e.preventDefault();
-  const t = rutDeTexto(cd.getData('text/plain'));
-  if (!t) { mostrar('No encontré un RUT en lo que copiaste. Escríbelo a mano, por ejemplo 12345678-9.', 'mal'); return; }
-  e.target.value = t;
+  const crudo = cd.getData('text/plain') || '';
+  let t = rutDeTexto(crudo);
+  // Si no se reconoce, igual se pega limpio (solo números, K y guion) para no dejar el cuadro en blanco
+  if (!t) { t = rutLimpio(crudo.replace(/[^0-9kK-]/g, '').slice(0, 12)); if (t) mostrar('Revisa el RUT: no lo reconocí del todo. Debe quedar como 12345678-9.', 'mal'); else mostrar('No encontré un RUT en lo que copiaste. Escríbelo a mano, por ejemplo 12345678-9.', 'mal'); }
+  e.target.value = t; rutHabilita();
 });
 // Al escribir: fuera puntos y espacios; al salir del cuadro, el guion antes del dígito verificador
-$('#rut-cli').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9kK-]/g, '').toUpperCase(); if (v !== e.target.value) e.target.value = v; });
-$('#rut-cli').addEventListener('blur', e => { if (e.target.value) e.target.value = rutLimpio(e.target.value); });
+$('#rut-cli').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9kK-]/g, '').toUpperCase(); if (v !== e.target.value) e.target.value = v; rutHabilita(); });
+$('#rut-cli').addEventListener('blur', e => { if (e.target.value) e.target.value = rutLimpio(e.target.value); rutHabilita(); });
 $('#enviar').onclick = enviar;
 // Versión instalada, tomada del manifest: así se ve de inmediato si la extensión se actualizó
 $('#version').textContent = 'v' + chrome.runtime.getManifest().version;
