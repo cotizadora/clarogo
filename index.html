@@ -954,6 +954,55 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .hz-sem:hover{border-color:#e3000f;transform:translateY(-1px);box-shadow:0 0 0 2px rgba(227,0,15,.14),0 0 14px rgba(227,0,15,.35);opacity:1}
 .hz-sem.on{background:linear-gradient(180deg,#ff2b2b,#d0000d);border-color:#d0000d;color:#fff;box-shadow:0 5px 14px rgba(208,0,13,.35);opacity:1}
 .hz-sem.on small{color:#ffe1e1}
+/* Láminas de agenda: abajo, siempre a la mano, con desplazamiento horizontal */
+#ag-dock{position:fixed;left:12px;right:84px;bottom:calc(var(--foot,0px) + 10px);z-index:17;display:flex;align-items:stretch;gap:10px;padding:10px 12px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(246,248,252,.97));border:1px solid #d5dbe6;box-shadow:0 14px 34px rgba(20,35,70,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#ag-dock[hidden]{display:none}
+body.con-dock main{padding-bottom:150px}
+body[data-view="horario"] #ag-dock{display:none}
+.agd-t{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:86px;border-radius:14px;background:#f1f3f7;color:#1f2430;text-align:center}
+.agd-t .agd-ico{font-size:1.5rem;line-height:1}
+.agd-t b{font-size:.8rem;letter-spacing:.12em}
+.agd-t small{font-size:.66rem;font-weight:700;color:#5f6673}
+#ag-dock.alerta .agd-t{background:linear-gradient(180deg,#ff2b2b,#d0000d);color:#fff;animation:agdAlerta 1.4s ease-in-out infinite}
+#ag-dock.alerta .agd-t small{color:#ffe1e1}
+@keyframes agdAlerta{0%,100%{box-shadow:0 0 0 0 rgba(227,0,15,.55)}50%{box-shadow:0 0 0 6px rgba(227,0,15,0),0 0 18px rgba(255,40,40,.6)}}
+.agd-lista{flex:1;min-width:0;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:4px 4px 8px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#e3000f #eef1f6}
+.agd-lista::-webkit-scrollbar{height:8px}
+.agd-lista::-webkit-scrollbar-track{background:#eef1f6;border-radius:999px}
+.agd-lista::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#ff3b3b,#c8000d);border-radius:999px}
+.agd-card{flex:0 0 168px;height:112px;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:16px;background:#fff;border:1.5px solid #d5dbe6;cursor:pointer;text-align:left;box-shadow:0 4px 12px rgba(20,35,70,.10);transition:transform .2s,box-shadow .2s}
+.agd-card:hover,.agd-card:focus-visible{outline:none;transform:translateY(-2px);box-shadow:0 0 0 2px rgba(227,0,15,.2),0 0 16px rgba(227,0,15,.35)}
+.agd-card.vencida{border-color:#ff3b3b;background:linear-gradient(180deg,#fff,#fff4f4);animation:agdNeon 1.6s ease-in-out infinite}
+@keyframes agdNeon{0%,100%{box-shadow:0 0 0 1px rgba(255,59,59,.5),0 0 8px rgba(255,40,40,.35)}50%{box-shadow:0 0 0 2px rgba(255,59,59,.9),0 0 22px rgba(255,40,40,.75)}}
+.agd-hora{font-size:.68rem;font-weight:800;color:#5f6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agd-card.vencida .agd-hora{color:#d0000d}
+.agd-nom{font-size:.9rem;color:#1f2430;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agd-tel{font-size:.74rem;color:#4b5262;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agd-obs{font-size:.68rem;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agd-ok{position:absolute;right:8px;bottom:7px;padding:2px 8px;border-radius:999px;background:#13804a;color:#fff;font-size:.64rem;font-weight:800}
+.agd-ok:hover{filter:brightness(1.1)}
+@media (max-width:640px){#ag-dock{right:12px;left:8px;padding:8px}.agd-t{width:64px}.agd-card{flex-basis:146px;height:104px}}
+@media (prefers-reduced-motion:reduce){#ag-dock.alerta .agd-t,.agd-card.vencida{animation:none}}
+/* Ficha abierta: los demás clientes se atenúan para que quede claro con quién se trabaja */
+#ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta) > td{opacity:.3;filter:grayscale(.75);transition:opacity .45s ease,filter .45s ease}
+#ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta):hover > td{opacity:.75;filter:none}
+#ct-tabla.enfoque tbody tr.abierta{position:relative;z-index:2}
+/* Botón de Formularios de Google */
+.btn-gform{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #7248b9 !important;background:#f6f1ff !important;color:#4a2a8a !important;font-weight:800 !important}
+.btn-gform svg{width:18px;height:18px;flex-shrink:0}
+.btn-gform:hover{background:#efe6ff !important;box-shadow:0 0 0 2px rgba(114,72,185,.18),0 0 14px rgba(114,72,185,.4)}
+/* Novedades: cuadrito que aparece una vez al día en el Inicio y se desvanece solo */
+#novedades{position:fixed;right:20px;top:calc(var(--top-h,0px) + 18px);z-index:60;width:min(380px,92vw);padding:16px 18px 14px;border-radius:18px;background:#fff;color:#1f2430;border:1px solid #d5dbe6;box-shadow:0 20px 50px rgba(20,35,70,.28);transition:opacity 1.2s ease,transform 1.2s ease}
+#novedades[hidden]{display:none}
+#novedades.fuera{opacity:0;transform:translateY(-10px);pointer-events:none}
+#novedades h3{margin:0 0 2px;font-size:1rem;color:#d0000d}
+#novedades .nv-ver{font-size:.72rem;color:#6b7280}
+#novedades ul{margin:10px 0 6px;padding-left:18px;font-size:.82rem;line-height:1.45}
+#novedades li{margin:3px 0}
+#novedades .nv-x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:0;background:#f1f3f5;color:#5f6673;cursor:pointer}
+#novedades .nv-barra{height:3px;border-radius:999px;background:linear-gradient(90deg,#ff3b3b,#d0000d);transform-origin:left;animation:nvBarra 14s linear forwards}
+#novedades:hover .nv-barra{animation-play-state:paused}
+@keyframes nvBarra{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 </style>
 </head>
 <body data-view="inicio">
@@ -1413,6 +1462,8 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 </dialog>
 
 <button id="ag-reloj" hidden title="Llamadas agendadas"></button>
+<div id="novedades" hidden role="status"><button type="button" class="nv-x" title="Cerrar">✕</button><h3>✨ Novedades de ClaroGo!</h3><div class="nv-ver" id="nv-ver"></div><ul id="nv-lista"></ul><div class="nv-barra"></div></div>
+<div id="ag-dock" hidden><div class="agd-t" title="Llamadas agendadas: clic en una lámina para ir a ese cliente en Mi Planilla"><span class="agd-ico">⏰</span><b>AGENDA</b><small id="agd-n"></small></div><div class="agd-lista" id="agd-lista"></div></div>
 
 <dialog id="dlg-img"><img id="img-grande" alt=""><div class="d-foot" style="padding:10px"><button class="btn dark" data-close>Cerrar</button></div></dialog>
 
@@ -1510,7 +1561,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.42.0';
+const APP_VERSION = '2.43.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2606,7 +2657,7 @@ function scPintaVinculo() {
   const r = CT.find(x => x.id === SC_FILA && !x.borrado);
   el.className = 'note ' + (r ? 'green' : 'blue');
   // El botón para volver a Mi Planilla está siempre: con cliente vinculado abre su ficha; sin cliente, la planilla
-  el.innerHTML = r ? `📋 Vinculado con <b>${esc(r.nombre || r.rut || 'cliente sin nombre')}</b> de Mi Planilla. Todo lo que completes aquí queda guardado en su fila. <button type="button" class="btn sm red" data-sc="planilla">← Volver a Mi Planilla</button> <button type="button" class="btn sm" data-sc="desv">Desvincular</button>`
+  el.innerHTML = r ? `📋 Vinculado con <b>${esc(r.nombre || r.rut || 'cliente sin nombre')}</b> de Mi Planilla. Todo lo que completes aquí queda guardado en su fila. <button type="button" class="btn sm btn-gform" data-sc="form" title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button> <button type="button" class="btn sm red" data-sc="planilla">← Volver a Mi Planilla</button> <button type="button" class="btn sm" data-sc="desv">Desvincular</button>`
     : '📋 Al escribir el RUT o el nombre, el cliente queda guardado solo en Mi Planilla, sea venta o no. También puedes abrirlo desde la planilla con el botón ▶. <button type="button" class="btn sm red" data-sc="planilla">← Volver a Mi Planilla</button>';
 }
 let scCargando = false;
@@ -2709,6 +2760,7 @@ function initScript() {
   $('#sc-vinc').addEventListener('click', e => {
     const b = e.target.closest('[data-sc]'); if (!b) return;
     if (b.dataset.sc === 'desv') { scVincular(''); toast('Script desvinculado. La fila sigue en Mi Planilla.'); }
+    if (b.dataset.sc === 'form') { if (!CT.find(x => x.id === SC_FILA && !x.borrado)) return toast('Primero completa el RUT o el nombre del cliente.'); return ventaAbrir(SC_FILA, false); }
     if (b.dataset.sc === 'planilla') { ctAbierto = SC_FILA; location.hash = 'control'; setTimeout(() => { ctPinta(); const t = $(`#ct-body tr.ficha[data-id="${SC_FILA}"]`); if (t) t.scrollIntoView({ block: 'center' }); }, 150); }
   });
   { const r = CT.find(x => x.id === SC_FILA && !x.borrado); if (r) { scFirma = r.id + ':' + (r.upd || 0); scCargar(r); } }
@@ -2727,6 +2779,8 @@ function initScript() {
    Google Forms permite abrir el formulario con respuestas ya escritas (enlace "prellenado").
    Solo se llenan las respuestas; el ejecutivo revisa, completa lo que falta y presiona Enviar. */const FV_COMUNAS = ['Aisén','Algarrobo','Alhué','Alto Biobío','Alto del Carmen','Alto Hospicio','Ancud','Andacollo','Angol','Antártica','Antofagasta','Antuco','Arauco','Arica','Buin','Bulnes','Cabildo','Cabo de Hornos','Cabrero','Calama','Calbuco','Caldera','Calera','Calera de Tango','Calle Larga','Camarones','Camiña','Canela','Cañete','Carahue','Cartagena','Casablanca','Castro','Catemu','Cauquenes','Cerrillos','Cerro Navia','Chaitén','Chanco','Chañaral','Chépica','Chiguayante','Chile Chico','Chillán','Chillán Viejo','Chimbarongo','Cholchol','Chonchi','Cisnes','Cobquecura','Cochamó','Cochrane','Codegua','Coelemu','Coihaique','Coihueco','Coinco','Colbún','Colchane','Colina','Collipulli','Coltauco','Combarbalá','Concepción','Conchalí','Concón','Constitución','Contulmo','Copiapó','Coquimbo','Coronel','Corral','Cunco','Curacautín','Curacaví','Curaco de Vélez','Curanilahue','Curarrehue','Curepto','Curicó','Dalcahue','Diego de Almagro','Doñihue','El Bosque','El Carmen','El Monte','El Quisco','El Tabo','Empedrado','Ercilla','Estación Central','Florida','Freire','Freirina','Fresia','Frutillar','Futaleufú','Futrono','Galvarino','General Lagos','Gorbea','Graneros','Guaitecas','Hijuelas','Hualaihué','Hualañé','Hualpén','Hualqui','Huara','Huasco','Huechuraba','Illapel','Independencia','Iquique','Isla de Maipo','Isla de Pascua','Juan Fernández','La Cisterna','La Cruz','La Estrella','La Florida','La Granja','La Higuera','La Ligua','La Pintana','La Reina','La Serena','La Unión','Lago Ranco','Lago Verde','Laguna Blanca','Laja','Lampa','Lanco','Las Cabras','Las Condes','Lautaro','Lebu','Licantén','Limache','Linares','Litueche','Llaillay','Llanquihue','Lo Barnechea','Lo Espejo','Lo Prado','Lolol','Loncoche','Longaví','Lonquimay','Los Álamos','Los Andes','Los Ángeles','Los Lagos','Los Muermos','Los Sauces','Los Vilos','Lota','Lumaco','Machalí','Macul','Máfil','Maipú','Malloa','Marchihue','María Elena','María Pinto','Mariquina','Maule','Maullín','Mejillones','Melipeuco','Melipilla','Molina','Monte Patria','Mostazal','Mulchén','Nacimiento','Nancagua','Natales','Navidad','Negrete','Ninhue','Nogales','Nueva Imperial','Ñiquén','Ñuñoa','O\'Higgins','Olivar','Ollagüe','Olmué','Osorno','Ovalle','Padre Hurtado','Padre Las Casas','Paiguano','Paillaco','Paine','Palena','Palmilla','Panguipulli','Panquehue','Papudo','Paredones','Parral','Pedro Aguirre Cerda','Pelarco','Pelluhue','Pemuco','Pencahue','Penco','Peñaflor','Peñalolén','Peralillo','Perquenco','Petorca','Peumo','Pica','Pichidegua','Pichilemu','Pinto','Pirque','Pitrufquén','Placilla','Portezuelo','Porvenir','Pozo Almonte','Primavera','Providencia','Puchuncaví','Pucón','Pudahuel','Puente Alto','Puerto Montt','Puerto Octay','Puerto Saavedra','Puerto Varas','Pumanque','Punitaqui','Punta Arenas','Puqueldón','Purén','Purranque','Putaendo','Putre','Puyehue','Queilén','Quellón','Quemchi','Quilaco','Quilicura','Quilleco','Quillón','Quillota','Quilpué','Quinchao','Quinta de Tilcoco','Quinta Normal','Quintero','Quirihue','Rancagua','Ránquil','Rauco','Recoleta','Renaico','Renca','Rengo','Requínoa','Retiro','Rinconada','Río Bueno','Río Claro','Río Hurtado','Río Ibáñez','Río Negro','Río Verde','Romeral','Saavedra','Sagrada Familia','Salamanca','San Antonio','San Bernardo','San Carlos','San Clemente','San Esteban','San Fabián','San Felipe','San Fernando','San Gregorio','San Ignacio','San Javier','San Joaquín','San José de Maipo','San Juan de la Costa','San Miguel','San Nicolás','San Pablo','San Pedro','San Pedro de Atacama','San Pedro de la Paz','San Rafael','San Ramón','San Rosendo','San Vicente','Santa Bárbara','Santa Cruz','Santa Juana','Santa María','Santiago','Santo Domingo','Sierra Gorda','Talagante','Talca','Talcahuano','Taltal','Temuco','Teno','Teodoro Schmidt','Tierra Amarilla','Tiltil','Timaukel','Tirúa','Tocopilla','Toltén','Tomé','Torres del Paine','Tortel','Traiguén','Treguaco','Tucapel','Valdivia','Vallenar','Valparaíso','Vichuquén','Victoria','Vicuña','Vilcún','Villa Alegre','Villa Alemana','Villarrica','Viña del Mar','Vitacura','Yerbas Buenas','Yumbel','Yungay','Zapallar'];
 const FV_REGIONES = ['DE ARICA Y PARINACOTA','DE TARAPACÁ','DE ANTOFAGASTA','DE COQUIMBO','DE VALPARAÍSO','METROPOLITANA DE SANTIAGO','DEL LIBERTADOR B. O\'HIGGINS','DEL MAULE','DEL BÍOBÍO','NUBLE','DE LA ARAUCANÍA','DE LOS RÍOS','DE AISÉN DEL GRAL. C. IBÁÑEZ DEL CAMPO','DE MAGALLANES Y DE LA ANTÁRTICA CHILENA','DE LOS LAGOS','DE ATACAMA'];
+// Ícono de Formularios de Google (morado), para los botones que suben la venta al formulario
+const ICO_GFORM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 1.5h8.5l5.5 5.5v14a1.5 1.5 0 0 1-1.5 1.5h-12.5a1.5 1.5 0 0 1-1.5-1.5v-18a1.5 1.5 0 0 1 1.5-1.5z" fill="#7248b9"/><path d="M14.5 1.5v4.2c0 .7.6 1.3 1.3 1.3h4.2z" fill="#b39ddb"/><circle cx="8.6" cy="11.2" r="1.05" fill="#fff"/><rect x="10.8" y="10.5" width="6" height="1.4" rx=".7" fill="#fff"/><circle cx="8.6" cy="14.6" r="1.05" fill="#fff"/><rect x="10.8" y="13.9" width="6" height="1.4" rx=".7" fill="#fff"/><circle cx="8.6" cy="18" r="1.05" fill="#fff"/><rect x="10.8" y="17.3" width="6" height="1.4" rx=".7" fill="#fff"/></svg>';
 const FV = { fecha: 'entry.1681596587', rut: 'entry.202702879', nombre: 'entry.1000154781', mail: 'entry.727011340', contrato: 'entry.901628406', portar: 'entry.34004225', plan: 'entry.1509286259', dir: 'entry.1928379545', region: 'entry.5531571', comuna: 'entry.510377171', tipo: 'entry.1374338688', coneq: 'entry.1539772502', equipo: 'entry.1904621374' };
 const fvNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
 const fvOpcion = (lista, v) => { const n = fvNorm(v); if (!n) return ''; return lista.find(x => fvNorm(x) === n) || lista.find(x => fvNorm(x).replace(/^(de|del|de la|de los) /, '') === n.replace(/^(region )?(de|del|de la|de los) /, '').replace(/^region /, '')) || lista.find(x => n.length > 4 && fvNorm(x).includes(n)) || ''; };
@@ -3451,7 +3505,7 @@ function deudaAuto(r) {
   deudaRevisar(r.id, comp, true);
   return true;
 }
-function deudaRevisar(id, comp, fondo) {
+function deudaRevisar(id, comp, fondo, silencio) {   // silencio: revisión automática de favoritos, sin avisos
   const r = CT.find(x => x.id === id), port = DEUDA_PORTALES.find(x => x[0] === comp); if (!r || !port) return;
   const rut = String(r.rut || '').replace(/[^0-9kK]/g, '').toUpperCase();
   if (rut.length < 7) { const inp = $(`#ct-body tr[data-id="${id}"]:not(.ficha) [data-k="rut"]`); if (inp) inp.focus(); return toast('Primero escribe el RUT del cliente: pregúntaselo y anótalo en la columna RUT.'); }
@@ -3462,10 +3516,10 @@ function deudaRevisar(id, comp, fondo) {
     deudaFondo.set(id, setTimeout(() => {
       if (!deudaFondo.has(id)) return;
       deudaEsperaMarca(id, false); const rr = CT.find(x => x.id === id), td = $(`#ct-body tr[data-id="${id}"]:not(.ficha) td.c-deu`); if (rr && td) td.innerHTML = deudaBoton(rr);
-      toast(`No se pudo revisar la deuda en ${port[1]} en segundo plano. Presiona "Revisar" en la fila para hacerlo a la vista.`);
+      if (!silencio) toast(`No se pudo revisar la deuda en ${port[1]} en segundo plano. Presiona "Revisar" en la fila para hacerlo a la vista.`);
     }, 120000));
     deudaEsperaMarca(id, true);
-    toast(RUTIF_ESPERA.has(id) ? `⏳ Buscando nombre, dirección y deuda en ${port[1]}… Se llenan solos en esta fila. Puedes seguir trabajando.` : `⏳ Revisando la deuda en ${port[1]} en segundo plano. Puedes seguir trabajando.`);
+    if (!silencio) toast(RUTIF_ESPERA.has(id) ? `⏳ Buscando nombre, dirección y deuda en ${port[1]}… Se llenan solos en esta fila. Puedes seguir trabajando.` : `⏳ Revisando la deuda en ${port[1]} en segundo plano. Puedes seguir trabajando.`);
     return;
   }
   if (document.documentElement.dataset.clarogoExt) window.postMessage({ tipo: 'clarogo-deuda', comp, rut: rutG, id }, location.origin);
@@ -3563,9 +3617,61 @@ window.addEventListener('message', e => {
   if (!document.hidden) brillar();
   else document.addEventListener('visibilitychange', function f() { if (document.hidden) return; document.removeEventListener('visibilitychange', f); brillar(); });
 });
+/* Favoritos con deuda: ClaroGo! les vuelve a revisar la deuda sola cada 30 minutos (uno a la vez, en segundo plano con GoExt,
+   sin avisos). Cuando un favorito que tenía deuda aparece sin deuda: sonido, voz "Nombre Apellido, fila N, ya no tiene deuda" y fila en neón. */
+const FAV_DEUDA_MIN = 30, favSilencio = new Set();
+const favConDeuda = () => CT.filter(r => !r.borrado && r.fav && /tiene deuda/i.test(r.deuda || '') && deudaComp(r) && rutValido(r.rut || ''));
+function favVigiaTurno() {
+  if (!document.documentElement.dataset.clarogoDeudaFondo || deudaFondo.size) return;
+  let ult = 0; try { ult = +localStorage.getItem('clarogo_fav_vigia') || 0; } catch (e) {}
+  if (Date.now() - ult < 90000) return;   // con varias pestañas abiertas, una revisión cada 90 segundos como máximo
+  const r = favConDeuda().filter(x => Date.now() - (x.deudaVigia || 0) >= FAV_DEUDA_MIN * 60000).sort((a, b) => (a.deudaVigia || 0) - (b.deudaVigia || 0))[0];
+  if (!r) return;
+  try { localStorage.setItem('clarogo_fav_vigia', String(Date.now())); } catch (e) {}
+  r.deudaVigia = Date.now(); ctGuardarLocal(); favSilencio.add(r.id);
+  deudaRevisar(r.id, deudaComp(r), true, true);
+}
+// Nombre de pila y primer apellido: "Juan Andrés Pérez Soto" → "Juan Pérez"
+const nombreCorto = n => { const p = String(n || '').trim().split(/\s+/).filter(Boolean); return p.length >= 3 ? p[0] + ' ' + p[p.length - 2] : p.join(' '); };
+function favLibre(r) {
+  const tr = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha)`), num = tr ? (tr.querySelector('td.c-n [data-ct="ficha"]') || {}).textContent : '';
+  const quien = nombreCorto(r.nombre) || r.telefono || 'Un cliente favorito';
+  agSonar();
+  setTimeout(() => perfilHablar(`Atención. ${quien}${num ? ', fila ' + num : ''}, ya no tiene deuda.`), 1300);
+  toast(`✅ ${quien}${num ? ' (fila ' + num + ')' : ''} ya no tiene deuda`);
+  ctNeon = r.id; if (tr) tr.classList.add('neon'); ctNeonApagarAlClic();
+}
+setInterval(favVigiaTurno, 60000); setTimeout(favVigiaTurno, 20000);
+/* Novedades: la primera vez del día que se abre el Inicio aparece un cuadrito con lo último que cambió.
+   Se desvanece solo en unos segundos (si se deja el mouse encima, espera) o se cierra con la X. */
+const NOVEDADES = [
+  '⭐ Favoritos con deuda: ClaroGo! les revisa la deuda solo cada 30 minutos y te avisa con voz cuando ya no tienen.',
+  '⏰ Agenda: las llamadas vencidas aparecen abajo como láminas. Un clic te lleva al cliente en la planilla.',
+  '👁️ Ficha más clara: al abrirla, los demás clientes se atenúan.',
+  '📝 Nuevo botón con el ícono de Formularios de Google para subir la venta, en la ficha y en el Script.',
+  '📋 Mi Planilla: controles fijos arriba, "Crear cliente nuevo" y cada cliente en su propia cápsula.',
+  '📅 Horario de diciembre cargado, con semanas en botones.'
+];
+function novedadesMostrar() {
+  const hoy = isoLocal(new Date()); let visto = ''; try { visto = localStorage.getItem('clarogo_novedades_dia') || ''; } catch (e) {}
+  if (visto === hoy || (location.hash || '#inicio') !== '#inicio') return;
+  try { localStorage.setItem('clarogo_novedades_dia', hoy); } catch (e) {}
+  const n = $('#novedades'); if (!n) return;
+  $('#nv-ver').textContent = 'Versión ' + APP_VERSION;
+  $('#nv-lista').innerHTML = NOVEDADES.map(t => `<li>${esc(t)}</li>`).join('');
+  n.hidden = false; n.classList.remove('fuera');
+  const cerrar = () => { n.classList.add('fuera'); setTimeout(() => { n.hidden = true; }, 1300); };
+  n.querySelector('.nv-x').onclick = cerrar;
+  n.querySelector('.nv-barra').addEventListener('animationend', cerrar, { once: true });
+}
+setTimeout(novedadesMostrar, 1800);
 window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-deuda-res') return;
   const r = CT.find(x => x.id === e.data.id); if (!r) return;
+  const teniaDeuda = /tiene deuda/i.test(r.deuda || ''), silencioso = favSilencio.delete(r.id);
+  // Revisión automática que sigue con deuda: no se anota nada ni se avisa, solo se apaga el "Revisando…"
+  if (silencioso && e.data.deuda) { deudaEsperaMarca(r.id, false); const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); return; }
+  if (r.fav && teniaDeuda && !e.data.deuda) setTimeout(() => favLibre(r), 400);   // favorito que ya no tiene deuda: aviso con voz y neón
   const h = new Date(e.data.ts || Date.now());
   r.deuda = `${String(e.data.texto || '').slice(0, 80)} (${String(h.getDate()).padStart(2, '0')}-${String(h.getMonth() + 1).padStart(2, '0')} ${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')})`;
   // Resultado de la revisión (con o sin deuda): queda anotado al tiro en Observación, con la fecha y hora (una sola vez por revisión)
@@ -3588,7 +3694,7 @@ window.addEventListener('message', e => {
   } else
   // GoExt vuelve a esta pestaña después del aviso: la fila revisada queda en neón para no perderla de vista
   agVerFila(r.id);
-  toast((e.data.deuda ? '⚠️ ' : '✅ ') + (r.nombre ? r.nombre + ': ' : '') + e.data.texto);
+  if (!silencioso) toast((e.data.deuda ? '⚠️ ' : '✅ ') + (r.nombre ? r.nombre + ': ' : '') + e.data.texto);
 });
 function ctFichaHTML(r) {
   const campo = ([k, l, ph]) => {
@@ -3605,7 +3711,7 @@ function ctFichaHTML(r) {
       ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin"><input type="checkbox" data-k="sineq"${r.sineq ? ' checked' : ''}> Sin equipo</label><button type="button" class="btn sm" data-eqpegar${r.sineq ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${r.sineq ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) : ''}</section>`; };
   return `<tr class="ficha" data-id="${r.id}"><td colspan="11"><div class="ficha-in"><div class="ficha-cont">
-    <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm" data-subir title="Abre el formulario de ventas con los datos de este cliente ya escritos">📤 Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
+    <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
     ${r.histTip ? `<div class="fi-hist">🔁 <b>Contactado antes:</b> ${esc(r.histTip)}</div>` : ''}
     <div class="fi-mods">${FICHA.map(modulo).join('')}
     <section class="fi-mod fi-m-obs"><div class="fi-t">${ICO.obs}<span>Observaciones</span></div><div class="fi-obs"><div class="fi-chips">${OBS_RAPIDAS.map(o => `<button type="button" data-obs="${esc(o)}">+ ${esc(o)}</button>`).join('')}</div><textarea data-k="notas" class="fi-obs-txt" rows="5" placeholder="Pega o escribe aquí todo lo que conversaste con el cliente">${esc(r.notas || '')}</textarea><small class="fi-obs-ayuda">Se ven todos los comentarios. Si son muchos, desliza con la rueda del mouse dentro del cuadro o arrastra la esquina de abajo a la derecha para agrandarlo.</small></div></section></div>
@@ -3809,7 +3915,8 @@ function perfilHablar(clave) {
       return;
     }
     const voz = es.find(v => /es-CL/i.test(v.lang) && /natural/i.test(v.name)) || es.find(v => /natural/i.test(v.name)) || es.find(v => /es-CL/i.test(v.lang)) || es.find(v => /es-(419|MX|US)/i.test(v.lang)) || es[0];
-    const u = new SpeechSynthesisUtterance(perfilVozFrases[clave]); u.lang = voz ? voz.lang : 'es-CL'; if (voz) u.voice = voz; u.rate = 1;
+    const u = new SpeechSynthesisUtterance(perfilVozFrases[clave] || clave);   // una clave de las frases o un texto cualquiera
+    u.lang = voz ? voz.lang : 'es-CL'; if (voz) u.voice = voz; u.rate = 1;
     s.cancel(); s.speak(u);
   } catch (e) {}
 }
@@ -3973,7 +4080,23 @@ let agParpadeo = 0, agPar = false;
 function agPinta() {
   const pend = agPendientes(), atr = pend.filter(r => agEstado(r) === 'atrasado'), hoy = pend.filter(r => agEstado(r) === 'hoy');
   const b = $('#ag-reloj');
-  b.hidden = !pend.length;
+  // Láminas de agenda: las vencidas (la más reciente a la izquierda, en neón) y las de hoy, siempre a la mano abajo
+  const dock = $('#ag-dock'), vencidas = atr.slice().sort((x, y) => agFecha(y.agenda) - agFecha(x.agenda)), enDock = [...vencidas, ...hoy];
+  if (dock) {
+    dock.hidden = !enDock.length; document.body.classList.toggle('con-dock', !!enDock.length);
+    dock.classList.toggle('alerta', !!vencidas.length);
+    $('#agd-n').textContent = vencidas.length ? `${vencidas.length} vencida${vencidas.length > 1 ? 's' : ''}` : `${hoy.length} hoy`;
+    const hace = r => { const m = Math.round((Date.now() - agFecha(r.agenda)) / 60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim() : `hace ${Math.floor(m / 1440)} día${m >= 2880 ? 's' : ''}`; };
+    const lista = $('#agd-lista'), sl = lista.scrollLeft;   // se repinta cada 15 segundos sin perder dónde estaba el desplazamiento
+    lista.innerHTML = enDock.map(r => { const v = agEstado(r) === 'atrasado'; return `<div class="agd-card${v ? ' vencida' : ''}" role="button" tabindex="0" data-agd="${r.id}" title="Ir a ${esc(r.nombre || r.telefono || 'este cliente')} en Mi Planilla">
+      <span class="agd-hora">${v ? '⏰ Vencida ' + hace(r) : '🕑 ' + esc(agCuando(r))}</span>
+      <b class="agd-nom">${esc(nombreCorto(r.nombre) || 'Cliente sin nombre')}</b>
+      <span class="agd-tel">${esc(r.telefono || '')}${r.origen ? ' · ' + esc(origenNorm(r.origen)) : ''}</span>
+      ${r.agendaObs ? `<small class="agd-obs">${esc(r.agendaObs)}</small>` : r.tipo ? `<small class="agd-obs">${esc(r.tipo)}</small>` : ''}
+      <span class="agd-ok" data-agdok title="Marcar como llamada">✓ Ya llamé</span></div>`; }).join('');
+    lista.scrollLeft = sl;
+  }
+  b.hidden = !pend.length || !!enDock.length;
   if (pend.length) {
     b.className = atr.length ? 'atrasado' : hoy.length ? 'hoy' : '';
     b.innerHTML = atr.length ? `<span class="ico">⏰</span> ${atr.length === 1 ? 'Llamar ahora' : `${atr.length} por llamar`}` : `<span class="ico">⏰</span> ${agCuando(pend[0])}${pend.length > 1 ? ` · ${pend.length}` : ''}`;
@@ -3985,10 +4108,8 @@ function agPinta() {
   else document.title = TITULO_BASE;
   // Panel de la agenda en la planilla
   const p = $('#ag-panel'); if (!p) return;
-  p.hidden = !pend.length;
-  if (pend.length) p.innerHTML = `<div class="ag-t"><span>⏰ Llamadas agendadas · ${pend.length}${atr.length ? ` · <span style="color:var(--red)">${atr.length} atrasada${atr.length > 1 ? 's' : ''}</span>` : ''}</span></div>`
-    + pend.map(r => `<div class="ag-item ${agEstado(r)}" data-ag="${r.id}"><span class="ag-cuando">${esc(agCuando(r))}</span><div><b>${esc(r.nombre || r.telefono || 'Cliente sin datos')}</b>${r.nombre && r.telefono ? ' · ' + esc(r.telefono) : ''}${r.agendaObs ? `<small>${esc(r.agendaObs)}</small>` : ''}</div>
-      <div class="ag-b"><button class="btn sm" data-agb="ver">Ver fila</button><button class="btn sm" data-agb="mas15">+15 min</button><button class="btn sm" data-agb="cambiar">Cambiar</button><button class="btn sm red" data-agb="hecho">✓ Ya llamé</button></div></div>`).join('');
+  p.hidden = true;   // reemplazado por las láminas de agenda de abajo
+  return;
 }
 function agVerFila(id) {
   if (location.hash !== '#control') location.hash = 'control';
@@ -4063,7 +4184,10 @@ function initAgenda() {
   };
   $('#ag-quitar').onclick = () => { const r = CT.find(x => x.id === agFila); if (r) agGuardar(r, { agenda: '', agendaObs: '', agendaHecho: false, agendaAviso: 0 }, 'Agenda quitada'); $('#dlg-agenda').close(); };
   $('#ag-hecho').onclick = () => { const r = CT.find(x => x.id === agFila); if (r) agGuardar(r, { agendaHecho: true }, 'Marcada como llamada'); $('#dlg-agenda').close(); };
-  $('#ag-reloj').onclick = () => { agDesbloquear(); const a = agPendientes()[0]; agVerFila(''); if (a && agEstado(a) === 'atrasado') setTimeout(() => { ctNuevo = a.id; ctPinta(); }, 200); };
+  $('#ag-reloj').onclick = () => { agDesbloquear(); const a = agPendientes()[0]; if (a) agVerFila(a.id); };
+  // Láminas de agenda: clic lleva al cliente en Mi Planilla (en neón); "Ya llamé" la marca como hecha
+  $('#agd-lista').addEventListener('click', e => { agDesbloquear(); const c = e.target.closest('[data-agd]'); if (!c) return; const r = CT.find(x => x.id === c.dataset.agd); if (!r) return; if (e.target.closest('[data-agdok]')) return agGuardar(r, { agendaHecho: true }, 'Marcada como llamada'); agVerFila(r.id); });
+  $('#agd-lista').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.agd) e.target.click(); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-agb]'); if (!b) return;
     const r = CT.find(x => x.id === b.closest('[data-ag]').dataset.ag); if (!r) return;
@@ -4354,6 +4478,9 @@ function ctPinta() {
   const opt = (arr, sel, vacio) => `<option value="">${vacio}</option>` + arr.map(x => `<option${x === sel ? ' selected' : ''}>${esc(x)}</option>`).join('');
   const fmtF = iso => { const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : iso; };
   const animar = ctAbierto && ctAbierto !== ctFichaVista; ctFichaVista = ctAbierto;   // la ficha se estira solo cuando recién se abre
+  $('#ct-tabla').classList.toggle('enfoque', !!ctAbierto && lista.some(r => r.id === ctAbierto && !r.borrado));
+  // Recién abierta: el cliente sube hasta quedar justo debajo de los títulos fijos
+  if (animar) setTimeout(() => { const tr = $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`), th = $('#ct-tabla thead'); if (!tr) return; const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, fijo = innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h'), y = tr.getBoundingClientRect().top; if (y < fijo || y > innerHeight * .45) window.scrollTo({ top: scrollY + y - fijo - 10, behavior: 'smooth' }); }, 60);
   $('#ct-body').innerHTML = lista.map((r, i) => `${i ? '<tr class="sep" aria-hidden="true"><td colspan="11"></td></tr>' : ''}<tr data-id="${r.id}" class="${i % 2 ? 'alt ' : ''}${r.id === ctNuevo ? 'nuevo ' : ''}${r.id === ctNeon ? 'neon ' : ''}${esVentaTipo(r.tipo) ? 't-venta ' : ''}${tipoColor(r.tipo)} ${r.fav ? 'fav ' : ''}${r.borrado ? 'borrado ' : ''}${r.id === ctAbierto ? 'abierta' : ''}">
     <td class="c-n"><button class="estrella" data-ct="fav" title="${r.fav ? 'Quitar de favoritos' : 'Marcar como cliente favorito'}">${r.fav ? '★' : '☆'}</button><span data-ct="ficha" title="${esc(ctSeg(r))} · ${ctExtras(r)} datos en la ficha. Clic para abrir la ficha.">${i + 1}</span>${r.histTip ? `<span class="hist-m" title="${esc('Contactado antes. ' + r.histTip)}">🔁</span>` : ''}</td>
     <td class="c-fecha"><input data-k="fecha" value="${esc(fmtF(r.fecha))}" placeholder="DD-MM-AAAA" title="${esc(fmtF(r.fecha))}"><input data-k="hora" class="hora-2" value="${esc(r.hora)}" placeholder="HH:MM" title="Hora"></td>

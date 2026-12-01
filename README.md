@@ -68,6 +68,14 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.43.0, favoritos con deuda, láminas de agenda, ficha enfocada, botón de Formularios de Google y novedades
+
+- Favoritos con deuda: cada cliente con estrella que tiene deuda se vuelve a revisar solo cada 30 minutos (uno a la vez, en segundo plano con GoExt y sin avisos mientras siga con deuda). Cuando aparece sin deuda: sonido, voz "Atención. Nombre Apellido, fila N, ya no tiene deuda", aviso y la fila en neón.
+- Agenda: las llamadas vencidas (la más reciente a la izquierda, con neón rojo) y las de hoy aparecen abajo como láminas cuadradas con el resumen del cliente, con desplazamiento horizontal y el rótulo "AGENDA" en alerta. Un clic lleva directo a esa fila en Mi Planilla (en neón); "✓ Ya llamé" la marca como hecha. Reemplaza el panel de agenda de la planilla.
+- Ficha más clara: al abrirla, los demás clientes se atenúan y el cliente sube hasta quedar justo debajo de los títulos.
+- "Subir la venta al formulario" con el ícono morado de Formularios de Google, en la ficha y ahora también en el Script (cuando está vinculado a un cliente).
+- Novedades: la primera vez del día que se abre el Inicio aparece un cuadrito con lo último que cambió; se desvanece solo.
+
 ### 01-12-2026: ClaroGo! 2.42.0, RememberGo! en Descargas
 
 - Se agregó RememberGo! v1.x a Descargas (descargas/RememberGo.exe, compilado el 01-12-2026 desde Documents\apps\RememberGo): ventana pequeña para guardar los datos de acceso por etiqueta y copiarlos con un clic. Tarjeta con qué hace y cómo usarlo, igual que MuteReal. El aviso de Descargas del Inicio también lo menciona.
