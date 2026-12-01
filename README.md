@@ -68,6 +68,15 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.51.0 y GoExt 1.68.3, fila limpia, acciones por grupo y Plan Persona Mayor en el Script
+
+- Mi Planilla: la fila muestra solo los datos del cliente. Los botones de acción salieron de la fila y se agregó la columna "Tipo de venta", que por defecto es Porta Post-Post. La ficha y el formulario de Google también usan Post-Post por defecto.
+- Un clic en cualquier parte de la fila abre la ficha. Si el clic fue en un cuadro, el cursor queda ahí para seguir escribiendo.
+- Las acciones aparecen a la derecha, ordenadas en grupos con un espacio entre ellos: contacto (Llamar, WhatsApp), evaluación (Revisar deuda, Evaluar en Front, Rutificador), venta (Subir venta, Ir al Script) y ficha (Copiar, Guardar, Borrar y Cerrar ficha).
+- Con la ficha abierta, la rueda del mouse se detiene arriba en la fila del cliente y abajo al final de su ficha, sin pasar a otros clientes.
+- Script de Cierre: ahora se puede elegir el Plan Persona Mayor (Adulto Mayor) y llega desde la ficha. Su texto de "Plan contratado" usa los datos del plan (50 GB, 1.000 minutos, 500 SMS, $4.990 por 12 meses y luego $6.990), sin roaming, LDI ni líneas adicionales. Texto por revisar con Eduardo.
+- GoExt en el Front: escribe primero el RUT y espera que el Front termine de buscarlo, y recién entonces elige Tipo de Cliente y Tipo de Venta (antes el Front las borraba). Reconoce los nombres reales de las opciones (PortIn POSTPAGO-POSTPAGO, PortIn PREPAGO-POSTPAGO, Venta 1ra/2das lineas, Migrar Claro).
+
 ### 01-12-2026: ClaroGo! 2.50.2 y GoExt 1.68.2, el Front ya no se queda con la lista abierta
 
 - GoExt observa el formulario "Datos del cliente" del Front: elige primero Tipo de Cliente y Tipo de Venta y después escribe RUT, nombre, apellido, móvil y correo.

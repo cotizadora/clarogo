@@ -173,9 +173,9 @@
   // Cómo se reconoce cada opción en la lista del Front (sin tildes y en minúsculas)
   const OPCION = {
     natural: t => /persona natural/.test(t) || (/natural/.test(t) && !/giro|juridic|empresa/.test(t)),
-    port: t => /porta/.test(t) && !/pre/.test(t) && (t.match(/pos/g) || []).length >= 2,
-    portpre: t => /porta/.test(t) && /pre.*pos/.test(t),
-    ln: t => /(venta|linea) nueva|nueva linea/.test(t),
+    port: t => /port/.test(t) && !/pre/.test(t) && !/migra/.test(t) && (t.match(/pos/g) || []).length >= 2,
+    portpre: t => /port/.test(t) && !/migra/.test(t) && /pre[^,]*pos/.test(t) && !/pos[^,]*pre/.test(t),
+    ln: t => /(venta|linea) nueva|nueva linea|venta 1|1ra|primera linea/.test(t),
     migra: t => /migra/.test(t)
   };
   const NOMBRE_OPCION = { natural: 'Persona natural', port: 'Portabilidad post-post', portpre: 'Portabilidad pre-post', ln: 'Venta nueva', migra: 'Migración' };
@@ -236,20 +236,28 @@
     try {
       muestra(); await sinCarga();
       const tc = d.tcli || 'natural', tv = d.tventa || 'port';
-      const rC = await elegir('Tipo de Cliente', tc, avance); avance(`Tipo de Cliente: ${rC === true ? '✓ ' + NOMBRE_OPCION[tc] : '✗ ' + rC}`);
+      // 1. RUT primero: al recibirlo, el Front busca al cliente y limpia Tipo de Cliente y Tipo de Venta
+      const res = { RUT: await poner('RUT', d.rut) };
+      avance(`RUT: ${res.RUT ? '✓' : '✗'}`);
+      const rutEl = campo('RUT'); if (rutEl) rutEl.dispatchEvent(new Event('blur', { bubbles: true }));
+      await espera(1500); await sinCarga(); await espera(500);
+      // 2. Las listas, cuando el Front ya terminó de revisar el RUT
+      let rC = await elegir('Tipo de Cliente', tc, avance); avance(`Tipo de Cliente: ${rC === true ? '✓ ' + NOMBRE_OPCION[tc] : '✗ ' + rC}`);
       await sinCarga();
-      const rV = await elegir('Tipo de Venta', tv, avance); avance(`Tipo de Venta: ${rV === true ? '✓ ' + NOMBRE_OPCION[tv] : '✗ ' + rV}`);
+      let rV = await elegir('Tipo de Venta', tv, avance); avance(`Tipo de Venta: ${rV === true ? '✓ ' + NOMBRE_OPCION[tv] : '✗ ' + rV}`);
       await sinCarga();
+      // 3. El resto de los datos
       const mov = campo('Movil');
-      const res = {
-        RUT: await poner('RUT', d.rut),
+      Object.assign(res, {
         Nombre: await poner('Nombre', d.nombre),
         Apellido: await poner('Apellido', d.apellido),
         Móvil: mov && d.tel ? await poner('Movil', /^\s*\+56/.test(mov.value) ? '+56' + d.tel : d.tel) : !d.tel,
         Correo: await poner('Email', d.mail)
-      };
-      // El Front puede limpiar los datos al revisar el RUT: se vuelven a mirar un momento después
+      });
+      // 4. Revisión final: si el Front volvió a limpiar algo, se completa otra vez
       await espera(1200); await sinCarga();
+      if (rC === true && !OPCION[tc](sinTilde((lista('Tipo de Cliente') || document.body).textContent))) rC = await elegir('Tipo de Cliente', tc, avance);
+      if (rV === true && !OPCION[tv](sinTilde((lista('Tipo de Venta') || document.body).textContent))) rV = await elegir('Tipo de Venta', tv, avance);
       for (const [k, et, v] of [['Nombre', 'Nombre', d.nombre], ['Apellido', 'Apellido', d.apellido], ['Correo', 'Email', d.mail]]) { const c = campo(et); if (v && c && !c.value) res[k] = await poner(et, v); }
       const malos = Object.entries(res).filter(([, ok]) => !ok).map(([k]) => k);
       if (rC !== true) malos.push('Tipo de Cliente'); if (rV !== true) malos.push('Tipo de Venta');

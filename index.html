@@ -596,10 +596,10 @@ body.pf-falta .mute-banner{display:none!important}
 #ct-tabla .acc .go:hover{background:var(--red-dk)}
 /* Botones de cada fila en una sola fila, con su texto. Dirección y Observación se reparten en partes iguales el espacio que queda */
 #ct-tabla td.c-acc{vertical-align:middle}
-.c-n{width:56px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:96px}.c-deu{width:76px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:380px}
+.c-n{width:56px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:96px}.c-deu{width:76px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:132px}
 .c-nombre{width:150px}.c-dir{width:auto}.c-notas{width:auto}
 @media (max-width:1500px){.c-nombre{width:134px} .c-tipo{width:140px} .c-rut{width:86px} .c-deu{width:72px} .c-ag{width:76px}}
-@media (max-width:1100px){.plan-caja{display:none} .c-acc{width:320px} #ct-tabla .acc .gen-t{display:none} .c-dir{width:110px}}
+@media (max-width:1100px){.plan-caja{display:none} .c-acc{width:124px} #ct-tabla .acc .gen-t{display:none} .c-dir{width:110px}}
 @media (max-width:720px){#ct-tabla .tel-nom{display:block;font-size:.66rem;font-weight:700;line-height:1.2;padding:3px 4px 0;white-space:normal;word-break:break-word;color:var(--text)} #ct-tabla td.c-tel{white-space:normal;height:auto}.c-fecha,.c-notas,.c-rut,.c-nombre,.c-dir{display:none}.c-tel{width:auto}.c-tipo{width:80px}.c-n{width:36px}.c-acc{width:140px} #ct-tabla .acc .fic{padding:0 6px} #ct-tabla .acc .fic .fic-t{display:none} #ct-tabla .acc .gen-t{display:none} #ct-tabla .acc .rutif{display:none} #ct-tabla th,#ct-tabla td,#ct-tabla td input,#ct-tabla td select{font-size:.72rem} #ct-tabla td input{padding:0 4px}}
 #ct-resumen .chip b{margin-left:4px}
 .resp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:.84rem}
@@ -849,7 +849,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #ct-tabla.vm tbody tr.t-rojo:not(.ficha) > td.c-n{background:#f6c4c4}
 /* Más aire en la cápsula sin que se corte el borde derecho: botones de acción más justos */
 #ct-tabla.vm .acc .gen-t{display:none}
-#ct-tabla.vm .c-acc{width:342px} #ct-tabla.vm .c-ag{width:70px} #ct-tabla.vm .c-tipo{width:128px} #ct-tabla.vm .c-rut{width:82px}
+#ct-tabla.vm .c-acc{width:132px} #ct-tabla.vm .c-ag{width:70px} #ct-tabla.vm .c-tipo{width:128px} #ct-tabla.vm .c-rut{width:82px}
 #ct-tabla.vm .acc .rutif{font-size:.58rem;padding:0 5px;letter-spacing:0}
 #ct-tabla.vm td.c-dir textarea.nom,#ct-tabla.vm td.c-notas textarea.nom{font-size:.76rem}
 #ct-tabla.vm td input,#ct-tabla.vm td select{font-size:.84rem}
@@ -1024,6 +1024,15 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 @media (max-width:1100px){#ct-tabla .acc .frt-t{display:none}}
 #ct-tabla.vm .acc .frt-t{display:none}
 #cli-flot .cf-btn:nth-child(7){animation-delay:.3s}
+/* Fila de botones redondos (Copiar, Guardar, Rutificador, Borrar) bajo las cápsulas de la ficha */
+.cf-mini{display:flex;gap:8px;justify-content:flex-end;animation:cfEntra .55s cubic-bezier(.2,.8,.25,1) .3s both}
+#cli-flot.saliendo .cf-mini{animation:cfSale .6s cubic-bezier(.45,0,.2,1) .2s both}
+.cf-mb{width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#1f2430;font:800 .72rem/1 inherit;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.18),inset 0 0 0 1.5px #d7dce5;transition:transform .2s,box-shadow .2s}
+.cf-mb:hover{transform:translateY(-2px);box-shadow:0 0 0 3px rgba(0,184,230,.25),0 6px 16px rgba(15,23,42,.22)}
+.cf-mb-borrar:hover{box-shadow:0 0 0 3px rgba(227,0,15,.25),0 6px 16px rgba(227,0,15,.3)}
+.cf-wa{background:linear-gradient(180deg,#2bd96f,#1da851);box-shadow:0 8px 20px rgba(29,168,81,.38)}
+/* Tipo de venta en la fila */
+#ct-tabla .tv-sel{width:100%;font-weight:700;font-size:.78rem}
 #cli-flot.saliendo .cf-btn:nth-child(7){animation-delay:.24s !important}
 @keyframes cfLatido{0%,100%{box-shadow:0 8px 20px rgba(226,72,14,.4),0 0 0 0 rgba(255,106,43,.45)}50%{box-shadow:0 8px 20px rgba(226,72,14,.4),0 0 0 8px rgba(255,106,43,0)}}
 @media (prefers-reduced-motion:reduce){.cf-llamar{animation:none}}
@@ -1090,6 +1099,19 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #cli-flot.saliendo .cf-btn:nth-child(2){animation-delay:.04s !important}#cli-flot.saliendo .cf-btn:nth-child(3){animation-delay:.08s !important}#cli-flot.saliendo .cf-btn:nth-child(4){animation-delay:.12s !important}#cli-flot.saliendo .cf-btn:nth-child(5){animation-delay:.16s !important}#cli-flot.saliendo .cf-btn:nth-child(6){animation-delay:.2s !important}
 @keyframes cfSale{from{transform:none}to{transform:translateX(280px)}}
 #cli-flot{overflow:visible}
+/* Grupos de acciones de la ficha: espacio entre contacto, evaluación, venta y ficha */
+#cli-flot .cf-sep{display:block;height:6px;flex:0 0 6px}
+.cf-deu{background:linear-gradient(180deg,#f59e0b,#c26a05);box-shadow:0 8px 20px rgba(194,106,5,.35)}
+.cf-deu:hover{box-shadow:0 0 0 3px rgba(245,158,11,.3),0 0 22px rgba(245,158,11,.6)}
+.cf-rutif{background:linear-gradient(180deg,#475569,#273244);box-shadow:0 8px 20px rgba(39,50,68,.35)}
+.cf-rutif:hover{box-shadow:0 0 0 3px rgba(71,85,105,.3),0 0 22px rgba(71,85,105,.55)}
+/* En la ficha caben nueve cápsulas: más bajas y sin sombra larga, en una columna ordenada */
+#cli-flot.ficha{gap:5px}
+#cli-flot.ficha .cf-btn{min-width:200px;padding:3px 14px 3px 3px}
+#cli-flot.ficha .cf-btn svg{width:30px;height:30px;padding:5px}
+#cli-flot.ficha .cf-btn b{font-size:.86rem;line-height:1.15}
+#cli-flot.ficha .cf-btn small{font-size:.66rem;line-height:1.1}
+@media (max-height:700px){#cli-flot.ficha .cf-btn small{display:none}#cli-flot.ficha .cf-btn svg{width:26px;height:26px;padding:4px}#cli-flot.ficha .cf-sep{height:3px;flex-basis:3px}.cf-mb{width:34px;height:34px}}
 </style>
 </head>
 <body data-view="inicio">
@@ -1335,7 +1357,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
     <div class="card" id="ag-panel" hidden style="padding:12px 14px"></div>
     <div class="chips" id="ct-resumen"></div>    <div class="ct-wrap"><table id="ct-tabla">
       <colgroup><col class="c-n"><col class="c-fecha"><col class="c-rut"><col class="c-nombre"><col class="c-dir"><col class="c-tel"><col class="c-deu"><col class="c-tipo"><col class="c-notas"><col class="c-ag"><col class="c-acc"></colgroup>
-      <thead><tr><th class="c-n"></th><th class="c-fecha">Fecha<small>Hora</small></th><th class="c-rut">RUT</th><th class="c-nombre">Nombre</th><th class="c-dir">Dirección<small>Correo</small></th><th class="c-tel" title="Teléfono y compañía de origen">Teléfono<small>Compañía</small></th><th class="c-deu" title="Revisar si el cliente tiene deuda en su compañía">Deuda</th><th class="c-tipo">Tipificación<small>Plan</small></th><th class="c-notas">Observación</th><th class="c-ag" title="Agenda una llamada de vuelta">Agendar</th><th class="c-acc"></th></tr></thead>
+      <thead><tr><th class="c-n"></th><th class="c-fecha">Fecha<small>Hora</small></th><th class="c-rut">RUT</th><th class="c-nombre">Nombre</th><th class="c-dir">Dirección<small>Correo</small></th><th class="c-tel" title="Teléfono y compañía de origen">Teléfono<small>Compañía</small></th><th class="c-deu" title="Revisar si el cliente tiene deuda en su compañía">Deuda</th><th class="c-tipo">Tipificación<small>Plan</small></th><th class="c-notas">Observación</th><th class="c-ag" title="Agenda una llamada de vuelta">Agendar</th><th class="c-acc" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">Tipo de venta</th></tr></thead>
       <tbody id="ct-body"></tbody>
     </table></div>
     <div class="empty" id="ct-vacio" hidden>No hay llamadas en este período. Pega la primera desde Genesys.</div>
@@ -1645,7 +1667,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.50.2';
+const APP_VERSION = '2.51.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -1669,6 +1691,8 @@ const PLANES_VIGENTES = [
 // Plan Persona Mayor: fuente, gráfica "Nuevo Plan Persona Mayor" enviada por Eduardo (17-11-2026).
 // Va aparte de PLANES_VIGENTES porque no tiene roaming, LDI ni líneas adicionales (no entra a la calculadora ni al Script).
 const PLAN_MAYOR = { id: 'vmayor', title: 'Plan Persona Mayor', promo: 4990, meses: 12, price: 6990, data: '50 GB', min: '1.000 minutos a todo destino', sms: '500 SMS a todo destino', cond: 'Solo Portabilidad PosPos', img: 'ofertas/plan-persona-mayor.webp' };
+// En el Script y en la ficha también se puede elegir el Plan Persona Mayor (Adulto Mayor)
+const SC_PLANES = () => [...PLANES_VIGENTES, PLAN_MAYOR];
 const mayorMensaje = () => `👵👴 *${PLAN_MAYOR.title}*\n💰 *${clp(PLAN_MAYOR.promo)} mensual por ${PLAN_MAYOR.meses} meses*\nDesde el mes ${PLAN_MAYOR.meses + 1} valor fijo ${clp(PLAN_MAYOR.price)}\n\n📶 *Internet:* ${PLAN_MAYOR.data}\n📞 *Llamadas:* ${PLAN_MAYOR.min}\n💬 *Mensajes:* ${PLAN_MAYOR.sms}\n\n_${PLAN_MAYOR.cond}. ${VIGENCIA_PLANES}_`;
 // Líneas adicionales según el plan base (promo por PROMO_MESES meses; meses 0 = valor fijo "por siempre")
 const ADICIONALES = {
@@ -2753,9 +2777,9 @@ function scCargar(r) {
   if (!r.contacto && r.telefono) $('#sc-contacto').value = r.telefono;
   if (r.sineq) ['eq', 'eqtotal', 'eqpie', 'eqforma'].forEach(k => { $('#sc-' + k).value = ''; });
   if (!r.fono && r.telefono) $('#sc-fono').value = r.telefono;
-  const p = PLANES_VIGENTES.find(x => x.title === r.plan); if (p) $('#sc-plan').value = p.id;
+  const p = SC_PLANES().find(x => x.title === r.plan); if (p) $('#sc-plan').value = p.id;
   $('#sc-rut').dispatchEvent(new Event('input', { bubbles: true }));
-  { const pr = $('#sc-fl-precio'), pp = PLANES_VIGENTES.find(x => x.id === $('#sc-plan').value); if (pr) pr.textContent = pp ? ofertaLinea({ plan: pp.title }, 0) : ''; }
+  { const pr = $('#sc-fl-precio'), pp = SC_PLANES().find(x => x.id === $('#sc-plan').value); if (pr) pr.textContent = pp ? ofertaLinea({ plan: pp.title }, 0) : ''; }
   if ($('#sc-adic')._lnPinta) $('#sc-adic')._lnPinta();
   scCargando = false;
 }
@@ -2782,7 +2806,7 @@ function scGuardarEnFila(e) {
     SC_CAMPOS.forEach(k => { const el = $('#sc-' + k); if (el && el.tagName !== 'SELECT' && el.value.trim() && !r[scClave(k)]) r[scClave(k)] = el.value.trim(); });
     scVincular(r.id); toast('Cliente guardado en Mi Planilla');
   }
-  if (id === 'plan') { const p = PLANES_VIGENTES.find(x => x.id === e.target.value); if (p) r.plan = p.title; }
+  if (id === 'plan') { const p = SC_PLANES().find(x => x.id === e.target.value); if (p) r.plan = p.title; }
   else r[scClave(id)] = e.target.value.trim();
   if (id === 'contacto' && r.contacto !== r.telefono) delete r.contactoAuto;   // otro número de contacto escrito en el Script
   if (id === 'rut' && e.type === 'change') { rutifAuto(r); deudaAuto(r); }
@@ -2793,7 +2817,7 @@ function scGuardarEnFila(e) {
 function initScript() {
   // Módulos del Script iguales a la ficha: íconos, precio de la línea 1 y plan de adicional al lado de cada línea
   $$('#sc-form [data-ico]').forEach(el => { el.outerHTML = ICO[el.dataset.ico] || ''; });
-  const scPlanTitulo = () => { const p = PLANES_VIGENTES.find(x => x.id === $('#sc-plan').value); return p ? p.title : ''; };
+  const scPlanTitulo = () => { const p = SC_PLANES().find(x => x.id === $('#sc-plan').value); return p ? p.title : ''; };
   lineasUI($('#sc-adic-ui'), $('#sc-adic'), i => ofertaLinea({ plan: scPlanTitulo() }, i + 1) || 'Línea adicional');
   const scPrecio = () => { $('#sc-fl-precio').textContent = ofertaLinea({ plan: scPlanTitulo() }, 0) || ''; if ($('#sc-adic')._lnPinta) $('#sc-adic')._lnPinta(); };
   $('#sc-form').addEventListener('change', e => { if (e.target.id === 'sc-plan') scPrecio(); });
@@ -2802,7 +2826,7 @@ function initScript() {
   const F = (val, ph) => val ? `<b class="fill">${esc(val)}</b>` : `<b class="fill empty">[${esc(ph)}]</b>`;
   const plata = s => { const n = String(s).replace(/[^\d]/g, ''); return n ? clp(+n) : ''; };
   const fechaLarga = () => { const d = new Date(); return `${d.getDate()} de ${d.toLocaleDateString('es-CL', { month: 'long' })} del año ${d.getFullYear()}`; };
-  $('#sc-plan').innerHTML = PLANES_VIGENTES.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('');
+  $('#sc-plan').innerHTML = SC_PLANES().map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('');
   const validarRut = () => {
     rut.value = rutFormato(rut.value); const ok = $('#sc-rut-ok');
     if (rut.value.length > 4) { const v = rutValido(rut.value); ok.textContent = v ? '✓ Válido' : '✗ Inválido'; ok.style.color = rut.style.borderColor = v ? 'var(--green)' : 'var(--red)'; }
@@ -2811,11 +2835,11 @@ function initScript() {
   const paso = (n, titulo, cuerpo, aplica) => `<div class="card sc"><h2><i>${n}</i> ${titulo}${aplica ? ' <span class="tag-si">Solo si aplica</span>' : ''}</h2>${cuerpo}</div>`;
   const ojo = txt => `<div class="note" style="margin-top:8px">🎙️ ${txt}</div>`;
   const pinta = () => {
-    const N = F($v('nombre'), 'Nombre del cliente'), p = PLANES_VIGENTES.find(x => x.id === $v('plan')) || PLANES_VIGENTES[0];
-    const r = p.roaming.match(/(\d+)\s*Min\s*\+\s*(\d+)\s*GB\s*\+\s*(\d+)\s*SMS/i) || [0, '', '', ''], ldi = (p.ldi.match(/\d+/) || [''])[0];
-    const nums = $v('adic').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean), a = ADICIONALES[p.gb], tipo = $v('tipo');
-    const valorPlan = p.promo ? `un valor promocional de ${F(clp(p.promo))} por los primeros ${PROMO_MESES} meses, quedando luego en ${F(clp(p.price))}` : `un valor de ${F(clp(p.price))}`;
-    const valorAdic = a.meses ? `un valor promocional de ${F(clp(a.promo))} por ${a.meses} meses, quedando luego en ${F(clp(a.luego))}` : `un valor fijo de ${F(clp(a.promo))}`;
+    const N = F($v('nombre'), 'Nombre del cliente'), p = SC_PLANES().find(x => x.id === $v('plan')) || SC_PLANES()[0];
+    const mayor = p.id === PLAN_MAYOR.id, r = mayor ? [0, '', '', ''] : p.roaming.match(/(\d+)\s*Min\s*\+\s*(\d+)\s*GB\s*\+\s*(\d+)\s*SMS/i) || [0, '', '', ''], ldi = mayor ? '' : (p.ldi.match(/\d+/) || [''])[0];
+    const nums = $v('adic').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean), a = mayor ? null : ADICIONALES[p.gb], tipo = $v('tipo');
+    const valorPlan = p.promo ? `un valor promocional de ${F(clp(p.promo))} por los primeros ${mayor ? p.meses : PROMO_MESES} meses, quedando luego en ${F(clp(p.price))}` : `un valor de ${F(clp(p.price))}`;
+    const valorAdic = !a ? '' : a.meses ? `un valor promocional de ${F(clp(a.promo))} por ${a.meses} meses, quedando luego en ${F(clp(a.luego))}` : `un valor fijo de ${F(clp(a.promo))}`;
     const datos = [['Su nombre completo', $v('nombre')], ['Su RUT', $v('rut')], ['Su fecha de nacimiento', $v('nac')],
       ['Su dirección', [$v('calle'), $v('num'), $v('int'), $v('comuna')].filter(Boolean).join(' ')], ['Referencia o entrecalles', $v('ref')],
       ['El número de teléfono que desea portar', $v('fono')], ['Teléfonos de contacto', $v('contacto')], ['Su correo electrónico', $v('mail')]];
@@ -2829,8 +2853,10 @@ function initScript() {
     h += paso(++n, 'Validación de identidad (VDI)', ojo('Leer una vez que el cliente aprobó la validación facial.') + `<p style="margin-top:10px">Don/Sra. ${N}, conforme a la Resolución Exenta N.º 566 de SUBTEL, le informo que su validación de identidad, realizada mediante el enlace que le enviamos por ${F($v('medio'), 'medio de envío')}, <b>fue exitosa y quedó aprobada</b>. Ahora procederemos con la lectura de su contrato.</p>`);
     h += paso(++n, 'Documentación', `<p>Don/Sra. ${N} hoy, con fecha ${F(fechaLarga())}, para efectos de respaldo de la solicitud de servicios necesitaremos repasar de manera ordenada lo conversado previamente, donde confirmaremos sus datos personales (por lo que es necesario que tenga a mano su carnet de identidad), el servicio contratado, sus características y condiciones, y la aceptación explícita de la contratación. Además, a modo de respaldo y seguridad, le comento que esta conversación está siendo grabada. <b>¿Está usted de acuerdo?</b></p>`);
     h += paso(++n, 'Confirmación de datos', `<p>Para poder realizar la activación de su servicio le pido por favor me pueda proporcionar sus siguientes datos personales:</p><ul class="sc-list">${datos.map(d => `<li>${d[0]}: ${F(d[1], d[0] === 'El número de teléfono que desea portar' ? 'solo si aplica' : 'por confirmar')}</li>`).join('')}</ul>` + ojo('Los datos deben concordar con los del Front de ventas.'));
-    h += paso(++n, 'Plan contratado', `<p>Le informo que está contratando en la empresa "Claro Chile" el ${F(`Plan ${p.gb} GB Libres${p.netflix ? ' + Netflix Estándar' : ''}`)}, que incluye minutos libres a 300 números para llamar a todo destino dentro de territorio nacional, ${F(p.gb + ' GB')} de navegación + 500 SMS, y tiene ${valorPlan}, valor que está sujeto a reajuste positivo trimestral de IPC. Le recuerdo que se cobra un valor por minuto adicional de $60 (IVA incluido), y un valor por SMS adicional de $50 (IVA incluido). Su servicio también incluye una bolsa de Roaming con ${F(r[1] + ' minutos')}, ${F(r[2] + ' GB')} y ${F(r[3] + ' SMS')}, y una bolsa con ${F(ldi + ' minutos')} para llamada(s) de Larga Distancia Internacional (LDI) a través del Carrier 171, las cuales no serán acumulables y se renovarán en cada ciclo de facturación.</p>`);
-    if (nums.length) h += paso(++n, 'Planes adicionales', `<p>Además activaremos el mismo plan adicional para ${nums.length === 1 ? 'el siguiente número' : 'los siguientes números'}: ${F(nums.join(', '))}, con ${valorAdic}${nums.length > 1 ? ' cada uno' : ''}.</p>`, true);
+    // Plan Persona Mayor: sin bolsa de roaming ni LDI, y sin líneas adicionales
+    if (mayor) h += paso(++n, 'Plan contratado', `<p>Le informo que está contratando en la empresa "Claro Chile" el ${F(p.title)}, que incluye ${F(p.min)} dentro del territorio nacional, ${F(p.data)} de navegación y ${F(p.sms)}, y tiene ${valorPlan}, valor que está sujeto a reajuste positivo trimestral de IPC. Le recuerdo que se cobra un valor por minuto adicional de $60 (IVA incluido), y un valor por SMS adicional de $50 (IVA incluido).</p>` + ojo(`${p.cond}. Este plan no incluye bolsa de Roaming ni de Larga Distancia Internacional.`));
+    else h += paso(++n, 'Plan contratado', `<p>Le informo que está contratando en la empresa "Claro Chile" el ${F(`Plan ${p.gb} GB Libres${p.netflix ? ' + Netflix Estándar' : ''}`)}, que incluye minutos libres a 300 números para llamar a todo destino dentro de territorio nacional, ${F(p.gb + ' GB')} de navegación + 500 SMS, y tiene ${valorPlan}, valor que está sujeto a reajuste positivo trimestral de IPC. Le recuerdo que se cobra un valor por minuto adicional de $60 (IVA incluido), y un valor por SMS adicional de $50 (IVA incluido). Su servicio también incluye una bolsa de Roaming con ${F(r[1] + ' minutos')}, ${F(r[2] + ' GB')} y ${F(r[3] + ' SMS')}, y una bolsa con ${F(ldi + ' minutos')} para llamada(s) de Larga Distancia Internacional (LDI) a través del Carrier 171, las cuales no serán acumulables y se renovarán en cada ciclo de facturación.</p>`);
+    if (nums.length && a) h += paso(++n, 'Planes adicionales', `<p>Además activaremos el mismo plan adicional para ${nums.length === 1 ? 'el siguiente número' : 'los siguientes números'}: ${F(nums.join(', '))}, con ${valorAdic}${nums.length > 1 ? ' cada uno' : ''}.</p>`, true);
     h += paso(++n, 'Activación', `<p>${activ[tipo]}</p>`);
     if ($v('eq')) h += paso(++n, 'Equipo', `<p>Junto a lo anterior está llevando el equipo ${F($v('eq'))}, por un monto total de ${F(plata($v('eqtotal')), 'monto total')}, pagándolo ${F(plata($v('eqpie')), 'pago inicial')}, con ${F($v('eqforma'), 'forma de pago')}.</p>`, true);
     h += paso(++n, 'Dirección y tiempo de despacho', `<p>Don/Sra. ${N}, para continuar con la venta es necesario confirmar los siguientes datos de la dirección de despacho: Calle ${F($v('calle'), 'calle o pasaje')} ${F($v('num'), 'número')}${$v('int') ? `, interior ${F($v('int'))}` : ''}, en la comuna de ${F($v('comuna'), 'comuna')}, en la Región ${F($v('region'), 'región')}. Le informo que su tiempo estimado de despacho es de ${F($v('eta'), 'tiempo de despacho')}.</p>`);
@@ -2888,7 +2914,7 @@ function ventaURL(r, numero) {
   const sep = r.calle || r.comuna ? r : dirSeparar(dirTexto(r));
   const planes = { 'Plan 500': 'Plan 500 GB', 'Plan 800': 'Plan 800 GB', 'Plan 1000': 'Plan 1000 GB', 'Plan Persona Mayor': 'Plan Adulto Mayor' };
   const coneq = r.sineq ? 'No' : r.eq ? 'Si' : '';
-  const tipo = { port: coneq === 'Si' ? 'Porta con equipo' : 'Porta Post a Post', portpre: 'Porta Pre a Post', ln: 'Venta Linea Nueva', migra: 'Migracion' }[r.tventa] || '';
+  const tipo = { port: coneq === 'Si' ? 'Porta con equipo' : 'Porta Post a Post', portpre: 'Porta Pre a Post', ln: 'Venta Linea Nueva', migra: 'Migracion' }[r.tventa || 'port'] || '';
   const v = {
     fecha: r.fecha || hoyISO(), rut: r.rut, nombre: r.nombre, mail: r.mail, contrato: r.telefono, portar: numero || r.fono,
     plan: planes[r.plan] || '', dir: dirTexto(r),
@@ -3790,6 +3816,28 @@ window.addEventListener('message', e => {
 });
 /* Cerrar la ficha de a poco: la misma cápsula se recoge hacia arriba (sin desvanecerse) y, al terminar,
    la fila del cliente queda con un neón moderado en su borde para saber cuál se acaba de cerrar */
+/* Ficha abierta: el desplazamiento queda dentro del cliente. Arriba se detiene en su fila y abajo al final de su ficha,
+   así no se pasa a las filas de otros clientes. Para ir a otro cliente se cierra la ficha. */
+function fichaLimites() {
+  if (!ctAbierto || location.hash !== '#control') return null;
+  const tr = $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`), fi = $(`#ct-body tr.ficha[data-id="${ctAbierto}"]`); if (!tr || !fi) return null;
+  const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, th = $('#ct-tabla thead');
+  const fijo = innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h');
+  const arriba = Math.max(0, scrollY + tr.getBoundingClientRect().top - fijo - 10);
+  const abajo = Math.max(arriba, scrollY + fi.getBoundingClientRect().bottom - innerHeight + v('--foot') + 16);
+  return [arriba, abajo];
+}
+window.addEventListener('wheel', e => {
+  if (e.ctrlKey || !e.deltaY) return;
+  const t = e.target.closest ? e.target : document.body;
+  if (t.closest('#cli-flot, #nota-panel, dialog, .modal')) return;
+  // Un cuadro de texto largo dentro de la ficha se desliza por dentro hasta su borde
+  const ta = t.closest('textarea'); if (ta && ta.scrollHeight > ta.clientHeight + 2 && (e.deltaY < 0 ? ta.scrollTop > 0 : ta.scrollTop + ta.clientHeight < ta.scrollHeight - 1)) return;
+  const lim = fichaLimites(); if (!lim) return;
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+  window.scrollTo(0, Math.min(lim[1], Math.max(lim[0], scrollY + dy)));
+}, { passive: false });
 function ctCerrarFicha(id) {
   const fi = $(`#ct-body tr.ficha[data-id="${id}"] .ficha-in`);
   let hecho = false;
@@ -3805,7 +3853,7 @@ function ctFichaHTML(r) {
     let inp;
     if (ph === 'MEDIOS') inp = `<select data-k="${k}"><option value="">Elegir</option>${MEDIOS.map(x => `<option${r[k] === x ? ' selected' : ''}>${x}</option>`).join('')}</select>`;
     else if (ph === 'GENERO') { const auto = generoPorNombre(r.nombre); inp = `<select data-k="${k}"><option value="">Automático${auto ? ` (${auto === 'F' ? 'estimada' : 'estimado'})` : r.nombre ? ' (solo el nombre)' : ''}</option><option value="F"${r[k] === 'F' ? ' selected' : ''}>Mujer: estimada</option><option value="M"${r[k] === 'M' ? ' selected' : ''}>Hombre: estimado</option><option value="N"${r[k] === 'N' ? ' selected' : ''}>Sin estimado(a), solo el nombre</option></select>`; }
-    else if (ph === 'TVENTA') inp = `<select data-k="${k}"><option value="">Elegir</option>${TVENTA.map(([v, t]) => `<option value="${v}"${r[k] === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    else if (ph === 'TVENTA') inp = `<select data-k="${k}">${TVENTA.map(([v, t]) => `<option value="${v}"${(r[k] || 'port') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     else if (k === 'adic') inp = `<input type="hidden" data-k="adic" value="${esc(r.adic || '')}"><div class="ln-ui"></div>`;
     else inp = `<input data-k="${k}" value="${esc(k === 'direccion' ? dirTexto(r) : k === 'contacto' ? (r.contacto || r.telefono || '') : (r[k] || ''))}" placeholder="${esc(ph)}"${k === 'region' ? ' list="sc-regiones"' : k === 'eta' ? ' list="sc-etas"' : ''}>`;
     return `<div${k === 'direccion' || k === 'adic' ? ' style="grid-column:1/-1"' : ''}><label>${k === 'adic' ? 'Líneas adicionales (la línea 1 es el número a portar)' : l}</label>${inp}</div>`;
@@ -3882,21 +3930,32 @@ function cliFlotPinta() {
   if (!r) { document.body.classList.remove('con-capsulas'); f.dataset.k = ''; if (!f.hidden && !f.classList.contains('saliendo')) { f.classList.add('saliendo'); setTimeout(() => { if (f.classList.contains('saliendo')) { f.hidden = true; f.classList.remove('saliendo'); } }, 650); } return; }
   f.classList.remove('saliendo'); f.hidden = false; document.body.classList.add('con-capsulas');
   const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
-  const clave = [r.id, script, tel, r.nombre].join('|'); if (f.dataset.k === clave) return; f.dataset.k = clave;   // no se vuelve a dibujar si es el mismo cliente (la entrada se anima una vez)
+  const clave = [r.id, script, tel, r.nombre, r.deuda].join('|'); if (f.dataset.k === clave) return; f.dataset.k = clave;   // no se vuelve a dibujar si es el mismo cliente (la entrada se anima una vez)
   f.dataset.id = r.id;
   // Mismo orden en el Script y en la ficha: Llamar, Subir venta y, en la ficha, Script, WhatsApp, archivo y Cerrar
   const cap = (cls, cf, ico, t, s, tit) => `<button type="button" class="cf-btn ${cls}" data-cf="${cf}" title="${tit}">${ico}<span><b>${t}</b><small>${s}</small></span></button>`;
   f.classList.toggle('ficha', !script);
   f.innerHTML = cap('cf-llamar', 'llamar', ICO_GEN, 'Llamar', `${esc(nombreCorto(r.nombre) || 'Cliente')}${tel ? ' · ' + tel : ''}`, 'Llamar a este cliente desde Genesys (cola de salida)')
-    + cap('cf-form', 'form', ICO_GFORM, 'Subir venta', 'Formulario de Google', 'Abre el formulario de ventas de Google con los datos de este cliente')
-    + (script ? '' : cap('cf-front', 'front', ICO_FRONT, 'Evaluar en Front', 'Nueva intención de venta', 'Envía RUT, nombre, móvil y correo de este cliente al Front para evaluarlo'))
-    + (script ? cap('cf-planilla', 'planilla', ICO_CF.planilla, 'Mi Planilla', 'Volver a este cliente', 'Vuelve a Mi Planilla con la ficha de este cliente abierta') : cap('cf-script cf-extra', 'script', ICO_CF.script, 'Ir al Script', 'Script de Cierre', 'Abre el Script de Cierre con los datos de este cliente ya cargados')
-      + cap('cf-wa cf-extra', 'copiar', ICO_CF.wa, 'Copiar datos', 'Para WhatsApp', 'Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)')
-      + cap('cf-arch cf-extra', 'archivo', ICO_CF.archivo, 'Guardar cliente', 'En un archivo', 'Archivo con todos los datos de este cliente, para WhatsApp o para otro computador')
-      + cap('cf-cerrar cf-extra', 'cerrar', ICO_CF.cerrar, 'Cerrar ficha', 'Todo queda guardado', 'Cierra la ficha. Todo queda guardado.'));
+    + (script ? cap('cf-form', 'form', ICO_GFORM, 'Subir venta', 'Formulario de Google', 'Abre el formulario de ventas de Google con los datos de este cliente')
+      + cap('cf-planilla', 'planilla', ICO_CF.planilla, 'Mi Planilla', 'Volver a este cliente', 'Vuelve a Mi Planilla con la ficha de este cliente abierta')
+    // Ficha: acciones agrupadas por tema, con un espacio entre grupos (contacto, evaluación, venta y ficha)
+    : cap('cf-wa', 'wa', ICO_CF.wa, 'WhatsApp', 'Enviar la oferta', 'Abre WhatsApp Web con este cliente para enviarle la oferta')
+      + '<i class="cf-sep" aria-hidden="true"></i>'
+      + cap('cf-deu', 'deuda', ICO_CF.deuda, 'Revisar deuda', esc(String(r.deuda || 'Boletas en su compañía').replace(/\s*\(.*\)$/, '')), 'Revisa si el cliente tiene deuda (boletas) en su compañía de origen')
+      + cap('cf-front', 'front', ICO_FRONT, 'Evaluar en Front', 'Nueva intención de venta', 'Envía RUT, nombre, móvil y correo de este cliente al Front para evaluarlo')
+      + cap('cf-rutif', 'rutificador', ICO_CF.rutif, 'Rutificador', 'Nombre y dirección', 'Copia el RUT y busca el nombre completo y la dirección en el Rutificador')
+      + '<i class="cf-sep" aria-hidden="true"></i>'
+      + cap('cf-form', 'form', ICO_GFORM, 'Subir venta', 'Formulario de Google', 'Abre el formulario de ventas de Google con los datos de este cliente')
+      + cap('cf-script', 'script', ICO_CF.script, 'Ir al Script', 'Script de Cierre', 'Abre el Script de Cierre con los datos de este cliente ya cargados')
+      + '<i class="cf-sep" aria-hidden="true"></i>'
+      // Acciones de la ficha: botones redondos en una sola línea, para no alargar la columna
+      + `<div class="cf-mini">${[['copiar', '📋', 'Copiar los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)'], ['archivo', '💾', 'Guardar este cliente en un archivo, para WhatsApp o para otro computador'], ['borrar', '🗑', 'Borrar este cliente de la planilla (se puede recuperar en Ver borrados)']].map(([cf, ico, tit]) => `<button type="button" class="cf-mb cf-mb-${cf}" data-cf="${cf}" title="${tit}" aria-label="${tit}">${ico}</button>`).join('')}</div>`
+      + cap('cf-cerrar', 'cerrar', ICO_CF.cerrar, 'Cerrar ficha', 'Todo queda guardado', 'Cierra la ficha. Todo queda guardado.'));
 }
 // Íconos de las cápsulas de la ficha (en círculo blanco, igual que Genesys y Formularios)
 const ICO_CF = {
+  deuda: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h14v19l-2.3-1.6-2.4 1.6-2.3-1.6-2.3 1.6-2.4-1.6L5 21.5z" fill="#d97706"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  rutif: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3" fill="#334155"/><circle cx="8.5" cy="11" r="2.4" fill="#fff"/><path d="M4.8 17c.6-2 2-3 3.7-3s3.1 1 3.7 3" fill="#fff"/><path d="M14 9.5h4.5M14 12.5h4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
   script: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L19 7v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4a1.5 1.5 0 0 1 1-1.5z" fill="#e3000f"/><path d="M8.5 11.5h7M8.5 14.5h7M8.5 17.5h4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 2.5V7H19z" fill="#ff8a8a"/></svg>',
   wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#25d366"/><path d="M8.2 7.4c.3-.3.7-.3 1-.1l1.2 1.7c.2.3.2.7 0 1l-.6.7c.6 1.3 1.7 2.4 3 3l.7-.6c.3-.2.7-.2 1 0l1.7 1.2c.3.2.3.7.1 1l-.6.8c-.5.6-1.3.8-2 .5-2.8-1.1-5-3.3-6.1-6.1-.3-.7-.1-1.5.5-2z" fill="#fff"/></svg>',
   archivo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="#1a56b8"/><rect x="7" y="3.5" width="10" height="6" rx="1" fill="#cfe0ff"/><rect x="7" y="13" width="10" height="6" rx="1" fill="#fff"/></svg>',
@@ -3910,6 +3969,11 @@ document.addEventListener('click', e => {
   if (cf === 'llamar') return llamarGenesys(r);
   if (cf === 'form') return ventaAbrir(r.id, false);
   if (cf === 'front') return enviarFront(r);
+  if (cf === 'wa') return waDialogo(r);
+  // Revisar deuda: hace lo mismo que el botón de deuda de la fila (que muestra el resultado)
+  if (cf === 'deuda') { const d = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu [data-deuda]`); if (d) d.click(); else toast('Primero elige la compañía del cliente en la fila.'); return; }
+  // Rutificador y Borrar usan el mismo código que tenían en la fila
+  if (cf === 'rutificador' || cf === 'borrar') { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-acc`); if (!td) return; const x = document.createElement('button'); x.dataset.ct = cf; x.hidden = true; td.appendChild(x); x.click(); x.remove(); return; }
   if (cf === 'script') return ctAScript(r);
   if (cf === 'copiar') return copyText(ctResumen(r), 'Datos del cliente copiados. Pégalos en WhatsApp con Ctrl+V.');
   if (cf === 'archivo') return ctExportar([r], `clarogo-cliente-${(r.nombre || r.rut || 'sin-nombre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40)}-${hoyISO()}.txt`);
@@ -4506,7 +4570,7 @@ function dirSeparar(txt) {
   return { calle: m[1].trim(), num: m[2], int, comuna: comunaAparte || m[3].trim(), region };
 }
 function ctResumen(r) {
-  const tv = (TVENTA.find(([v]) => v === r.tventa) || [])[1] || '';
+  const tv = (TVENTA.find(([v]) => v === (r.tventa || 'port')) || [])[1] || '';
   const fecha = String(r.fecha || '').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3-$2-$1');
   const equipo = r.sineq ? [['Equipo', 'Sin equipo']] : [['Equipo', r.eq], ['SKU', r.eqsku], ['Pie', r.eqpie], ['Cuotas', r.eqforma], ['Precio total', r.eqtotal]];
   const filas = [
@@ -4704,9 +4768,9 @@ function ctPinta() {
     <td class="c-tipo"><select data-k="tipo" title="${esc(tipoTitulo(r.tipo))}">${tipoOpciones(r.tipo)}</select><div class="plan-caja"><div class="plan-ver${r.plan ? '' : ' vacio'}">${esc(r.plan ? r.plan.replace(/^Plan\s+/i, '') : 'Sin plan')}</div><select data-k="plan" class="plan-sel" title="${esc(r.plan || 'Elegir plan')}">${opt(PLANES_WA().map(p => p.title), r.plan, 'Sin plan')}</select></div></td>
     <td class="c-notas"><textarea data-k="notas" class="nom obs" rows="1" readonly placeholder="Observación" title="${esc(r.notas)}">${esc(notaVista(r.notas))}</textarea></td>
     <td class="c-ag">${r.borrado ? '' : agBoton(r)}</td>
-    <td class="c-acc"><div class="acc">${r.borrado
-      ? `<button data-ct="restaurar" class="go" title="Recuperar registro">↺</button>`
-      : `<button data-ct="wa" class="wa" title="Abrir WhatsApp Web con este cliente y enviarle la oferta"><svg viewBox="0 0 16 16"><path d="${ICONOS.wa}"/></svg></button><button data-ct="llamar" class="gen" title="📞 Llamar a este número desde Genesys (cola de salida)"><svg class="gico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3"/></svg><span class="gen-t">Llamar</span></button><button data-ct="front" class="frt" title="Evaluar en el Front: envía RUT, nombre, móvil y correo a Nueva intención de venta">${ICO_FRONT}<span class="frt-t">Front</span></button><button data-ct="copiar" class="cop" title="Copiar los datos del cliente para WhatsApp (por ejemplo, para enviarlos a la supervisora)">📋</button><button data-ct="ficha" class="fic${r.id === ctAbierto ? ' on' : ''}" style="--i:${i}" title="${r.id === ctAbierto ? 'Cerrar la ficha' : 'Abrir la ficha con todos los datos del cliente'}"><svg class="fic-fl" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg><span class="fic-t">${r.id === ctAbierto ? ' Cerrar' : ' Ver ficha'}</span></button><button data-ct="rutificador" class="rutif" title="Copiar el RUT y abrir el Rutificador">RUTIFICADOR</button><button data-ct="script" class="go" title="Pasar al Script de Cierre">▶</button><button data-ct="borrar" title="Borrar (se puede recuperar)">✕</button>`}</div></td>
+    <td class="c-acc">${r.borrado
+      ? `<div class="acc"><button data-ct="restaurar" class="go" title="Recuperar registro">↺ Recuperar</button></div>`
+      : `<select data-k="tventa" class="tv-sel" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">${TVENTA.map(([v, t]) => `<option value="${v}"${(r.tventa || 'port') === v ? ' selected' : ''}>${esc(t.replace('PortIn ', 'Porta '))}</option>`).join('')}</select>`}</td>
   </tr>${r.id === ctAbierto && !r.borrado ? ctFichaHTML(r).replace('<tr class="ficha"', `<tr class="ficha${i % 2 ? ' alt' : ''}${animar ? ' abre' : ''}"`) : ''}`).join('');
   $$('#ct-body textarea.nom').forEach(nomAlto);
   $$('#ct-body .ln-ui').forEach(c => lineasUI(c, c.previousElementSibling, c.dataset.fila ? etiquetaAdic(c.dataset.fila) : null));
@@ -5021,9 +5085,18 @@ function initControl() {
   body.addEventListener('change', actualizar);
   body.addEventListener('focusout', () => setTimeout(() => { if (!body.contains(document.activeElement)) { if (ctRepintarPend) ctRepintar(); respSync('edición'); } }, 50));
   const tocaFicha = tr => { if (!tr || tr.classList.contains('ficha') || !tr.dataset.id) return; if (ctAbierto === tr.dataset.id) return ctCerrarFicha(tr.dataset.id); ctAbierto = tr.dataset.id; ctPinta(); };
-  body.addEventListener('click', e => { if (e.target.tagName === 'TD' && e.target.closest('tr:not(.ficha)')) tocaFicha(e.target.closest('tr')); });
-  // Doble clic en un cuadro vacío o en el número de la fila; en un cuadro con texto, el doble clic sigue seleccionando la palabra
-  body.addEventListener('dblclick', e => { if (e.target.closest('button, select, .ficha')) return; if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.value.trim()) return; tocaFicha(e.target.closest('tr')); });
+  // Un clic en cualquier parte de la fila abre su ficha y aparecen los botones de acción a la derecha.
+  // Si el clic fue en un cuadro de texto, el cursor queda en ese mismo cuadro para seguir escribiendo.
+  // La estrella, la deuda, la agenda y el número (que abre y cierra) hacen lo suyo sin pasar por aquí.
+  body.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    const tr = e.target.closest('tr'); if (!tr || !tr.dataset.id || tr.classList.contains('ficha') || tr.classList.contains('borrado')) return;
+    if (ctAbierto === tr.dataset.id || e.target.closest('button, [data-ct], [data-deuda]')) return;
+    const c = e.target.closest('[data-k]'), k = c && c.dataset.k, id = tr.dataset.id;
+    e.preventDefault();
+    ctAbierto = id; ctPinta();
+    if (k) setTimeout(() => { const n = $(`#ct-body tr[data-id="${id}"]:not(.ficha) [data-k="${k}"]`); if (n) n.focus(); }, 0);
+  });
   body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-k="rut"]')) { e.preventDefault(); e.target.blur(); } });
   body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('textarea.nom')) e.preventDefault(); });
   body.addEventListener('click', e => {
