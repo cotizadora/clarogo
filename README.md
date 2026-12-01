@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.41.0, se quita Black Friday
+
+- Terminó la campaña (23 al 30 de noviembre de 2026): se quitó de todo ClaroGo! la pestaña y el botón de Inicio de Black Friday, la invitación del Inicio, la ventana al entrar a Stock, el catálogo, las láminas de Galería, las gráficas y el aviso al equipo, junto con las 33 fotos de ofertas/bf. Al pegar un equipo en la planilla ya no se marca "(Black Friday)". Si alguien abre el enlace antiguo de Black Friday, llega al Inicio.
+
 ### 26-11-2026: Actualizar horario ClaroGo, ventana para elegir el Excel siempre al frente
 
 - Arreglo del .bat del horario: la ventana para elegir el Excel de turnos y los mensajes de resumen quedaban detrás de otras ventanas (por ejemplo, del navegador) y parecía que no pasaba nada. Ahora siempre aparecen al frente.
