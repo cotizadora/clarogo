@@ -1051,8 +1051,8 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 @media (min-width:700px){
   .ficha .fi-acc{display:none}
   .ficha .fi-top{position:static !important;box-shadow:none;padding:6px 10px;margin-bottom:8px}
-  /* Carril libre a la derecha solo para las cápsulas: toda la sección se corre a la izquierda mientras están visibles */
-  body.con-capsulas #v-control,body.con-capsulas #v-script{padding-right:232px;transition:padding-right .45s ease}
+  /* Carril libre a la derecha solo para las cápsulas en Mi Planilla (el Script se mantiene como estaba) */
+  body.con-capsulas #v-control{padding-right:232px;transition:padding-right .45s ease}
 }
 @media (max-width:699px){#cli-flot.ficha .cf-extra{display:none}}
 /* Pantallas bajas: cápsulas más bajas (sin la segunda línea) para que no tapen la barra de controles */
@@ -1627,7 +1627,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.49.2';
+const APP_VERSION = '2.49.3';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 

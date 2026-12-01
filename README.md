@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 01-12-2026: ClaroGo! 2.49.3, el Script vuelve a su ancho completo
+
+- El carril libre para las cápsulas queda solo en Mi Planilla. El Script de Cierre vuelve a usar todo el ancho como antes, con sus cápsulas flotantes "Llamar" y "Subir venta" igual que estaban.
+
 ### 01-12-2026: ClaroGo! 2.49.2, cierre gradual de la ficha y neón moderado
 
 - Al cerrar la ficha (cápsula "Cerrar ficha", botón de la fila o clic en la fila), la ficha se recoge hacia arriba de a poco (casi un segundo, sin desvanecerse) y al terminar la fila de ese cliente queda con neón para saber cuál se cerró.
