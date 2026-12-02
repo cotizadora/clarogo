@@ -62,13 +62,14 @@
   const largo = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? `${h} h ${dos(m % 60)} min` : `${m} min`; };
   const sinHtml = s => String(s).replace(/[<>&"]/g, '');
   const ESTADOS_BASE = ['Disponible', 'Ocupado', 'Ausente', 'Descanso', 'Comida', 'Reunión', 'Capacitación'];
-  let estado = null, dia = null, verSt = true, escala = 1, presencias = null, pintadoEst = '', cerrado = false;
+  // activo: interruptor "Reloj y botones en Genesys" de GoExt (apagado por defecto)
+  let estado = null, dia = null, verSt = true, escala = 1, presencias = null, pintadoEst = '', cerrado = false, activo = false;
   const c = r.querySelector('.c');
   const vivo = () => { try { return !!chrome.runtime.id; } catch (e) { return false; } };
   const pinta = () => {
     // GoExt se actualizó o se desactivó: esta copia se retira (la nueva dibuja la suya)
     if (!vivo()) { clearInterval(intervalo); host.remove(); return; }
-    if (!estado || !estado.estado) { host.style.display = 'none'; return; }
+    if (!activo || !estado || !estado.estado) { host.style.display = 'none'; return; }
     if (!host.isConnected) document.documentElement.appendChild(host);
     host.style.display = ''; c.style.zoom = escala;
     const col = color(estado.estado), ini = new Date(estado.desde);
@@ -144,8 +145,8 @@
   r.querySelector('[data-st]').addEventListener('click', () => { verSt = !verSt; try { chrome.storage.local.set({ reloj_stats: verSt }); } catch (e) {} pinta(); });
   const cargar = async () => {
     try {
-      const o = await chrome.storage.local.get(['genesys_estado', 'genesys_dia', 'reloj_stats', 'reloj_pos', 'reloj_escala', 'genesys_presencias', 'reloj_cerrado']);
-      cerrado = o.reloj_cerrado === true;
+      const o = await chrome.storage.local.get(['genesys_estado', 'genesys_dia', 'reloj_stats', 'reloj_pos', 'reloj_escala', 'genesys_presencias', 'reloj_cerrado', 'op_genesys']);
+      cerrado = o.reloj_cerrado === true; activo = o.op_genesys === true;
       estado = o.genesys_estado || null; dia = o.genesys_dia || null; verSt = o.reloj_stats !== false; escala = +o.reloj_escala || 1; presencias = o.genesys_presencias || null;
       const p = o.reloj_pos; if (p && isFinite(p.x) && isFinite(p.y)) { host.style.left = Math.max(0, Math.min(p.x, innerWidth - 120)) + 'px'; host.style.top = Math.max(0, Math.min(p.y, innerHeight - 60)) + 'px'; }
     } catch (e) { estado = null; }
@@ -158,6 +159,7 @@
     if (ch.reloj_stats) verSt = ch.reloj_stats.newValue !== false;
     if (ch.genesys_presencias) presencias = ch.genesys_presencias.newValue || null;
     if (ch.reloj_cerrado) cerrado = ch.reloj_cerrado.newValue === true;
+    if (ch.op_genesys) activo = ch.op_genesys.newValue === true;
     pinta();
   });
   const intervalo = setInterval(pinta, 1000);

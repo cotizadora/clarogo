@@ -1795,7 +1795,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.61.0';
+const APP_VERSION = '2.62.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2988,7 +2988,13 @@ function initScript() {
     h += paso(++n, 'Activación', `<p>${activ[tipo]}</p>`);
     if ($v('eq')) h += paso(++n, 'Equipo', `<p>Junto a lo anterior está llevando el equipo ${F($v('eq'))}, por un monto total de ${F(plata($v('eqtotal')), 'monto total')}, pagándolo ${F(plata($v('eqpie')), 'pago inicial')}, con ${F($v('eqforma'), 'forma de pago')}.</p>`, true);
     h += paso(++n, 'Dirección y tiempo de despacho', `<p>Don/Sra. ${N}, para continuar con la venta es necesario confirmar los siguientes datos de la dirección de despacho: Calle ${F($v('calle'), 'calle o pasaje')} ${F($v('num'), 'número')}${$v('int') ? `, interior ${F($v('int'))}` : ''}, en la comuna de ${F($v('comuna'), 'comuna')}, en la Región ${F($v('region'), 'región')}. Le informo que su tiempo estimado de despacho es de ${F($v('eta'), 'tiempo de despacho')}.</p>`);
-    h += paso(++n, 'Despedida', `<p>¿Tiene alguna duda o consulta respecto a la información brindada? A continuación, y para cumplir con lo solicitado por la Subsecretaría de Telecomunicaciones, lo dejaré con una grabación que contiene información relevante sobre los servicios contratados, por lo que es importante que pueda escuchar la grabación completa. Si sobre esta información presenta alguna duda o consulta nos puede contactar a nuestros canales de atención al 800 171 171 o al 103 desde su teléfono móvil de Claro. Recuerde que mi nombre es ${F($v('agente'), 'tu nombre')}, muchas gracias por su preferencia.</p>` + ojo('Pide referidos y presiona el botón de <b>SUBTEL</b> antes de cortar la llamada.'));
+    // Solo cuando la venta lleva equipo: aviso del arriendo con opción de compra, con el trato según el cliente
+    if ($v('eq')) {
+      let g = ''; try { const fila = CT.find(x => x.id === SC_FILA && !x.borrado); g = generoDe({ nombre: $v('nombre'), genero: fila && fila.genero }); } catch (e) {}
+      const trato = g === 'F' ? 'Sra.' : g === 'M' ? 'Don' : 'Don/Sra.';
+      h += paso(++n, 'Arriendo del equipo', `<p>${trato} ${N}, le informo que su equipo está en arriendo con opción de compra, por lo que deberá pagar las cuotas mensuales pactadas. Mantenga su cuenta al día y así evitará el bloqueo de su equipo en Chile y en el extranjero, además de gestiones de cobro y acciones de cobranza por parte de Claro. Este contrato es independiente del servicio contratado. <b>¿Está de acuerdo con esta información?</b></p>` + ojo('El cliente debe indicar <b>Sí</b>.'));
+    }
+    h += paso(++n, 'Despedida',`<p>¿Tiene alguna duda o consulta respecto a la información brindada? A continuación, y para cumplir con lo solicitado por la Subsecretaría de Telecomunicaciones, lo dejaré con una grabación que contiene información relevante sobre los servicios contratados, por lo que es importante que pueda escuchar la grabación completa. Si sobre esta información presenta alguna duda o consulta nos puede contactar a nuestros canales de atención al 800 171 171 o al 103 desde su teléfono móvil de Claro. Recuerde que mi nombre es ${F($v('agente'), 'tu nombre')}, muchas gracias por su preferencia.</p>` + ojo('Pide referidos y presiona el botón de <b>SUBTEL</b> antes de cortar la llamada.'));
     $('#sc-out').innerHTML = h;
   };
   $('#sc-form').addEventListener('input', e => { if (e.target === rut) validarRut(); if (e.target.id === 'sc-mail' && e.target.value !== correoLimpio(e.target.value)) e.target.value = correoLimpio(e.target.value); if (['sc-fono', 'sc-contacto'].includes(e.target.id) && e.target.value !== telLimpio(e.target.value)) e.target.value = telLimpio(e.target.value); if (e.target.id === 'sc-agente') { try { localStorage.setItem('agentName', e.target.value); } catch (x) {} } pinta(); });

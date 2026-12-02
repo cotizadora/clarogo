@@ -350,10 +350,16 @@
   // compañía donante, que salen de Mi Planilla (del último cliente enviado desde ClaroGo!, si es el mismo RUT).
   const ACRED = { tipo: t => /competencia/.test(t), antig: '12', cargo: '30000' };
   let acHost = null, acRaiz = null, acOcupado = false;
+  // Interruptor "Botón Autorrellenar en el Front" de GoExt (apagado por defecto)
+  let acActivo = false;
+  try {
+    chrome.storage.local.get('op_front').then(o => { acActivo = o.op_front === true; capsulaAcred(); }, () => {});
+    chrome.storage.onChanged.addListener((c, a) => { if (a === 'local' && c.op_front) { acActivo = c.op_front.newValue === true; capsulaAcred(); } });
+  } catch (e) {}
   const botonAcred = () => [...document.querySelectorAll('button, a')].find(b => /cambiar acreditaci/.test(sinTilde(b.textContent)) && visible(b));
   const dialogoAcred = () => { const c = campo('Cantidad de Lineas'); return c && visible(c) ? c : null; };
   function capsulaAcred() {
-    const b = /sale-detail/.test(location.hash || '') ? botonAcred() : null;
+    const b = acActivo && /sale-detail/.test(location.hash || '') ? botonAcred() : null;
     if (!b || dialogoAcred()) { if (acHost) acHost.style.display = 'none'; return; }
     if (!acHost) {
       acHost = document.createElement('div'); acHost.id = 'goext-acred';

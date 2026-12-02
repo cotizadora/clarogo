@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.62.0 y GoExt 1.75.0, aviso de arriendo del equipo en el Script e interruptores en GoExt
+
+- Script de Cierre: cuando la venta lleva equipo, aparece el paso "Arriendo del equipo" antes de la despedida, con el texto que pidió Eduardo: el equipo está en arriendo con opción de compra, hay que pagar las cuotas pactadas, mantener la cuenta al día evita el bloqueo del equipo en Chile y en el extranjero y las acciones de cobranza, y el contrato es independiente del servicio. El trato se adapta al cliente (Don o Sra., según su nombre o lo marcado en su ficha). Sin equipo, el paso no aparece.
+- GoExt: en la columna derecha hay un recuadro "Mostrar en pantalla" con tres interruptores, todos apagados por defecto: reloj y botones de estado en Genesys, botón Autorrellenar en el Front y aviso de llamada cortada (tipificación rápida abajo a la derecha). Cada ejecutivo activa los que quiera. El antiguo "Avisar si corta" quedó reemplazado por el tercer interruptor.
+
 ### 02-12-2026: ClaroGo! 2.61.0 y GoExt 1.74.0, la desconexión de mediodía cuenta como colación y botón para reiniciar el reloj
 
 - Al cerrar sesión en Genesys, el reloj ya no se queda en el último estado ("En la cola") sumando tiempo. Si la desconexión empieza entre las 12:00 y las 17:00 se cuenta como Colación, y fuera de ese horario como Desconectado. Mientras dure, mantiene el nombre con que empezó. Al volver a entrar, sigue con el estado real de Genesys.

@@ -601,10 +601,16 @@ fetch(chrome.runtime.getURL('manifest.json') + '?v=' + Date.now(), { cache: 'no-
   }).catch(() => {});
 }).catch(() => {});
 iniciar();
-// Preferencia: alerta "LLAMADA CORTADA" (por defecto activada)
+// Mostrar en pantalla: lo que GoExt agrega en Genesys y en el Front, y el aviso de llamada cortada.
+// Los tres vienen apagados; cada ejecutivo activa los que quiera.
+const OPCIONES = {
+  'op-genesys': ['op_genesys', 'Ahora verás el reloj y los botones de estado en Genesys.', 'Ya no aparecerá el reloj en Genesys.'],
+  'op-front': ['op_front', 'Ahora verás el botón Autorrellenar en el Front.', 'Ya no aparecerá el botón Autorrellenar en el Front.'],
+  'op-corte': ['op_corte', 'Te avisaré si el cliente corta la llamada.', 'Ya no aparecerá el aviso de llamada cortada.']
+};
 try {
-  chrome.storage.local.get('avisoCorte').then(o => { $('#aviso-corte').checked = o.avisoCorte !== false; });
-  $('#aviso-corte').addEventListener('change', e => { chrome.storage.local.set({ avisoCorte: e.target.checked }); mostrar(e.target.checked ? 'Te avisaré si el cliente corta la llamada.' : 'Ya no aparecerá la alerta de llamada cortada.', 'ok'); });
+  chrome.storage.local.get(Object.values(OPCIONES).map(x => x[0])).then(o => { for (const [id, [k]] of Object.entries(OPCIONES)) $('#' + id).checked = o[k] === true; });
+  for (const [id, [k, si, no]] of Object.entries(OPCIONES)) $('#' + id).addEventListener('change', e => { chrome.storage.local.set({ [k]: e.target.checked }); mostrar(e.target.checked ? si : no, 'ok'); });
 } catch (e) {}
 // Viene de la alerta de llamada cortada: el motivo "Corte de llamado" queda marcado y, si cortó apenas contestó,
 // el código de Genesys sugerido es "Cliente Corta Llamada en saludo"

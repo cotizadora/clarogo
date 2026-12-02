@@ -63,6 +63,10 @@
   .nv-op { display: flex; gap: 12px; flex-wrap: wrap; margin: 2px 0 0; font-size: .74rem; font-weight: 700; }
   .nv-op label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
   .nv-op input { width: auto; margin: 0; padding: 0; }
+  .opc { margin-top: 8px; padding: 8px 10px; border: 1px solid #e3e6ec; border-radius: 10px; background: #fafbfc; display: flex; flex-direction: column; gap: 5px; font-size: .74rem; font-weight: 700; }
+  .opc b { font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
+  .opc label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .opc input { width: auto; margin: 0; padding: 0; }
   .nv small { display: block; font-size: .7rem; color: var(--muted); margin-top: 6px; }
   p.nota { font-size: .72rem; color: var(--muted); margin: 10px 0 0; }
   .auto-abrir { margin: 0; padding: 8px 14px 10px; border-top: 1px solid #e3e6eb; font-size: .78rem; color: var(--muted); }
@@ -167,7 +171,13 @@
     <div class="nv-fila"><input id="nv-otro" placeholder="Escribe el motivo y presiona Enter" hidden><button class="rojo" id="nv-abrir" hidden title="Tipifica con el motivo escrito">Tipificar</button></div>
     <select id="nv-comp" hidden></select>
     <p class="gc-info" id="gc-info">Un toque: marca el código en Genesys y llena el formulario.</p>
-    <div class="nv-op"><label><input type="checkbox" id="nv-auto" checked> Enviar solo</label><label><input type="checkbox" id="nv-aviso" checked> Avisar al enviar</label><label title="Si el cliente corta, aparece al centro una alerta roja 'LLAMADA CORTADA'"><input type="checkbox" id="aviso-corte" checked> 📵 Avisar si corta</label></div>
+    <div class="nv-op"><label><input type="checkbox" id="nv-auto" checked> Enviar solo</label><label><input type="checkbox" id="nv-aviso" checked> Avisar al enviar</label></div>
+  </div>
+  <div class="opc" id="opc">
+    <b>Mostrar en pantalla</b>
+    <label title="La tarjeta con tu estado, el tiempo, la estadística del día y los botones para cambiar de estado"><input type="checkbox" id="op-genesys"> ⏱️ Reloj y botones de estado en Genesys</label>
+    <label title="La cápsula amarilla bajo &quot;Cambiar acreditación&quot; que completa la evaluación"><input type="checkbox" id="op-front"> ⚡ Botón Autorrellenar en el Front</label>
+    <label title="Si el cliente corta, aparece abajo a la derecha un recuadro chico para tipificar con un toque"><input type="checkbox" id="op-corte"> 📵 Aviso de llamada cortada (tipificación rápida)</label>
   </div>
   </div>
 </main>
