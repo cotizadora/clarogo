@@ -238,19 +238,85 @@ let ultimoFin = 0;
 // Se desvanece al mover el mouse, hacer clic, usar la rueda o presionar una tecla (tras 0,9 s), o solo a los 10 segundos.
 function avisoCortada(temprano) {
   if (document.getElementById('goext-cortada')) return;
-  const caja = document.createElement('div');
-  caja.id = 'goext-cortada';
-  caja.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;width:min(480px,90vw);padding:26px 24px;border-radius:20px;background:#c00000;color:#fff;text-align:center;font:700 18px/1.4 "Segoe UI",system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.45);border:4px solid rgba(255,255,255,.9);transition:opacity .6s;pointer-events:none';
-  const linea = (txt, css) => { const d = document.createElement('div'); d.textContent = txt; d.style.cssText = css; caja.appendChild(d); };
-  linea('📵', 'font-size:52px;line-height:1');
-  linea('LLAMADA CORTADA', 'font-size:36px;letter-spacing:.04em;margin:6px 0 4px');
-  linea(temprano ? 'El cliente cortó apenas contestó. Tipifica la llamada.' : 'El cliente cortó. Tipifica la llamada.', 'font-weight:600');
-  document.documentElement.appendChild(caja);
+  // Aviso con botones para tipificar ahí mismo (sin ir a Genesys): marca el código en Genesys y envía el formulario.
+  // No se cierra al mover el mouse: se cierra al tipificar, con la X, con Esc o solo después de 2 minutos.
+  const host = document.createElement('div'); host.id = 'goext-cortada';
+  host.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647';
+  const r = host.attachShadow({ mode: 'open' });
+  const B = [['cs', 'Corta en el saludo'], ['cc', 'Corta en conversación'], ['mu', 'Mudo / sin audio'], ['bz', 'Buzón de voz']];
+  if (!temprano) B.unshift(B.splice(1, 1)[0]);   // lo más probable primero
+  r.innerHTML = `<style>
+    .c{width:min(500px,92vw);padding:22px 22px 18px;border-radius:20px;background:#c00000;color:#fff;text-align:center;font:700 16px/1.4 "Segoe UI",system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.45);border:4px solid rgba(255,255,255,.9);position:relative}
+    .i{font-size:44px;line-height:1}.t{font-size:32px;letter-spacing:.04em;margin:4px 0 2px}.s{font-weight:600;margin-bottom:12px}
+    .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    button{font:800 15px "Segoe UI",system-ui,sans-serif;border:0;border-radius:999px;padding:11px 12px;cursor:pointer;background:#fff;color:#a00000;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .12s}
+    button:hover{transform:translateY(-1px)} button.p{background:#ffd21f;color:#3a2a00} button[disabled]{opacity:.6;cursor:wait}
+    .o{margin-top:8px;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.8);box-shadow:none;width:100%}
+    .x{position:absolute;top:8px;right:10px;background:transparent;color:#fff;box-shadow:none;font-size:22px;padding:2px 8px}
+    .m{margin-top:10px;font-weight:600;font-size:14px;min-height:1em}
+  </style><div class="c"><button class="x" title="Cerrar" data-x>×</button><div class="i">📵</div><div class="t">LLAMADA CORTADA</div>
+    <div class="s">${temprano ? 'El cliente cortó apenas contestó.' : 'El cliente cortó.'} Tipifica aquí mismo:</div>
+    <div class="g">${B.map(([id, t], i) => `<button data-id="${id}" class="${i === 0 ? 'p' : ''}">${t}</button>`).join('')}</div>
+    <button class="o" data-otra>Otra tipificación (abrir GoExt)</button><div class="m"></div></div>`;
+  document.documentElement.appendChild(host);
+  const msg = r.querySelector('.m');
   let listo = false;
-  const cerrar = () => { if (listo) return; listo = true; caja.style.opacity = '0'; setTimeout(() => caja.remove(), 650); ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(t => window.removeEventListener(t, cerrar, true)); };
-  setTimeout(() => ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(t => window.addEventListener(t, cerrar, true)), 900);
-  setTimeout(cerrar, 10000);
+  const cerrar = () => { if (listo) return; listo = true; host.remove(); window.removeEventListener('keydown', esc, true); };
+  const esc = e => { if (e.key === 'Escape') cerrar(); };
+  window.addEventListener('keydown', esc, true);
+  r.querySelector('[data-x]').onclick = cerrar;
+  r.querySelector('[data-otra]').onclick = () => { try { chrome.runtime.sendMessage({ tipo: 'abrir-goext' }); } catch (e) {} cerrar(); };
+  r.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => {
+    r.querySelectorAll('button').forEach(x => x.disabled = true); msg.textContent = 'Tipificando…';
+    let res = null; try { res = await chrome.runtime.sendMessage({ tipo: 'tipificar-corte', id: b.dataset.id }); } catch (e) {}
+    msg.textContent = res && res.ok ? '✅ ' + res.texto : '⚠️ ' + ((res && res.texto) || 'GoExt no respondió. Tipifica desde la ventanita de GoExt.');
+    if (res && res.ok) setTimeout(cerrar, 2500); else r.querySelectorAll('button').forEach(x => x.disabled = false);
+  });
+  setTimeout(cerrar, 120000);
 }
+// ── Tipificar una llamada cortada desde el aviso (sin ir a Genesys) ──
+// Mismo flujo que la ventanita de GoExt: 1) pide el código en Genesys (conclusion.js lo marca en el recuadro
+// "Códigos de conclusión", nunca presiona Listo) y 2) llena y envía el formulario de no venta (formas.js),
+// en una pestaña de atrás si el envío automático está activo.
+const NV_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeWwyqN1vbUn3wOvHTImDsNFbUwVvG0rijrWWggigDqOrgJHQ/viewform';
+const TIP_CORTE = {
+  cs: { t: 'Corta en el saludo', gc: 'Cliente Corta Llamada en saludo', m: 'CORTE DE LLAMADO' },
+  cc: { t: 'Corta en conversación', gc: 'Cliente Corta Llamada en conversación', m: 'CORTE DE LLAMADO' },
+  mu: { t: 'Mudo / sin audio', gc: 'Mudo / Sin Audio', m: 'LLAMADA MUDA' },
+  bz: { t: 'Buzón de voz', gc: 'Buzón de Voz', m: '__otro', o: 'BUZON DE VOZ' }
+};
+let avisoTab = 0;
+async function tipificarCorte(id) {
+  const tp = TIP_CORTE[id]; if (!tp) return { ok: false, texto: 'Tipificación desconocida.' };
+  let o = {}; try { o = await chrome.storage.local.get(['ultima_llamada', 'nv-auto', 'nv-aviso', 'nvUso']); } catch (e) {}
+  const u = o.ultima_llamada || {}, tel = String(u.tel || String(u.clave || '').split('|')[0] || '').replace(/\D/g, '').slice(-9);
+  // 1. Código en Genesys
+  try { await chrome.storage.local.set({ gc_pendiente: { codigo: tp.gc, tel, ts: Date.now() } }); } catch (e) {}
+  // 2. Formulario de no venta
+  const p = [['entry.1000912384', 'No'], ['entry.1655228490', 'NO']];
+  if (tel) p.push(['entry.1534465510', tel]);
+  if (tp.m === '__otro') p.push(['entry.335135472', '__other_option__'], ['entry.335135472.other_option_response', tp.o]); else p.push(['entry.335135472', tp.m]);
+  const url = NV_FORM_URL + '?usp=pp_url&' + p.map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  const auto = o['nv-auto'] !== false;
+  try { await chrome.storage.local.remove('nv_enviado'); } catch (e) {}
+  try { await chrome.storage.local.set({ nv_pedido: { ts: Date.now(), auto, aviso: o['nv-aviso'] !== false, resumen: tp.t + (tel ? ' · ' + tel : ''), tel, motivo: tp.t } }); } catch (e) {}
+  let tab = null;
+  try { tab = (await chrome.tabs.query({ url: 'https://docs.google.com/forms/*' })).filter(t => String(t.url || t.pendingUrl || '').includes('1FAIpQLSeWwyqN1vbUn3wOvHTImDsNFbUwVvG0rijrWWggigDqOrgJHQ')).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0] || null; } catch (e) {}
+  // Con envío automático el formulario se llena atrás y el ejecutivo sigue donde estaba; si no, se le muestra para enviarlo
+  if (tab) await chrome.tabs.update(tab.id, { url, active: !auto }); else await chrome.tabs.create({ url, active: !auto });
+  // 3. Queda como tipificada (para no volver a avisar) y cuenta para "Más usados"
+  try { if (u.ts) { u.tipificada = true; await chrome.storage.local.set({ ultima_llamada: u }); } const uso = o.nvUso || {}; uso[id] = [...(uso[id] || []), Date.now()].slice(-60); await chrome.storage.local.set({ nvUso: uso }); } catch (e) {}
+  // Se quitan el aviso de la pestaña y la notificación de Windows (ya se tipificó desde uno de los dos)
+  try { if (avisoTab) chrome.scripting.executeScript({ target: { tabId: avisoTab }, func: () => { const a = document.getElementById('goext-cortada'); if (a) setTimeout(() => a.remove(), 2500); } }); } catch (e) {}
+  try { const todas = await chrome.notifications.getAll(); Object.keys(todas || {}).filter(k => k.startsWith('cg-corte-')).forEach(k => chrome.notifications.clear(k)); } catch (e) {}
+  return { ok: true, texto: `${tp.t}: marcado en Genesys${auto ? ' y formulario enviándose' : '. Revisa y envía el formulario'}.` };
+}
+chrome.notifications.onButtonClicked.addListener((id, i) => {
+  if (!String(id).startsWith('cg-corte-')) return;
+  const tipo = i === 0 ? 'cs' : 'cc';
+  tipificarCorte(tipo).then(r => { try { chrome.notifications.create('cg-tip-' + Date.now(), { type: 'basic', iconUrl: 'icono-128.png', title: r.ok ? '✅ Llamada tipificada' : 'GoExt', message: r.texto, priority: 1 }); } catch (e) {} });
+  chrome.notifications.clear(id);
+});
 async function finDeLlamada() {
   if (Date.now() - ultimoFin < 15000) return;   // una sola alerta por llamada
   ultimoFin = Date.now();
@@ -261,12 +327,22 @@ async function finDeLlamada() {
   try { await chrome.storage.local.set({ corte: { ts: Date.now(), temprano } }); } catch (e) {}
   // El aviso se dibuja dentro de la pestaña que el ejecutivo está mirando (sin ventanas nuevas ni barra de tareas).
   // Si GoExt no puede dibujar en esa pestaña, queda solo una notificación de Windows.
+  // Si el ejecutivo está en otro programa (el navegador no está al frente) o no se pudo dibujar, además sale la notificación
+  // de Windows con dos botones para tipificar desde ahí (Windows permite solo dos botones).
+  let dibujado = false, alFrente = true;
+  try { const w = await chrome.windows.getLastFocused(); alFrente = !!(w && w.focused); } catch (e) {}
   try {
     const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     if (!t) throw new Error('sin pestaña');
     await chrome.scripting.executeScript({ target: { tabId: t.id }, func: avisoCortada, args: [temprano] });
-  } catch (e) {
-    try { const id = 'cg-corte-' + Date.now(); chrome.notifications.create(id, { type: 'basic', iconUrl: 'icono-128.png', title: '📵 LLAMADA CORTADA', message: 'El cliente cortó. Tipifica la llamada.', priority: 2 }); setTimeout(() => chrome.notifications.clear(id), 12000); } catch (x) {}
+    avisoTab = t.id; dibujado = true;
+  } catch (e) {}
+  if (!dibujado || !alFrente) {
+    try {
+      const id = 'cg-corte-' + Date.now();
+      chrome.notifications.create(id, { type: 'basic', iconUrl: 'icono-128.png', title: '📵 LLAMADA CORTADA', message: 'El cliente cortó. Tipifícala aquí mismo con un botón (marca Genesys y envía el formulario).', priority: 2, requireInteraction: true, buttons: [{ title: 'Corta en el saludo' }, { title: 'Corta en conversación' }] });
+      setTimeout(() => chrome.notifications.clear(id), 120000);
+    } catch (x) {}
   }
 }
 chrome.runtime.onMessage.addListener((msg, _de, responder) => {
@@ -276,6 +352,13 @@ chrome.runtime.onMessage.addListener((msg, _de, responder) => {
     abrirPorLlamada(msg, _de && _de.tab); setTimeout(() => revisarVersion(false), 5000); return; }
   if (msg && msg.tipo === 'corte-ejecutivo') { chrome.storage.local.set({ corte_ejecutivo: Date.now() }); return; }
   if (msg && msg.tipo === 'fin-llamada') { finDeLlamada(); return; }
+  // Botones del aviso de llamada cortada
+  if (msg && msg.tipo === 'tipificar-corte') { tipificarCorte(String(msg.id || '')).then(responder, () => responder({ ok: false })); return true; }
+  // "Otra tipificación": el ejecutivo pidió abrir la ventanita de GoExt (lo hace él con el clic)
+  if (msg && msg.tipo === 'abrir-goext') {
+    (async () => { try { await chrome.action.openPopup(); } catch (e) { try { chrome.notifications.create('cg-abrir-' + Date.now(), { type: 'basic', iconUrl: 'icono-128.png', title: 'GoExt', message: 'Abre GoExt con su ícono o con Alt+Shift+G para elegir otra tipificación.', priority: 1 }); } catch (x) {} } })();
+    return;
+  }
   if (msg && msg.tipo === 'volver-clarogo') { volverAClaroGo(); return; }
   // Al cerrarse la alerta de llamada cortada ya no se abre nada solo: el ejecutivo abre GoExt con el ícono
   if (msg && msg.tipo === 'abrir-tipificacion') return;

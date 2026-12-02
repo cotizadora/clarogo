@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.56.4 y GoExt 1.70.0, tipificar la llamada cortada desde el aviso
+
+- El aviso rojo "LLAMADA CORTADA" trae botones para tipificar ahí mismo, sin ir a Genesys: Corta en el saludo, Corta en conversación, Mudo / sin audio y Buzón de voz (el más probable queda primero, en amarillo), además de "Otra tipificación", que abre la ventanita de GoExt.
+- Un clic hace el flujo de siempre: deja el código pedido en Genesys (conclusion.js lo marca en "Códigos de conclusión", sin presionar Listo) y llena el formulario de no venta. Con el envío automático activo, el formulario se envía en una pestaña de atrás y el ejecutivo sigue donde estaba.
+- El aviso ya no se cierra al mover el mouse: se cierra al tipificar, con la X, con Esc o solo a los 2 minutos.
+- Si el ejecutivo está en otro programa (el navegador no está al frente), además sale una notificación de Windows con dos botones: Corta en el saludo y Corta en conversación.
+
 ### 02-12-2026: ClaroGo! 2.56.3, nuevo enlace de Genesys
 
 - El acceso a Genesys del Inicio y de la sección Enlaces ahora abre https://apps.sae1.pure.cloud/directory/ (antes la página de inicio de sesión de login.mypurecloud.com).
