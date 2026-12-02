@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.61.0 y GoExt 1.74.0, la desconexión de mediodía cuenta como colación y botón para reiniciar el reloj
+
+- Al cerrar sesión en Genesys, el reloj ya no se queda en el último estado ("En la cola") sumando tiempo. Si la desconexión empieza entre las 12:00 y las 17:00 se cuenta como Colación, y fuera de ese horario como Desconectado. Mientras dure, mantiene el nombre con que empezó. Al volver a entrar, sigue con el estado real de Genesys.
+- Botón ↺ en el reloj para reiniciar el contador si algo falla: vuelve a leer el estado real de Genesys y el tiempo parte de cero. La estadística del día se conserva.
+- Al cambiar de estado desde el reloj, GoExt informa el estado que Genesys tiene de verdad ("Genesys confirma: Disponible"), también si el cambio no resultó.
+
 ### 02-12-2026: ClaroGo! 2.60.0 y GoExt 1.73.0, deudas sin llenar pestañas, Mundo Pacífico y reloj con cambio de estado
 
 - Revisión de deuda: ahora va en una fila de espera, de a una, y siempre en la misma pestaña. Si ya hay abierta una pestaña del portal de esa compañía, se usa esa; si no, cualquier pestaña de deuda abierta; si no hay ninguna, se abre una sola. Antes, varias revisiones al mismo tiempo abrían una pestaña cada una. La revisión que pide el ejecutivo a la vista pasa adelante.

@@ -43,7 +43,7 @@
       background:linear-gradient(135deg,transparent 50%,#c5cad4 50%,#c5cad4 58%,transparent 58%,transparent 68%,#c5cad4 68%,#c5cad4 76%,transparent 76%)}
   </style><div class="c" title="Estado de Genesys (GoExt). Arrástrala para moverla; agrándala o achícala desde la esquina de abajo a la derecha.">
     <div class="barra"></div>
-    <div class="cab"><span class="p"></span><span class="e"></span><button class="b" data-st title="Mostrar u ocultar la estadística del día">📊</button><button class="b" data-cerrar title="Cerrar el reloj (queda una pastilla chica para volver a abrirlo)">×</button></div>
+    <div class="cab"><span class="p"></span><span class="e"></span><button class="b" data-reiniciar title="Reiniciar el contador: vuelve a leer tu estado real en Genesys y el tiempo parte de cero">↺</button><button class="b" data-st title="Mostrar u ocultar la estadística del día">📊</button><button class="b" data-cerrar title="Cerrar el reloj (queda una pastilla chica para volver a abrirlo)">×</button></div>
     <div class="t"></div><div class="d"></div>
     <div class="sec"><h4>Cambiar estado</h4><div class="est"></div><div class="msg"></div></div>
     <div class="sec st"><h4>Hoy en Genesys</h4><div class="lista"></div><div class="ayuda">Se reinicia cada día a medianoche.</div></div>
@@ -79,10 +79,12 @@
     r.querySelector('.d').textContent = `desde las ${dos(ini.getHours())}:${dos(ini.getMinutes())}${estado.exacto ? '' : ' (aprox.)'}`;
     // Botones de estado (los que tiene Genesys, aprendidos la primera vez que se abre su lista)
     const lista = (presencias && presencias.length ? presencias : ESTADOS_BASE).filter(e => !/\bcola\b|queue/i.test(e)), cola = window.__goextEnCola ? window.__goextEnCola() : null;
-    const clave = lista.join('|') + '|' + estado.estado + '|' + cola;
+    const clave = lista.join('|') + '|' + estado.estado + '|' + cola + '|' + !!estado.desc;
     if (clave !== pintadoEst) {
       pintadoEst = clave;
-      r.querySelector('.est').innerHTML = lista.map(e => `<button data-e="${sinHtml(e)}" title="Cambiar a ${sinHtml(e)}" class="${e.toLowerCase() === estado.estado.toLowerCase() ? 'on' : ''}" style="color:${color(e)}"><i style="background:${color(e)}"></i><span style="color:#1f2430">${sinHtml(e)}</span></button>`).join('')
+      // Sin sesión en Genesys no hay estados que cambiar: se avisa en su lugar
+      if (estado.desc) r.querySelector('.est').innerHTML = `<div class="ayuda" style="grid-column:1/-1">Cerraste sesión en Genesys. Entre las 12:00 y las 17:00 se cuenta como Colación. Al volver a entrar, el reloj sigue con tu estado real.</div>`;
+      else r.querySelector('.est').innerHTML = lista.map(e => `<button data-e="${sinHtml(e)}" title="Cambiar a ${sinHtml(e)}" class="${e.toLowerCase() === estado.estado.toLowerCase() ? 'on' : ''}" style="color:${color(e)}"><i style="background:${color(e)}"></i><span style="color:#1f2430">${sinHtml(e)}</span></button>`).join('')
         + (cola == null ? '' : `<button class="cola" data-cola style="color:#3b82f6"><i style="background:#3b82f6"></i><span style="color:#1f2430">${cola ? 'Salir de la cola' : 'Entrar a la cola'}</span></button>`);
     }
     r.querySelector('.st').classList.toggle('oculta', !verSt);
@@ -108,7 +110,14 @@
     r.querySelectorAll('.est button').forEach(x => x.disabled = true); msg(b.dataset.cola != null ? 'Cambiando la cola…' : `Cambiando a ${b.dataset.e}…`);
     const res = b.dataset.cola != null ? await window.__goextCambiarCola() : await window.__goextCambiarEstado(b.dataset.e);
     r.querySelectorAll('.est button').forEach(x => x.disabled = false); pintadoEst = '';
-    msg(res === true ? '' : res); if (res === true) pinta();
+    // Siempre se informa el estado que Genesys tiene de verdad después del cambio
+    const real = document.getElementById('user-settings-button'), et = real ? (real.getAttribute('aria-label') || '').split(', ').pop() : '';
+    msg(res === true ? (et ? `Genesys confirma: ${et}.` : '') : res + (et ? ` Estado real en Genesys: ${et}.` : '')); pinta();
+  });
+  r.querySelector('[data-reiniciar]').addEventListener('click', async () => {
+    if (!window.__goextReiniciar) return msg('Recarga Genesys (F5) para usar esta función.');
+    const res = await window.__goextReiniciar(); pintadoEst = '';
+    msg(res === true ? 'Contador reiniciado con tu estado real de Genesys.' : res);
   });
   // Arrastrar (desde cualquier parte que no sea un botón) y cambiar el tamaño (desde la esquina)
   let arr = null;

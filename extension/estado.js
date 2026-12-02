@@ -26,11 +26,18 @@
     }
     return null;
   };
+  // Sesión cerrada: Genesys muestra su página para iniciar sesión (sin el botón del perfil).
+  // Si la desconexión empieza entre las 12:00 y las 17:00 es la colación; fuera de ese horario queda "Desconectado".
+  const sinSesion = () => !document.getElementById('user-settings-button') && (/^login\./i.test(location.hostname) || !!document.querySelector('input[type="password"]'));
+  const desconexion = () => { const h = new Date().getHours(); return h >= 12 && h < 17 ? 'Colación' : 'Desconectado'; };
   let actual = '';
   const revisar = async () => {
-    const estado = leerEstado(); if (!estado) return;
+    let estado = leerEstado(), desc = false;
+    if (!estado) { if (!sinSesion()) return; desc = true; }
     let o = {}; try { o = await chrome.storage.local.get(['genesys_estado', 'genesys_dia']); } catch (e) { return; }
     const g = o.genesys_estado;
+    // Mientras siga desconectado se mantiene el nombre con que empezó (una colación que pasa de las 17:00 sigue siendo colación)
+    if (desc) estado = g && g.desc ? g.estado : desconexion();
     // Estadística del día: se suma al estado actual el tiempo desde la última marca (compartida por todas las pestañas,
     // así no se cuenta doble). Si pasaron más de 5 minutos sin marca (computador suspendido), ese tramo no se cuenta.
     const ahora = Date.now(), f = new Date(), hoy = `${f.getFullYear()}-${f.getMonth() + 1}-${f.getDate()}`;
@@ -43,16 +50,29 @@
     }
     // Mismo estado: sigue contando. Estado nuevo: empieza ahora; es exacto si GoExt vio el cambio en vivo
     // (ya estaba mirando el estado anterior); si recién se abrió Genesys, es aproximado hasta abrir el panel del perfil
-    let desde = Date.now(), exacto = !!actual;
-    if (g && g.estado === estado) { desde = g.desde; exacto = !!g.exacto; }
+    let desde = Date.now(), exacto = !!actual || desc;
+    if (g && g.estado === estado && !!g.desc === desc) { desde = g.desde; exacto = !!g.exacto; }
     // Solo con el panel del perfil abierto se busca el tiempo (así no se recorre Genesys entero cada 2 segundos)
     const b = document.getElementById('user-settings-button');
     const dur = b && b.getAttribute('aria-expanded') === 'true' ? leerDuracion(estado) : null;
     if (dur != null) { desde = Date.now() - dur; exacto = true; }
-    if (estado !== actual || !g || g.estado !== estado || Math.abs((g.desde || 0) - desde) > 5000) {
+    if (estado !== actual || !g || g.estado !== estado || !!g.desc !== desc || Math.abs((g.desde || 0) - desde) > 5000) {
       actual = estado;
-      try { await chrome.storage.local.set({ genesys_estado: { estado, desde, exacto, ts: Date.now() } }); } catch (e) {}
+      try { await chrome.storage.local.set({ genesys_estado: { estado, desde, exacto, desc, ts: Date.now() } }); } catch (e) {}
     }
+  };
+  // Reiniciar el contador (botón ↺ de la tarjeta): vuelve a leer el estado real de Genesys y el tiempo parte de cero.
+  // La estadística del día se conserva: el tramo ya contado queda sumado y desde ahora se cuenta al estado real.
+  window.__goextReiniciar = async () => {
+    let estado = leerEstado(), desc = false;
+    if (!estado) { if (!sinSesion()) return 'No pude leer tu estado en Genesys. Espera que cargue y vuelve a intentarlo.'; estado = desconexion(); desc = true; }
+    const ahora = Date.now(), f = new Date(), hoy = `${f.getFullYear()}-${f.getMonth() + 1}-${f.getDate()}`;
+    let o = {}; try { o = await chrome.storage.local.get('genesys_dia'); } catch (e) { return 'GoExt no respondió. Recarga Genesys (F5).'; }
+    const dia = o.genesys_dia && o.genesys_dia.fecha === hoy ? o.genesys_dia : { fecha: hoy, tot: {}, marca: null };
+    const m = dia.marca; if (m && m.estado) { const dt = ahora - m.t; if (dt > 0 && dt < 5 * 60000) dia.tot[m.estado] = (dia.tot[m.estado] || 0) + dt; }
+    dia.marca = { estado, t: ahora }; actual = estado;
+    try { await chrome.storage.local.set({ genesys_dia: dia, genesys_estado: { estado, desde: ahora, exacto: true, desc, ts: ahora } }); } catch (e) {}
+    return true;
   };
   // ── Cambiar el estado desde la tarjeta del reloj (reloj.js): GoExt hace los mismos clics que el ejecutivo ──
   // Abre el panel del perfil, toca el estado actual (abre la lista de estados), elige el pedido y cierra el panel.
