@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.57.0, entrada especial "puerta tecnológica" (solo hoy)
+
+- Solo el 02-12-2026, al cargar el Inicio aparece una puerta blanca con una cuadrícula y un mecanismo de líneas rojas finas (anillos, engranajes y pistas tipo circuito) que gira, encaja, retrae sus pestillos y se abre hacia los lados. Dura 1,5 segundos, sin desvanecimientos, y un clic la abre al tiro.
+- Desde el 03-12-2026 deja de aparecer sola. No aparece si el sistema pide reducir animaciones.
+
 ### 02-12-2026: ClaroGo! 2.56.4 y GoExt 1.70.0, tipificar la llamada cortada desde el aviso
 
 - El aviso rojo "LLAMADA CORTADA" trae botones para tipificar ahí mismo, sin ir a Genesys: Corta en el saludo, Corta en conversación, Mudo / sin audio y Buzón de voz (el más probable queda primero, en amarillo), además de "Otra tipificación", que abre la ventanita de GoExt.

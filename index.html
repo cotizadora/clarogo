@@ -1168,6 +1168,79 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 </style>
 </head>
 <body data-view="inicio">
+<!-- Entrada especial SOLO el 02-12-2026: puerta tecnológica blanca con mecanismo de líneas rojas que gira, encaja y se abre (1,5 s).
+     Desde el 03-12-2026 no aparece. Sin desvanecimientos: la puerta se desliza. Un clic la abre al tiro. -->
+<style>
+#cg-intro{position:fixed;inset:0;z-index:2147483000;pointer-events:auto;cursor:pointer}
+#cg-intro .hoja{position:absolute;top:0;bottom:0;width:50vw;overflow:hidden;background:#fff;
+  background-image:linear-gradient(rgba(227,0,15,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(227,0,15,.06) 1px,transparent 1px);background-size:28px 28px;
+  transition:transform .95s cubic-bezier(.72,0,.18,1) .55s}
+#cg-intro .izq{left:0;box-shadow:inset -1px 0 0 #e3000f}
+#cg-intro .der{right:0;box-shadow:inset 1px 0 0 #e3000f}
+#cg-intro.abre .izq{transform:translateX(-101%)}
+#cg-intro.abre .der{transform:translateX(101%)}
+#cg-intro svg{position:absolute;top:50%;width:1200px;height:700px;margin-top:-350px}
+#cg-intro .izq svg{left:calc(50vw - 600px)}
+#cg-intro .der svg{left:-600px}
+#cg-intro .lin{stroke:#e3000f;stroke-width:1.1;fill:none;stroke-linecap:round}
+#cg-intro .fina{stroke-width:.7;opacity:.55}
+#cg-intro .traza{stroke-dasharray:900;stroke-dashoffset:900;animation:cgTraza .7s cubic-bezier(.5,0,.2,1) forwards}
+#cg-intro .nodo{fill:#fff;stroke:#e3000f;stroke-width:1.2}
+#cg-intro .gira{transform-box:fill-box;transform-origin:50% 50%}
+#cg-intro .g1{animation:cgGira1 1.5s cubic-bezier(.4,0,.2,1) forwards}
+#cg-intro .g2{animation:cgGira2 1.5s cubic-bezier(.4,0,.2,1) forwards}
+#cg-intro .g3{animation:cgGira3 1.5s cubic-bezier(.4,0,.2,1) forwards}
+#cg-intro .pestillo{animation:cgPestillo .5s cubic-bezier(.6,0,.2,1) .25s forwards}
+#cg-intro .marca{font:800 22px "Segoe UI",system-ui,sans-serif;fill:#e3000f;letter-spacing:.06em}
+@keyframes cgTraza{to{stroke-dashoffset:0}}
+@keyframes cgGira1{to{transform:rotate(240deg)}}
+@keyframes cgGira2{to{transform:rotate(-300deg)}}
+@keyframes cgGira3{to{transform:rotate(120deg)}}
+@keyframes cgPestillo{to{transform:scaleX(.18)}}
+</style>
+<script>
+(() => {
+  const d = new Date(), hoy = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  if (hoy !== 20261202) return;                                   // solo por hoy
+  if (location.hash && location.hash !== '#inicio') return;        // solo al cargar el Inicio
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  // Engranaje: contorno con dientes, en líneas rojas finas
+  const engranaje = (r, dientes, alto) => {
+    let p = ''; const paso = Math.PI * 2 / dientes;
+    for (let i = 0; i < dientes; i++) {
+      const a = i * paso, pts = [[a, r], [a + paso * .15, r + alto], [a + paso * .45, r + alto], [a + paso * .6, r], [a + paso, r]];
+      pts.forEach(([ang, rad], j) => { p += (i === 0 && j === 0 ? 'M' : 'L') + (Math.cos(ang) * rad).toFixed(1) + ' ' + (Math.sin(ang) * rad).toFixed(1) + ' '; });
+    }
+    return p + 'Z';
+  };
+  const marcas = (r, n, largo) => Array.from({ length: n }, (_, i) => { const a = i * Math.PI * 2 / n, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(c * r).toFixed(1)}" y1="${(s * r).toFixed(1)}" x2="${(c * (r + largo)).toFixed(1)}" y2="${(s * (r + largo)).toFixed(1)}"/>`; }).join('');
+  // Pistas tipo circuito que salen del mecanismo hacia los bordes
+  const pistas = [[-1, -60], [-1, 0], [-1, 60], [1, -60], [1, 0], [1, 60], [-1, -120], [1, 120]].map(([lado, y], i) => {
+    const x0 = lado * 170, x1 = lado * 300, x2 = lado * 600, y1 = y + (i % 2 ? 30 : -30);
+    return `<path class="lin traza" style="animation-delay:${(i * .04).toFixed(2)}s" d="M${x0} ${y} L${x1} ${y} L${x1 + lado * 40} ${y1} L${x2} ${y1}"/><circle class="nodo" cx="${x1}" cy="${y}" r="3.2"/>`;
+  }).join('');
+  const mecanismo = `<svg viewBox="-600 -350 1200 700" aria-hidden="true">
+    ${pistas}
+    <g class="lin"><circle r="150"/><circle class="fina" r="162"/></g>
+    <g class="gira g1 lin fina">${marcas(132, 72, 7)}</g>
+    <g class="gira g2 lin"><circle r="112" stroke-dasharray="18 10"/><circle r="96"/></g>
+    <g class="gira g1"><path class="lin" d="${engranaje(62, 14, 10)}"/><circle class="lin" r="36"/></g>
+    <g transform="translate(-104 -86)"><g class="gira g2"><path class="lin" d="${engranaje(30, 10, 7)}"/><circle class="lin" r="9"/></g></g>
+    <g transform="translate(108 84)"><g class="gira g3"><path class="lin" d="${engranaje(34, 11, 7)}"/><circle class="lin" r="10"/></g></g>
+    <g class="lin">${[0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a})"><rect class="pestillo" x="70" y="-3" width="60" height="6" rx="3" style="transform-box:fill-box;transform-origin:0 50%"/></g>`).join('')}</g>
+    <text class="marca" text-anchor="middle" y="9">Go!</text>
+  </svg>`;
+  const caja = document.createElement('div'); caja.id = 'cg-intro'; caja.setAttribute('aria-hidden', 'true');
+  caja.innerHTML = `<div class="hoja izq">${mecanismo}</div><div class="hoja der">${mecanismo}</div>`;
+  document.body.appendChild(caja);
+  let fuera = false;
+  const quitar = () => { if (fuera) return; fuera = true; caja.remove(); };
+  const abrir = () => caja.classList.add('abre');
+  requestAnimationFrame(() => requestAnimationFrame(abrir));        // la puerta empieza a abrirse a los 0,55 s (transition-delay)
+  caja.addEventListener('click', () => { caja.querySelectorAll('.hoja').forEach(h => h.style.transitionDelay = '0s'); abrir(); setTimeout(quitar, 950); });
+  setTimeout(quitar, 1550);                                           // en total, 1,5 segundos
+})();
+</script>
 
 <header class="top">
   <div class="top-in">
@@ -1721,7 +1794,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.56.4';
+const APP_VERSION = '2.57.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
