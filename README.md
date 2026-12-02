@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.58.1 y GoExt 1.71.1, el reloj del estado aparece sin recargar pestañas
+
+- Causa: Edge no agrega las funciones nuevas de una extensión a las pestañas que ya estaban abiertas antes de actualizarla, así que en un Genesys abierto desde antes el reloj no aparecía hasta recargar con F5.
+- Ahora, al instalarse o actualizarse, GoExt carga sola el reloj en las pestañas abiertas de Genesys, ClaroGo! y el Front, sin duplicar la cápsula.
+
 ### 02-12-2026: ClaroGo! 2.58.0 y GoExt 1.71.0, contador del estado de Genesys
 
 - GoExt lee el estado de Genesys (Disponible, En cola, Ocupado, Descanso, Colación, Desconectado, etc.) desde el botón del perfil y muestra una cápsula chica con el nombre del estado, los minutos y segundos que lleva en él y desde qué hora.

@@ -3,7 +3,9 @@
 // El estado sale del botón del perfil (arriba a la derecha), cuya etiqueta termina en ", <estado>".
 // Si el ejecutivo abre su panel de perfil, se toma el tiempo que muestra Genesys ("1m 16s") para ajustar la hora de inicio.
 (() => {
-  if (window.top !== window || window.__goextEstado) return; window.__goextEstado = true;
+  // Una sola vez por versión (al actualizarse, GoExt lo vuelve a cargar en las pestañas abiertas)
+  const V = chrome.runtime.getManifest().version;
+  if (window.top !== window || window.__goextEstado === V) return; window.__goextEstado = V;
   const leerEstado = () => {
     const b = document.getElementById('user-settings-button');
     const a = b && b.getAttribute('aria-label') || '';

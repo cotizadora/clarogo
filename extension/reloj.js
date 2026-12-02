@@ -2,7 +2,10 @@
 // (ClaroGo!, Genesys y el Front), con el nombre del estado, el tiempo que lleva en él y desde qué hora.
 // El estado lo lee estado.js en Genesys y lo deja en genesys_estado. Si Genesys se cierra, la cápsula desaparece.
 (() => {
-  if (window.top !== window || window.__goextReloj) return; window.__goextReloj = true;
+  // Una sola vez por versión; si quedó la cápsula de una versión anterior, se reemplaza
+  const V = chrome.runtime.getManifest().version;
+  if (window.top !== window || window.__goextReloj === V) return; window.__goextReloj = V;
+  const vieja = document.getElementById('goext-reloj'); if (vieja) vieja.remove();
   const enClaroGo = location.host === 'cotizadora.github.io';
   const host = document.createElement('div'); host.id = 'goext-reloj';
   // ClaroGo!: segunda fila de la barra roja (a la derecha de "Descargas" está libre). Genesys y Front: centro de la barra de arriba

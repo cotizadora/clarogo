@@ -723,3 +723,14 @@ async function revisarGenesysAbierto() {
 chrome.tabs.onRemoved.addListener(() => setTimeout(revisarGenesysAbierto, 500));
 chrome.tabs.onUpdated.addListener((id, cambio) => { if (cambio.url) setTimeout(revisarGenesysAbierto, 500); });
 chrome.runtime.onStartup.addListener(revisarGenesysAbierto);
+
+// ── Al instalar o actualizar GoExt: el reloj del estado se carga solo en las pestañas que ya estaban abiertas ──
+// (Edge no agrega las funciones nuevas a pestañas abiertas antes de actualizar; así no hay que recargarlas con F5)
+async function cargarRelojEnAbiertas() {
+  const GEN = ['https://*.pure.cloud/*', 'https://*.mypurecloud.com/*', 'https://*.genesys.cloud/*'];
+  try {
+    for (const t of await chrome.tabs.query({ url: GEN })) { try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['estado.js', 'reloj.js'] }); } catch (e) {} }
+    for (const t of await chrome.tabs.query({ url: ['https://cotizadora.github.io/clarogo/*', 'https://fvc-prod.clarovtrcloud.com/*'] })) { try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['reloj.js'] }); } catch (e) {} }
+  } catch (e) {}
+}
+chrome.runtime.onInstalled.addListener(() => setTimeout(cargarRelojEnAbiertas, 1500));
