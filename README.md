@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.58.0 y GoExt 1.71.0, contador del estado de Genesys
+
+- GoExt lee el estado de Genesys (Disponible, En cola, Ocupado, Descanso, Colación, Desconectado, etc.) desde el botón del perfil y muestra una cápsula chica con el nombre del estado, los minutos y segundos que lleva en él y desde qué hora.
+- La cápsula aparece arriba al centro en un espacio libre: en ClaroGo! en la segunda fila de la barra roja, y en Genesys y el Front en el centro de la barra superior. Tiene un punto de color según el estado (verde disponible, azul en cola, rojo ocupado, ámbar descanso o colación, gris desconectado).
+- Si GoExt ve el cambio de estado en el momento, la hora es exacta. Si Genesys se abrió con el estado ya puesto, dice "aprox." hasta que se abra el panel del perfil en Genesys, de donde toma el tiempo exacto.
+- Al cerrar Genesys, la cápsula desaparece.
+
 ### 02-12-2026: ClaroGo! 2.57.2 y GoExt 1.70.2, las 7 opciones del aviso de corte también desde otro programa
 
 - Si la llamada se corta mientras el ejecutivo está en otro programa, GoExt trae al frente la pestaña de Genesys y muestra ahí el recuadro chico completo: "Conforme con su compañía" y las 6 tipificaciones más usadas. Antes salía la notificación de Windows, que solo admite dos botones.

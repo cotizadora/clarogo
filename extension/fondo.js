@@ -712,3 +712,14 @@ async function marcarLlamada(tel) {
   enter(document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement : num);
   return { ok: true, avance: 4, paso: 'Llamando' };
 }
+
+// ── Contador del estado de Genesys: si ya no queda ninguna pestaña de Genesys, se borra (la cápsula desaparece) ──
+async function revisarGenesysAbierto() {
+  try {
+    const t = await chrome.tabs.query({ url: ['https://*.pure.cloud/*', 'https://*.mypurecloud.com/*', 'https://*.genesys.cloud/*'] });
+    if (!t.length) await chrome.storage.local.remove('genesys_estado');
+  } catch (e) {}
+}
+chrome.tabs.onRemoved.addListener(() => setTimeout(revisarGenesysAbierto, 500));
+chrome.tabs.onUpdated.addListener((id, cambio) => { if (cambio.url) setTimeout(revisarGenesysAbierto, 500); });
+chrome.runtime.onStartup.addListener(revisarGenesysAbierto);

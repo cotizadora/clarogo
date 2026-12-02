@@ -18,3 +18,5 @@ llamada.js
 conclusion.js
 front.js
 tipos.js
+estado.js
+reloj.js
