@@ -29,8 +29,18 @@
   let actual = '';
   const revisar = async () => {
     const estado = leerEstado(); if (!estado) return;
-    let o = {}; try { o = await chrome.storage.local.get('genesys_estado'); } catch (e) { return; }
+    let o = {}; try { o = await chrome.storage.local.get(['genesys_estado', 'genesys_dia']); } catch (e) { return; }
     const g = o.genesys_estado;
+    // Estadística del día: se suma al estado actual el tiempo desde la última marca (compartida por todas las pestañas,
+    // así no se cuenta doble). Si pasaron más de 5 minutos sin marca (computador suspendido), ese tramo no se cuenta.
+    const ahora = Date.now(), f = new Date(), hoy = `${f.getFullYear()}-${f.getMonth() + 1}-${f.getDate()}`;
+    let dia = o.genesys_dia && o.genesys_dia.fecha === hoy ? o.genesys_dia : { fecha: hoy, tot: {}, marca: null };
+    const m = dia.marca, cambio = !m || m.estado !== estado;
+    if (cambio || ahora - (m ? m.t : 0) >= 10000) {   // se suma y se guarda al cambiar de estado o cada 10 segundos
+      if (m && m.estado) { const dt = ahora - m.t; if (dt > 0 && dt < 5 * 60000) dia.tot[m.estado] = (dia.tot[m.estado] || 0) + dt; }
+      dia.marca = { estado, t: ahora };
+      try { await chrome.storage.local.set({ genesys_dia: dia }); } catch (e) {}
+    }
     // Mismo estado: sigue contando. Estado nuevo: empieza ahora; es exacto si GoExt vio el cambio en vivo
     // (ya estaba mirando el estado anterior); si recién se abrió Genesys, es aproximado hasta abrir el panel del perfil
     let desde = Date.now(), exacto = !!actual;

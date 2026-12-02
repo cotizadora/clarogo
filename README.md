@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.59.0 y GoExt 1.72.0, reloj del estado más grande, arrastrable y con estadística del día
+
+- El reloj del estado de Genesys ahora es una tarjeta blanca y más grande, abajo a la izquierda por defecto. Muestra el estado con su color, el tiempo en grande y desde qué hora.
+- Se puede arrastrar con el mouse a cualquier lugar, y recuerda la posición en cada página (ClaroGo!, Genesys y el Front).
+- Con el botón 📊 se despliega la estadística del día: tiempo total en cada estado, con porcentaje, barra de color y total del día. Se reinicia a medianoche. No cuenta doble con varias pestañas de Genesys, ni cuenta el tiempo con el computador suspendido.
+
 ### 02-12-2026: ClaroGo! 2.58.1 y GoExt 1.71.1, el reloj del estado aparece sin recargar pestañas
 
 - Causa: Edge no agrega las funciones nuevas de una extensión a las pestañas que ya estaban abiertas antes de actualizarla, así que en un Genesys abierto desde antes el reloj no aparecía hasta recargar con F5.
