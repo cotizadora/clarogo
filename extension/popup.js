@@ -233,7 +233,8 @@ const nvPuntaje = id => (NV_USO[id] || []).reduce((s, t) => s + Math.pow(.5, (Da
 function nvPintarChips() {
   const cont = $('#nv-chips'), sel = $('#nv-motivo').value;
   const chip = x => `<button type="button" class="g-${x.g}${x.id === sel ? ' on' : ''}" data-m="${x.id}" title="${x.gc ? 'Genesys: ' + x.gc : 'Sin código en Genesys'}${x.f ? ' · Formulario: ' + (x.f.m === '__otro' ? (x.f.o || 'otro motivo') : x.f.m) : ' · Sin formulario de no venta'}">${x.t}</button>`;
-  if (NV_ORDEN === 'grupo') cont.innerHTML = NV_GRUPOS.map(([g, t]) => `<div class="g-t">${t}</div>` + TIPOS.filter(x => x.g === g).map(chip).join('')).join('');
+  // Por grupo: cada grupo en su fila, con el nombre a la izquierda y sus botones al lado (ocupa menos alto)
+  if (NV_ORDEN === 'grupo') cont.innerHTML = NV_GRUPOS.map(([g, t]) => `<div class="g-fila g-f-${g}"><span class="g-t">${t}</span><div class="g-chips">${TIPOS.filter(x => x.g === g).map(chip).join('')}</div></div>`).join('');
   else {
     const lista = TIPOS.filter(x => x.id !== '__otro').sort(NV_ORDEN === 'az' ? (a, b) => a.t.localeCompare(b.t, 'es') : (a, b) => (nvPuntaje(b.id) - nvPuntaje(a.id)) || a.t.localeCompare(b.t, 'es'));
     cont.innerHTML = lista.map(chip).join('') + chip(tipoDe('__otro'));
@@ -404,7 +405,9 @@ function pintarPlanes() {
 function pintarLamina() {
   const m = MENSAJES[+$('#wa-plan').value] || {}, hay = !!IMGS[m.id];
   $('#wa-lamina').disabled = !hay;
-  $('#wa-lamina-txt').textContent = hay ? '🖼️ Adjuntar la lámina del plan' : (m.id ? '🖼️ Lámina no disponible (abre ClaroGo! una vez)' : '🖼️ Sin lámina (solo la presentación)');
+  // Texto corto (cabe al lado del título); la explicación completa queda al pasar el mouse
+  $('#wa-lamina-txt').textContent = hay ? '🖼️ Con lámina' : '🖼️ Sin lámina';
+  $('#wa-lamina-txt').parentElement.title = hay ? 'Adjuntar la lámina del plan al mensaje' : (m.id ? 'Lámina no disponible: abre ClaroGo! una vez para que GoExt la tenga' : 'Solo la presentación, sin plan');
 }
 async function prepararWhatsApp(tel, nombre) {
   TEL = tel.replace(/\D/g, '');
@@ -631,3 +634,26 @@ try {
     }, 900);
   });
 } catch (e) {}
+// ── Sin barra de desplazamiento, nunca: la ventanita de GoExt mide como máximo 600 px de alto.
+// Si el contenido no cabe (datos del cliente, historial, letras de Windows más grandes), primero se compactan
+// los botones; si aún no alcanza, se achica todo de forma pareja hasta que quepa.
+(() => {
+  const LIMITE = 596;
+  // Alto real del contenido (el cuerpo más el marco de 3 px arriba y abajo), sin contar el espacio vacío de la ventana
+  const alto = () => Math.ceil(document.body.getBoundingClientRect().height) + 6;
+  function ajustarAlto() {
+    const b = document.body;
+    b.style.zoom = ''; b.classList.remove('ajuste-1');   // se mide siempre desde el tamaño normal
+    if (alto() > LIMITE) {
+      b.classList.add('ajuste-1');
+      if (alto() > LIMITE) b.style.zoom = Math.max(.72, LIMITE / alto()).toFixed(3);
+    }
+  }
+  // Cada cambio de contenido (datos del cliente, historial, WhatsApp, orden de los botones) vuelve a medir, una vez por cuadro
+  let pendiente = 0;
+  const pedir = () => { if (!pendiente) pendiente = requestAnimationFrame(() => { pendiente = 0; ajustarAlto(); }); };
+  try { new ResizeObserver(pedir).observe(document.querySelector('main')); } catch (e) {}
+  try { new MutationObserver(pedir).observe(document.querySelector('main'), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); } catch (e) {}
+  window.addEventListener('load', pedir);
+  setTimeout(pedir, 300);
+})();

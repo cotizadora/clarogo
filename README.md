@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.64.1 y GoExt 1.76.0, ventanita de GoExt redistribuida y sin barra de desplazamiento
+
+- Tipificación más compacta: en "Por grupo" el nombre de cada grupo va a la izquierda de sus botones, separados por una línea suave, y los botones son de una sola línea y se acomodan según el largo de su texto. En "Más usados" y "A-Z" también quedan en una sola línea.
+- Columna izquierda ordenada: WhatsApp en dos líneas (título con la casilla "Con lámina", y el plan con el botón al lado) y un solo recuadro "Opciones" en dos columnas con Enviar solo, Avisar al enviar, Reloj Genesys, Autorrellenar Front y Aviso de corte.
+- Durante una llamada la ventanita mide unos 500 px de los 600 que permite el navegador. Si aun así no cabe (historial largo o letras de Windows más grandes), GoExt primero compacta los botones y, si hace falta, achica todo un poco de forma pareja, para que nunca aparezca la barra de desplazamiento.
+
 ### 02-12-2026: ClaroGo! 2.64.0, el Stock queda enlazado al cliente desde donde se entra
 
 - En el módulo Equipo de la ficha (Mi Planilla) y del Script de Cierre hay un botón verde con carrito, "Elegir en el Stock", junto a "Pegar equipo del Stock" (que sigue igual). Lleva al Stock recordando para qué cliente se elige.

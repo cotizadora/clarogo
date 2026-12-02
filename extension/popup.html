@@ -144,6 +144,30 @@
   #tel-man { width: 150px; flex-shrink: 0; padding: 5px 9px; border: 1.5px solid #b3bac7; border-radius: 999px; font: inherit; font-size: .78rem; font-weight: 700; background: #fff; box-shadow: 0 2px 6px rgba(15,20,40,.10); }
   #tel-man:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(230,0,0,.15); }
   #tel-man.ok { border-color: #13804a; background: #effaf3; }
+  /* Tipificación más compacta: botones de una línea que se acomodan según su texto, y en "Por grupo"
+     el nombre del grupo va a la izquierda de sus botones (no ocupa una fila propia) */
+  .nv-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .nv-chips button { width: auto; flex: 1 1 auto; white-space: nowrap; min-height: 23px; padding: 2px 8px; text-align: center; font-size: .66rem; }
+  .nv-chips .g-fila { flex-basis: 100%; display: grid; grid-template-columns: 66px 1fr; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px dashed #e3e6ec; }
+  .nv-chips .g-fila:first-child { border-top: 0; padding-top: 0; }
+  .nv-chips .g-fila .g-t { grid-column: auto; margin: 0;font-size: .56rem; line-height: 1.15; text-align: right; }
+  .nv-chips .g-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  /* Opciones en la columna izquierda: título y casillas en una grilla pareja de dos columnas */
+  .opc { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; margin-top: 7px; padding: 7px 9px; background: #fff; border: 1px solid #c3c9d4; border-radius: 12px; box-shadow: 0 6px 16px rgba(15,20,40,.12); }
+  .opc b { grid-column: 1 / -1; margin-top: 2px; }
+  .opc b + label, .opc label { white-space: nowrap; }
+  /* WhatsApp en dos líneas: título con la casilla de la lámina, y debajo el plan con el botón al lado */
+  .wa-cab { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .wa-cab label { margin: 0 !important; white-space: nowrap; }
+  .wa-cab .lam-chk { font-size: .7rem !important; }
+  .wa-cab .lam-chk input { width: 14px; height: 14px; }
+  .wa-fila { display: flex; gap: 6px; align-items: center; }
+  .wa-fila select { flex: 1; min-width: 0; }
+  .wa-fila button { width: auto; margin: 0; padding: 6px 12px; white-space: nowrap; }
+  /* Si aun así no cabe (pantallas o letras más grandes), GoExt achica todo un poco para que nunca aparezca la barra */
+  body.ajuste-1 .nv-chips button { min-height: 21px; padding: 1px 6px; font-size: .62rem; }
+  body.ajuste-1 #comentario { height: 34px; }
+  body.ajuste-1 #hist { max-height: 70px; }
 </style>
 </head>
 <body>
@@ -157,13 +181,13 @@
   <textarea id="comentario" rows="2" placeholder="Comentario para la planilla (opcional)"></textarea>
   <button class="rojo" id="enviar" disabled>➕ Enviar a Mi Planilla (fila nueva)</button>
   <div class="wa" id="wa" hidden>
-    <label for="wa-plan">WhatsApp con la oferta</label>
-    <select id="wa-plan"></select>
-    <label class="lam-chk"><input type="checkbox" id="wa-lamina" checked> <span id="wa-lamina-txt">🖼️ Adjuntar la lámina del plan</span></label>
-    <button class="verde" id="wa-abrir">WhatsApp Web</button>
+    <div class="wa-cab"><label for="wa-plan">WhatsApp con la oferta</label><label class="lam-chk"><input type="checkbox" id="wa-lamina" checked> <span id="wa-lamina-txt">🖼️ Con lámina</span></label></div>
+    <div class="wa-fila"><select id="wa-plan"></select><button class="verde" id="wa-abrir">WhatsApp Web</button></div>
   </div>
   <div class="opc" id="opc">
-    <b>Mostrar en pantalla</b>
+    <b>Opciones</b>
+    <label title="Al tipificar, el formulario de no venta se envía solo, sin que tengas que presionar Enviar"><input type="checkbox" id="nv-auto" checked> 📨 Enviar solo</label>
+    <label title="Al tipificar, muestra un aviso cuando el formulario se envió"><input type="checkbox" id="nv-aviso" checked> 🔔 Avisar al enviar</label>
     <label title="La tarjeta con tu estado, el tiempo, la estadística del día y los botones para cambiar de estado"><input type="checkbox" id="op-genesys"> ⏱️ Reloj Genesys</label>
     <label title="La cápsula amarilla bajo &quot;Cambiar acreditación&quot; que completa la evaluación"><input type="checkbox" id="op-front"> ⚡ Autorrellenar Front</label>
     <label title="Si el cliente corta, aparece abajo a la derecha un recuadro chico para tipificar con un toque"><input type="checkbox" id="op-corte"> 📵 Aviso de corte</label>
@@ -177,7 +201,6 @@
     <div class="nv-fila"><input id="nv-otro" placeholder="Escribe el motivo y presiona Enter" hidden><button class="rojo" id="nv-abrir" hidden title="Tipifica con el motivo escrito">Tipificar</button></div>
     <select id="nv-comp" hidden></select>
     <p class="gc-info" id="gc-info">Un toque: marca el código en Genesys y llena el formulario.</p>
-    <div class="nv-op"><label><input type="checkbox" id="nv-auto" checked> Enviar solo</label><label><input type="checkbox" id="nv-aviso" checked> Avisar al enviar</label></div>
   </div>
   </div>
 </main>
