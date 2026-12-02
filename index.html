@@ -200,6 +200,11 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 #s-table td.mod::before,#s-table td.act::before{display:none}
 #s-table td.act{grid-column:1/-1}
 #s-table td.act .btn{width:100%}
+.s-acts{display:flex;gap:6px}
+.s-acts .btn{flex:1;white-space:nowrap}
+.btn.s-add{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#e8f7ee;border-color:#13804a;color:#0f6b3d;font-weight:700}
+.btn.s-add:hover{background:#13804a;color:#fff}
+.btn.s-add svg{width:16px;height:16px;fill:currentColor;flex-shrink:0}
 .sku{background:none;border:0;padding:0;font-family:ui-monospace,Consolas,monospace;font-size:.84rem;color:var(--muted);text-decoration:underline dotted}
 .tot{font-weight:700}
 .st{display:inline-block;min-width:38px;text-align:center;padding:2px 8px;border-radius:999px;color:#fff;font-weight:700;font-size:.78rem}
@@ -405,6 +410,7 @@ footer a,footer button{color:inherit;background:none;border:0;padding:0;text-dec
   #s-table td::before{display:none}
   #s-table td.mod{font-size:.88rem;font-weight:600}
   #s-table td.act .btn{width:auto}
+  .s-acts .btn{flex:0 0 auto}
   #s-table tbody tr:hover td{background:#fff7f7}
 }
 @media (min-width:1000px){ .plans{grid-template-columns:repeat(3,1fr)} .plans.four{grid-template-columns:repeat(4,1fr)} }
@@ -1795,7 +1801,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.62.1';
+const APP_VERSION = '2.63.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2473,6 +2479,22 @@ const STOCK_FRONT = 60;
 const stockOk = e => e.stock > STOCK_FRONT;
 const tier = s => s > STOCK_FRONT ? 1 : s >= 1 ? 2 : 3;
 const total = e => e.pie + e.cuotas * 18;
+const ICO_CARRITO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 9h2V6h3V4h-3V1h-2v3H8v2h3v3zm-4 9c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zm-9.83-3.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7.01L19.42 4h-.01l-1.1 2-2.76 5H8.53l-.13-.27L6.16 6l-.95-2-.94-2H1v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.13 0-.25-.11-.25-.25z"/></svg>';
+/* Añadir equipo: el equipo del Stock pasa directo a la ficha del cliente en Mi Planilla (modelo, SKU, pie, cuotas y total),
+   y con eso el Script de Cierre ya lo trae (paso Equipo y aviso de arriendo). El cliente es el de la ficha abierta en
+   Mi Planilla o, si no hay ninguna abierta, el que está cargado en el Script de Cierre. */
+function stockAnadir(sku) {
+  const eq = EQ.find(x => x.sku === sku); if (!eq) return;
+  const vivos = CT.filter(x => !x.borrado);
+  const r = vivos.find(x => x.id === ctAbierto) || vivos.find(x => x.id === SC_FILA);
+  if (!r) return toast('Primero abre la ficha del cliente en Mi Planilla (o cárgalo en el Script de Cierre) y vuelve a presionar Añadir equipo.');
+  const nombre = [eq.marca, eq.modelo].filter(Boolean).join(' ');
+  Object.assign(r, { sineq: false, eqsku: eq.sku, eq: nombre, eqpie: clp(eq.pie), eqtotal: clp(total(eq)), eqforma: `18 cuotas de ${clp(eq.cuotas)}`, upd: Date.now() });
+  ctGuardar();
+  ctAbierto = r.id; location.hash = 'control';
+  setTimeout(() => { ctPinta(); const t = $(`#ct-body tr.ficha[data-id="${r.id}"]`); if (t) t.scrollIntoView({ block: 'center' }); }, 150);
+  toast(`🛒 ${nombre} añadido a ${r.nombre || 'la ficha del cliente'}. El Script de Cierre ya lo incluye.` + (stockOk(eq) ? '' : ` Ojo: tiene ${eq.stock} unidades y con 60 o menos no pasa por el Front.`));
+}
 function pintarStock() {
   const q = $('#s-q').value.trim().toLowerCase(), marca = $('#s-marca').value, pie = $('#s-pie').value, solo = $('#s-solo').checked;
   const [p0, p1] = pie ? pie.split('-').map(Number) : [0, 0];
@@ -2492,7 +2514,7 @@ function pintarStock() {
   const ver = sTodo ? list : list.slice(0, LIMITE);
   $('#s-body').innerHTML = ver.map(e => {
     const st = stockOk(e) ? 'hi' : 'lo';
-    return `<tr><td class="mod" data-l="Modelo">${esc(e.modelo)}</td><td data-l="SKU"><button class="sku" data-sku="${esc(e.sku)}" title="Copiar SKU">${esc(e.sku)}</button></td><td data-l="Marca">${esc(e.marca)}</td><td data-l="Pie inicial">${clp(e.pie)}</td><td data-l="18 cuotas de">${clp(e.cuotas)}</td><td class="tot" data-l="Precio total">${clp(total(e))}</td><td data-l="Stock"><span class="st st-${st}">${e.stock}</span></td><td class="act"><button class="btn sm${sCopiados.has(e.sku) ? ' done' : ''}" data-copy="${esc(e.sku)}">${sCopiados.has(e.sku) ? 'Copiado' : 'Copiar'}</button></td></tr>`;
+    return `<tr><td class="mod" data-l="Modelo">${esc(e.modelo)}</td><td data-l="SKU"><button class="sku" data-sku="${esc(e.sku)}" title="Copiar SKU">${esc(e.sku)}</button></td><td data-l="Marca">${esc(e.marca)}</td><td data-l="Pie inicial">${clp(e.pie)}</td><td data-l="18 cuotas de">${clp(e.cuotas)}</td><td class="tot" data-l="Precio total">${clp(total(e))}</td><td data-l="Stock"><span class="st st-${st}">${e.stock}</span></td><td class="act"><div class="s-acts"><button class="btn sm s-add" data-add="${esc(e.sku)}" title="Añadir" aria-label="Añadir equipo a la ficha del cliente">${ICO_CARRITO} Añadir equipo</button><button class="btn sm${sCopiados.has(e.sku) ? ' done' : ''}" data-copy="${esc(e.sku)}">${sCopiados.has(e.sku) ? 'Copiado' : 'Copiar'}</button></div></td></tr>`;
   }).join('');
   const msg = $('#s-msg');
   if (!list.length) { msg.hidden = false; msg.textContent = 'No se encontraron equipos con los filtros seleccionados.'; }
@@ -2526,6 +2548,7 @@ function initStock() {
   });
   $('#s-body').addEventListener('click', e => {
     const s = e.target.closest('.sku'); if (s) return copyText(s.dataset.sku, 'SKU copiado');
+    const ad = e.target.closest('[data-add]'); if (ad) return stockAnadir(ad.dataset.add);
     const b = e.target.closest('[data-copy]'); if (!b) return;
     const eq = EQ.find(x => x.sku === b.dataset.copy); if (!eq) return;
     sCopiados.add(eq.sku); sessionStorage.setItem('copiedEquipment', JSON.stringify([...sCopiados]));
@@ -2682,7 +2705,9 @@ function vBloques(p) {
     { t: 'grp', bg: '#fff1f1', pad: 8, items: [T(VIGENCIA_PLANES, 10, 600, '#b50000')] });
   return b;
 }
-const vMensaje = p => `📱 *${p.title}* · Gigas Libres · 5G\n💰 *${p.promo ? `${clp(p.promo)} mensual por ${PROMO_MESES} meses*\nDesde el mes 7 valor fijo ${clp(p.price)}` : `${clp(p.price)} mensual*`}\n\n📶 *Internet:* ${p.data}\n📲 *Redes sociales incluidas:* WhatsApp, Instagram, Facebook, TikTok y X\n📞 *Llamadas:* ${PV_MIN}\n💬 *Mensajes:* ${PV_SMS}\n✈️ *Roaming:* ${p.roaming}, en 51 países los 365 días del año\n🌎 *Larga Distancia Internacional:* ${p.ldi}${p.netflix ? '\n🎬 *Netflix Estándar incluido*' : ''}${p.netflix ? '' : `\n➕ *Línea adicional:* ${aTxt(p.gb)}`}\n☁️ *Claro Drive:* 100 GB gratis en la nube\n🎁 *Claro Club:* beneficios y descuentos\n📱 *Equipos:* hasta 24 cuotas sin interés con bancos en convenio\n\n_${VIGENCIA_PLANES}_`;
+// Prepago a pospago y línea nueva no tienen descuento: valor normal del plan desde el primer mes
+const sinDescuento = tv => tv === 'portpre' || tv === 'ln';
+const vMensaje = (p, normal) => `📱 *${p.title}* · Gigas Libres · 5G\n💰 *${p.promo && !normal ? `${clp(p.promo)} mensual por ${PROMO_MESES} meses*\nDesde el mes 7 valor fijo ${clp(p.price)}` : `${clp(p.price)} mensual*`}\n\n📶 *Internet:* ${p.data}\n📲 *Redes sociales incluidas:* WhatsApp, Instagram, Facebook, TikTok y X\n📞 *Llamadas:* ${PV_MIN}\n💬 *Mensajes:* ${PV_SMS}\n✈️ *Roaming:* ${p.roaming}, en 51 países los 365 días del año\n🌎 *Larga Distancia Internacional:* ${p.ldi}${p.netflix ? '\n🎬 *Netflix Estándar incluido*' : ''}${p.netflix ? '' : `\n➕ *Línea adicional:* ${aTxt(p.gb)}`}\n☁️ *Claro Drive:* 100 GB gratis en la nube\n🎁 *Claro Club:* beneficios y descuentos\n📱 *Equipos:* hasta 24 cuotas sin interés con bancos en convenio\n\n_${VIGENCIA_PLANES}_`;
 
 // Calculadora de líneas: cada línea puede ser un plan base distinto o una línea adicional
 const CL_OPC = [
@@ -2907,7 +2932,7 @@ function scCargar(r) {
   if (!r.fono && r.telefono) $('#sc-fono').value = r.telefono;
   const p = SC_PLANES().find(x => x.title === r.plan); if (p) $('#sc-plan').value = p.id;
   $('#sc-rut').dispatchEvent(new Event('input', { bubbles: true }));
-  { const pr = $('#sc-fl-precio'), pp = SC_PLANES().find(x => x.id === $('#sc-plan').value); if (pr) pr.textContent = pp ? ofertaLinea({ plan: pp.title }, 0) : ''; }
+  { const pr = $('#sc-fl-precio'), pp = SC_PLANES().find(x => x.id === $('#sc-plan').value); if (pr) pr.textContent = pp ? ofertaLinea({ plan: pp.title, tventa: $('#sc-tipo').value }, 0) : ''; }
   if ($('#sc-adic')._lnPinta) $('#sc-adic')._lnPinta();
   scCargando = false;
 }
@@ -2946,9 +2971,9 @@ function initScript() {
   // Módulos del Script iguales a la ficha: íconos, precio de la línea 1 y plan de adicional al lado de cada línea
   $$('#sc-form [data-ico]').forEach(el => { el.outerHTML = ICO[el.dataset.ico] || ''; });
   const scPlanTitulo = () => { const p = SC_PLANES().find(x => x.id === $('#sc-plan').value); return p ? p.title : ''; };
-  lineasUI($('#sc-adic-ui'), $('#sc-adic'), i => ofertaLinea({ plan: scPlanTitulo() }, i + 1) || 'Línea adicional');
-  const scPrecio = () => { $('#sc-fl-precio').textContent = ofertaLinea({ plan: scPlanTitulo() }, 0) || ''; if ($('#sc-adic')._lnPinta) $('#sc-adic')._lnPinta(); };
-  $('#sc-form').addEventListener('change', e => { if (e.target.id === 'sc-plan') scPrecio(); });
+  lineasUI($('#sc-adic-ui'), $('#sc-adic'), i => ofertaLinea({ plan: scPlanTitulo(), tventa: $('#sc-tipo').value }, i + 1) || 'Línea adicional');
+  const scPrecio = () => { $('#sc-fl-precio').textContent = ofertaLinea({ plan: scPlanTitulo(), tventa: $('#sc-tipo').value }, 0) || ''; if ($('#sc-adic')._lnPinta) $('#sc-adic')._lnPinta(); };
+  $('#sc-form').addEventListener('change', e => { if (e.target.id === 'sc-plan' || e.target.id === 'sc-tipo') scPrecio(); });
   setTimeout(scPrecio, 0);
   const $v = id => $('#sc-' + id).value.trim(), rut = $('#sc-rut');
   const F = (val, ph) => val ? `<b class="fill">${esc(val)}</b>` : `<b class="fill empty">[${esc(ph)}]</b>`;
@@ -2966,8 +2991,9 @@ function initScript() {
     const N = F($v('nombre'), 'Nombre del cliente'), p = SC_PLANES().find(x => x.id === $v('plan')) || SC_PLANES()[0];
     const mayor = p.id === PLAN_MAYOR.id, r = mayor ? [0, '', '', ''] : p.roaming.match(/(\d+)\s*Min\s*\+\s*(\d+)\s*GB\s*\+\s*(\d+)\s*SMS/i) || [0, '', '', ''], ldi = mayor ? '' : (p.ldi.match(/\d+/) || [''])[0];
     const nums = $v('adic').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean), a = mayor ? null : ADICIONALES[p.gb], tipo = $v('tipo');
-    const valorPlan = p.promo ? `un valor promocional de ${F(clp(p.promo))} por los primeros ${mayor ? p.meses : PROMO_MESES} meses, quedando luego en ${F(clp(p.price))}` : `un valor de ${F(clp(p.price))}`;
-    const valorAdic = !a ? '' : a.meses ? `un valor promocional de ${F(clp(a.promo))} por ${a.meses} meses, quedando luego en ${F(clp(a.luego))}` : `un valor fijo de ${F(clp(a.promo))}`;
+    const nd = sinDescuento(tipo);   // prepago a pospago y línea nueva: valor normal, sin promoción
+    const valorPlan = p.promo && !nd ? `un valor promocional de ${F(clp(p.promo))} por los primeros ${mayor ? p.meses : PROMO_MESES} meses, quedando luego en ${F(clp(p.price))}` : `un valor de ${F(clp(p.price))}`;
+    const valorAdic = !a ? '' : nd ? `un valor fijo de ${F(clp(a.luego))}` : a.meses ? `un valor promocional de ${F(clp(a.promo))} por ${a.meses} meses, quedando luego en ${F(clp(a.luego))}` : `un valor fijo de ${F(clp(a.promo))}`;
     const datos = [['Su nombre completo', $v('nombre')], ['Su RUT', $v('rut')], ['Su fecha de nacimiento', $v('nac')],
       ['Su dirección', [$v('calle'), $v('num'), $v('int'), $v('comuna')].filter(Boolean).join(' ')], ['Referencia o entrecalles', $v('ref')],
       ['El número de teléfono que desea portar', $v('fono')], ['Teléfonos de contacto', $v('contacto')], ['Su correo electrónico', $v('mail')]];
@@ -3069,8 +3095,11 @@ function lineasAbrir(id) {
 function ofertaLinea(r, i) {
   if (r.plan === PLAN_MAYOR.title) return i === 0 ? `${PLAN_MAYOR.title}: ${clp(PLAN_MAYOR.promo)} por ${PLAN_MAYOR.meses} meses, luego ${clp(PLAN_MAYOR.price)}` : 'El Plan Persona Mayor no tiene líneas adicionales';
   const p = PLANES_VIGENTES.find(x => x.title === r.plan); if (!p) return '';
-  if (i === 0) return `${p.title}: ` + (p.promo ? `${clp(p.promo)} por ${PROMO_MESES} meses, luego ${clp(p.price)}` : clp(p.price));
+  // Prepago a pospago y línea nueva: valor normal, sin descuento (plan y adicionales)
+  const nd = sinDescuento(r.tventa);
+  if (i === 0) return `${p.title}: ` + (p.promo && !nd ? `${clp(p.promo)} por ${PROMO_MESES} meses, luego ${clp(p.price)}` : clp(p.price) + (nd ? ' (sin descuento)' : ''));
   const a = ADICIONALES[p.gb]; if (!a) return '';
+  if (nd) return `Adicional ${p.title}: ${clp(a.luego)} fijo (sin descuento)`;
   return `Adicional ${p.title}: ` + (a.meses ? `${clp(a.promo)} por ${a.meses} meses, luego ${clp(a.luego)}` : `${clp(a.promo)} fijo`);
 }
 /* Ficha del cliente: "Números a portar" va solo dentro del módulo Venta, aparte del teléfono de contacto (Cliente).
@@ -4415,7 +4444,7 @@ function initPerfil() {
 }
 function waTexto(planId, cli) {
   const hola = presentacion('', '', cli || {}), p = PLANES_VIGENTES.find(x => x.id === planId);
-  const detalle = planId === PLAN_MAYOR.id ? mayorMensaje() : p ? vMensaje(p) : '';
+  const detalle = planId === PLAN_MAYOR.id ? mayorMensaje() : p ? vMensaje(p, sinDescuento((cli || {}).tventa)) : '';
   return [hola, detalle, firmaTexto()].filter(Boolean).join('\n\n');
 }
 function waAbrir(tel, texto, img) {
@@ -4435,8 +4464,10 @@ function waDialogo(r) {
   $('#wa-genero').value = ['F', 'M', 'N'].includes(r.genero) ? r.genero : '';
   $('#wa-para').textContent = r.nombre || r.telefono || 'Cliente';
   $('#wa-texto').value = waTexto(WA_DEFECTO, r);
-  $('#wa-lamina').checked = waAdjuntar();
-  $('#wa-nota').textContent = document.documentElement.dataset.clarogoExt ? 'Se usará la pestaña de WhatsApp Web que ya tengas abierta.' : 'Se abre WhatsApp Web en una pestaña aparte y las próximas veces usa esa misma. Con la extensión GoExt también reutiliza la que ya tengas abierta.';
+  // Prepago a pospago o línea nueva: la lámina trae el precio con descuento, así que por defecto no se adjunta
+  const nd = sinDescuento(r.tventa);
+  $('#wa-lamina').checked = nd ? false : waAdjuntar();
+  $('#wa-nota').textContent = (nd ? 'Prepago a pospago o línea nueva: el mensaje va con el valor normal, sin descuento. La lámina no se adjunta porque muestra el precio con descuento. ' : '') + (document.documentElement.dataset.clarogoExt ? 'Se usará la pestaña de WhatsApp Web que ya tengas abierta.' : 'Se abre WhatsApp Web en una pestaña aparte y las próximas veces usa esa misma. Con la extensión GoExt también reutiliza la que ya tengas abierta.');
   abrir('dlg-wa');
 }
 function initWhatsApp() {
@@ -5317,6 +5348,9 @@ function initControl() {
       // Plan cambiado en la fila o en el módulo "Números a portar": se actualizan los dos y el precio de cada línea
       $$(`#ct-body tr[data-id="${r.id}"] .plan-ver`).forEach(pv => { pv.textContent = el.value ? el.value.replace(/^Plan\s+/i, '') : 'Sin plan'; pv.classList.toggle('vacio', !el.value); });
       el.title = el.value || 'Elegir plan';
+    }
+    if (el.dataset.k === 'plan' || el.dataset.k === 'tventa') {
+      // Precio de cada línea: depende del plan y del tipo de venta (prepago a pospago y línea nueva van sin descuento)
       $$(`#ct-body tr.ficha[data-id="${r.id}"] .fl-precio`).forEach(x => { x.textContent = ofertaLinea(r, 0) || 'Línea principal'; });
       $$(`#ct-body tr.ficha[data-id="${r.id}"] .ln-filas`).forEach(c => { const o = c.previousElementSibling; if (o && o._lnPinta) o._lnPinta(); });
     }

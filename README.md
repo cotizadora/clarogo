@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.63.0, prepago a pospago y línea nueva sin descuento, y botón Añadir equipo en el Stock
+
+- Cambio de precios (fuente: Eduardo Pérez, 02-12-2026): la venta de prepago a pospago (PortIn Pre-Post) y la de línea nueva no tienen ningún descuento. Van con el valor normal del plan desde el primer mes (por ejemplo, Plan 500 a $9.990 y no $5.994 por 6 meses), y las líneas adicionales con su valor normal (por ejemplo, adicional a Plan 500 a $8.990 fijo). Se aplica en el precio de cada línea de la ficha en Mi Planilla (cambia al elegir el tipo de venta), en el Script de Cierre y en el mensaje de la propuesta por WhatsApp. En esa propuesta la lámina del plan no se adjunta por defecto, porque muestra el precio con descuento. La portabilidad de pospago a pospago sigue igual.
+- Stock de Equipos: nuevo botón verde con carrito "Añadir equipo" junto a Copiar (al pasar el mouse dice "Añadir"). Pasa el equipo (modelo, SKU, pie, 18 cuotas y total) directo a la ficha del cliente abierta en Mi Planilla, o al cliente cargado en el Script de Cierre si no hay ficha abierta, y lleva a Mi Planilla con su ficha abierta. Con eso el Script de Cierre ya trae el paso Equipo y el aviso de arriendo.
+
 ### 02-12-2026: ClaroGo! 2.62.1 y GoExt 1.75.1, interruptores en la columna izquierda sin scroll
 
 - El recuadro "Mostrar en pantalla" de GoExt pasó a la columna izquierda, en el espacio libre bajo "Enviar a Mi Planilla", con las tres opciones en formato compacto (Reloj Genesys, Autorrellenar Front y Aviso de corte). En la columna derecha generaba scroll vertical. Ahora la ventanita no tiene scroll, ni siquiera con los datos del cliente y WhatsApp a la vista.
