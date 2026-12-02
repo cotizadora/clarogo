@@ -205,6 +205,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .btn.s-add{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#e8f7ee;border-color:#13804a;color:#0f6b3d;font-weight:700}
 .btn.s-add:hover{background:#13804a;color:#fff}
 .btn.s-add svg{width:16px;height:16px;fill:currentColor;flex-shrink:0}
+.s-para{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#e8f7ee;border:2px solid #13804a;color:#0f3d24;font-weight:700;font-size:.92rem}
+.s-para svg{width:22px;height:22px;fill:#13804a;flex-shrink:0}
+.s-para .s-para-t{flex:1;min-width:200px}
+.s-para.sin{background:#fff8e1;border-color:#e0a800;color:#3d2f00}
+.s-para.sin svg{fill:#b08000}
+body.s-eligiendo #s-body .btn.s-add{background:#13804a;color:#fff;box-shadow:0 0 0 3px rgba(19,128,74,.18)}
 .sku{background:none;border:0;padding:0;font-family:ui-monospace,Consolas,monospace;font-size:.84rem;color:var(--muted);text-decoration:underline dotted}
 .tot{font-weight:700}
 .st{display:inline-block;min-width:38px;text-align:center;padding:2px 8px;border-radius:999px;color:#fff;font-weight:700;font-size:.78rem}
@@ -1275,6 +1281,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
   <!-- STOCK -->
   <section id="v-stock" class="view" hidden>
     <h1 class="h">Stock de Equipos</h1>
+    <div class="s-para" id="s-para" hidden></div>
     <p class="sub">Busca por modelo, marca o SKU. Toca un SKU para copiarlo.</p>
     <div class="note" style="margin-bottom:10px;border-left:4px solid var(--red)"><b>Importante:</b> en el Front solo pasan los equipos con <b>más de 60 unidades</b> en stock. En <span class="st st-hi" style="padding:1px 7px">verde</span> los que pasan y en <span class="st st-lo" style="padding:1px 7px">rojo</span> los de 60 o menos: no los ofrezcas. "Copiar lista filtrada" copia solo los verdes.</div>
     <div class="s-act mal" id="s-act"><span class="i">📅</span><div><small>Última actualización del stock</small><b>Cargando fecha…</b></div></div>
@@ -1381,7 +1388,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
             <input type="hidden" id="sc-adic"><div class="ln-ui ln-filas" id="sc-adic-ui"></div>
           </div>
         </section>
-        <section class="fi-mod fi-m-equipo"><div class="fi-t"><span data-ico="equipo"></span><span>Equipo</span><small class="sc-opc">solo si aplica</small></div><div class="fi-g">
+        <section class="fi-mod fi-m-equipo"><div class="fi-t"><span data-ico="equipo"></span><span>Equipo</span><small class="sc-opc">solo si aplica</small><button type="button" class="btn sm s-add" id="sc-eqstock" title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves al Script con todo lleno.">Elegir en el Stock</button></div><div class="fi-g">
           <div style="grid-column:1/-1"><label for="sc-eq">Equipo</label><input type="text" id="sc-eq" placeholder="Ej: Samsung A17 5G 128GB"></div>
           <div><label for="sc-eqtotal">Monto total</label><input type="text" id="sc-eqtotal" inputmode="numeric" placeholder="$0"></div>
           <div><label for="sc-eqpie">Pago inicial</label><input type="text" id="sc-eqpie" inputmode="numeric" placeholder="$0"></div>
@@ -1801,7 +1808,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.63.0';
+const APP_VERSION = '2.64.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2483,16 +2490,40 @@ const ICO_CARRITO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 9h
 /* Añadir equipo: el equipo del Stock pasa directo a la ficha del cliente en Mi Planilla (modelo, SKU, pie, cuotas y total),
    y con eso el Script de Cierre ya lo trae (paso Equipo y aviso de arriendo). El cliente es el de la ficha abierta en
    Mi Planilla o, si no hay ninguna abierta, el que está cargado en el Script de Cierre. */
+// Cliente para el que se elige equipo: se fija al entrar al Stock con "Elegir en el Stock" (ficha o Script)
+// y se recuerda mientras la pestaña esté abierta. volver: 'control' (Mi Planilla) o 'script'.
+let stockPara = null; try { stockPara = JSON.parse(sessionStorage.getItem('clarogo_stock_para') || 'null'); } catch (e) {}
+function stockParaFijar(v) { stockPara = v; try { v ? sessionStorage.setItem('clarogo_stock_para', JSON.stringify(v)) : sessionStorage.removeItem('clarogo_stock_para'); } catch (e) {} stockParaPinta(); }
+const stockParaFila = () => stockPara && CT.find(x => x.id === stockPara.id && !x.borrado) || null;
+function stockElegirPara(id, volver) {
+  const r = CT.find(x => x.id === id && !x.borrado); if (!r) return toast('Primero escribe el RUT o el nombre del cliente.');
+  stockParaFijar({ id, volver });
+  location.hash = 'stock';
+  setTimeout(() => { const q = $('#s-q'); if (q) q.focus(); window.scrollTo({ top: 0 }); }, 120);
+}
+function stockParaPinta() {
+  const box = $('#s-para'); if (!box) return;
+  const r = stockParaFila();
+  document.body.classList.toggle('s-eligiendo', !!r);
+  box.hidden = false; box.classList.toggle('sin', !r);
+  box.innerHTML = r
+    ? `${ICO_CARRITO}<span class="s-para-t">Eligiendo equipo para <b>${esc(r.nombre || r.rut || 'el cliente')}</b>. Presiona "Añadir equipo" en el que quieras y vuelves a su ${stockPara.volver === 'script' ? 'Script de Cierre' : 'ficha'} con todo lleno.</span><button type="button" class="btn sm" data-para="volver">← Volver sin elegir</button><button type="button" class="btn sm" data-para="quitar" title="Dejar de elegir para este cliente">✕</button>`
+    : `${ICO_CARRITO}<span class="s-para-t">Para añadir un equipo a un cliente, entra desde su ficha en Mi Planilla o desde el Script de Cierre con el botón <b>"Elegir en el Stock"</b>.</span>`;
+}
 function stockAnadir(sku) {
   const eq = EQ.find(x => x.sku === sku); if (!eq) return;
   const vivos = CT.filter(x => !x.borrado);
-  const r = vivos.find(x => x.id === ctAbierto) || vivos.find(x => x.id === SC_FILA);
-  if (!r) return toast('Primero abre la ficha del cliente en Mi Planilla (o cárgalo en el Script de Cierre) y vuelve a presionar Añadir equipo.');
+  const r = stockParaFila() || vivos.find(x => x.id === ctAbierto) || vivos.find(x => x.id === SC_FILA);
+  if (!r) { stockParaPinta(); $('#s-para').scrollIntoView({ block: 'center' }); return toast('No sé a qué cliente añadirlo. Entra al Stock desde la ficha del cliente con "Elegir en el Stock".'); }
+  const volver = stockPara && stockPara.id === r.id ? stockPara.volver : 'control';
   const nombre = [eq.marca, eq.modelo].filter(Boolean).join(' ');
   Object.assign(r, { sineq: false, eqsku: eq.sku, eq: nombre, eqpie: clp(eq.pie), eqtotal: clp(total(eq)), eqforma: `18 cuotas de ${clp(eq.cuotas)}`, upd: Date.now() });
-  ctGuardar();
-  ctAbierto = r.id; location.hash = 'control';
-  setTimeout(() => { ctPinta(); const t = $(`#ct-body tr.ficha[data-id="${r.id}"]`); if (t) t.scrollIntoView({ block: 'center' }); }, 150);
+  ctGuardar(); stockParaFijar(null);
+  if (volver === 'script') { scVincular(r.id); location.hash = 'script'; }
+  else {
+    ctAbierto = r.id; location.hash = 'control';
+    setTimeout(() => { ctPinta(); const t = $(`#ct-body tr.ficha[data-id="${r.id}"]`); if (t) t.scrollIntoView({ block: 'center' }); }, 150);
+  }
   toast(`🛒 ${nombre} añadido a ${r.nombre || 'la ficha del cliente'}. El Script de Cierre ya lo incluye.` + (stockOk(eq) ? '' : ` Ojo: tiene ${eq.stock} unidades y con 60 o menos no pasa por el Front.`));
 }
 function pintarStock() {
@@ -2526,6 +2557,16 @@ function pintarStock() {
   });
 }
 function initStock() {
+  $('#s-para').addEventListener('click', e => {
+    const b = e.target.closest('[data-para]'); if (!b) return;
+    const para = stockPara;
+    if (b.dataset.para === 'quitar') return stockParaFijar(null);
+    stockParaFijar(null);
+    if (para && para.volver === 'script') location.hash = 'script';
+    else if (para) { ctAbierto = para.id; location.hash = 'control'; setTimeout(() => { ctPinta(); const t = $(`#ct-body tr.ficha[data-id="${para.id}"]`); if (t) t.scrollIntoView({ block: 'center' }); }, 150); }
+  });
+  window.addEventListener('hashchange', () => { if (location.hash === '#stock') stockParaPinta(); });
+  stockParaPinta();
   // En escritorio la tabla muestra el modelo en tercera columna: se reordena con CSS de tabla normal
   const repintar = () => { sTodo = false; pintarStock(); };
   $('#s-q').addEventListener('input', repintar);
@@ -2974,6 +3015,8 @@ function initScript() {
   lineasUI($('#sc-adic-ui'), $('#sc-adic'), i => ofertaLinea({ plan: scPlanTitulo(), tventa: $('#sc-tipo').value }, i + 1) || 'Línea adicional');
   const scPrecio = () => { $('#sc-fl-precio').textContent = ofertaLinea({ plan: scPlanTitulo(), tventa: $('#sc-tipo').value }, 0) || ''; if ($('#sc-adic')._lnPinta) $('#sc-adic')._lnPinta(); };
   $('#sc-form').addEventListener('change', e => { if (e.target.id === 'sc-plan' || e.target.id === 'sc-tipo') scPrecio(); });
+  $('#sc-eqstock').innerHTML = ICO_CARRITO + ' Elegir en el Stock';
+  $('#sc-eqstock').addEventListener('click', () => { if (!SC_FILA || !CT.find(x => x.id === SC_FILA && !x.borrado)) return toast('Primero escribe el RUT o el nombre del cliente, así el equipo queda en su ficha.'); stockElegirPara(SC_FILA, 'script'); });
   setTimeout(scPrecio, 0);
   const $v = id => $('#sc-' + id).value.trim(), rut = $('#sc-rut');
   const F = (val, ph) => val ? `<b class="fill">${esc(val)}</b>` : `<b class="fill empty">[${esc(ph)}]</b>`;
@@ -4052,7 +4095,7 @@ function ctFichaHTML(r) {
   };
   const MOD = { Cliente: ['cliente', ICO.cliente], Venta: ['venta', ICO.venta], Equipo: ['equipo', ICO.equipo], Despacho: ['despacho', ICO.despacho] };
   const modulo = ([t, cs]) => { const [c, ico] = MOD[t] || ['cliente', ICO.cliente]; return t === 'Equipo'
-      ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin"><input type="checkbox" data-k="sineq"${r.sineq ? ' checked' : ''}> Sin equipo</label><button type="button" class="btn sm" data-eqpegar${r.sineq ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${r.sineq ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
+      ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin"><input type="checkbox" data-k="sineq"${r.sineq ? ' checked' : ''}> Sin equipo</label><button type="button" class="btn sm s-add" data-eqstock${r.sineq ? ' disabled' : ''} title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar${r.sineq ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${r.sineq ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) : ''}</section>`; };
   return `<tr class="ficha" data-id="${r.id}"><td colspan="11"><div class="ficha-in"><div class="ficha-cont">
     <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
@@ -5390,6 +5433,7 @@ function initControl() {
   body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('textarea.nom')) e.preventDefault(); });
   body.addEventListener('click', e => {
     const pq = e.target.closest('[data-eqpegar]'); if (pq) return ctPegarEquipo(pq.closest('tr').dataset.id);
+    const qs = e.target.closest('[data-eqstock]'); if (qs) return stockElegirPara(qs.closest('tr').dataset.id, 'control');
     const o = e.target.closest('[data-obs]');
     if (o) { const r = CT.find(x => x.id === o.closest('tr').dataset.id); if (!r) return; notaAgregar(r, o.dataset.obs); r.upd = Date.now(); ctGuardar(); $$(`#ct-body [data-id="${r.id}"] [data-k="notas"]`).forEach(x => notaPoner(x, r.notas)); return; }
     const b = e.target.closest('[data-ct]'); if (!b) return;

@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.64.0, el Stock queda enlazado al cliente desde donde se entra
+
+- En el módulo Equipo de la ficha (Mi Planilla) y del Script de Cierre hay un botón verde con carrito, "Elegir en el Stock", junto a "Pegar equipo del Stock" (que sigue igual). Lleva al Stock recordando para qué cliente se elige.
+- El Stock muestra arriba, en un recuadro verde, para quién se está eligiendo ("Eligiendo equipo para Juan Pérez"), con las opciones "Volver sin elegir" y ✕. Los botones "Añadir equipo" se marcan en verde.
+- Al presionar "Añadir equipo", el equipo queda en ese cliente (aunque haya otra ficha abierta) y se vuelve solo al lugar de donde se vino: a su ficha en Mi Planilla o a su Script de Cierre, con modelo, monto total, pago inicial y cuotas llenos, y el aviso de arriendo listo.
+- Si se entra al Stock sin pasar por un cliente, el recuadro explica cómo hacerlo, y "Añadir equipo" ya no queda sin respuesta.
+
 ### 02-12-2026: ClaroGo! 2.63.0, prepago a pospago y línea nueva sin descuento, y botón Añadir equipo en el Stock
 
 - Cambio de precios (fuente: Eduardo Pérez, 02-12-2026): la venta de prepago a pospago (PortIn Pre-Post) y la de línea nueva no tienen ningún descuento. Van con el valor normal del plan desde el primer mes (por ejemplo, Plan 500 a $9.990 y no $5.994 por 6 meses), y las líneas adicionales con su valor normal (por ejemplo, adicional a Plan 500 a $8.990 fijo). Se aplica en el precio de cada línea de la ficha en Mi Planilla (cambia al elegir el tipo de venta), en el Script de Cierre y en el mensaje de la propuesta por WhatsApp. En esa propuesta la lámina del plan no se adjunta por defecto, porque muestra el precio con descuento. La portabilidad de pospago a pospago sigue igual.
