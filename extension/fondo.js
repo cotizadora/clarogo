@@ -418,18 +418,11 @@ chrome.runtime.onMessage.addListener((msg, _de, responder) => {
     });
     return;
   }
-  // Deuda en segundo plano: el portal de pago se abre atrás (o se reutiliza su pestaña) y la planilla sigue a la vista
+  // Revisión de deuda: entra a la fila de espera (una a la vez, reutilizando la pestaña del portal)
   if (msg && msg.tipo === 'deuda-fondo') {
-    const url = { claro: 'https://sucursalvirtual.clarochile.cl/PagoExpress', entel: 'https://miperfil.entel.cl/PagoUnificado/Home', movistar: 'https://pagos.movistar.cl/publico/', wom: 'https://www.wom.cl/paga-aqui/' }[msg.comp];
-    if (!url) return;
-    const origen = _de && _de.tab ? _de.tab : null;
-    chrome.storage.local.get('deuda_tab').then(async o => {
-      let t = null;
-      try { if (o.deuda_tab) t = await chrome.tabs.get(o.deuda_tab); } catch (e) { t = null; }
-      if (t) await chrome.tabs.update(t.id, { url, active: false });
-      else t = await chrome.tabs.create(origen ? { url, active: false, index: origen.index + 1, windowId: origen.windowId } : { url, active: false });
-      chrome.storage.local.set({ deuda_tab: t.id });
-    }).catch(() => {});
+    const p = msg.pedido;
+    if (!p || !DEUDA_URL[p.comp]) return;
+    deudaEncolar({ rut: String(p.rut), comp: p.comp, id: String(p.id || ''), fondo: p.fondo !== false }, _de && _de.tab ? _de.tab : null).catch(() => {});
     return;
   }
   // Después del Rutificador se vuelve a la misma pestaña de Mi Planilla desde donde se pidió
@@ -730,7 +723,51 @@ async function cargarRelojEnAbiertas() {
   const GEN = ['https://*.pure.cloud/*', 'https://*.mypurecloud.com/*', 'https://*.genesys.cloud/*'];
   try {
     for (const t of await chrome.tabs.query({ url: GEN })) { try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['estado.js', 'reloj.js'] }); } catch (e) {} }
-    for (const t of await chrome.tabs.query({ url: ['https://cotizadora.github.io/clarogo/*', 'https://fvc-prod.clarovtrcloud.com/*'] })) { try { await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['reloj.js'] }); } catch (e) {} }
+    // El reloj va solo en Genesys: si quedó el de una versión anterior en ClaroGo! o en el Front, se quita
+    for (const t of await chrome.tabs.query({ url: ['https://cotizadora.github.io/clarogo/*', 'https://fvc-prod.clarovtrcloud.com/*'] })) { try { await chrome.scripting.executeScript({ target: { tabId: t.id }, func: () => { const s = document.createElement('style'); s.textContent = '#goext-reloj,#goext-reloj2{display:none !important}'; document.documentElement.appendChild(s); document.querySelectorAll('#goext-reloj,#goext-reloj2').forEach(x => x.remove()); } }); } catch (e) {} }
   } catch (e) {}
 }
 chrome.runtime.onInstalled.addListener(() => setTimeout(cargarRelojEnAbiertas, 1500));
+
+// ── Revisión de deuda: una a la vez, en fila de espera, y siempre en la misma pestaña ──
+// Si ya hay una pestaña abierta del portal de esa compañía, se usa esa; si no, cualquier pestaña de deuda abierta;
+// si no hay ninguna, se abre una sola al lado de la planilla. Así no se llenan pestañas de deuda.
+const DEUDA_URL = { claro: 'https://sucursalvirtual.clarochile.cl/PagoExpress', entel: 'https://miperfil.entel.cl/PagoUnificado/Home', movistar: 'https://pagos.movistar.cl/publico/', wom: 'https://www.wom.cl/paga-aqui/', mundo: 'https://pago-facil.tumundo.cl/pago' };
+const DEUDA_TABS = { claro: ['https://sucursalvirtual.clarochile.cl/*'], entel: ['https://miperfil.entel.cl/*'], movistar: ['https://pagos.movistar.cl/*'], wom: ['https://www.wom.cl/*', 'https://wom.cl/*', 'https://pagofacilwom.cl/*', 'https://*.pagofacilwom.cl/*'], mundo: ['https://pago-facil.tumundo.cl/*'] };
+let deudaOrigen = null, deudaReloj = 0;
+async function deudaPestana(comp, visible) {
+  const url = DEUDA_URL[comp]; let t = null;
+  try { t = (await chrome.tabs.query({ url: DEUDA_TABS[comp] }))[0] || null; } catch (e) {}
+  if (!t) { try { t = (await chrome.tabs.query({ url: Object.values(DEUDA_TABS).flat() }))[0] || null; } catch (e) {} }
+  if (!t) { try { const o = await chrome.storage.local.get('deuda_tab'); if (o.deuda_tab) t = await chrome.tabs.get(o.deuda_tab); } catch (e) { t = null; } }
+  if (t) {
+    await chrome.tabs.update(t.id, { url, active: !!visible });
+    if (visible) { try { await chrome.windows.update(t.windowId, { focused: true }); } catch (e) {} }
+  } else {
+    const o = deudaOrigen;
+    t = await chrome.tabs.create(o ? { url, active: !!visible, index: o.index + 1, windowId: o.windowId } : { url, active: !!visible });
+  }
+  try { await chrome.storage.local.set({ deuda_tab: t.id }); } catch (e) {}
+}
+async function deudaEncolar(p, origen) {
+  if (origen) deudaOrigen = origen;
+  const o = await chrome.storage.local.get('deuda_cola');
+  const cola = (o.deuda_cola || []).filter(x => !(x.id === p.id && x.comp === p.comp));
+  if (p.fondo) cola.push(p); else cola.unshift(p);   // la que pide el ejecutivo a la vista va primero
+  await chrome.storage.local.set({ deuda_cola: cola.slice(-30) });
+  await deudaSiguiente(!p.fondo);
+}
+// Toma la siguiente de la fila. Si hay una en curso, espera a que termine (o hasta 100 segundos, por si quedó
+// esperando una verificación "No soy un robot"); la revisión a la vista pasa adelante y la que estaba atrás vuelve a la fila.
+async function deudaSiguiente(adelante) {
+  const o = await chrome.storage.local.get(['deuda_pedido', 'deuda_cola']);
+  const cola = o.deuda_cola || [], act = o.deuda_pedido;
+  const ocupado = act && Date.now() - act.ts < 100000;
+  if (ocupado && !adelante) { clearTimeout(deudaReloj); deudaReloj = setTimeout(() => deudaSiguiente(), Math.max(2000, 100000 - (Date.now() - act.ts))); return; }
+  const p = cola.shift(); if (!p) return;
+  if (ocupado && adelante && act.fondo) cola.unshift({ rut: act.rut, comp: act.comp, id: act.id, fondo: true });
+  await chrome.storage.local.set({ deuda_pedido: { rut: p.rut, comp: p.comp, id: p.id, fondo: !!p.fondo, ts: Date.now() }, deuda_cola: cola });
+  await deudaPestana(p.comp, !p.fondo);
+}
+// Llegó un resultado: sigue con la próxima de la fila
+chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.deuda_res && c.deuda_res.newValue) setTimeout(() => deudaSiguiente(), 1500); });

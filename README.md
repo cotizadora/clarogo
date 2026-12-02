@@ -68,6 +68,15 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.60.0 y GoExt 1.73.0, deudas sin llenar pestañas, Mundo Pacífico y reloj con cambio de estado
+
+- Revisión de deuda: ahora va en una fila de espera, de a una, y siempre en la misma pestaña. Si ya hay abierta una pestaña del portal de esa compañía, se usa esa; si no, cualquier pestaña de deuda abierta; si no hay ninguna, se abre una sola. Antes, varias revisiones al mismo tiempo abrían una pestaña cada una. La revisión que pide el ejecutivo a la vista pasa adelante.
+- Se agregó Mundo (Mundo Pacífico) a la revisión de deuda: portal Pago Fácil (pago-facil.tumundo.cl), botón en la ficha, opción "Mundo" en la compañía de origen y detección de "Mundo" o "Pacífico" en la columna Compañía. Si el portal pide "No soy un robot", lo resuelve el ejecutivo.
+- Reloj del estado de Genesys: aparece solo en la pestaña de Genesys (ya no en ClaroGo! ni en el Front), por defecto a la izquierda bajo la lista de conversaciones y desplegado con la estadística del día. Se arrastra, se agranda o achica desde la esquina de abajo a la derecha manteniendo las proporciones, y siempre queda dentro de la pantalla.
+- Desde el reloj se puede cambiar de estado con un clic (GoExt usa el mismo menú de Genesys) y entrar o salir de la cola. Los botones muestran los estados que tiene Genesys, que GoExt aprende la primera vez que abre su lista.
+- La cápsula de la versión anterior que quedaba arriba al centro ya no aparece. Al actualizar GoExt, se quita también de las pestañas de ClaroGo! y del Front que estaban abiertas.
+- El reloj tiene una × para cerrarlo: queda una píldora chica con el color del estado y el tiempo, y al tocarla se vuelve a abrir. GoExt recuerda si lo dejaste abierto o cerrado.
+
 ### 02-12-2026: ClaroGo! 2.59.0 y GoExt 1.72.0, reloj del estado más grande, arrastrable y con estadística del día
 
 - El reloj del estado de Genesys ahora es una tarjeta blanca y más grande, abajo a la izquierda por defecto. Muestra el estado con su color, el tiempo en grande y desde qué hora.

@@ -54,6 +54,52 @@
       try { await chrome.storage.local.set({ genesys_estado: { estado, desde, exacto, ts: Date.now() } }); } catch (e) {}
     }
   };
+  // ── Cambiar el estado desde la tarjeta del reloj (reloj.js): GoExt hace los mismos clics que el ejecutivo ──
+  // Abre el panel del perfil, toca el estado actual (abre la lista de estados), elige el pedido y cierra el panel.
+  // La primera vez que se abre la lista, guarda los estados que tiene Genesys para mostrar esos mismos botones.
+  const esperar = ms => new Promise(s => setTimeout(s, ms));
+  const todos = () => { const out = []; const walk = r => r.querySelectorAll('*').forEach(e => { out.push(e); if (e.shadowRoot) walk(e.shadowRoot); }); walk(document); return out; };
+  const visible = e => !!(e.getClientRects && e.getClientRects().length);
+  const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  // Fuera de la búsqueda: la tarjeta de GoExt y el interruptor de la cola (su texto "En la cola" no es el estado)
+  const propio = e => { const h = e.getRootNode && e.getRootNode().host; return (h && /^goext-/.test(h.id || '')) || !!(e.closest && e.closest('#command-bar-queue, .global-queue, .more-options, .queue-toggle-name, #user-settings-button')); };
+  const conTexto = t => todos().filter(e => !propio(e) && visible(e) && norm(e.textContent) === norm(t)).sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+  const clic = el => { const op = el.closest('[role="menuitem"],[role="option"],[role="menuitemradio"],button,gux-list-item,li,a') || el; op.scrollIntoView({ block: 'nearest' }); ['pointerdown', 'mousedown', 'pointerup', 'mouseup'].forEach(t => op.dispatchEvent(new MouseEvent(t, { bubbles: true, composed: true }))); op.click(); };
+  async function abrirPanel() {
+    const b = document.getElementById('user-settings-button'); if (!b) return false;
+    if (b.getAttribute('aria-expanded') !== 'true') { b.click(); for (let i = 0; i < 15 && b.getAttribute('aria-expanded') !== 'true'; i++) await esperar(200); }
+    return b.getAttribute('aria-expanded') === 'true';
+  }
+  function cerrarPanel() { const b = document.getElementById('user-settings-button'); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); }
+  window.__goextCambiarEstado = async destino => {
+    const act = leerEstado(); if (norm(act) === norm(destino)) return true;
+    if (!await abrirPanel()) return 'No pude abrir el panel de tu perfil en Genesys.';
+    await esperar(400);
+    // En el panel, el estado actual (con su flecha) abre la lista de estados
+    const fila = act && conTexto(act); if (fila) { clic(fila); await esperar(600); }
+    let op = null; for (let i = 0; i < 10 && !op; i++) { op = conTexto(destino); if (!op) await esperar(250); }
+    // Se aprenden los estados que muestra Genesys (para los botones de la tarjeta)
+    try {
+      const cont = op ? op.closest('[role="menu"],[role="listbox"],ul,gux-list,div') : null;
+      const lista = cont ? [...new Set([...cont.querySelectorAll('[role="menuitem"],[role="option"],[role="menuitemradio"],gux-list-item,li,button')].map(x => String(x.textContent || '').replace(/\s+/g, ' ').trim()).filter(t => t && t.length <= 28 && !/\d+\s*[hms]\b|perfil|preferencias|cerrar sesi|oficina|detalles|archivos/i.test(t)))] : [];
+      if (lista.length >= 3) await chrome.storage.local.set({ genesys_presencias: lista.slice(0, 14) });
+    } catch (e) {}
+    if (!op) { cerrarPanel(); return `No encontré "${destino}" en la lista de estados de Genesys.`; }
+    clic(op); await esperar(900);
+    cerrarPanel();
+    for (let i = 0; i < 10 && norm(leerEstado()) !== norm(destino); i++) await esperar(300);
+    revisar();
+    return norm(leerEstado()) === norm(destino) ? true : `Genesys no confirmó el cambio a "${destino}". Revisa tu estado.`;
+  };
+  // Cola: el interruptor "Fuera de la cola / En la cola" de la barra superior de Genesys
+  window.__goextEnCola = () => { const l = document.querySelector('#command-bar-queue .queue-label'); return l ? /en la cola|on queue/i.test(l.textContent) && !/fuera/i.test(l.textContent) : null; };
+  window.__goextCambiarCola = async () => {
+    const t = document.getElementById('command-bar-queue-toggle'); if (!t) return 'No encontré el interruptor de la cola en Genesys.';
+    const antes = window.__goextEnCola();
+    const sw = (t.shadowRoot && t.shadowRoot.querySelector('[role="switch"],input,button')) || t; clic(sw);
+    for (let i = 0; i < 10 && window.__goextEnCola() === antes; i++) await esperar(300);
+    return window.__goextEnCola() !== antes ? true : 'Genesys no cambió la cola. Usa el interruptor de arriba a la derecha.';
+  };
   // Al cambiar algo en la página (por ejemplo, el estado) se revisa al tiro; además, cada 2 segundos
   let espera = 0;
   try { new MutationObserver(() => { if (!espera) espera = setTimeout(() => { espera = 0; revisar(); }, 300); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] }); } catch (e) {}

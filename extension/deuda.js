@@ -1,4 +1,4 @@
-// Revisión de deuda en los portales de pago de Claro, Entel, Movistar y WOM.
+// Revisión de deuda en los portales de pago de Claro, Entel, Movistar, WOM y Mundo (Mundo Pacífico).
 // Solo actúa si el ejecutivo lo pidió desde Mi Planilla en los últimos 10 minutos:
 // 1. Escribe el RUT del cliente en el portal y presiona el botón de consulta.
 //    Si el portal muestra "No soy un robot", lo resuelve el ejecutivo.
@@ -6,8 +6,8 @@
 // 3. Devuelve el resultado a Mi Planilla. El RUT se borra de la extensión al terminar.
 (async () => {
   const h = location.hostname;
-  const COMP = /clarochile/.test(h) ? 'claro' : /entel/.test(h) ? 'entel' : /movistar/.test(h) ? 'movistar' : /wom/.test(h) ? 'wom' : '';
-  const NOMBRE = { claro: 'Claro', entel: 'Entel', movistar: 'Movistar', wom: 'WOM' }[COMP];
+  const COMP = /clarochile/.test(h) ? 'claro' : /entel/.test(h) ? 'entel' : /movistar/.test(h) ? 'movistar' : /wom/.test(h) ? 'wom' : /tumundo/.test(h) ? 'mundo' : '';
+  const NOMBRE = { claro: 'Claro', entel: 'Entel', movistar: 'Movistar', wom: 'WOM', mundo: 'Mundo' }[COMP];
   if (!COMP) return;
   const leer = async () => (await chrome.storage.local.get('deuda_pedido')).deuda_pedido;
   let p = await leer();
@@ -20,7 +20,8 @@
     claro: { campo: '#rut', boton: '#submit-button', puntos: true, espera: true },
     entel: { campo: 'input[id$="Rut_Input"]', boton: 'button.btn-primary', puntos: true },
     movistar: { campo: '#rutInput', boton: '#nextRut', puntos: true },
-    wom: { campo: '#rut_form', boton: '#enviar_form', puntos: false, espera: true }
+    wom: { campo: '#rut_form', boton: '#enviar_form', puntos: false, espera: true },
+    mundo: { campo: '#clie_rut', boton: 'form button[type=submit]', puntos: false }   // Mundo Pacífico: Pago Fácil
   }[COMP];
   const esperar = ms => new Promise(r => setTimeout(r, ms));
   const rutTexto = (rut, puntos) => { const c = String(rut).replace(/[^0-9kK]/g, '').toUpperCase(); if (c.length < 2) return ''; const cu = c.slice(0, -1), dv = c.slice(-1); return (puntos ? cu.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : cu) + '-' + dv; };

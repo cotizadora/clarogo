@@ -283,6 +283,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .fi-deuda-r.ok{color:#14804a}.fi-deuda-r.mal{color:#c00000}
 .link .lk-logo{display:block;width:22px;height:22px;border-radius:5px}
 .link .lk-wom{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#3d0f6b;color:#fff;font-size:.5rem;font-weight:900;letter-spacing:.02em}
+.lk-wom.lk-mundo{background:#1f8a4c !important;font-size:.32rem !important;letter-spacing:0 !important}
 .link div{min-width:0;line-height:1.2}
 .link b{display:block;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .link small{display:block;font-size:.68rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1794,7 +1795,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.59.0';
+const APP_VERSION = '2.60.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3158,7 +3159,7 @@ function initVenta() {
   $('#fv-aqui').onclick = () => ventaAbrir($('#fv-cliente').value, true);
 }
 // Mismo bloque de enlaces para la sección Enlaces y para el inicio en PC
-const icoEnlace = x => x.startsWith('img:') ? `<span><img class="lk-logo" src="${esc(x.slice(4))}" alt="" width="22" height="22"></span>` : x === 'wom' ? '<span class="lk-wom">WOM</span>' : `<span>${x}</span>`;
+const icoEnlace = x => x.startsWith('img:') ? `<span><img class="lk-logo" src="${esc(x.slice(4))}" alt="" width="22" height="22"></span>` : x === 'wom' ? '<span class="lk-wom">WOM</span>' : x === 'mundo' ? '<span class="lk-wom lk-mundo">MUNDO</span>' : `<span>${x}</span>`;
 function enlacesHTML() {
   const a = (i, cls = '') => `<a class="card link${cls}" href="${esc(i[3])}" target="_blank" rel="noopener noreferrer" title="${esc(i[1] + ': ' + i[2])}">${icoEnlace(i[0])}<div><b>${i[1]}</b><small>${i[2]}</small></div></a>`;
   return ENLACES.map(g => `<div><div class="lbl">${g.t}</div><div class="links">${g.items.map(i => a(i)).join('')}</div></div>`).join('');
@@ -3744,13 +3745,13 @@ let ctAbierto = '', ctFichaVista = '';
 /* ── ¿Tiene deuda? ──────────────────────────────────────────────────
    En la ficha, un botón por compañía: copia el RUT del cliente y abre el portal de pago de esa compañía.
    Con la extensión GoExt (1.14.0 o más nueva) el RUT se escribe solo y el resultado vuelve a la fila. */
-const DEUDA_PORTALES = [['claro', 'Claro', 'img:logos/claro.png', 'https://sucursalvirtual.clarochile.cl/PagoExpress'], ['entel', 'Entel', 'img:logos/entel.png', 'https://miperfil.entel.cl/PagoUnificado/Home'], ['movistar', 'Movistar', 'img:logos/movistar.png', 'https://pagos.movistar.cl/publico/'], ['wom', 'WOM', 'wom', 'https://www.wom.cl/paga-aqui/']];
+const DEUDA_PORTALES = [['claro', 'Claro', 'img:logos/claro.png', 'https://sucursalvirtual.clarochile.cl/PagoExpress'], ['entel', 'Entel', 'img:logos/entel.png', 'https://miperfil.entel.cl/PagoUnificado/Home'], ['movistar', 'Movistar', 'img:logos/movistar.png', 'https://pagos.movistar.cl/publico/'], ['wom', 'WOM', 'wom', 'https://www.wom.cl/paga-aqui/'], ['mundo', 'Mundo', 'mundo', 'https://pago-facil.tumundo.cl/pago']];
 const deudaBarra = r => `<div class="fi-deuda"><b>¿Tiene deuda?</b>${DEUDA_PORTALES.map(([c, n, ico]) => `<button type="button" class="btn sm" data-deuda="${c}" title="Copia el RUT y revisa la deuda en ${n}">${icoEnlace(ico)} ${n}</button>`).join('')}<span class="fi-deuda-r${/tiene deuda/i.test(r.deuda || '') ? ' mal' : r.deuda ? ' ok' : ''}">${esc(r.deuda || (r.rut ? '' : 'Primero escribe el RUT del cliente'))}</span></div>`;
 // Compañía de la fila según lo que diga la columna Compañía (viene de Genesys o se escribe a mano)
-const deudaComp = r => { const o = String(r.origen || '').toLowerCase(); return /claro|vtr/.test(o) ? 'claro' : /entel/.test(o) ? 'entel' : /movistar|telef/.test(o) ? 'movistar' : /wom|nextel/.test(o) ? 'wom' : ''; };
-const ORIGENES = ['Claro', 'Entel', 'Movistar', 'WOM', 'VTR', 'Virgin', 'Otra'];
+const deudaComp = r => { const o = String(r.origen || '').toLowerCase(); return /claro|vtr/.test(o) ? 'claro' : /entel/.test(o) ? 'entel' : /movistar|telef/.test(o) ? 'movistar' : /wom|nextel/.test(o) ? 'wom' : /mundo|pac[ií]fico/.test(o) ? 'mundo' : ''; };
+const ORIGENES = ['Claro', 'Entel', 'Movistar', 'WOM', 'Mundo', 'VTR', 'Virgin', 'Otra'];
 // Compañía tal como llega de Genesys ("Wom", "ENTEL PCS"...) llevada a una opción del menú, sin perder valores distintos
-const origenNorm = o => { const c = deudaComp({ origen: o }); return c ? { claro: 'Claro', entel: 'Entel', movistar: 'Movistar', wom: 'WOM' }[c] : (ORIGENES.find(x => x.toLowerCase() === String(o || '').trim().toLowerCase()) || String(o || '').trim()); };
+const origenNorm = o => { const c = deudaComp({ origen: o }); return c ? { claro: 'Claro', entel: 'Entel', movistar: 'Movistar', wom: 'WOM', mundo: 'Mundo' }[c] : (ORIGENES.find(x => x.toLowerCase() === String(o || '').trim().toLowerCase()) || String(o || '').trim()); };
 const origenOpciones = o => { const v = origenNorm(o), lista = v && !ORIGENES.includes(v) ? [...ORIGENES, v] : ORIGENES; return '<option value="">Compañía</option>' + lista.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join(''); };
 const deudaBoton = r => {
   const c = deudaComp(r), port = DEUDA_PORTALES.find(x => x[0] === c), est = /tiene deuda/i.test(r.deuda || '') ? ' mal' : r.deuda && c && r.deuda.toLowerCase().startsWith(c) ? ' ok' : '';
@@ -3795,8 +3796,8 @@ function deudaRevisar(id, comp, fondo, silencio) {   // silencio: revisión auto
   }
   if (document.documentElement.dataset.clarogoExt) window.postMessage({ tipo: 'clarogo-deuda', comp, rut: rutG, id }, location.origin);
   try { navigator.clipboard.writeText(rutG).catch(() => {}); } catch (e) {}
-  // Siempre la misma pestaña para los portales de pago: no se juntan pestañas
-  window.open(port[3], 'clarogo-deuda');
+  // GoExt abre o reutiliza la pestaña del portal (una sola, en fila de espera); sin GoExt nueva, siempre la misma pestaña
+  if (!document.documentElement.dataset.clarogoDeudaCola) window.open(port[3], 'clarogo-deuda');
   toast(document.documentElement.dataset.clarogoExt ? `Revisando la deuda en ${port[1]}. Si aparece "No soy un robot", resuélvelo.` : `RUT copiado. Pégalo en ${port[1]} con Ctrl+V.`);
 }
 // El Rutificador entrega "APELLIDO1 APELLIDO2 NOMBRES": se pasa a "Nombres Apellido1 Apellido2".
@@ -3950,7 +3951,7 @@ window.addEventListener('message', e => {
   r.deuda = `${String(e.data.texto || '').slice(0, 80)} (${String(h.getDate()).padStart(2, '0')}-${String(h.getMonth() + 1).padStart(2, '0')} ${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')})`;
   // Resultado de la revisión (con o sin deuda): queda anotado al tiro en Observación, con la fecha y hora (una sola vez por revisión)
   if (r.deudaNota !== e.data.ts) {
-    const comp = { claro: 'Claro', entel: 'Entel', movistar: 'Movistar', wom: 'WOM' }[e.data.comp] || 'la compañía';
+    const comp = { claro: 'Claro', entel: 'Entel', movistar: 'Movistar', wom: 'WOM', mundo: 'Mundo' }[e.data.comp] || 'la compañía';
     notaAgregar(r, e.data.deuda ? `⚠️ Deuda revisada en ${comp}: tiene deuda${e.data.monto ? ' de ' + String(e.data.monto).slice(0, 20) : ''}` : `✅ Deuda revisada en ${comp}: sin deuda`);
     r.deudaNota = e.data.ts;
   }

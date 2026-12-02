@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GoExt",
   "short_name": "GoExt",
-  "version": "1.72.0",
+  "version": "1.73.0",
   "description": "GoExt: lee los datos del cliente en la llamada de Genesys y los copia o los envía a Mi Planilla de ClaroGo!. Herramienta no oficial.",
   "action": {
     "default_title": "GoExt: tomar datos de Genesys (Alt+Shift+G)",
@@ -18,11 +18,11 @@
     { "matches": ["https://cotizadora.github.io/clarogo/*"], "js": ["puente.js"], "run_at": "document_start" },
     { "matches": ["https://*.pure.cloud/*", "https://*.mypurecloud.com/*", "https://*.genesys.cloud/*"], "js": ["llamada.js"], "run_at": "document_idle", "all_frames": true, "match_about_blank": true },
     { "matches": ["https://*.pure.cloud/*", "https://*.mypurecloud.com/*", "https://*.genesys.cloud/*"], "js": ["conclusion.js"], "run_at": "document_idle", "all_frames": true },
-    { "matches": ["https://*.clarochile.cl/*", "https://*.entel.cl/*", "https://*.movistar.cl/*", "https://*.wom.cl/*", "https://wom.cl/*", "https://pagofacilwom.cl/*", "https://*.pagofacilwom.cl/*"], "js": ["deuda.js"], "run_at": "document_idle" },
+    { "matches": ["https://*.clarochile.cl/*", "https://*.entel.cl/*", "https://*.movistar.cl/*", "https://*.wom.cl/*", "https://wom.cl/*", "https://pagofacilwom.cl/*", "https://*.pagofacilwom.cl/*", "https://pago-facil.tumundo.cl/*"], "js": ["deuda.js"], "run_at": "document_idle" },
     { "matches": ["https://www.nombrerutyfirma.com/*", "https://nombrerutyfirma.com/*"], "js": ["rutif.js"], "run_at": "document_idle" },
     { "matches": ["https://fvc-prod.clarovtrcloud.com/*"], "js": ["front.js"], "run_at": "document_idle" },
     { "matches": ["https://*.pure.cloud/*", "https://*.mypurecloud.com/*", "https://*.genesys.cloud/*"], "js": ["estado.js"], "run_at": "document_idle" },
-    { "matches": ["https://cotizadora.github.io/clarogo/*", "https://*.pure.cloud/*", "https://*.mypurecloud.com/*", "https://*.genesys.cloud/*", "https://fvc-prod.clarovtrcloud.com/*"], "js": ["reloj.js"], "run_at": "document_idle" },
+    { "matches": ["https://*.pure.cloud/*", "https://*.mypurecloud.com/*", "https://*.genesys.cloud/*"], "js": ["reloj.js"], "run_at": "document_idle" },
     { "matches": ["https://docs.google.com/forms/d/e/1FAIpQLSeWwyqN1vbUn3wOvHTImDsNFbUwVvG0rijrWWggigDqOrgJHQ/*", "https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/*", "https://docs.google.com/forms/u/*/d/e/1FAIpQLSeWwyqN1vbUn3wOvHTImDsNFbUwVvG0rijrWWggigDqOrgJHQ/*", "https://docs.google.com/forms/u/*/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/*"], "js": ["formas.js"], "run_at": "document_idle", "all_frames": true }
   ],
   "permissions": ["activeTab", "scripting", "clipboardWrite", "storage", "unlimitedStorage", "notifications", "downloads"],
@@ -35,6 +35,14 @@
     "https://docs.google.com/forms/*",
     "https://www.nombrerutyfirma.com/*",
     "https://nombrerutyfirma.com/*",
-    "https://fvc-prod.clarovtrcloud.com/*"
+    "https://fvc-prod.clarovtrcloud.com/*",
+    "https://sucursalvirtual.clarochile.cl/*",
+    "https://miperfil.entel.cl/*",
+    "https://pagos.movistar.cl/*",
+    "https://www.wom.cl/*",
+    "https://wom.cl/*",
+    "https://pagofacilwom.cl/*",
+    "https://*.pagofacilwom.cl/*",
+    "https://pago-facil.tumundo.cl/*"
   ]
 }
