@@ -1,0 +1,36 @@
+// GoExt: tipificaciones compartidas por la ventanita (popup.js) y el fondo (fondo.js, aviso de llamada cortada).
+// Un botón por cada código de conclusión de Genesys (gc) y su motivo del formulario de no venta (f).
+// f.s = 'NO': cliente no evaluado; f.s = 'SI': cliente evaluado; f = null: venta (va a Ingreso de Venta, no a este formulario).
+var TIPOS = [
+  { id: 'v', t: 'Venta', g: 'venta', gc: 'Venta Outbound', f: null },
+  { id: 've', t: 'Venta + equipo', g: 'venta', gc: 'Venta + Equipo Outbound', f: null },
+  { id: 'vx', t: 'Venta con excepción', g: 'venta', gc: 'Venta con excepción', f: null },
+  { id: 'vr', t: 'Venta referido', g: 'venta', gc: 'Venta Referido Base', f: null },
+  { id: 'ag', t: 'Agendado / pre-cierre', g: 'seg', gc: 'Agendado / Pre-Cierre (llamar para cerrar venta)', f: { s: 'NO', m: '__otro', o: 'AGENDADO / PRE-CIERRE' } },
+  { id: 'vl', t: 'Se envía info por WhatsApp', g: 'seg', gc: 'Volver a llamar (cliente no acepta, pero le interesa)', f: { s: 'NO', m: 'SE ENVIA INFO POR WSP' } },
+  { id: 'bz', t: 'Buzón de voz', g: 'llam', gc: 'Buzón de Voz', f: { s: 'NO', m: '__otro', o: 'BUZON DE VOZ' } },
+  { id: 'mu', t: 'Mudo / sin audio', g: 'llam', gc: 'Mudo / Sin Audio', f: { s: 'NO', m: 'LLAMADA MUDA' } },
+  { id: 'cs', t: 'Corta en el saludo', g: 'llam', gc: 'Cliente Corta Llamada en saludo', f: { s: 'NO', m: 'CORTE DE LLAMADO' } },
+  { id: 'cc', t: 'Corta en conversación', g: 'llam', gc: 'Cliente Corta Llamada en conversación', f: { s: 'NO', m: 'CORTE DE LLAMADO' } },
+  { id: 'cf', t: 'Conforme con su compañía', g: 'rech', gc: 'Rechazo/Conformidad con su compañía actual', f: { s: 'NO', m: 'CLIENTE CONFORME CON COMPAÑIA ACTUAL' } },
+  { id: 'pm', t: 'Mejor oferta / paga menos', g: 'rech', gc: 'Rechazo/Mejor oferta competencia $ precio', f: { s: 'NO', m: 'PAGA MENOS EN LA COMPAÑIA ACTUAL' } },
+  { id: 'mp', t: 'Mala exp. Claro precio o postventa', g: 'rech', gc: 'Rechazo/Mala Experiencia Claro Precio/postventa', f: { s: 'NO', m: 'MALA EXPERIENCIA CON CLARO' } },
+  { id: 'mc', t: 'Mala exp. Claro cobertura', g: 'rech', gc: 'Rechazo/Mala Experiencia Claro Cobertura (señal)', f: { s: 'NO', m: 'SIN COBERTURA CLARO' } },
+  { id: 'de', t: 'Desconfía de la llamada', g: 'rech', gc: 'Rechazo/Desconfia de la llamada', f: { s: 'NO', m: '__otro', o: 'DESCONFIA DE LA LLAMADA' } },
+  { id: 'nm', t: 'No molestar', g: 'rech', gc: 'Cliente no desea que lo vuelvan a llamar (No Molestar)', f: { s: 'NO', m: 'CLIENTE PIDE NO SER CONTACTADO' } },
+  { id: 'p1', t: 'No cumple 120 días', g: 'req', gc: 'No Venta / No cumple el plazo 120 días', f: { s: 'NO', m: 'PORTABILIDAD MENOS DE 120 DIAS' } },
+  { id: 'd1', t: 'Deuda > $14.000', g: 'req', gc: 'No Venta / Deuda > $14.000 (según calculadora excel)', f: { s: 'SI', m: 'DEUDA EN COMPAÑIA DONANTE' } },
+  { id: 'dc', t: 'Deuda en Claro', g: 'req', gc: 'Rechazo/Cliente con deuda Claro', f: { s: 'SI', m: 'DEUDA EN CLARO' } },
+  { id: 'do', t: 'Deuda operador actual', g: 'req', gc: 'Rechazo/Cliente con deuda Operador Actual', f: { s: 'SI', m: 'DEUDA EN COMPAÑIA DONANTE' } },
+  { id: 'sv', t: 'Serie no vigente (carnet)', g: 'req', gc: 'Rechazo/Cliente con Serie No Vigente', f: { s: 'NO', m: 'C.I VENCIDO' } },
+  { id: 'vf', t: 'No aprueba validación facial', g: 'req', gc: 'Rechazo/No aprueba validacion facial', f: { s: 'SI', m: 'NO PASA VALIDACION' } },
+  { id: 'nt', t: 'No es titular', g: 'req', gc: 'Rechazo/No es el titular de la linea (pedir referido)', f: { s: 'NO', m: 'NO ES TITULAR' } },
+  { id: 'em', t: 'Plan empresa', g: 'req', gc: 'Rechazo/Tiene plan empresa (con rut empresa)', f: { s: 'NO', m: 'CLIENTE EMPRESA' } },
+  { id: 'fv', t: 'Sin cobertura delivery (FVC)', g: 'req', gc: 'FVC/Sin cobertura delivery (google)', f: { s: 'NO', m: 'SIN COBERTURA CLARO' } },
+  { id: 'yc', t: 'Ya es cliente', g: 'req', gc: 'YA ES CLIENTE', f: { s: 'SI', m: 'CLIENTE CLARO' } },
+  { id: 'of', t: 'Cliente ofensivo', g: 'otro', gc: 'Cliente no desea que lo vuelvan a llamar (No Molestar)', f: { s: 'NO', m: 'CLIENTE OFENSIVO' } },
+  { id: 'ss', t: 'Sin stock del equipo', g: 'otro', gc: 'Volver a llamar (cliente no acepta, pero le interesa)', f: { s: 'NO', m: 'NO HAY STOCK DE EQUIPO SOLICITADO' } },
+  { id: 'ex', t: 'Extranjero sin documentación', g: 'otro', gc: 'Rechazo/Cliente con Serie No Vigente', f: { s: 'NO', m: 'EXTRANJERO SIN DOCUMENTACION' } },
+  { id: 'na', t: 'Número no activo', g: 'otro', gc: 'Rechazo/No es el titular de la linea (pedir referido)', f: { s: 'NO', m: 'NUMERO NO ACTIVO' } },
+  { id: '__otro', t: 'Otro (escribir)', g: 'otro', gc: '', f: { s: 'NO', m: '__otro' } }
+];

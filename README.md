@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.57.1 y GoExt 1.70.1, aviso de llamada cortada chico, abajo a la derecha
+
+- El aviso de llamada cortada ya no aparece al medio de la pantalla. Ahora es un recuadro chico abajo a la derecha con "Conforme con su compañía" (siempre, arriba) y las 6 tipificaciones que más usa el ejecutivo en los últimos 30 días (si todavía no hay uso: corta en el saludo, corta en conversación, mudo, buzón de voz, se envía info por WhatsApp y no molestar), más "Otra tipificación" para abrir la ventanita de GoExt.
+- Cada botón hace el flujo completo: código en Genesys y formulario de no venta, con la compañía y el RUT de la llamada cuando corresponde (por ejemplo, "Conforme con su compañía" lleva la compañía).
+- La notificación de Windows (cuando el navegador no está al frente) trae "Conforme con su compañía" y la más usada.
+- Las tipificaciones quedaron en un solo archivo (extension/tipos.js), compartido por la ventanita y el aviso.
+
 ### 02-12-2026: ClaroGo! 2.57.0, entrada especial "puerta tecnológica" (solo hoy)
 
 - Solo el 02-12-2026, al cargar el Inicio aparece una puerta blanca con una cuadrícula y un mecanismo de líneas rojas finas (anillos, engranajes y pistas tipo circuito) que gira, encaja, retrae sus pestillos y se abre hacia los lados. Dura 1,5 segundos, sin desvanecimientos, y un clic la abre al tiro.

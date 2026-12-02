@@ -1,3 +1,4 @@
+importScripts('tipos.js');   // tipificaciones compartidas con la ventanita
 // GoExt (extensión de ClaroGo!): abre WhatsApp Web con el cliente y el mensaje.
 // Modo rápido (experimental): si WhatsApp Web ya está abierto, presiona "Nuevo chat", busca el número,
 // abre el chat y deja el mensaje escrito, sin recargar. Si algo no calza, recarga la pestaña como antes.
@@ -200,7 +201,7 @@ async function abrirPorLlamada(msg, tabOrigen) {
   if (msg.clave === ultimaLlamadaClave && Date.now() - ultimaLlamadaTs < 60000) return;
   ultimaLlamadaClave = msg.clave; ultimaLlamadaTs = Date.now();
   traerGenesys(tabOrigen);   // primero Genesys al frente, sin esperar nada más
-  try { await chrome.storage.local.set({ ultima_llamada: { ts: Date.now(), clave: msg.clave } }); } catch (e) {}
+  try { await chrome.storage.local.set({ ultima_llamada: { ts: Date.now(), clave: msg.clave, tel: msg.tel, origen: String(msg.origen || ''), rut: String(msg.rut || '') } }); } catch (e) {}
 }
 // Pone la pestaña de Genesys al frente: activa la pestaña, restaura y maximiza la ventana y le da el foco.
 // Solo el aviso verde dentro de Genesys: sin aviso de Windows (Eduardo lo pidió así, el verde basta).
@@ -234,30 +235,33 @@ function avisoLlamada() {
 // en los últimos segundos, fue el cliente quien cortó: alerta roja al centro, encima de cualquier pestaña.
 // Al abrir GoExt con el ícono en los 2 minutos siguientes, el motivo "Corte de llamado" aparece listo.
 let ultimoFin = 0;
-// Se ejecuta dentro de la pestaña: recuadro rojo "LLAMADA CORTADA" al centro, encima de la página.
-// Se desvanece al mover el mouse, hacer clic, usar la rueda o presionar una tecla (tras 0,9 s), o solo a los 10 segundos.
-function avisoCortada(temprano) {
-  if (document.getElementById('goext-cortada')) return;
-  // Aviso con botones para tipificar ahí mismo (sin ir a Genesys): marca el código en Genesys y envía el formulario.
-  // No se cierra al mover el mouse: se cierra al tipificar, con la X, con Esc o solo después de 2 minutos.
+// Aviso de llamada cortada: recuadro chico abajo a la derecha (no tapa el centro de la pantalla) con botones para
+// tipificar ahí mismo: "Conforme con su compañía" y las 6 tipificaciones que más usa el ejecutivo.
+// No se cierra al mover el mouse: se cierra al tipificar, con la X, con Esc o solo a los 2 minutos.
+function avisoCortada(temprano, botones) {
+  const viejo = document.getElementById('goext-cortada'); if (viejo) viejo.remove();
   const host = document.createElement('div'); host.id = 'goext-cortada';
-  host.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647';
+  host.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:2147483647';
   const r = host.attachShadow({ mode: 'open' });
-  const B = [['cs', 'Corta en el saludo'], ['cc', 'Corta en conversación'], ['mu', 'Mudo / sin audio'], ['bz', 'Buzón de voz']];
-  if (!temprano) B.unshift(B.splice(1, 1)[0]);   // lo más probable primero
   r.innerHTML = `<style>
-    .c{width:min(500px,92vw);padding:22px 22px 18px;border-radius:20px;background:#c00000;color:#fff;text-align:center;font:700 16px/1.4 "Segoe UI",system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.45);border:4px solid rgba(255,255,255,.9);position:relative}
-    .i{font-size:44px;line-height:1}.t{font-size:32px;letter-spacing:.04em;margin:4px 0 2px}.s{font-weight:600;margin-bottom:12px}
-    .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    button{font:800 15px "Segoe UI",system-ui,sans-serif;border:0;border-radius:999px;padding:11px 12px;cursor:pointer;background:#fff;color:#a00000;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .12s}
-    button:hover{transform:translateY(-1px)} button.p{background:#ffd21f;color:#3a2a00} button[disabled]{opacity:.6;cursor:wait}
-    .o{margin-top:8px;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.8);box-shadow:none;width:100%}
-    .x{position:absolute;top:8px;right:10px;background:transparent;color:#fff;box-shadow:none;font-size:22px;padding:2px 8px}
-    .m{margin-top:10px;font-weight:600;font-size:14px;min-height:1em}
-  </style><div class="c"><button class="x" title="Cerrar" data-x>×</button><div class="i">📵</div><div class="t">LLAMADA CORTADA</div>
+    .c{width:300px;padding:12px 12px 10px;border-radius:16px;background:#fff;color:#1f2937;font:600 13px/1.35 "Segoe UI",system-ui,sans-serif;
+      box-shadow:0 14px 34px rgba(15,23,42,.28),0 0 0 2px #c00000;position:relative;animation:entra .35s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes entra{from{transform:translateY(16px)}to{transform:none}}
+    .t{display:flex;align-items:center;gap:6px;font-weight:800;color:#c00000;font-size:15px;margin:0 22px 2px 0}
+    .s{color:#4b5563;font-size:12px;margin-bottom:8px}
+    .g{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+    button{font:700 12px "Segoe UI",system-ui,sans-serif;border:1.5px solid #f0b4b4;border-radius:999px;padding:6px 8px;cursor:pointer;background:#fff5f5;color:#8a0000;text-align:center;line-height:1.15;transition:transform .12s}
+    button:hover{transform:translateY(-1px);background:#ffe5e5}
+    button.cf{grid-column:1/-1;background:#c00000;color:#fff;border-color:#c00000}
+    button.o{grid-column:1/-1;background:#fff;color:#4b5563;border-color:#d1d5db}
+    button[disabled]{opacity:.6;cursor:wait}
+    .x{position:absolute;top:6px;right:6px;border:0;background:transparent;color:#6b7280;font-size:18px;padding:0 6px}
+    .m{margin-top:6px;font-size:12px;min-height:1em}
+  </style><div class="c"><button class="x" title="Cerrar" data-x>×</button>
+    <div class="t">📵 Llamada cortada</div>
     <div class="s">${temprano ? 'El cliente cortó apenas contestó.' : 'El cliente cortó.'} Tipifica aquí mismo:</div>
-    <div class="g">${B.map(([id, t], i) => `<button data-id="${id}" class="${i === 0 ? 'p' : ''}">${t}</button>`).join('')}</div>
-    <button class="o" data-otra>Otra tipificación (abrir GoExt)</button><div class="m"></div></div>`;
+    <div class="g">${botones.map(b => `<button data-id="${b.id}" class="${b.id === 'cf' ? 'cf' : ''}" title="${b.t}">${b.t}</button>`).join('')}
+    <button class="o" data-otra>Otra tipificación (abrir GoExt)</button></div><div class="m"></div></div>`;
   document.documentElement.appendChild(host);
   const msg = r.querySelector('.m');
   let listo = false;
@@ -277,25 +281,48 @@ function avisoCortada(temprano) {
 // ── Tipificar una llamada cortada desde el aviso (sin ir a Genesys) ──
 // Mismo flujo que la ventanita de GoExt: 1) pide el código en Genesys (conclusion.js lo marca en el recuadro
 // "Códigos de conclusión", nunca presiona Listo) y 2) llena y envía el formulario de no venta (formas.js),
-// en una pestaña de atrás si el envío automático está activo.
+// en una pestaña de atrás si el envío automático está activo. Las ventas solo marcan Genesys.
 const NV_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeWwyqN1vbUn3wOvHTImDsNFbUwVvG0rijrWWggigDqOrgJHQ/viewform';
-const TIP_CORTE = {
-  cs: { t: 'Corta en el saludo', gc: 'Cliente Corta Llamada en saludo', m: 'CORTE DE LLAMADO' },
-  cc: { t: 'Corta en conversación', gc: 'Cliente Corta Llamada en conversación', m: 'CORTE DE LLAMADO' },
-  mu: { t: 'Mudo / sin audio', gc: 'Mudo / Sin Audio', m: 'LLAMADA MUDA' },
-  bz: { t: 'Buzón de voz', gc: 'Buzón de Voz', m: '__otro', o: 'BUZON DE VOZ' }
-};
+const COMPANIAS_NV = ['WOM', 'ENTEL', 'MOVISTAR', 'MUNDO PACIFICO'];
+const POR_DEFECTO_CORTE = ['cs', 'cc', 'mu', 'bz', 'vl', 'nm'];
+// Botones del aviso: "Conforme con su compañía" y las 6 más usadas por este ejecutivo (sin "Otro", que pide escribir)
+async function botonesCorte() {
+  let uso = {}; try { uso = (await chrome.storage.local.get('nvUso')).nvUso || {}; } catch (e) {}
+  const desde = Date.now() - 30 * 864e5, puntos = id => (uso[id] || []).filter(t => t > desde).length;
+  const top = TIPOS.filter(x => x.id !== '__otro' && x.id !== 'cf' && puntos(x.id) > 0).sort((a, b) => puntos(b.id) - puntos(a.id)).map(x => x.id);
+  POR_DEFECTO_CORTE.forEach(id => { if (top.length < 6 && !top.includes(id)) top.push(id); });
+  return [TIPOS.find(x => x.id === 'cf'), ...top.slice(0, 6).map(id => TIPOS.find(x => x.id === id))].filter(Boolean).map(x => ({ id: x.id, t: x.t }));
+}
 let avisoTab = 0;
 async function tipificarCorte(id) {
-  const tp = TIP_CORTE[id]; if (!tp) return { ok: false, texto: 'Tipificación desconocida.' };
+  const tp = TIPOS.find(x => x.id === id && x.id !== '__otro'); if (!tp) return { ok: false, texto: 'Tipificación desconocida.' };
   let o = {}; try { o = await chrome.storage.local.get(['ultima_llamada', 'nv-auto', 'nv-aviso', 'nvUso']); } catch (e) {}
-  const u = o.ultima_llamada || {}, tel = String(u.tel || String(u.clave || '').split('|')[0] || '').replace(/\D/g, '').slice(-9);
+  const u = o.ultima_llamada || {}, d = u.d || {};
+  const tel = String(u.tel || String(u.clave || '').split('|')[0] || '').replace(/\D/g, '').slice(-9);
+  const origen = String(u.origen || d.Segment_of_Origin || '').toUpperCase(), comp = COMPANIAS_NV.find(c => origen.includes(c)) || '';
+  const rut = String(u.rut || d.RUT_PERSONA || '').trim().replace(/^[0.]+(?=[1-9])/, '');
   // 1. Código en Genesys
-  try { await chrome.storage.local.set({ gc_pendiente: { codigo: tp.gc, tel, ts: Date.now() } }); } catch (e) {}
-  // 2. Formulario de no venta
-  const p = [['entry.1000912384', 'No'], ['entry.1655228490', 'NO']];
-  if (tel) p.push(['entry.1534465510', tel]);
-  if (tp.m === '__otro') p.push(['entry.335135472', '__other_option__'], ['entry.335135472.other_option_response', tp.o]); else p.push(['entry.335135472', tp.m]);
+  if (tp.gc) { try { await chrome.storage.local.set({ gc_pendiente: { codigo: tp.gc, tel, ts: Date.now() } }); } catch (e) {} }
+  // Cuenta para "Más usados" y la llamada queda como tipificada
+  try { const uso = o.nvUso || {}; uso[id] = [...(uso[id] || []), Date.now()].slice(-60); await chrome.storage.local.set({ nvUso: uso }); if (u.ts) { u.tipificada = true; await chrome.storage.local.set({ ultima_llamada: u }); } } catch (e) {}
+  quitarAvisosCorte();
+  // Venta: solo Genesys (la venta se registra en Ingreso de Venta)
+  if (!tp.f) return { ok: true, texto: `${tp.t}: marcado en Genesys. Registra la venta en Ingreso de Venta.` };
+  // 2. Formulario de no venta (mismos campos que la ventanita)
+  const f = tp.f, p = [];
+  if (f.s === 'SI') {
+    p.push(['entry.1000912384', 'SI'], ['entry.1400459439', f.m]);
+    if (rut) p.push(['entry.982064239', rut]);
+    if (tel) p.push(['entry.1431051709', tel]);
+    p.push(['entry.512490978', '1']);
+    if (comp) p.push(['entry.322646471', comp]);
+  } else {
+    p.push(['entry.1000912384', 'No'], ['entry.1655228490', 'NO']);
+    if (tel) p.push(['entry.1534465510', tel]);
+    if (f.m === '__otro') p.push(['entry.335135472', '__other_option__'], ['entry.335135472.other_option_response', f.o || tp.t]); else p.push(['entry.335135472', f.m]);
+    if (comp && /CONFORME CON COMPA/.test(f.m)) p.push(['entry.46466138', comp]);
+    if (comp && /PAGA MENOS/.test(f.m)) p.push(['entry.1557285403', comp]);
+  }
   const url = NV_FORM_URL + '?usp=pp_url&' + p.map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
   const auto = o['nv-auto'] !== false;
   try { await chrome.storage.local.remove('nv_enviado'); } catch (e) {}
@@ -304,17 +331,18 @@ async function tipificarCorte(id) {
   try { tab = (await chrome.tabs.query({ url: 'https://docs.google.com/forms/*' })).filter(t => String(t.url || t.pendingUrl || '').includes('1FAIpQLSeWwyqN1vbUn3wOvHTImDsNFbUwVvG0rijrWWggigDqOrgJHQ')).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0] || null; } catch (e) {}
   // Con envío automático el formulario se llena atrás y el ejecutivo sigue donde estaba; si no, se le muestra para enviarlo
   if (tab) await chrome.tabs.update(tab.id, { url, active: !auto }); else await chrome.tabs.create({ url, active: !auto });
-  // 3. Queda como tipificada (para no volver a avisar) y cuenta para "Más usados"
-  try { if (u.ts) { u.tipificada = true; await chrome.storage.local.set({ ultima_llamada: u }); } const uso = o.nvUso || {}; uso[id] = [...(uso[id] || []), Date.now()].slice(-60); await chrome.storage.local.set({ nvUso: uso }); } catch (e) {}
-  // Se quitan el aviso de la pestaña y la notificación de Windows (ya se tipificó desde uno de los dos)
-  try { if (avisoTab) chrome.scripting.executeScript({ target: { tabId: avisoTab }, func: () => { const a = document.getElementById('goext-cortada'); if (a) setTimeout(() => a.remove(), 2500); } }); } catch (e) {}
-  try { const todas = await chrome.notifications.getAll(); Object.keys(todas || {}).filter(k => k.startsWith('cg-corte-')).forEach(k => chrome.notifications.clear(k)); } catch (e) {}
   return { ok: true, texto: `${tp.t}: marcado en Genesys${auto ? ' y formulario enviándose' : '. Revisa y envía el formulario'}.` };
 }
+// Ya se tipificó desde uno de los dos avisos: se quitan el recuadro de la pestaña y la notificación de Windows
+async function quitarAvisosCorte() {
+  try { if (avisoTab) chrome.scripting.executeScript({ target: { tabId: avisoTab }, func: () => { const a = document.getElementById('goext-cortada'); if (a) setTimeout(() => a.remove(), 2500); } }); } catch (e) {}
+  try { const todas = await chrome.notifications.getAll(); Object.keys(todas || {}).filter(k => k.startsWith('cg-corte-')).forEach(k => chrome.notifications.clear(k)); } catch (e) {}
+}
+// Notificación de Windows (cuando el ejecutivo está en otro programa): Windows permite solo dos botones
+let botonesNotif = ['cf', 'cs'];
 chrome.notifications.onButtonClicked.addListener((id, i) => {
   if (!String(id).startsWith('cg-corte-')) return;
-  const tipo = i === 0 ? 'cs' : 'cc';
-  tipificarCorte(tipo).then(r => { try { chrome.notifications.create('cg-tip-' + Date.now(), { type: 'basic', iconUrl: 'icono-128.png', title: r.ok ? '✅ Llamada tipificada' : 'GoExt', message: r.texto, priority: 1 }); } catch (e) {} });
+  tipificarCorte(botonesNotif[i] || 'cf').then(r => { try { chrome.notifications.create('cg-tip-' + Date.now(), { type: 'basic', iconUrl: 'icono-128.png', title: r.ok ? '✅ Llamada tipificada' : 'GoExt', message: r.texto, priority: 1 }); } catch (e) {} });
   chrome.notifications.clear(id);
 });
 async function finDeLlamada() {
@@ -330,17 +358,19 @@ async function finDeLlamada() {
   // Si el ejecutivo está en otro programa (el navegador no está al frente) o no se pudo dibujar, además sale la notificación
   // de Windows con dos botones para tipificar desde ahí (Windows permite solo dos botones).
   let dibujado = false, alFrente = true;
+  const botones = await botonesCorte();
+  botonesNotif = [botones[0] ? botones[0].id : 'cf', botones[1] ? botones[1].id : 'cs'];   // en Windows: Conforme y la más usada
   try { const w = await chrome.windows.getLastFocused(); alFrente = !!(w && w.focused); } catch (e) {}
   try {
     const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     if (!t) throw new Error('sin pestaña');
-    await chrome.scripting.executeScript({ target: { tabId: t.id }, func: avisoCortada, args: [temprano] });
+    await chrome.scripting.executeScript({ target: { tabId: t.id }, func: avisoCortada, args: [temprano, botones] });
     avisoTab = t.id; dibujado = true;
   } catch (e) {}
   if (!dibujado || !alFrente) {
     try {
       const id = 'cg-corte-' + Date.now();
-      chrome.notifications.create(id, { type: 'basic', iconUrl: 'icono-128.png', title: '📵 LLAMADA CORTADA', message: 'El cliente cortó. Tipifícala aquí mismo con un botón (marca Genesys y envía el formulario).', priority: 2, requireInteraction: true, buttons: [{ title: 'Corta en el saludo' }, { title: 'Corta en conversación' }] });
+      chrome.notifications.create(id, { type: 'basic', iconUrl: 'icono-128.png', title: '📵 LLAMADA CORTADA', message: 'El cliente cortó. Tipifícala aquí mismo con un botón (marca Genesys y envía el formulario).', priority: 2, requireInteraction: true, buttons: botonesNotif.map(id => ({ title: (TIPOS.find(x => x.id === id) || {}).t || id })) });
       setTimeout(() => chrome.notifications.clear(id), 120000);
     } catch (x) {}
   }

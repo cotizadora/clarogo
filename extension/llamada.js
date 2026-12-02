@@ -62,7 +62,7 @@
     const clave = tel + '|' + (d.ENTY_ID || d.RUT_PERSONA || '');
     if (clave === ultimo) return;
     ultimo = clave;
-    try { chrome.runtime.sendMessage({ tipo: 'llamada', tel, clave }); } catch (e) {}
+    try { chrome.runtime.sendMessage({ tipo: 'llamada', tel, clave, origen: String(d.Segment_of_Origin || '').slice(0, 60), rut: String(d.RUT_PERSONA || '').slice(0, 14) }); } catch (e) {}
   };
   // Apenas Genesys cambia la pantalla (entra la llamada) se revisa al tiro; además, una revisión cada 0,7 segundos
   // (Edge hace más lentos los relojes de las pestañas que no están al frente; el cambio de pantalla avisa sin esperar un reloj)
