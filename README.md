@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.62.1 y GoExt 1.75.1, interruptores en la columna izquierda sin scroll
+
+- El recuadro "Mostrar en pantalla" de GoExt pasó a la columna izquierda, en el espacio libre bajo "Enviar a Mi Planilla", con las tres opciones en formato compacto (Reloj Genesys, Autorrellenar Front y Aviso de corte). En la columna derecha generaba scroll vertical. Ahora la ventanita no tiene scroll, ni siquiera con los datos del cliente y WhatsApp a la vista.
+
 ### 02-12-2026: ClaroGo! 2.62.0 y GoExt 1.75.0, aviso de arriendo del equipo en el Script e interruptores en GoExt
 
 - Script de Cierre: cuando la venta lleva equipo, aparece el paso "Arriendo del equipo" antes de la despedida, con el texto que pidió Eduardo: el equipo está en arriendo con opción de compra, hay que pagar las cuotas pactadas, mantener la cuenta al día evita el bloqueo del equipo en Chile y en el extranjero y las acciones de cobranza, y el contrato es independiente del servicio. El trato se adapta al cliente (Don o Sra., según su nombre o lo marcado en su ficha). Sin equipo, el paso no aparece.
