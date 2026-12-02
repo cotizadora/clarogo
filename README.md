@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.56.3, nuevo enlace de Genesys
+
+- El acceso a Genesys del Inicio y de la sección Enlaces ahora abre https://apps.sae1.pure.cloud/directory/ (antes la página de inicio de sesión de login.mypurecloud.com).
+
 ### 01-12-2026: ClaroGo! 2.56.2 y GoExt 1.69.6, Autorrellenar ya no cierra el cuadro Cambiar acreditación
 
 - Causa: al cerrar una lista desplegable, GoExt presionaba Escape y hacía clic en el fondo de la pantalla. En el Front, ese fondo y Escape cierran el cuadro "Cambiar acreditación" entero, así que todo lo llenado se perdía aunque GoExt dijera "listo".
