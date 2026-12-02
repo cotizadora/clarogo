@@ -353,24 +353,34 @@ async function finDeLlamada() {
   if (o.corte_ejecutivo && Date.now() - o.corte_ejecutivo < 8000) return;   // cortó el ejecutivo
   const temprano = !!(o.ultima_llamada && Date.now() - o.ultima_llamada.ts < 25000);
   try { await chrome.storage.local.set({ corte: { ts: Date.now(), temprano } }); } catch (e) {}
-  // El aviso se dibuja dentro de la pestaña que el ejecutivo está mirando (sin ventanas nuevas ni barra de tareas).
-  // Si GoExt no puede dibujar en esa pestaña, queda solo una notificación de Windows.
-  // Si el ejecutivo está en otro programa (el navegador no está al frente) o no se pudo dibujar, además sale la notificación
-  // de Windows con dos botones para tipificar desde ahí (Windows permite solo dos botones).
+  // El aviso es un recuadro chico abajo a la derecha, con "Conforme con su compañía" y las 6 más usadas.
+  // - Navegador al frente: se dibuja en la pestaña que el ejecutivo está mirando.
+  // - Ejecutivo en otro programa: GoExt trae al frente la pestaña de Genesys (lo único que puede traer al frente)
+  //   y dibuja ahí el recuadro completo. Sin ventanas nuevas.
+  // - Si no se pudo dibujar: notificación de Windows de respaldo (Windows solo permite dos botones).
   let dibujado = false, alFrente = true;
   const botones = await botonesCorte();
-  botonesNotif = [botones[0] ? botones[0].id : 'cf', botones[1] ? botones[1].id : 'cs'];   // en Windows: Conforme y la más usada
+  botonesNotif = [botones[0] ? botones[0].id : 'cf', botones[1] ? botones[1].id : 'cs'];
   try { const w = await chrome.windows.getLastFocused(); alFrente = !!(w && w.focused); } catch (e) {}
   try {
-    const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    let t = null;
+    if (alFrente) [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    else {
+      const gs = (await chrome.tabs.query({ url: ['https://*.pure.cloud/*', 'https://*.mypurecloud.com/*', 'https://*.genesys.cloud/*'] })).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+      t = gs.find(x => /\/\/apps\./.test(x.url || '')) || gs[0] || null;
+      if (t) {
+        await chrome.tabs.update(t.id, { active: true });
+        try { const w = await chrome.windows.get(t.windowId); if (w.state === 'minimized') await chrome.windows.update(t.windowId, { state: 'normal' }); await chrome.windows.update(t.windowId, { focused: true, drawAttention: true }); } catch (e) {}
+      }
+    }
     if (!t) throw new Error('sin pestaña');
     await chrome.scripting.executeScript({ target: { tabId: t.id }, func: avisoCortada, args: [temprano, botones] });
     avisoTab = t.id; dibujado = true;
   } catch (e) {}
-  if (!dibujado || !alFrente) {
+  if (!dibujado) {
     try {
       const id = 'cg-corte-' + Date.now();
-      chrome.notifications.create(id, { type: 'basic', iconUrl: 'icono-128.png', title: '📵 LLAMADA CORTADA', message: 'El cliente cortó. Tipifícala aquí mismo con un botón (marca Genesys y envía el formulario).', priority: 2, requireInteraction: true, buttons: botonesNotif.map(id => ({ title: (TIPOS.find(x => x.id === id) || {}).t || id })) });
+      chrome.notifications.create(id, { type: 'basic', iconUrl: 'icono-128.png', title: '📵 LLAMADA CORTADA', message: 'El cliente cortó. Tipifícala con un botón o abre GoExt para ver todas las opciones.', priority: 2, requireInteraction: true, buttons: botonesNotif.map(id => ({ title: (TIPOS.find(x => x.id === id) || {}).t || id })) });
       setTimeout(() => chrome.notifications.clear(id), 120000);
     } catch (x) {}
   }

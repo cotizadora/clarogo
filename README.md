@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 02-12-2026: ClaroGo! 2.57.2 y GoExt 1.70.2, las 7 opciones del aviso de corte también desde otro programa
+
+- Si la llamada se corta mientras el ejecutivo está en otro programa, GoExt trae al frente la pestaña de Genesys y muestra ahí el recuadro chico completo: "Conforme con su compañía" y las 6 tipificaciones más usadas. Antes salía la notificación de Windows, que solo admite dos botones.
+- La notificación de Windows queda solo de respaldo, si no se puede mostrar el recuadro.
+
 ### 02-12-2026: ClaroGo! 2.57.1 y GoExt 1.70.1, aviso de llamada cortada chico, abajo a la derecha
 
 - El aviso de llamada cortada ya no aparece al medio de la pantalla. Ahora es un recuadro chico abajo a la derecha con "Conforme con su compañía" (siempre, arriba) y las 6 tipificaciones que más usa el ejecutivo en los últimos 30 días (si todavía no hay uso: corta en el saludo, corta en conversación, mudo, buzón de voz, se envía info por WhatsApp y no molestar), más "Otra tipificación" para abrir la ventanita de GoExt.
