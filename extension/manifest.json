@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GoExt",
   "short_name": "GoExt",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "description": "GoExt: lee los datos del cliente en la llamada de Genesys y los copia o los envía a Mi Planilla de ClaroGo!. Herramienta no oficial.",
   "action": {
     "default_title": "GoExt: tomar datos de Genesys (Alt+Shift+G)",
@@ -36,6 +36,7 @@
     "https://www.nombrerutyfirma.com/*",
     "https://nombrerutyfirma.com/*",
     "https://fvc-prod.clarovtrcloud.com/*",
+    "https://pagos.clarochile.cl/*",
     "https://sucursalvirtual.clarochile.cl/*",
     "https://miperfil.entel.cl/*",
     "https://pagos.movistar.cl/*",

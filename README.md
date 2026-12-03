@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.66.1 y GoExt 1.76.1, nuevo portal de pagos de Claro
+
+- El portal de Claro para revisar deuda (sucursalvirtual.clarochile.cl/PagoExpress) estaba fallando. Ahora se usa https://pagos.clarochile.cl/landing, el que indicó Eduardo.
+- Cambia en los enlaces "¿Tiene deuda?" del Inicio y de Enlaces (Claro, Pago en línea), en el botón de la ficha y en la revisión automática de GoExt.
+- GoExt escribe el RUT con puntos y guion en el campo del nuevo portal y presiona "Ingresar". El portal usa reCAPTCHA invisible; si pide una verificación, la resuelve el ejecutivo.
+
 ### 03-12-2026: ClaroGo! 2.66.0, Mi Planilla con colores más claros y con más contraste
 
 - Vista Mediana de Mi Planilla: fondo gris claro neutro en vez del azul grisáceo, títulos de columna en una franja oscura con letra blanca, cápsulas blancas y celestes intercaladas con borde más marcado y una línea suave entre columnas.

@@ -17,7 +17,7 @@
   // espera: el portal tiene una verificación de seguridad (Claro: Cloudflare; WOM: reCAPTCHA) que habilita el botón sola.
   // Ahí GoExt no fuerza el botón: espera a que el mismo portal lo habilite y recién entonces lo presiona.
   const SITIO = {
-    claro: { campo: '#rut', boton: '#submit-button', puntos: true, espera: true },
+    claro: { campo: 'form input[type=text]', boton: '#landing-button', puntos: true, espera: true },   // pagos.clarochile.cl/landing
     entel: { campo: 'input[id$="Rut_Input"]', boton: 'button.btn-primary', puntos: true },
     movistar: { campo: '#rutInput', boton: '#nextRut', puntos: true },
     wom: { campo: '#rut_form', boton: '#enviar_form', puntos: false, espera: true },

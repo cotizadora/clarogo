@@ -733,8 +733,8 @@ chrome.runtime.onInstalled.addListener(() => setTimeout(cargarRelojEnAbiertas, 1
 // ── Revisión de deuda: una a la vez, en fila de espera, y siempre en la misma pestaña ──
 // Si ya hay una pestaña abierta del portal de esa compañía, se usa esa; si no, cualquier pestaña de deuda abierta;
 // si no hay ninguna, se abre una sola al lado de la planilla. Así no se llenan pestañas de deuda.
-const DEUDA_URL = { claro: 'https://sucursalvirtual.clarochile.cl/PagoExpress', entel: 'https://miperfil.entel.cl/PagoUnificado/Home', movistar: 'https://pagos.movistar.cl/publico/', wom: 'https://www.wom.cl/paga-aqui/', mundo: 'https://pago-facil.tumundo.cl/pago' };
-const DEUDA_TABS = { claro: ['https://sucursalvirtual.clarochile.cl/*'], entel: ['https://miperfil.entel.cl/*'], movistar: ['https://pagos.movistar.cl/*'], wom: ['https://www.wom.cl/*', 'https://wom.cl/*', 'https://pagofacilwom.cl/*', 'https://*.pagofacilwom.cl/*'], mundo: ['https://pago-facil.tumundo.cl/*'] };
+const DEUDA_URL = { claro: 'https://pagos.clarochile.cl/landing', entel: 'https://miperfil.entel.cl/PagoUnificado/Home', movistar: 'https://pagos.movistar.cl/publico/', wom: 'https://www.wom.cl/paga-aqui/', mundo: 'https://pago-facil.tumundo.cl/pago' };
+const DEUDA_TABS = { claro: ['https://pagos.clarochile.cl/*', 'https://sucursalvirtual.clarochile.cl/*'], entel: ['https://miperfil.entel.cl/*'], movistar: ['https://pagos.movistar.cl/*'], wom: ['https://www.wom.cl/*', 'https://wom.cl/*', 'https://pagofacilwom.cl/*', 'https://*.pagofacilwom.cl/*'], mundo: ['https://pago-facil.tumundo.cl/*'] };
 let deudaOrigen = null, deudaReloj = 0;
 async function deudaPestana(comp, visible) {
   const url = DEUDA_URL[comp]; let t = null;

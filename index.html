@@ -1842,7 +1842,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.66.0';
+const APP_VERSION = '2.66.1';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -1915,7 +1915,7 @@ const ENLACES = [
   ['📍','Google Maps','Buscador Direcciones','https://www.google.com/maps']]},
  // Portales de pago de cada compañía: con el RUT del cliente se ve si tiene deuda antes de evaluarlo
  {t:'¿Tiene deuda? Pago de cuentas con RUT',items:[
-  ['img:logos/claro.png','Claro','Pago Express','https://sucursalvirtual.clarochile.cl/PagoExpress'],
+  ['img:logos/claro.png','Claro','Pago en línea','https://pagos.clarochile.cl/landing'],
   ['img:logos/entel.png','Entel','Pago de cuentas','https://miperfil.entel.cl/PagoUnificado/Home'],
   ['img:logos/movistar.png','Movistar','Pago de cuentas','https://pagos.movistar.cl/publico/'],
   ['wom','WOM','Paga aquí','https://www.wom.cl/paga-aqui/']]}
@@ -3857,7 +3857,7 @@ let ctAbierto = '', ctFichaVista = '';
 /* ── ¿Tiene deuda? ──────────────────────────────────────────────────
    En la ficha, un botón por compañía: copia el RUT del cliente y abre el portal de pago de esa compañía.
    Con la extensión GoExt (1.14.0 o más nueva) el RUT se escribe solo y el resultado vuelve a la fila. */
-const DEUDA_PORTALES = [['claro', 'Claro', 'img:logos/claro.png', 'https://sucursalvirtual.clarochile.cl/PagoExpress'], ['entel', 'Entel', 'img:logos/entel.png', 'https://miperfil.entel.cl/PagoUnificado/Home'], ['movistar', 'Movistar', 'img:logos/movistar.png', 'https://pagos.movistar.cl/publico/'], ['wom', 'WOM', 'wom', 'https://www.wom.cl/paga-aqui/'], ['mundo', 'Mundo', 'mundo', 'https://pago-facil.tumundo.cl/pago']];
+const DEUDA_PORTALES = [['claro', 'Claro', 'img:logos/claro.png', 'https://pagos.clarochile.cl/landing'], ['entel', 'Entel', 'img:logos/entel.png', 'https://miperfil.entel.cl/PagoUnificado/Home'], ['movistar', 'Movistar', 'img:logos/movistar.png', 'https://pagos.movistar.cl/publico/'], ['wom', 'WOM', 'wom', 'https://www.wom.cl/paga-aqui/'], ['mundo', 'Mundo', 'mundo', 'https://pago-facil.tumundo.cl/pago']];
 const deudaBarra = r => `<div class="fi-deuda"><b>¿Tiene deuda?</b>${DEUDA_PORTALES.map(([c, n, ico]) => `<button type="button" class="btn sm" data-deuda="${c}" title="Copia el RUT y revisa la deuda en ${n}">${icoEnlace(ico)} ${n}</button>`).join('')}<span class="fi-deuda-r${/tiene deuda/i.test(r.deuda || '') ? ' mal' : r.deuda ? ' ok' : ''}">${esc(r.deuda || (r.rut ? '' : 'Primero escribe el RUT del cliente'))}</span></div>`;
 // Compañía de la fila según lo que diga la columna Compañía (viene de Genesys o se escribe a mano)
 const deudaComp = r => { const o = String(r.origen || '').toLowerCase(); return /claro|vtr/.test(o) ? 'claro' : /entel/.test(o) ? 'entel' : /movistar|telef/.test(o) ? 'movistar' : /wom|nextel/.test(o) ? 'wom' : /mundo|pac[ií]fico/.test(o) ? 'mundo' : ''; };
