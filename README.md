@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.68.0, observaciones desplegadas al expandir la ficha
+
+- Pedido de Eduardo: al expandir un cliente, la observación tiene que aparecer al tiro y extendida, sin otro clic.
+- En la ficha, el cuadro de Observaciones ahora va primero, antes de Cliente, Venta, Equipo y Despacho, y se ve completo: crece con todos los comentarios, sin barra interna. Se quitó el texto de ayuda que ocupaba espacio.
+- Con la ficha abierta, la celda chica "Observación" de la fila muestra "▼ Abierta abajo". Al hacer clic ahí, el cursor va al final del cuadro grande, en vez de abrir el desplegable.
+- Con la ficha cerrada, la celda chica funciona igual que antes.
+
 ### 03-12-2026: ClaroGo! 2.67.0 y GoExt 1.77.0, sucursales Chilexpress en el despacho
 
 - Pedido de Eduardo: cuando el cliente no puede recibir en su dirección, el despacho va a una sucursal Chilexpress. Fuente de las sucursales: la página oficial https://centrodeayuda.chilexpress.cl/sucursales.

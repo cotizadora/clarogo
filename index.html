@@ -742,6 +742,12 @@ body.pf-falta .mute-banner{display:none!important}
 #sc-form .fi-g input:focus,#sc-form .fi-g select:focus,#ct-tabla .fi-g input:focus,#ct-tabla .fi-g select:focus{outline:2px solid currentColor;outline-offset:-1px}
 #ct-tabla .fi-obs textarea{width:100%;min-height:120px;max-height:max(320px,65vh);overflow-y:auto;field-sizing:content;color:var(--text);border:1px solid #d5dae2;border-radius:10px;background:#fff;padding:8px 10px;font:inherit;font-size:.86rem;line-height:1.45;resize:vertical;white-space:pre-wrap}
 #ct-tabla .fi-obs-ayuda{display:block;margin-top:4px;font-size:.72rem;color:var(--muted)}
+/* Al expandir, la observación sale primero y desplegada: se ven todos los comentarios sin clic extra */
+#ct-tabla .fi-obs textarea.fi-obs-txt{min-height:140px;max-height:none;overflow-y:hidden}
+/* Con la ficha abierta, la celda chica de la fila solo avisa que la observación está abajo, en grande */
+#ct-tabla tbody tr.abierta > td.c-notas{position:relative}
+#ct-tabla tbody tr.abierta > td.c-notas textarea.obs{visibility:hidden}
+#ct-tabla tbody tr.abierta > td.c-notas::after{content:"▼ Abierta abajo";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#1a56b8;pointer-events:none}
 .fi-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
 .fi-chips button{border:1px solid #c9daf8;background:#fff;color:#1a56b8;border-radius:999px;font-size:.72rem;padding:3px 9px;cursor:pointer}
 .fi-chips button:hover{background:#eef4ff}
@@ -1862,7 +1868,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.67.0';
+const APP_VERSION = '2.68.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4160,8 +4166,10 @@ function ctFichaHTML(r) {
   return `<tr class="ficha" data-id="${r.id}"><td colspan="11"><div class="ficha-in"><div class="ficha-cont">
     <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
     ${r.histTip ? `<div class="fi-hist">🔁 <b>Contactado antes:</b> ${esc(r.histTip)}</div>` : ''}
-    <div class="fi-mods">${FICHA.map(modulo).join('')}
-    <section class="fi-mod fi-m-obs"><div class="fi-t">${ICO.obs}<span>Observaciones</span></div><div class="fi-obs"><div class="fi-chips">${OBS_RAPIDAS.map(o => `<button type="button" data-obs="${esc(o)}">+ ${esc(o)}</button>`).join('')}</div><textarea data-k="notas" class="fi-obs-txt" rows="5" placeholder="Pega o escribe aquí todo lo que conversaste con el cliente">${esc(r.notas || '')}</textarea><small class="fi-obs-ayuda">Se ven todos los comentarios. Si son muchos, desliza con la rueda del mouse dentro del cuadro o arrastra la esquina de abajo a la derecha para agrandarlo.</small></div></section></div>
+    <div class="fi-mods">
+    <section class="fi-mod fi-m-obs"><div class="fi-t">${ICO.obs}<span>Observaciones</span></div><div class="fi-obs"><div class="fi-chips">${OBS_RAPIDAS.map(o => `<button type="button" data-obs="${esc(o)}">+ ${esc(o)}</button>`).join('')}</div><textarea data-k="notas" class="fi-obs-txt" rows="5" placeholder="Pega o escribe aquí todo lo que conversaste con el cliente">${esc(r.notas || '')}</textarea></div></section>
+    ${FICHA.map(modulo).join('')}
+    </div>
     <div class="fi-nota">Todo se guarda solo, sea venta o no.</div></div></div></td></tr>`;
 }
 // Completa una fila con lo leído de Genesys: solo llena lo vacío, nunca borra lo que ya escribiste
@@ -5206,6 +5214,7 @@ function initNotaZoom() {
   };
   $('#ct-body').addEventListener('focusin', e => {
     const el = e.target; if (!el.matches('tr:not(.ficha) [data-k="notas"]')) return;
+    if (el.closest('tr').classList.contains('abierta') && notaAlGrande(el.closest('tr'))) { el.blur(); return; }
     const r = CT.find(x => x.id === el.closest('tr').dataset.id); if (!r) return;
     if (fila && fila !== r.id) cerrar();
     fila = r.id; sellado = false;
@@ -5234,6 +5243,13 @@ function initNotaZoom() {
   window.addEventListener('resize', () => { if (fila) ubicar(); });
   window.addEventListener('hashchange', cerrar);
 }
+// Con la ficha abierta, la celda chica de observación lleva al cuadro grande de la ficha, con el cursor al final
+function notaAlGrande(tr) {
+  const g = tr && $(`#ct-body tr.ficha[data-id="${tr.dataset.id}"] .fi-obs-txt`); if (!g) return false;
+  g.focus({ preventScroll: true }); g.setSelectionRange(g.value.length, g.value.length);
+  g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return true;
+}
+document.addEventListener('click', e => { const td = e.target.closest('#ct-body tr.abierta > td.c-notas'); if (td) notaAlGrande(td.parentElement); });
 function ctPinta() {
   scRefrescar();
   if (!ctListo) return;
