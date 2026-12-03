@@ -68,6 +68,18 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.67.0 y GoExt 1.77.0, sucursales Chilexpress en el despacho
+
+- Pedido de Eduardo: cuando el cliente no puede recibir en su dirección, el despacho va a una sucursal Chilexpress. Fuente de las sucursales: la página oficial https://centrodeayuda.chilexpress.cl/sucursales.
+- En el módulo Despacho de la ficha y del Script de Cierre hay un check "Servicio disponible en domicilio" (marcado por defecto) y el botón "Buscar sucursales Chilexpress en (comuna)".
+- La comuna se saca sola: del campo Comuna o de la dirección escrita en la planilla, la ficha o el Script (la que aparece al final, sin contar la región).
+- GoExt abre la página de sucursales de Chilexpress en una pestaña de atrás, elige la comuna y lee lo que muestra: tipo (Centro de Servicios o Pick Up), nombre, dirección, horario de cada día y tamaño máximo. Las devuelve a ClaroGo!, que las muestra en tarjetas y las guarda por comuna en ese computador, así quedan siempre a mano.
+- Se muestran solo las sucursales que entregan encomiendas. El horario sale en palabras ("Lunes a viernes de 10:00 a 21:00; sábado de 10:00 a 14:00; domingo cerrado").
+- Al desmarcar el domicilio aparece al tiro el aviso "Despacho en sucursal Chilexpress"; si esa comuna todavía no tiene la lista, se busca sola. Con "Elegir" la sucursal queda en el cliente, con botón para copiarla.
+- Script de Cierre: sin domicilio, el paso pasa a llamarse "Dirección y despacho a sucursal Chilexpress" y le lee al cliente la sucursal, su dirección y su horario. El resumen para WhatsApp suma la línea "Despacho".
+- Sin GoExt actualizada, el botón abre la página de Chilexpress para buscar a mano.
+- GoExt pide permiso para centrodeayuda.chilexpress.cl. Solo se envía la comuna, ningún dato del cliente. La privacidad de GoExt quedó actualizada.
+
 ### 03-12-2026: ClaroGo! 2.66.1 y GoExt 1.76.1, nuevo portal de pagos de Claro
 
 - El portal de Claro para revisar deuda (sucursalvirtual.clarochile.cl/PagoExpress) estaba fallando. Ahora se usa https://pagos.clarochile.cl/landing, el que indicó Eduardo.

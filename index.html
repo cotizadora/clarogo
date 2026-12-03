@@ -679,6 +679,26 @@ body.pf-falta .mute-banner{display:none!important}
 .fi-m-venta{background:#c9efd8;border-color:#6cc795;color:#0d6438}
 .fi-m-equipo{background:#e2d4ff;border-color:#a98be8;color:#4f2a9e}
 .fi-m-despacho{background:#ffe0b0;border-color:#eeb35c;color:#8a4a06}
+/* Sucursales Chilexpress dentro del módulo Despacho (ficha y Script) */
+.cx{margin-top:8px;background:#fff;border:1px solid #eeb35c;border-radius:12px;padding:8px 10px;color:#1f2937;white-space:normal;text-align:left}
+.cx-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.cx-dom{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.8rem;cursor:pointer;color:#15803d;margin:0;white-space:nowrap}
+.cx .cx-dom input{flex:none;width:18px !important;height:18px !important;min-width:0;padding:0;border:0;accent-color:#16a34a;margin:0}
+.cx-dom.no{color:#b45309}
+.cx-top .btn svg{width:15px;height:15px;vertical-align:-3px;margin-right:3px}
+.cx-ver{font-size:.74rem;font-weight:700;color:#1d4ed8}
+.cx-aviso{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff4e5;border:2px solid #f59e0b;font-size:.8rem;line-height:1.4}
+.cx-aviso .t{display:block;color:#b45309;font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.02em}
+.cx-aviso .btn{margin-left:6px}
+.cx-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:8px;max-height:250px;overflow:auto;padding-right:2px}
+.cx-s{border:1px solid #e3e8f0;border-radius:10px;padding:6px 8px;font-size:.74rem;line-height:1.3;display:flex;flex-direction:column;gap:2px;background:#f8fafc}
+.cx-s.on{border:2px solid #16a34a;background:#f0fdf4}
+.cx-s .cx-tipo{font-size:.6rem;font-weight:800;text-transform:uppercase;color:#6b7280;letter-spacing:.03em}
+.cx-s b{font-size:.8rem;color:#111827}
+.cx-s .cx-h{color:#374151}
+.cx-s .cx-lim{color:#6b7280;font-size:.68rem}
+.cx-s .btn{align-self:flex-start;margin-top:3px;padding:3px 10px}
+.cx-est{display:block;margin-top:6px;font-size:.7rem;color:#6b7280}
 .fi-m-obs{grid-column:1/-1;background:#e3e6ec;border-color:#b3bac6;color:#374151}
 /* Números a portar: un solo módulo, a lo ancho, con cada número y su plan al lado */
 .fi-lineas{margin-top:12px;padding-top:10px;border-top:2px dashed #6cc795}
@@ -1436,7 +1456,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
           <div><label for="sc-region">Región <b class="req">*</b></label><input type="text" id="sc-region" list="sc-regiones" placeholder="Región"></div>
           <div><label for="sc-ref">Referencia o entrecalles</label><input type="text" id="sc-ref" placeholder="Referencia"></div>
           <div><label for="sc-eta">Tiempo de despacho <b class="req">*</b></label><input type="text" id="sc-eta" list="sc-etas" placeholder="Según el Front de ventas"></div>
-        </div></section>
+        </div><div id="sc-cx"></div></section>
       </div>
       <datalist id="sc-etas"><option value="hasta 3 días hábiles"><option value="despacho express"></datalist>
       <datalist id="sc-regiones"><option value="de Arica y Parinacota"><option value="de Tarapacá"><option value="de Antofagasta"><option value="de Atacama"><option value="de Coquimbo"><option value="de Valparaíso"><option value="Metropolitana"><option value="del Libertador General Bernardo O'Higgins"><option value="del Maule"><option value="de Ñuble"><option value="del Biobío"><option value="de La Araucanía"><option value="de Los Ríos"><option value="de Los Lagos"><option value="de Aysén"><option value="de Magallanes"></datalist>
@@ -1842,7 +1862,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.66.1';
+const APP_VERSION = '2.67.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2987,7 +3007,8 @@ function rutFormato(v) {
 const SC_CAMPOS = ['nombre', 'rut', 'nac', 'mail', 'fono', 'contacto', 'medio', 'tipo', 'adic', 'eq', 'eqtotal', 'eqpie', 'eqforma', 'calle', 'num', 'int', 'comuna', 'region', 'ref', 'eta'];
 const scClave = id => id === 'tipo' ? 'tventa' : id;
 let SC_FILA = ''; try { SC_FILA = sessionStorage.getItem('clarogo_sc_fila') || ''; } catch (e) {}
-function scVincular(id) { SC_FILA = id || ''; try { if (id) sessionStorage.setItem('clarogo_sc_fila', id); else sessionStorage.removeItem('clarogo_sc_fila'); } catch (e) {} scPintaVinculo(); }
+function scVincular(id) { SC_FILA = id || ''; try { if (id) sessionStorage.setItem('clarogo_sc_fila', id); else sessionStorage.removeItem('clarogo_sc_fila'); } catch (e) {} scPintaVinculo(); try { scCxPinta(); } catch (e) {} }
+let SC_REPINTA = null;   // arma de nuevo el texto del Script (lo usan las sucursales Chilexpress)
 function scPintaVinculo() {
   const el = $('#sc-vinc'); if (!el) return;
   const r = CT.find(x => x.id === SC_FILA && !x.borrado);
@@ -3010,6 +3031,7 @@ function scCargar(r) {
   { const pr = $('#sc-fl-precio'), pp = SC_PLANES().find(x => x.id === $('#sc-plan').value); if (pr) pr.textContent = pp ? ofertaLinea({ plan: pp.title, tventa: $('#sc-tipo').value }, 0) : ''; }
   if ($('#sc-adic')._lnPinta) $('#sc-adic')._lnPinta();
   scCargando = false;
+  try { scCxPinta(); } catch (e) {}
 }
 // Planilla → Script: si la fila vinculada cambió (en la planilla, el Rutificador, la extensión u otra pestaña),
 // el Script se pone al día. No se toca mientras el ejecutivo está escribiendo en el Script.
@@ -3090,7 +3112,10 @@ function initScript() {
     if (nums.length && a) h += paso(++n, 'Planes adicionales', `<p>Además activaremos el mismo plan adicional para ${nums.length === 1 ? 'el siguiente número' : 'los siguientes números'}: ${F(nums.join(', '))}, con ${valorAdic}${nums.length > 1 ? ' cada uno' : ''}.</p>`, true);
     h += paso(++n, 'Activación', `<p>${activ[tipo]}</p>`);
     if ($v('eq')) h += paso(++n, 'Equipo', `<p>Junto a lo anterior está llevando el equipo ${F($v('eq'))}, por un monto total de ${F(plata($v('eqtotal')), 'monto total')}, pagándolo ${F(plata($v('eqpie')), 'pago inicial')}, con ${F($v('eqforma'), 'forma de pago')}.</p>`, true);
-    h += paso(++n, 'Dirección y tiempo de despacho', `<p>Don/Sra. ${N}, para continuar con la venta es necesario confirmar los siguientes datos de la dirección de despacho: Calle ${F($v('calle'), 'calle o pasaje')} ${F($v('num'), 'número')}${$v('int') ? `, interior ${F($v('int'))}` : ''}, en la comuna de ${F($v('comuna'), 'comuna')}, en la Región ${F($v('region'), 'región')}. Le informo que su tiempo estimado de despacho es de ${F($v('eta'), 'tiempo de despacho')}.</p>`);
+    // Sin despacho a domicilio: el pedido va a la sucursal Chilexpress elegida en el módulo Despacho
+    const filaCx = CT.find(x => x.id === SC_FILA && !x.borrado);
+    if (filaCx && filaCx.cxNoDom) h += paso(++n, 'Dirección y despacho a sucursal Chilexpress', `<p>Don/Sra. ${N}, para continuar con la venta es necesario confirmar los siguientes datos de su dirección: Calle ${F($v('calle'), 'calle o pasaje')} ${F($v('num'), 'número')}${$v('int') ? `, interior ${F($v('int'))}` : ''}, en la comuna de ${F($v('comuna'), 'comuna')}, en la Región ${F($v('region'), 'región')}. Le informo que en su dirección no contamos con despacho a domicilio, por lo que su pedido será enviado a la sucursal Chilexpress ${F(filaCx.cxNom, 'sucursal Chilexpress')}, ubicada en ${F(filaCx.cxDir, 'dirección de la sucursal')}, donde podrá retirarlo.${filaCx.cxHor ? ` Atiende ${F(filaCx.cxHor.charAt(0).toLowerCase() + filaCx.cxHor.slice(1))}.` : ''} Su tiempo estimado de despacho es de ${F($v('eta'), 'tiempo de despacho')}.</p>` + ojo('Confirma con el cliente que esta sucursal le acomoda. Las sucursales de su comuna están en el módulo Despacho.'));
+    else h += paso(++n, 'Dirección y tiempo de despacho', `<p>Don/Sra. ${N}, para continuar con la venta es necesario confirmar los siguientes datos de la dirección de despacho: Calle ${F($v('calle'), 'calle o pasaje')} ${F($v('num'), 'número')}${$v('int') ? `, interior ${F($v('int'))}` : ''}, en la comuna de ${F($v('comuna'), 'comuna')}, en la Región ${F($v('region'), 'región')}. Le informo que su tiempo estimado de despacho es de ${F($v('eta'), 'tiempo de despacho')}.</p>`);
     // Solo cuando la venta lleva equipo: aviso del arriendo con opción de compra, con el trato según el cliente
     if ($v('eq')) {
       let g = ''; try { const fila = CT.find(x => x.id === SC_FILA && !x.borrado); g = generoDe({ nombre: $v('nombre'), genero: fila && fila.genero }); } catch (e) {}
@@ -3100,6 +3125,7 @@ function initScript() {
     h += paso(++n, 'Despedida',`<p>¿Tiene alguna duda o consulta respecto a la información brindada? A continuación, y para cumplir con lo solicitado por la Subsecretaría de Telecomunicaciones, lo dejaré con una grabación que contiene información relevante sobre los servicios contratados, por lo que es importante que pueda escuchar la grabación completa. Si sobre esta información presenta alguna duda o consulta nos puede contactar a nuestros canales de atención al 800 171 171 o al 103 desde su teléfono móvil de Claro. Recuerde que mi nombre es ${F($v('agente'), 'tu nombre')}, muchas gracias por su preferencia.</p>` + ojo('Pide referidos y presiona el botón de <b>SUBTEL</b> antes de cortar la llamada.'));
     $('#sc-out').innerHTML = h;
   };
+  SC_REPINTA = pinta;
   $('#sc-form').addEventListener('input', e => { if (e.target === rut) validarRut(); if (e.target.id === 'sc-mail' && e.target.value !== correoLimpio(e.target.value)) e.target.value = correoLimpio(e.target.value); if (['sc-fono', 'sc-contacto'].includes(e.target.id) && e.target.value !== telLimpio(e.target.value)) e.target.value = telLimpio(e.target.value); if (e.target.id === 'sc-agente') { try { localStorage.setItem('agentName', e.target.value); } catch (x) {} } pinta(); });
   $('#sc-form').addEventListener('change', pinta);
   $('#sc-reset').onclick = () => { const ag = $('#sc-agente').value; $('#sc-form').reset(); $('#sc-agente').value = ag; scVincular(''); validarRut(); pinta(); toast('Script limpio. Los datos siguen guardados en Mi Planilla.'); };
@@ -4130,7 +4156,7 @@ function ctFichaHTML(r) {
   const MOD = { Cliente: ['cliente', ICO.cliente], Venta: ['venta', ICO.venta], Equipo: ['equipo', ICO.equipo], Despacho: ['despacho', ICO.despacho] };
   const modulo = ([t, cs]) => { const [c, ico] = MOD[t] || ['cliente', ICO.cliente]; return t === 'Equipo'
       ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin"><input type="checkbox" data-k="sineq"${r.sineq ? ' checked' : ''}> Sin equipo</label><button type="button" class="btn sm s-add" data-eqstock${r.sineq ? ' disabled' : ''} title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar${r.sineq ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${r.sineq ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
-      : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) : ''}</section>`; };
+      : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) : ''}${t === 'Despacho' ? cxHTML(r) : ''}</section>`; };
   return `<tr class="ficha" data-id="${r.id}"><td colspan="11"><div class="ficha-in"><div class="ficha-cont">
     <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
     ${r.histTip ? `<div class="fi-hist">🔁 <b>Contactado antes:</b> ${esc(r.histTip)}</div>` : ''}
@@ -4898,6 +4924,115 @@ const tituloCalle = v => String(v || '').replace(/\s+/g, ' ').trim().split(' ').
 const dirFormato = txt => { const d = dirSeparar(txt); return d.num && d.comuna ? dirArmar(d) : String(txt || '').replace(/\s+/g, ' ').trim(); };
 const dirArmar = r => { const reg = String(r.region || '').trim().replace(/^regi[oó]n\s+/i, ''); return [[tituloCalle(r.calle), r.num].filter(Boolean).join(' ') + (r.int ? ' ' + r.int : ''), tituloCalle(r.comuna)].filter(Boolean).join(', ').trim() + (reg ? `, Región ${/^(de|del)\s/i.test(reg) ? reg.replace(/^(de|del)\s/i, m => m.toLowerCase()) : reg.charAt(0).toUpperCase() + reg.slice(1)}` : ''); };
 const dirTexto = r => r.direccion || (r.calle || r.num || r.comuna ? dirArmar(r) : '');
+/* ── Sucursales Chilexpress en la zona de despacho ──────────────────
+   Si el cliente no puede recibir en su dirección, el pedido va a una sucursal Chilexpress.
+   La comuna sale del campo Comuna o de la dirección escrita (en la planilla, la ficha o el Script).
+   GoExt elige esa comuna en la página oficial de sucursales de Chilexpress y devuelve lo que muestra:
+   tipo, nombre, dirección, horario de cada día y tamaño máximo. La lista queda guardada por comuna en este computador. */
+const CX_KEY = 'clarogo_cx_v1', CX_URL = 'https://centrodeayuda.chilexpress.cl/sucursales';
+let CX = {}; try { CX = JSON.parse(localStorage.getItem(CX_KEY) || '{}') || {}; } catch (e) { CX = {}; }
+const CX_BUSCANDO = {};
+const cxClave = c => fvNorm(c).toUpperCase();
+const ICO_CX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>';
+const CX_DIAS = [['LU', 'lunes'], ['MA', 'martes'], ['MI', 'miércoles'], ['JU', 'jueves'], ['VI', 'viernes'], ['SA', 'sábado'], ['DO', 'domingo']];
+// Comuna del cliente: el campo Comuna, o la comuna que aparece más al final de la dirección (sin contar la región)
+function cxComunaDe(r) {
+  if (!r) return '';
+  const directa = fvOpcion(FV_COMUNAS, r.comuna); if (directa) return directa;
+  const txt = ' ' + fvNorm(dirTexto(r)).replace(/\bregion\b.*$/, '') + ' ';
+  let mejor = '', fin = -1;
+  FV_COMUNAS.forEach(c => { const n = fvNorm(c), i = txt.lastIndexOf(' ' + n + ' '); if (i < 0) return; const f = i + n.length; if (f > fin || (f === fin && n.length > fvNorm(mejor).length)) { mejor = c; fin = f; } });
+  return mejor || String(r.comuna || dirSeparar(dirTexto(r)).comuna || '').trim();
+}
+// Horario de la semana en palabras: "Lunes a viernes de 10:00 a 20:00; sábado de 10:00 a 14:00; domingo cerrado"
+function cxHorario(h) {
+  h = h || {};
+  const val = d => { const v = String(h[d] || '').trim(); return /cerrad/i.test(v) ? 'cerrado' : v ? 'de ' + v.replace(/\s*-\s*/g, ' a ').replace(/(\d{1,2}:\d{2})\s+(\d{1,2}:\d{2})/g, '$1 y de $2') : ''; };
+  const g = [];
+  CX_DIAS.forEach(([d, n]) => { const v = val(d), u = g[g.length - 1]; if (u && u.v === v) u.fin = n; else g.push({ ini: n, fin: n, v }); });
+  const t = g.filter(x => x.v).map(x => (x.ini === x.fin ? x.ini : `${x.ini} a ${x.fin}`) + ' ' + x.v).join('; ');
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+}
+// Chilexpress escribe la comuna sin tildes ("Venezuela 4311, Maipu"): se deja con el nombre bien escrito
+const cxDir = (d, com) => { const p = String(d || '').replace(/\.$/, '').split(','); if (com && p.length > 1 && fvNorm(p[p.length - 1]) === fvNorm(com)) p[p.length - 1] = ' ' + com; return p.join(',').trim(); };
+const cxFormatoFila = r => r.cxNom ? `Sucursal Chilexpress ${r.cxNom}${r.cxTipo ? ` (${r.cxTipo})` : ''}, ${r.cxDir}${r.cxHor ? `. Horario: ${r.cxHor}` : ''}` : 'Sucursal Chilexpress (por elegir)';
+function cxHTML(r) {
+  const com = cxComunaDe(r), k = cxClave(com), c = k ? CX[k] : null, no = !!r.cxNoDom;
+  const lista = c && c.lista ? c.lista.filter(s => s.entrega !== false) : [];
+  const busc = CX_BUSCANDO[k] && Date.now() - CX_BUSCANDO[k] < 60000;
+  const tarjeta = s => { const d = cxDir(s.dir, com), hor = cxHorario(s.horario), on = r.cxNom === s.nombre && r.cxDir === d;
+    return `<div class="cx-s${on ? ' on' : ''}"><span class="cx-tipo">${esc(s.tipo || 'Sucursal')}</span><b>${esc(s.nombre)}</b><span>${esc(d)}</span>${hor ? `<span class="cx-h">${esc(hor)}</span>` : ''}${s.limite ? `<span class="cx-lim">Recibe hasta ${esc(s.limite)}</span>` : ''}<button type="button" class="btn sm${on ? ' green' : ''}" data-cxelegir="${esc(s.id)}">${on ? '✓ Elegida' : 'Elegir'}</button></div>`; };
+  const f2 = n => String(n).padStart(2, '0'), fd = c && c.ts ? new Date(c.ts) : null;
+  const fecha = fd ? `${f2(fd.getDate())}-${f2(fd.getMonth() + 1)}-${fd.getFullYear()} a las ${f2(fd.getHours())}:${f2(fd.getMinutes())}` : '';
+  const estado = !com ? 'Escribe la comuna en la dirección del cliente para ver las sucursales Chilexpress.'
+    : busc ? `Buscando las sucursales de ${esc(com)} en la página de Chilexpress…`
+    : c && c.error && !lista.length ? esc(c.error)
+    : c ? `${lista.length} ${lista.length === 1 ? 'sucursal' : 'sucursales'} con entrega de encomiendas en ${esc(com)}, según la página de Chilexpress del ${esc(fecha)}.`
+    : `Aún no se buscan las sucursales de ${esc(com)}. Presiona el botón para traerlas.`;
+  return `<div class="cx" data-cx-id="${esc(r.id)}"><div class="cx-top">
+    <label class="cx-dom${no ? ' no' : ''}" title="Desmárcalo si el cliente no puede recibir en su dirección: el despacho va a una sucursal Chilexpress"><input type="checkbox" data-cxdom${no ? '' : ' checked'}> Servicio disponible en domicilio</label>
+    <button type="button" class="btn sm" data-cxbuscar${com ? '' : ' disabled'} title="GoExt busca la comuna en la página oficial de sucursales de Chilexpress y trae la lista aquí">${ICO_CX}${c ? 'Actualizar' : 'Buscar'} sucursales Chilexpress${com ? ` en ${esc(com)}` : ''}</button>
+    <a class="cx-ver" href="${CX_URL}" target="_blank" rel="noopener" title="Abre la página de sucursales de Chilexpress para buscar con el cliente">Ver página de Chilexpress</a></div>
+    ${no ? `<div class="cx-aviso"><span class="t">Despacho en sucursal Chilexpress</span>${r.cxNom ? `${esc(cxFormatoFila(r))}.<button type="button" class="btn sm" data-cxcopiar>📋 Copiar</button>` : 'Elige con el cliente la sucursal donde retirará su pedido.'}</div>` : ''}
+    ${lista.length ? `<div class="cx-lista">${lista.map(tarjeta).join('')}</div>` : ''}
+    <small class="cx-est">${estado}</small></div>`;
+}
+function scCxPinta() {
+  const box = $('#sc-cx'); if (!box) return;
+  const r = CT.find(x => x.id === SC_FILA && !x.borrado);
+  box.innerHTML = r ? cxHTML(r) : '<div class="cx"><small class="cx-est">Escribe el RUT o el nombre del cliente para ver aquí las sucursales Chilexpress de su comuna.</small></div>';
+}
+function cxRepintar() {
+  $$('#ct-body .cx[data-cx-id]').forEach(el => { const r = CT.find(x => x.id === el.dataset.cxId && !x.borrado); if (r) el.outerHTML = cxHTML(r); });
+  scCxPinta();
+  if (SC_REPINTA) try { SC_REPINTA(); } catch (e) {}
+}
+function cxGuardar(r) { r.upd = Date.now(); ctGuardar(); cxRepintar(); }
+function cxBuscar(r) {
+  const com = cxComunaDe(r);
+  if (!com) return toast('Primero escribe la comuna en la dirección del cliente.');
+  if (document.documentElement.dataset.clarogoCx !== '1') { window.open(CX_URL, '_blank', 'noopener'); return toast('Abrí la página de sucursales de Chilexpress. Actualiza GoExt para que las sucursales lleguen solas a ClaroGo!.'); }
+  const k = cxClave(com); CX_BUSCANDO[k] = Date.now();
+  window.postMessage({ tipo: 'clarogo-cx', comuna: com, id: r.id }, location.origin);
+  cxRepintar();
+  setTimeout(() => { if (CX_BUSCANDO[k]) { delete CX_BUSCANDO[k]; cxRepintar(); } }, 60000);
+}
+document.addEventListener('click', e => {
+  const box = e.target.closest('.cx[data-cx-id]'); if (!box) return;
+  const r = CT.find(x => x.id === box.dataset.cxId && !x.borrado); if (!r) return;
+  if (e.target.closest('[data-cxbuscar]')) { e.preventDefault(); return cxBuscar(r); }
+  if (e.target.closest('[data-cxcopiar]')) { e.preventDefault(); return copyText(cxFormatoFila(r), 'Sucursal copiada.'); }
+  const el = e.target.closest('[data-cxelegir]');
+  if (el) {
+    e.preventDefault();
+    const com = cxComunaDe(r), c = CX[cxClave(com)], s = c && (c.lista || []).find(x => String(x.id) === el.dataset.cxelegir); if (!s) return;
+    Object.assign(r, { cxNoDom: true, cxNom: s.nombre, cxDir: cxDir(s.dir, com), cxTipo: s.tipo || '', cxHor: cxHorario(s.horario) });
+    cxGuardar(r); toast('Despacho en la sucursal Chilexpress ' + s.nombre);
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.matches('.cx[data-cx-id] [data-cxdom]')) {
+    const r = CT.find(x => x.id === e.target.closest('.cx').dataset.cxId && !x.borrado); if (!r) return;
+    r.cxNoDom = !e.target.checked; cxGuardar(r);
+    if (r.cxNoDom && !CX[cxClave(cxComunaDe(r))]) cxBuscar(r);   // sin domicilio y sin lista: se busca al tiro
+    return;
+  }
+  if (e.target.matches('#ct-body [data-k="direccion"], #ct-body [data-k="comuna"], #sc-comuna, #sc-calle')) setTimeout(cxRepintar, 80);
+});
+window.addEventListener('message', e => {
+  if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-cx-res') return;
+  const d = e.data, k = cxClave(d.comuna); if (!k) return;
+  delete CX_BUSCANDO[k];
+  const lista = Array.isArray(d.lista) ? d.lista.slice(0, 80).map(s => ({ id: String(s.id || '').slice(0, 20), tipo: String(s.tipo || '').slice(0, 40), nombre: String(s.nombre || '').slice(0, 80), dir: String(s.dir || '').slice(0, 140), limite: String(s.limite || '').slice(0, 40), entrega: s.entrega !== false, horario: Object.fromEntries(CX_DIAS.map(([x]) => [x, String((s.horario || {})[x] || '').slice(0, 60)])) })).filter(s => s.nombre) : [];
+  if (d.error && !lista.length && CX[k] && (CX[k].lista || []).length) toast('Chilexpress: ' + String(d.error).slice(0, 160) + ' Se mantiene la lista anterior.');
+  else {
+    CX[k] = { ts: +d.ts || Date.now(), lista, error: d.error ? String(d.error).slice(0, 160) : '' };
+    try { localStorage.setItem(CX_KEY, JSON.stringify(CX)); } catch (x) {}
+    toast(lista.length ? `Llegaron ${lista.length} sucursales Chilexpress de ${String(d.comuna)}.` : 'Chilexpress: ' + (d.error || 'no hay sucursales en esa comuna.'));
+  }
+  cxRepintar();
+});
+window.addEventListener('storage', e => { if (e.key === CX_KEY) { try { CX = JSON.parse(e.newValue || '{}') || {}; } catch (x) {} cxRepintar(); } });
 function dirSeparar(txt) {
   const t = String(txt || '').trim(); if (!t) return {};
   const partes = t.split(',').map(x => x.trim()).filter(Boolean);
@@ -4924,7 +5059,7 @@ function ctResumen(r) {
     ['Teléfono de contacto', r.contacto && r.contacto.replace(/\D/g, '') !== String(r.telefono || '').replace(/\D/g, '') ? r.contacto : ''],
     ['Número a portar', r.fono && r.fono.replace(/\D/g, '') !== String(r.telefono || '').replace(/\D/g, '') ? r.fono : ''],
     ['Fecha de nacimiento', r.nac], ['Correo', r.mail], ['Compañía de origen', r.origen],
-    ['Dirección', dirFormato(dirTexto(r))], ['Referencia', tituloCalle(r.ref)],
+    ['Dirección', dirFormato(dirTexto(r))], ['Referencia', tituloCalle(r.ref)], ['Despacho', r.cxNoDom ? cxFormatoFila(r) : ''],
     ['Plan', r.plan], ['Líneas adicionales', r.adic], ['Tipo de venta', tv], ...equipo,
     ['Tipificación', r.tipo], ['Observaciones', r.notas]
   ].filter(([, v]) => String(v || '').trim());

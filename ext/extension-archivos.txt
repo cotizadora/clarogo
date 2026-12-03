@@ -20,3 +20,4 @@ front.js
 tipos.js
 estado.js
 reloj.js
+chilexpress.js

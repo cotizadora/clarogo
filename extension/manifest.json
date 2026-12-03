@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GoExt",
   "short_name": "GoExt",
-  "version": "1.76.1",
+  "version": "1.77.0",
   "description": "GoExt: lee los datos del cliente en la llamada de Genesys y los copia o los envía a Mi Planilla de ClaroGo!. Herramienta no oficial.",
   "action": {
     "default_title": "GoExt: tomar datos de Genesys (Alt+Shift+G)",
@@ -19,6 +19,7 @@
     { "matches": ["https://*.pure.cloud/*", "https://*.mypurecloud.com/*", "https://*.genesys.cloud/*"], "js": ["llamada.js"], "run_at": "document_idle", "all_frames": true, "match_about_blank": true },
     { "matches": ["https://*.pure.cloud/*", "https://*.mypurecloud.com/*", "https://*.genesys.cloud/*"], "js": ["conclusion.js"], "run_at": "document_idle", "all_frames": true },
     { "matches": ["https://*.clarochile.cl/*", "https://*.entel.cl/*", "https://*.movistar.cl/*", "https://*.wom.cl/*", "https://wom.cl/*", "https://pagofacilwom.cl/*", "https://*.pagofacilwom.cl/*", "https://pago-facil.tumundo.cl/*"], "js": ["deuda.js"], "run_at": "document_idle" },
+    { "matches": ["https://centrodeayuda.chilexpress.cl/sucursales*"], "js": ["chilexpress.js"], "run_at": "document_idle" },
     { "matches": ["https://www.nombrerutyfirma.com/*", "https://nombrerutyfirma.com/*"], "js": ["rutif.js"], "run_at": "document_idle" },
     { "matches": ["https://fvc-prod.clarovtrcloud.com/*"], "js": ["front.js"], "run_at": "document_idle" },
     { "matches": ["https://*.pure.cloud/*", "https://*.mypurecloud.com/*", "https://*.genesys.cloud/*"], "js": ["estado.js"], "run_at": "document_idle" },
@@ -44,6 +45,7 @@
     "https://wom.cl/*",
     "https://pagofacilwom.cl/*",
     "https://*.pagofacilwom.cl/*",
-    "https://pago-facil.tumundo.cl/*"
+    "https://pago-facil.tumundo.cl/*",
+    "https://centrodeayuda.chilexpress.cl/*"
   ]
 }

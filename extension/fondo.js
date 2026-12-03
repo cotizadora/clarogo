@@ -419,6 +419,13 @@ chrome.runtime.onMessage.addListener((msg, _de, responder) => {
     });
     return;
   }
+  // Sucursales Chilexpress: ClaroGo! pide una comuna, GoExt abre (o reutiliza) la página de sucursales atrás y la lee
+  if (msg && msg.tipo === 'cx-buscar') {
+    const comuna = String(msg.comuna || '').slice(0, 60), id = String(msg.id || '').slice(0, 40);
+    if (!comuna) return;
+    cxBuscar(comuna, id, _de && _de.tab ? _de.tab : null).catch(() => {});
+    return;
+  }
   // Revisión de deuda: entra a la fila de espera (una a la vez, reutilizando la pestaña del portal)
   if (msg && msg.tipo === 'deuda-fondo') {
     const p = msg.pedido;
@@ -772,3 +779,15 @@ async function deudaSiguiente(adelante) {
 }
 // Llegó un resultado: sigue con la próxima de la fila
 chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.deuda_res && c.deuda_res.newValue) setTimeout(() => deudaSiguiente(), 1500); });
+
+// ── Sucursales Chilexpress: una pestaña sola, atrás de ClaroGo!, que se reutiliza en cada búsqueda ──
+const CX_URL = 'https://centrodeayuda.chilexpress.cl/sucursales';
+async function cxBuscar(comuna, id, origen) {
+  await chrome.storage.local.set({ cx_pedido: { comuna, id, ts: Date.now() } });
+  let t = null;
+  try { t = (await chrome.tabs.query({ url: 'https://centrodeayuda.chilexpress.cl/*' }))[0] || null; } catch (e) {}
+  if (!t) { try { const o = await chrome.storage.local.get('cx_tab'); if (o.cx_tab) t = await chrome.tabs.get(o.cx_tab); } catch (e) { t = null; } }
+  if (t) await chrome.tabs.update(t.id, { url: CX_URL, active: false });
+  else t = await chrome.tabs.create(origen ? { url: CX_URL, active: false, index: origen.index + 1, windowId: origen.windowId } : { url: CX_URL, active: false });
+  try { await chrome.storage.local.set({ cx_tab: t.id }); } catch (e) {}
+}

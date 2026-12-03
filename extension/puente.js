@@ -104,3 +104,10 @@ window.addEventListener('message', async e => {
 });
 chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.front_resultados && (c.front_resultados.newValue || []).length) entregarFront(); });
 setTimeout(entregarFront, 2000);
+// 11. Sucursales Chilexpress: ClaroGo! pide la comuna del cliente y GoExt devuelve las sucursales que leyó en la página oficial
+document.documentElement.dataset.clarogoCx = '1';
+window.addEventListener('message', e => {
+  if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-cx' || !String(e.data.comuna || '').trim()) return;
+  try { chrome.runtime.sendMessage({ tipo: 'cx-buscar', comuna: String(e.data.comuna).slice(0, 60), id: String(e.data.id || '').slice(0, 40) }); } catch (x) {}
+});
+chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.cx_res && c.cx_res.newValue) window.postMessage(Object.assign({ tipo: 'clarogo-cx-res' }, c.cx_res.newValue), location.origin); });
