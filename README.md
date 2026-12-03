@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 2.75.0 (2026-12-03) Número de contacto junto a dirección y correo, y números a portar siempre visibles
+- El número de contacto pasa a la columna de Dirección y Correo, junto a los datos que llegan solos desde GoExt. Se marca como "Fono".
+- La columna A portar queda solo para los números a portar de cada línea. Se quitó la columna Contacto.
+- Cuando la línea 1 es el mismo número de contacto, ahora se ve el número completo con su check (en la fila y en la ficha), en vez del texto "Mismo número". Así todos los números se pueden leer al cliente.
+- En el celular, donde la columna de dirección no se ve, el contacto aparece arriba de los números a portar.
+
 ### 2.74.0 (2026-12-03) Contacto, A portar y Compañía en columnas separadas
 - En la vista chica, el número de contacto, los números a portar y la compañía van cada uno en su propia columna. Ya no se mezclan en la misma celda.
 - La columna Compañía tiene una compañía por cada línea, alineada con su número. Por defecto repite la de la línea 1; si una línea viene de otra compañía, se elige ahí y queda en azul (se guarda en "Compañía de las líneas adicionales", también en las exportaciones).
