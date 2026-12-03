@@ -62,8 +62,8 @@ Copiar al pendrive (o a la nube) **todo esto**:
    - `ClaroGo\actualizar-stock.ps1` y `ClaroGo\Actualizar stock ClaroGo.bat` (el programa de stock usa la carpeta `repo` que está al lado).
    - `CLAUDE.md`, PDFs de inducción, láminas de planes, `prompts-laminas.txt`, `MuteReal.exe` y `MuteReal.rar`.
    - Esta guía (`MIGRACION.md`).
-2. **`Documentos\ClaroGo-planilla-control.json`** = **los clientes de Mi Planilla** (datos personales de clientes: nunca subirlo a GitHub ni compartirlo).
-   - Antes de copiarlo: abrir ClaroGo! → Mi Planilla y revisar que diga "✅ Guardado automático activo en ClaroGo-planilla-control.json". Si no, presionar **Guardar** o **💾 Exportar clientes**.
+2. **`C:\ClaroGo\ClaroGo-planilla.json`** = **los clientes de Mi Planilla** (datos personales de clientes: nunca subirlo a GitHub ni compartirlo). Desde la 2.70.0 vive en la carpeta elegida con "📁 Elegir carpeta ClaroGo" (recomendada `C:\ClaroGo`, fuera de OneDrive). En versiones anteriores era `Documentos\ClaroGo-planilla-control.json`.
+   - Antes de copiarlo: abrir ClaroGo! → Mi Planilla y revisar que diga "✅ Respaldo en tiempo real · carpeta ClaroGo". Si no, presionar **⬇️ Exportar planilla** (baja el mismo archivo a Descargas).
 3. **`Documentos\ClaroGo\`** (carpeta de GoExt instalada). No es imprescindible: el instalador la vuelve a crear.
 4. **Escritorio**: `Actualizar stock ClaroGo.bat` (se puede regenerar; ver sección 8).
 5. **No se puede copiar** (vive dentro de Edge): el Historial de tipificaciones de GoExt (`historial_tip`) y las preferencias de GoExt. El Historial de Mi Planilla sí viaja dentro del archivo `.json`.
@@ -75,7 +75,7 @@ Copiar al pendrive (o a la nube) **todo esto**:
 
 > Claude: guía a Eduardo paso a paso. Nunca escribas contraseñas por él: las escribe él.
 
-1. **Copiar** `Documentos\CLARO` y `Documentos\ClaroGo-planilla-control.json` desde el respaldo a `Documentos` del PC nuevo.
+1. **Copiar** `Documentos\CLARO` a `Documentos` del PC nuevo, y la carpeta `C:\ClaroGo` (con `ClaroGo-planilla.json`) a `C:\ClaroGo`.
 2. **Claude Code**: abrir la sesión en la carpeta `Documentos\CLARO` (si la sesión parte sin carpeta, moverla ahí con la herramienta de cambiar carpeta).
 3. **Instalar Git** (sin administrador, queda en la carpeta del usuario):
    ```
@@ -86,7 +86,7 @@ Copiar al pendrive (o a la nube) **todo esto**:
 5. **Iniciar sesión en GitHub** (ver sección 4). Comprobar con `git push --dry-run origin main` (debe decir "Everything up-to-date").
 6. **Poner al día el repo**: `git pull --ff-only` (y revisar la sección 0).
 7. **Instalar GoExt como un ejecutivo más** (ver sección 6): página https://cotizadora.github.io/clarogo/ext/ → instalador → cargar `Documentos\ClaroGo\extension` en `edge://extensions`.
-8. **Mi Planilla**: abrir https://cotizadora.github.io/clarogo/#control → **"Usar archivo existente"** → elegir `Documentos\ClaroGo-planilla-control.json` → permitir (si ofrece "Permitir en cada visita", elegirlo). También sirve **📂 Importar clientes** con ese mismo archivo (acepta la planilla .json, las copias automáticas y la exportación .txt).
+8. **Mi Planilla**: abrir https://cotizadora.github.io/clarogo/#control → **"📁 Elegir carpeta ClaroGo"** → elegir `C:\ClaroGo` → permitir (si ofrece "Permitir en cada visita", elegirlo). Si la carpeta ya tiene la planilla, se junta sola. También sirve **📂 Importar** o arrastrar el archivo a la planilla (acepta `ClaroGo-planilla.json`, el antiguo `ClaroGo-planilla-control.json`, las copias automáticas, el Excel de ClaroGo! y la exportación .txt).
 9. **Acceso "Actualizar stock ClaroGo"** en el escritorio (ver sección 8).
 10. **MuteReal**: descargar desde Descargas de ClaroGo! si se usa.
 11. Revisar en ClaroGo! (Ctrl+F5) que arriba diga la versión actual.
@@ -163,8 +163,9 @@ Copiar al pendrive (o a la nube) **todo esto**:
 
 ## 7. MI PLANILLA Y DATOS DE CLIENTES
 
-- Los clientes viven en el navegador (localStorage de cotizadora.github.io) **y** en el archivo `Documentos\ClaroGo-planilla-control.json` (guardado automático elegido con "Usar archivo existente" / "Crear archivo nuevo"). Además hay copias automáticas cada hora dentro del navegador ("Copias automáticas").
-- En un PC nuevo el navegador parte vacío: usar **"Usar archivo existente"** con el `.json` (queda sincronizado) o **📂 Importar clientes**.
+- Los clientes viven en el navegador (localStorage de cotizadora.github.io) **y** en `ClaroGo-planilla.json` dentro de la carpeta elegida con "📁 Elegir carpeta ClaroGo" (recomendada `C:\ClaroGo`, fuera de OneDrive). Cada navegador que elige la misma carpeta queda sincronizado en tiempo real (mira el archivo cada 3 segundos y guarda 1,5 segundos después de cada cambio). Además hay copias automáticas cada hora dentro del navegador ("Copias automáticas").
+- Un solo formato: **⬇️ Exportar planilla** baja ese mismo `ClaroGo-planilla.json` y **📂 Importar** lo junta en cualquier navegador sin borrar nada.
+- En un PC nuevo el navegador parte vacío: elegir la carpeta `C:\ClaroGo` (queda sincronizado) o importar el archivo.
 - La planilla se copia sola a GoExt (Historial) en cada guardado.
 
 ---

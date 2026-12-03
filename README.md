@@ -68,6 +68,17 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.70.0, respaldo en una carpeta fija y en tiempo real
+
+- Pedido de Eduardo: que el respaldo, la exportación y la importación entre navegadores sean mucho más fáciles, en una ruta simple y común, con un solo formato y en tiempo real, porque la nube de OneDrive a veces no deja acceder.
+- Respaldo: en vez de un archivo suelto en Documentos, se elige una carpeta con "📁 Elegir carpeta ClaroGo". Se recomienda `C:\ClaroGo` (Disco local, fuera de OneDrive). Adentro queda siempre el mismo archivo: `ClaroGo-planilla.json`.
+- Tiempo real: se guarda 1,5 segundos después de cada cambio y cada 3 segundos se mira si otro navegador cambió el archivo. Si Chrome y Edge eligen la misma carpeta, los clientes de uno aparecen en el otro al instante. Solo se escribe cuando hay algo nuevo, así dos navegadores no se pisan.
+- Si la carpeta ya tenía una planilla (por ejemplo, de otro navegador), se juntan las dos sin borrar nada.
+- Un solo formato: el nuevo botón "⬇️ Exportar planilla" baja ese mismo `ClaroGo-planilla.json`, y "📂 Importar" lo junta en cualquier navegador o computador. También se puede arrastrar el archivo a la planilla.
+- Quien ya tenía el archivo antiguo (`ClaroGo-planilla-control.json`) sigue respaldando igual y ve el botón "📁 Pasar a carpeta ClaroGo": al usarlo, sus clientes se juntan en la carpeta nueva. Importar sigue aceptando el archivo antiguo, el Excel de ClaroGo!, las copias automáticas y la exportación .txt.
+- "Descargar como Excel" y las copias automáticas de cada hora siguen igual.
+- MIGRACION.md actualizado con la carpeta nueva.
+
 ### 03-12-2026: ClaroGo! 2.69.0, entrada de Navidad tecnológica (todo diciembre)
 
 - Pedido de Eduardo: volver a poner la entrada del Inicio, ahora más cyber y futurista, con los mismos colores, un árbol de Navidad lineal que se abre, nieve de engranajes y sonido navideño. Que dure un poco más, todo diciembre, y el doble hoy.

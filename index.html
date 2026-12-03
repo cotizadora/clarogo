@@ -1211,6 +1211,8 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .cb-btn.cb-excel svg{width:24px;height:24px;border-radius:5px;background:#fff;padding:1px}
 .cb-btn.cb-excel:hover{box-shadow:0 0 0 3px rgba(33,163,102,.25),0 0 20px rgba(33,163,102,.6),0 6px 16px rgba(16,124,65,.35)}
 .cb-btn.cb-imp{height:42px;padding:0 18px;font-size:.88rem;font-weight:800;color:#107c41;border:2px solid #21a366;background:#f0fbf5}
+/* Archivo arrastrado sobre la planilla: borde que avisa que se puede soltar */
+#v-control.soltar{outline:3px dashed #21a366;outline-offset:6px;border-radius:12px}
 /* Respaldo automático activo: una sola línea discreta */
 .note.resp.resp-mini{padding:6px 12px;font-size:.8rem}
 /* Ficha cerrándose: se recoge hacia arriba de a poco, sin desvanecerse */
@@ -1631,7 +1633,8 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
       <div class="cb-fila">
         <button class="cb-btn cb-nuevo" id="ct-nueva" title="Agrega un cliente en blanco al comienzo de la planilla para llenarlo a mano">➕ Crear cliente nuevo</button>
         <button class="cb-btn cb-excel" id="ct-excel" title="Descarga toda la planilla (todo el historial) en un archivo para Excel, con la fecha y hora del respaldo en el nombre"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1d6f42"/><rect x="12" y="3" width="10" height="18" rx="0" fill="#21a366"/><rect x="12" y="3" width="10" height="9" fill="#33c481"/><path d="M5.2 8l2.6 4-2.7 4h2l1.7-2.7 1.7 2.7h2l-2.7-4 2.6-4h-2l-1.6 2.6L7.2 8z" fill="#fff"/></svg> Descargar como Excel</button>
-        <button class="cb-btn cb-imp" id="ct-importar" title="Carga clientes desde un Excel o un archivo de ClaroGo! (de otro computador o de un respaldo). Reconoce el formato solo.">📂 Importar</button><input type="file" id="ct-imp-file" accept=".csv,.xlsx,.txt,.json,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        <button class="cb-btn cb-imp" id="ct-exportar" title="Descarga toda la planilla en el archivo ClaroGo-planilla.json, el mismo formato del respaldo. Para pasarla a otro navegador o computador.">⬇️ Exportar planilla</button>
+        <button class="cb-btn cb-imp" id="ct-importar" title="Carga la planilla desde ClaroGo-planilla.json (o un Excel o archivo antiguo de ClaroGo!). Junta los clientes sin borrar nada. También puedes arrastrar el archivo a la planilla.">📂 Importar</button><input type="file" id="ct-imp-file" accept=".csv,.xlsx,.txt,.json,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         <button class="cb-btn cb-suave" id="ct-prueba" title="Crea un cliente de prueba con 6 líneas para ver cómo se sube la venta línea por línea">🧪 Prueba</button>
         <div class="ct-vista" role="group" aria-label="Vista de la planilla"><button type="button" data-vista="media" title="Vista mediana: cada cliente en su propia cápsula, con más espacio">▤ Mediana</button><button type="button" data-vista="compacta" title="Una sola línea por cliente, como antes">☰ Compacta</button></div>
       </div>
@@ -1959,7 +1962,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.69.0';
+const APP_VERSION = '2.70.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3590,9 +3593,10 @@ const TIPO_ROJO = ['No interesado', 'No molestar', 'Ya es cliente Claro', 'Recha
 const tipoColor = t => !t ? '' : (TIPO_VERDE.includes(t) || esVentaTipo(t) || /^(Agendado|Volver a llamar)/i.test(t)) ? 't-verde'
   : (TIPO_ROJO.includes(t) || /^(Rechazo|No Venta)|No Molestar|^YA ES CLIENTE/i.test(t)) ? 't-rojo' : 't-amarillo';
 const CT_KEY = 'clarogo_control_v1';
-const ARCH_NOMBRE = 'ClaroGo-planilla-control.json';
+const ARCH_NOMBRE = 'ClaroGo-planilla.json';   // el único archivo: respaldo, exportación e importación
 const AUTO_MIN = 30;           // guardado programado
-const AUTO_EDIT_SEG = 4;       // guardado después de cada cambio
+const AUTO_EDIT_SEG = 1.5;     // guardado después de cada cambio
+const VIGIA_SEG = 3;           // cada cuántos segundos se mira si otro navegador cambió el archivo
 let CT = [], ctNuevo = '', ctAviso = false, ctListo = false, ctTimer = 0;
 // Teléfonos siempre juntos, sin espacios (Genesys y el copiado los traen con espacios)
 const telLimpio = v => String(v || '').replace(/[\s  ]+/g, '');
@@ -3703,9 +3707,9 @@ function ctMezclar(a, b) {
 }
 
 /* ── Archivo de respaldo en el PC ───────────────────────────────── */
-const soportaArchivo = 'showSaveFilePicker' in window && 'showOpenFilePicker' in window;
-const RESP = { handle: null, estado: soportaArchivo ? 'sin' : 'noSoportado', ultimo: 0, error: '' };
-const TIPO_ARCH = [{ description: 'Planilla ClaroGo!', accept: { 'application/json': ['.json'] } }];
+const soportaArchivo = 'showDirectoryPicker' in window;
+// carpeta: la carpeta elegida (ej. C:\ClaroGo). handle: archivo antiguo elegido suelto (versiones anteriores a 2.70.0)
+const RESP = { carpeta: null, handle: null, estado: soportaArchivo ? 'sin' : 'noSoportado', ultimo: 0, error: '', mod: 0 };
 // Guarda en IndexedDB qué archivo eligió el usuario (es la única forma de recordarlo entre visitas)
 // Base clarogo-respaldo: "kv" guarda el archivo elegido y "copias" las copias automáticas de cada hora
 const idbDb = () => new Promise(res => {
@@ -3720,7 +3724,12 @@ const idbHacer = (store, modo, fn) => idbDb().then(db => new Promise(res => {
   try { const tx = db.transaction(store, modo), r = fn(tx.objectStore(store)); tx.oncomplete = () => { res(r && 'result' in r ? r.result : true); db.close(); }; tx.onerror = tx.onabort = () => { res(null); db.close(); }; }
   catch (e) { res(null); db.close(); }
 }));
-const idb = (op, val) => idbHacer('kv', op === 'get' ? 'readonly' : 'readwrite', s => op === 'get' ? s.get('archivo') : s.put(val, 'archivo')).then(v => v || null);
+const idb = (op, val, clave) => idbHacer('kv', op === 'get' ? 'readonly' : 'readwrite', s => op === 'get' ? s.get(clave || 'archivo') : s.put(val, clave || 'archivo')).then(v => v || null);
+// El permiso se pide sobre la carpeta (o sobre el archivo antiguo)
+const respDueno = () => RESP.carpeta || RESP.handle;
+// El archivo de la planilla dentro de la carpeta. Si alguien lo borró, se vuelve a crear con lo que hay en el navegador.
+const respArchivo = async () => RESP.carpeta ? RESP.carpeta.getFileHandle(ARCH_NOMBRE, { create: true }) : RESP.handle;
+const respContenido = () => JSON.stringify({ app: 'ClaroGo!', version: 1, guardado: new Date().toISOString(), registros: CT });
 
 /* ── Copias automáticas: en silencio cada hora, sin pedir nada ───── */
 const COPIA_MIN = 60, COPIAS_HORA = 24, COPIAS_DIA = 30;
@@ -3763,28 +3772,34 @@ function initCopias() {
   setInterval(() => copiaGuardar(false), 5 * 60000);
   idbHacer('copias', 'readonly', s => s.getAllKeys()).then(k => { if (k && k.length) { copiaUltima = k.map(String).sort().pop(); respPinta(); } });
 }
-async function respLeer() {
-  const txt = await (await RESP.handle.getFile()).text();
+async function respLeer(h) {
+  const f = await h.getFile(); RESP.mod = f.lastModified;
+  const txt = await f.text();
   if (!txt.trim()) return [];
   const d = JSON.parse(txt);                       // si el archivo está dañado, lanza error y NO se sobrescribe
   return Array.isArray(d) ? d : (Array.isArray(d.registros) ? d.registros : []);
 }
 let respEnCurso = null;
 function respSync(motivo) {
-  if (!RESP.handle || RESP.estado === 'noSoportado') return Promise.resolve(false);
+  if (!respDueno() || RESP.estado === 'noSoportado') return Promise.resolve(false);
   if (respEnCurso) return respEnCurso;
   // Candado entre pestañas del mismo navegador: nunca escriben el archivo dos a la vez
   const conCandado = fn => (navigator.locks && navigator.locks.request) ? navigator.locks.request('clarogo-archivo', fn) : fn();
   respEnCurso = conCandado(async () => {
     try {
-      if ((await RESP.handle.queryPermission({ mode: 'readwrite' })) !== 'granted') { RESP.estado = 'permiso'; respPinta(); return false; }
-      const antes = JSON.stringify(CT);
-      CT = ctMezclar(CT, await respLeer());
+      if ((await respDueno().queryPermission({ mode: 'readwrite' })) !== 'granted') { RESP.estado = 'permiso'; respPinta(); return false; }
+      const h = await respArchivo();
+      const antes = JSON.stringify(CT), delArchivo = await respLeer(h);
+      CT = ctMezclar(CT, delArchivo);
       const cambio = JSON.stringify(CT) !== antes;
       ctGuardarLocal();
-      const w = await RESP.handle.createWritable();
-      await w.write(JSON.stringify({ app: 'ClaroGo!', version: 1, guardado: new Date().toISOString(), registros: CT }));
-      await w.close();
+      // Se escribe solo si este navegador tiene algo que el archivo no tiene
+      if (motivo === 'manual' || motivo === 'elegido' || JSON.stringify(CT) !== JSON.stringify(ctMezclar([], delArchivo))) {
+        const w = await h.createWritable();
+        await w.write(respContenido());
+        await w.close();
+        RESP.mod = (await h.getFile()).lastModified;
+      }
       RESP.estado = 'ok'; RESP.ultimo = Date.now(); RESP.error = '';
       if (cambio) { notasRetroTodas(); ctRepintar(); }
       respPinta();
@@ -3796,32 +3811,54 @@ function respSync(motivo) {
   });
   return respEnCurso;
 }
-async function respElegir(nuevo) {
+async function respConectar() {
   try {
-    const h = nuevo
-      ? await window.showSaveFilePicker({ suggestedName: ARCH_NOMBRE, startIn: 'documents', types: TIPO_ARCH })
-      : (await window.showOpenFilePicker({ startIn: 'documents', types: TIPO_ARCH, multiple: false }))[0];
-    if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return toast('Sin permiso no se puede guardar en el archivo');
-    RESP.handle = h; await idb('put', h);
-    if (await respSync('elegido')) toast(`Listo. La planilla se guarda en ${h.name}`);
-  } catch (e) { if (e && e.name !== 'AbortError') toast('No se pudo usar ese archivo: ' + e.message); }
+    const d = await window.showDirectoryPicker({ id: 'clarogo-carpeta', mode: 'readwrite', startIn: 'desktop' });
+    if ((await d.requestPermission({ mode: 'readwrite' })) !== 'granted') return toast('Sin permiso no se puede guardar en esa carpeta');
+    let habia = false; try { await d.getFileHandle(ARCH_NOMBRE); habia = true; } catch (x) {}
+    const antes = CT.filter(r => !r.borrado).length;
+    const viejo = RESP.handle;
+    RESP.carpeta = d; RESP.handle = null; await idb('put', d, 'carpeta');
+    // Si venía de un archivo suelto (versión anterior), sus clientes se juntan antes de dejarlo
+    if (viejo) { try { if ((await viejo.queryPermission({ mode: 'read' })) === 'granted') CT = ctMezclar(CT, await respLeer(viejo)); } catch (x) {} await idb('put', null); }
+    if (!(await respSync('elegido'))) return;
+    const n = CT.filter(r => !r.borrado).length;
+    toast(habia
+      ? `Listo. Esta carpeta ya tenía una planilla: se juntó con la de este navegador. Quedan ${n} clientes${n > antes ? ` (${n - antes} llegaron del archivo)` : ''}.`
+      : `Listo. Tu planilla se guarda sola en la carpeta ${d.name}, en el archivo ${ARCH_NOMBRE}.`);
+  } catch (e) { if (e && e.name !== 'AbortError') toast('No se pudo usar esa carpeta: ' + e.message + '. Prueba creando la carpeta ClaroGo en Disco local (C:).'); }
 }
 async function respAutorizar() {
-  try { if ((await RESP.handle.requestPermission({ mode: 'readwrite' })) === 'granted') { await respSync('autorizado'); toast('Guardado automático activado'); } }
+  try { if ((await respDueno().requestPermission({ mode: 'readwrite' })) === 'granted') { await respSync('autorizado'); toast('Respaldo en tiempo real activado'); } }
   catch (e) { toast('No se pudo autorizar: ' + e.message); }
+}
+// Exportar: el mismo archivo y el mismo formato del respaldo. Se importa en cualquier navegador o computador con "Importar".
+function respExportar() {
+  if (!CT.length) return toast('La planilla está vacía: no hay nada que exportar.');
+  ctGuardarLocal();
+  downloadBlob(new Blob([respContenido()], { type: 'application/json' }), ARCH_NOMBRE);
+  const n = CT.filter(r => !r.borrado).length;
+  toast(`⬇️ Planilla exportada en Descargas (${ARCH_NOMBRE}, ${n} cliente${n === 1 ? '' : 's'}). En el otro navegador usa "Importar" o arrastra el archivo a la planilla.`);
+}
+// Tiempo real entre navegadores: si otro navegador cambió el archivo, se trae al momento
+async function respVigia() {
+  if (document.hidden || RESP.estado !== 'ok' || respEnCurso) return;
+  try { const f = await (await respArchivo()).getFile(); if (f.lastModified !== RESP.mod) await respSync('otro navegador'); } catch (e) {}
 }
 function respPinta() {
   const el = $('#ct-resp'); if (!el) return;
-  const hora = RESP.ultimo ? new Date(RESP.ultimo).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) : '';
-  const nom = RESP.handle ? esc(RESP.handle.name) : '';
+  const hora = RESP.ultimo ? new Date(RESP.ultimo).toTimeString().slice(0, 8) : '';
+  const nom = RESP.carpeta ? esc(RESP.carpeta.name) : RESP.handle ? esc(RESP.handle.name) : '';
   const B = (id, txt, cls) => `<button class="btn sm ${cls || ''}" data-resp="${id}">${txt}</button>`;
   const v = {
     // Un solo mensaje corto y, cuando hace falta, un solo botón (el ejecutivo no tiene que decidir nada más)
-    noSoportado: ['red', `⚠️ Este navegador no puede hacer el respaldo automático. Usa <b>Chrome</b> o <b>Edge</b>, o presiona "Descargar como Excel" al terminar el día.`, ''],
-    sin: ['', `💾 <b>Activa el respaldo automático:</b> tu planilla se guardará sola en tu computador. Solo aprieta el botón y luego "Guardar".`, B('crear', '💾 Activar respaldo automático', 'red')],
-    permiso: ['', `🔑 <b>Reactiva el respaldo automático</b> (el navegador lo pide de vez en cuando).`, B('autorizar', '🔑 Reactivar respaldo', 'red')],
-    ok: ['green', `✅ <b>Respaldo automático activo</b>${hora ? ' · último ' + hora : ''}`, ''],
-    error: ['red', `⚠️ No se pudo hacer el respaldo. Tus datos siguen guardados en este navegador.`, B('ahora', 'Reintentar', 'red')]
+    noSoportado: ['red', `⚠️ Este navegador no puede guardar en una carpeta. Usa <b>Chrome</b> o <b>Edge</b>. Mientras tanto, usa "Exportar planilla" e "Importar".`, ''],
+    sin: ['', `💾 <b>Activa el respaldo en tiempo real:</b> aprieta el botón y elige o crea la carpeta <b>C:\\ClaroGo</b> (Disco local, fuera de la nube de OneDrive). Elige esa misma carpeta en todos tus navegadores y los clientes quedan juntos al instante.`, B('crear', '📁 Elegir carpeta ClaroGo', 'red')],
+    permiso: ['', `🔑 <b>Reactiva el respaldo</b> de la carpeta ${nom ? '<b>' + nom + '</b>' : ''} (el navegador lo pide de vez en cuando; si ofrece "Permitir en cada visita", elígelo).`, B('autorizar', '🔑 Reactivar respaldo', 'red')],
+    ok: RESP.carpeta
+      ? ['green', `✅ <b>Respaldo en tiempo real</b> · carpeta <b>${nom}</b> · ${ARCH_NOMBRE}${hora ? ' · al día ' + hora : ''}`, B('crear', '📁 Cambiar carpeta')]
+      : ['green', `✅ Respaldo activo en ${nom}. <b>Nuevo:</b> pásalo a la carpeta C:\\ClaroGo para sincronizar tus navegadores en tiempo real.`, B('crear', '📁 Pasar a carpeta ClaroGo', 'red')],
+    error: ['red', `⚠️ No se pudo guardar en la carpeta${nom ? ' <b>' + nom + '</b>' : ''}. Tus datos siguen guardados en este navegador. Si la carpeta está en OneDrive, elige C:\\ClaroGo.`, B('ahora', 'Reintentar', 'red') + B('crear', '📁 Elegir otra carpeta')]
   }[RESP.estado];
   el.className = 'note resp ' + v[0] + (RESP.estado === 'ok' ? ' resp-mini' : '');
   el.innerHTML = `<span>${v[1]}</span>${v[2] ? `<span class="resp-b">${v[2]}</span>` : ''}`;
@@ -3854,13 +3891,15 @@ async function iniciarRespaldo() {
   { let cambio = false; CT.forEach(r => { TEL_CAMPOS.forEach(k => { if (r[k] && r[k] !== telLimpio(r[k])) { r[k] = telLimpio(r[k]); r.upd = Date.now(); cambio = true; } }); }); if (cambio) ctGuardarLocal(); }
   iniciarPestanas();
   if (soportaArchivo) {
-    RESP.handle = await idb('get');
-    if (RESP.handle) {
-      try { RESP.estado = (await RESP.handle.queryPermission({ mode: 'readwrite' })) === 'granted' ? 'ok' : 'permiso'; } catch (e) { RESP.estado = 'permiso'; }
+    RESP.carpeta = await idb('get', null, 'carpeta');
+    if (!RESP.carpeta) RESP.handle = await idb('get');
+    if (respDueno()) {
+      try { RESP.estado = (await respDueno().queryPermission({ mode: 'readwrite' })) === 'granted' ? 'ok' : 'permiso'; } catch (e) { RESP.estado = 'permiso'; }
       if (RESP.estado === 'ok') await respSync('inicio');
     }
   }
   respPinta();
+  setInterval(respVigia, VIGIA_SEG * 1000);
   setInterval(() => respSync('programado'), AUTO_MIN * 60000);
   document.addEventListener('visibilitychange', () => respSync(document.hidden ? 'oculto' : 'visible'));
   window.addEventListener('pagehide', () => respSync('cierre'));
@@ -5588,6 +5627,12 @@ function initControl() {
   $('#ct-procesar').onclick = () => { const txt = $('#ct-texto').value, d = destino; $('#dlg-pegar').close(); destino = d; procesar(txt); };
   $('#ct-nueva').onclick = () => ctAgregar({});
   $('#ct-importar').onclick = () => $('#ct-imp-file').click();
+  $('#ct-exportar').onclick = respExportar;
+  // Arrastrar el archivo a la planilla también lo importa
+  const vc = $('#v-control');
+  vc.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); vc.classList.add('soltar'); } });
+  vc.addEventListener('dragleave', e => { if (!vc.contains(e.relatedTarget)) vc.classList.remove('soltar'); });
+  vc.addEventListener('drop', e => { vc.classList.remove('soltar'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); if (f.size > 20e6) return toast('El archivo es demasiado grande.'); ctImportarArchivo(f); });
   // Cliente de prueba: 6 números distintos (principal + 5 adicionales) para ver la subida línea por línea
   $('#ct-prueba').onclick = () => {
     const nums = []; while (nums.length < 6) { const x = '9' + String(Math.floor(Math.random() * 1e8)).padStart(8, '0'); if (!nums.includes(x)) nums.push(x); }
@@ -5637,7 +5682,7 @@ function initControl() {
   $('#ct-periodo').addEventListener('change', () => { $('#ct-rango').hidden = $('#ct-periodo').value !== 'rango'; ctPinta(); });
   $('#ct-resp').addEventListener('click', e => {
     const b = e.target.closest('[data-resp]'); if (!b) return;
-    ({ crear: () => respElegir(true), usar: () => respElegir(false), autorizar: respAutorizar, ahora: async () => { if (await respSync('manual')) toast('Planilla guardada'); }, copias: copiasAbrir })[b.dataset.resp]();
+    ({ crear: respConectar, autorizar: respAutorizar, ahora: async () => { if (await respSync('manual')) toast('Planilla guardada'); }, copias: copiasAbrir })[b.dataset.resp]();
   });
   const body = $('#ct-body');
   const actualizar = e => {
