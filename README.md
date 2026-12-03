@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 2.77.0 (2026-12-03) Script: todos los números a portar en los datos del cliente
+- En el paso de datos personales del Script salían solo el número de la línea 1 (el de contacto). Ahora, si el cliente porta 2 o más líneas, aparece cada número por separado: "Número a portar de la línea 1", "de la línea 2", etc., para leerlos completos.
+- Con una sola línea queda igual que antes ("El número de teléfono que desea portar").
+
 ### 2.76.0 (2026-12-03) Excepción de boleta: Sí / No siempre a la vista en el Script
 - Cuando la deuda cabe en la tabla, el paso de excepción del Script muestra siempre los círculos Sí / No, para activar o desactivar el beneficio en cualquier momento de la llamada.
 - Sí: aparece el texto del beneficio para leerlo al cliente. No: queda el paso "Excepción de boleta: No" con un aviso de que el cliente paga su boleta y no se lee el beneficio. Sin decidir: el paso "por decidir".

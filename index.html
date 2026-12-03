@@ -2035,7 +2035,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.76.0';
+const APP_VERSION = '2.77.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3343,7 +3343,9 @@ function initScript() {
     const valorAdic = !a ? '' : nd ? `un valor fijo de ${F(clp(a.luego))}` : a.meses ? `un valor promocional de ${F(clp(a.promo))} por ${a.meses} meses, quedando luego en ${F(clp(a.luego))}` : `un valor fijo de ${F(clp(a.promo))}`;
     const datos = [['Su nombre completo', $v('nombre')], ['Su RUT', $v('rut')], ['Su fecha de nacimiento', $v('nac')],
       ['Su dirección', [$v('calle'), $v('num'), $v('int'), $v('comuna')].filter(Boolean).join(' ')], ['Referencia o entrecalles', $v('ref')],
-      ['El número de teléfono que desea portar', $v('fono')], ['Teléfonos de contacto', $v('contacto')], ['Su correo electrónico', $v('mail')]];
+      // Todos los números a portar, uno por línea: la línea 1 y las adicionales, para leerlos completos al cliente
+      ...(() => { const tod = [...new Set([$v('fono'), ...nums].filter(Boolean))]; return tod.length > 1 ? tod.map((x, i) => [`Número a portar de la línea ${i + 1}`, x]) : [['El número de teléfono que desea portar', $v('fono')]]; })(),
+      ['Teléfonos de contacto', $v('contacto')], ['Su correo electrónico', $v('mail')]];
     const activ = {
       port: `En su caso, como ha portado su número desde otra compañía, el número quedará habilitado en Claro al día hábil siguiente de la recepción de la SIM Card (en la madrugada), pudiendo utilizar el servicio desde ese momento. <b>¿Está de acuerdo?</b>` + ojo('El cliente debe indicar <b>Sí</b>.') + `<p style="margin-top:10px">Además, le recuerdo que debe insertar el chip de Claro una vez pierda la señal en su compañía actual.</p>`,
       migra: `El número quedará habilitado cuando usted reciba el chip. <b>¿Está de acuerdo?</b>` + ojo('El cliente debe indicar <b>Sí</b>.'),
