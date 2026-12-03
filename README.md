@@ -68,6 +68,17 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.69.0, entrada de Navidad tecnológica (todo diciembre)
+
+- Pedido de Eduardo: volver a poner la entrada del Inicio, ahora más cyber y futurista, con los mismos colores, un árbol de Navidad lineal que se abre, nieve de engranajes y sonido navideño. Que dure un poco más, todo diciembre, y el doble hoy.
+- Reemplaza la "puerta tecnológica" del 02-12-2026. Se mantiene la puerta blanca con cuadrícula y líneas rojas finas.
+- Al centro se dibuja un árbol de Navidad de líneas rojas con guirnaldas, esferas que se encienden y apagan como nodos, engranajes chicos de adorno y una estrella roja dentro de un engranaje en la punta. Conectores tipo circuito salen del árbol hacia los bordes y atrás giran anillos de medición.
+- Detalles cyber: esquinas tipo visor, los textos "SYS.NAVIDAD // 2026" y "NODOS EN LÍNEA", y una línea roja que barre la pantalla. Abajo dice "FELIZ NAVIDAD" y "CLAROGO! · DICIEMBRE 2026".
+- Nieve tecnológica: caen engranajes chicos y copos hechos de líneas con nodos, en rojo y gris, girando.
+- El árbol se parte al medio y la puerta se abre hacia los lados. Dura unos 3 segundos (el 03-12-2026, unos 6). Sin desvanecimientos. Un clic la abre al tiro.
+- Sonido: un villancico de campanas (melodía tradicional de dominio público), hecho en la misma página, sin archivos externos. Respeta el botón "Sonidos" del pie. Edge no deja sonar una página antes de que la persona haga clic, así que normalmente suena con el primer clic sobre la puerta.
+- Aparece del 01-12-2026 al 31-12-2026, solo al cargar el Inicio, y no aparece si el sistema pide reducir animaciones.
+
 ### 03-12-2026: ClaroGo! 2.68.0, observaciones desplegadas al expandir la ficha
 
 - Pedido de Eduardo: al expandir un cliente, la observación tiene que aparecer al tiro y extendida, sin otro clic.

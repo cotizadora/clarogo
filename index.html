@@ -1241,77 +1241,168 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 </style>
 </head>
 <body data-view="inicio">
-<!-- Entrada especial SOLO el 02-12-2026: puerta tecnológica blanca con mecanismo de líneas rojas que gira, encaja y se abre (1,5 s).
-     Desde el 03-12-2026 no aparece. Sin desvanecimientos: la puerta se desliza. Un clic la abre al tiro. -->
+<!-- Entrada especial de Navidad, todo diciembre de 2026: puerta tecnológica blanca con un árbol de Navidad de líneas rojas,
+     engranajes, conectores y nieve de engranajes. El árbol se parte al medio y la puerta se abre hacia los lados.
+     Dura unos 3 segundos (el 03-12-2026, el doble). Sin desvanecimientos: todo se dibuja, gira, cae o se desliza.
+     Un clic la abre al tiro. Suena un villancico de campanas si los sonidos de ClaroGo! están activos y el navegador lo permite. -->
 <style>
-#cg-intro{position:fixed;inset:0;z-index:2147483000;pointer-events:auto;cursor:pointer}
+#cg-intro{position:fixed;inset:0;z-index:2147483000;pointer-events:auto;cursor:pointer;--k:1}
 #cg-intro .hoja{position:absolute;top:0;bottom:0;width:50vw;overflow:hidden;background:#fff;
   background-image:linear-gradient(rgba(227,0,15,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(227,0,15,.06) 1px,transparent 1px);background-size:28px 28px;
-  transition:transform .95s cubic-bezier(.72,0,.18,1) .55s}
+  transition:transform calc(var(--k) * 1.1s) cubic-bezier(.72,0,.18,1) calc(var(--k) * 1.75s)}
 #cg-intro .izq{left:0;box-shadow:inset -1px 0 0 #e3000f}
 #cg-intro .der{right:0;box-shadow:inset 1px 0 0 #e3000f}
 #cg-intro.abre .izq{transform:translateX(-101%)}
 #cg-intro.abre .der{transform:translateX(101%)}
-#cg-intro svg{position:absolute;top:50%;width:1200px;height:700px;margin-top:-350px}
-#cg-intro .izq svg{left:calc(50vw - 600px)}
-#cg-intro .der svg{left:-600px}
-#cg-intro .lin{stroke:#e3000f;stroke-width:1.1;fill:none;stroke-linecap:round}
-#cg-intro .fina{stroke-width:.7;opacity:.55}
-#cg-intro .traza{stroke-dasharray:900;stroke-dashoffset:900;animation:cgTraza .7s cubic-bezier(.5,0,.2,1) forwards}
-#cg-intro .nodo{fill:#fff;stroke:#e3000f;stroke-width:1.2}
+#cg-intro svg.mec{position:absolute;top:50%;width:1200px;height:760px;margin-top:-380px}
+#cg-intro .izq svg.mec{left:calc(50vw - 600px)}
+#cg-intro .der svg.mec{left:-600px}
+@media (max-height:760px){#cg-intro svg.mec{transform:scale(.82)}}
+@media (max-width:700px){#cg-intro svg.mec{transform:scale(.62)}}
+#cg-intro .lin{stroke:#e3000f;stroke-width:1.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#cg-intro .fina{stroke-width:.75;opacity:.55}
+#cg-intro .gris{stroke:#9aa3b2}
+#cg-intro .traza{stroke-dasharray:1;stroke-dashoffset:1;animation:cgTraza calc(var(--k) * .9s) cubic-bezier(.5,0,.2,1) forwards}
+#cg-intro .nodo{fill:#fff;stroke:#e3000f;stroke-width:1.3}
+#cg-intro .luz{fill:#fff;stroke:#e3000f;stroke-width:1.4;animation:cgLuz calc(var(--k) * .5s) steps(1) infinite}
+#cg-intro .luz.b{animation-delay:calc(var(--k) * .25s)}
 #cg-intro .gira{transform-box:fill-box;transform-origin:50% 50%}
-#cg-intro .g1{animation:cgGira1 1.5s cubic-bezier(.4,0,.2,1) forwards}
-#cg-intro .g2{animation:cgGira2 1.5s cubic-bezier(.4,0,.2,1) forwards}
-#cg-intro .g3{animation:cgGira3 1.5s cubic-bezier(.4,0,.2,1) forwards}
-#cg-intro .pestillo{animation:cgPestillo .5s cubic-bezier(.6,0,.2,1) .25s forwards}
-#cg-intro .marca{font:800 22px "Segoe UI",system-ui,sans-serif;fill:#e3000f;letter-spacing:.06em}
+#cg-intro .g1{animation:cgGira1 calc(var(--k) * 2.8s) cubic-bezier(.4,0,.2,1) forwards}
+#cg-intro .g2{animation:cgGira2 calc(var(--k) * 2.8s) cubic-bezier(.4,0,.2,1) forwards}
+#cg-intro .g3{animation:cgGira3 calc(var(--k) * 2.8s) cubic-bezier(.4,0,.2,1) forwards}
+#cg-intro .estrella{animation:cgEstrella calc(var(--k) * .6s) cubic-bezier(.3,1.6,.5,1) calc(var(--k) * .8s) both;transform-box:fill-box;transform-origin:50% 50%}
+#cg-intro .marca{font:800 30px "Segoe UI",system-ui,sans-serif;fill:#e3000f;letter-spacing:.32em}
+#cg-intro .sub{font:600 13px Consolas,"Cascadia Mono",monospace;fill:#5f6673;letter-spacing:.22em}
+#cg-intro .hud{position:absolute;width:46px;height:46px;border:0 solid #e3000f;pointer-events:none}
+#cg-intro .hud.a{top:18px;left:18px;border-width:2px 0 0 2px}#cg-intro .hud.b{top:18px;right:18px;border-width:2px 2px 0 0}
+#cg-intro .hud.c{bottom:18px;left:18px;border-width:0 0 2px 2px}#cg-intro .hud.d{bottom:18px;right:18px;border-width:0 2px 2px 0}
+#cg-intro .hud-t{position:absolute;font:600 11px Consolas,"Cascadia Mono",monospace;letter-spacing:.16em;color:#e3000f;pointer-events:none}
+#cg-intro .hud-t.a{top:26px;left:74px}#cg-intro .hud-t.d{bottom:26px;right:74px}
+#cg-intro .barrido{position:absolute;left:0;right:0;top:0;height:2px;background:#e3000f;box-shadow:0 0 6px rgba(227,0,15,.45);animation:cgBarrido calc(var(--k) * 1.75s) linear forwards;pointer-events:none}
+#cg-intro.abre .barrido,#cg-intro.abre .hud,#cg-intro.abre .hud-t{visibility:hidden;transition:visibility 0s calc(var(--k) * 1.75s)}
+#cg-intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @keyframes cgTraza{to{stroke-dashoffset:0}}
-@keyframes cgGira1{to{transform:rotate(240deg)}}
-@keyframes cgGira2{to{transform:rotate(-300deg)}}
-@keyframes cgGira3{to{transform:rotate(120deg)}}
-@keyframes cgPestillo{to{transform:scaleX(.18)}}
+@keyframes cgLuz{0%{fill:#fff}50%{fill:#e3000f}}
+@keyframes cgGira1{to{transform:rotate(300deg)}}
+@keyframes cgGira2{to{transform:rotate(-360deg)}}
+@keyframes cgGira3{to{transform:rotate(180deg)}}
+@keyframes cgEstrella{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+@keyframes cgBarrido{to{transform:translateY(100vh)}}
 </style>
 <script>
 (() => {
   const d = new Date(), hoy = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  if (hoy !== 20261202) return;                                   // solo por hoy
+  if (hoy < 20261201 || hoy > 20261231) return;                   // todo diciembre de 2026
   if (location.hash && location.hash !== '#inicio') return;        // solo al cargar el Inicio
   try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
-  // Engranaje: contorno con dientes, en líneas rojas finas
+  const K = hoy === 20261203 ? 2 : 1;                              // hoy dura el doble
+  const f = n => n.toFixed(1);
+  // Engranaje: contorno con dientes, en líneas finas
   const engranaje = (r, dientes, alto) => {
     let p = ''; const paso = Math.PI * 2 / dientes;
     for (let i = 0; i < dientes; i++) {
       const a = i * paso, pts = [[a, r], [a + paso * .15, r + alto], [a + paso * .45, r + alto], [a + paso * .6, r], [a + paso, r]];
-      pts.forEach(([ang, rad], j) => { p += (i === 0 && j === 0 ? 'M' : 'L') + (Math.cos(ang) * rad).toFixed(1) + ' ' + (Math.sin(ang) * rad).toFixed(1) + ' '; });
+      pts.forEach(([ang, rad], j) => { p += (i === 0 && j === 0 ? 'M' : 'L') + f(Math.cos(ang) * rad) + ' ' + f(Math.sin(ang) * rad) + ' '; });
     }
     return p + 'Z';
   };
-  const marcas = (r, n, largo) => Array.from({ length: n }, (_, i) => { const a = i * Math.PI * 2 / n, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(c * r).toFixed(1)}" y1="${(s * r).toFixed(1)}" x2="${(c * (r + largo)).toFixed(1)}" y2="${(s * (r + largo)).toFixed(1)}"/>`; }).join('');
-  // Pistas tipo circuito que salen del mecanismo hacia los bordes
-  const pistas = [[-1, -60], [-1, 0], [-1, 60], [1, -60], [1, 0], [1, 60], [-1, -120], [1, 120]].map(([lado, y], i) => {
-    const x0 = lado * 170, x1 = lado * 300, x2 = lado * 600, y1 = y + (i % 2 ? 30 : -30);
-    return `<path class="lin traza" style="animation-delay:${(i * .04).toFixed(2)}s" d="M${x0} ${y} L${x1} ${y} L${x1 + lado * 40} ${y1} L${x2} ${y1}"/><circle class="nodo" cx="${x1}" cy="${y}" r="3.2"/>`;
+  const marcas = (r, n, largo) => Array.from({ length: n }, (_, i) => { const a = i * Math.PI * 2 / n, c = Math.cos(a), s = Math.sin(a); return `<line x1="${f(c * r)}" y1="${f(s * r)}" x2="${f(c * (r + largo))}" y2="${f(s * (r + largo))}"/>`; }).join('');
+  const retraso = s => `animation-delay:calc(var(--k) * ${s}s)`;
+  // Árbol de Navidad lineal: cuatro pisos en zigzag y el tronco (el contorno se dibuja de arriba hacia abajo)
+  const der = [[0, -240], [78, -150], [38, -150], [128, -50], [66, -50], [180, 60], [92, 60], [232, 180], [34, 180], [34, 236]];
+  const arbol = 'M' + der.map(([x, y]) => `${x} ${y}`).join(' L') + ' L' + der.slice().reverse().map(([x, y]) => `${-x} ${y}`).join(' L');
+  // Guirnaldas: curvas que cruzan cada piso
+  const guirnaldas = [[-48, -170, 52, -128], [-96, -78, 104, -30], [-150, 30, 156, 84], [-200, 150, 206, 168]]
+    .map(([x1, y1, x2, y2], i) => `<path class="lin fina traza" pathLength="1" style="${retraso(.5 + i * .12)}" d="M${x1} ${y1} Q ${f((x1 + x2) / 2)} ${f(Math.max(y1, y2) + 34)} ${x2} ${y2}"/>`).join('');
+  // Esferas: nodos de circuito que se encienden y apagan
+  const esferas = [[-30, -150], [26, -112], [-70, -40], [58, -60], [12, -10], [-120, 52], [104, 40], [-40, 96], [70, 120], [-170, 160], [150, 150], [0, 150]]
+    .map(([x, y], i) => `<circle class="luz${i % 2 ? ' b' : ''}" cx="${x}" cy="${y}" r="${i % 3 ? 6 : 8}"/>`).join('');
+  // Engranajes chicos colgando del árbol como adornos
+  const adornos = [[-6, -88, 15, 9, 'g2'], [-96, 102, 18, 10, 'g3'], [118, 96, 14, 9, 'g1']]
+    .map(([x, y, r, n, g]) => `<g transform="translate(${x} ${y})"><g class="gira ${g}"><path class="lin" d="${engranaje(r, n, 5)}"/><circle class="lin" r="${f(r * .35)}"/></g></g>`).join('');
+  // Conectores tipo circuito que salen del árbol hacia los bordes de la puerta
+  const pistas = [[-1, -150, 78], [1, -150, 78], [-1, -50, 128], [1, -50, 128], [-1, 60, 180], [1, 60, 180], [-1, 180, 232], [1, 180, 232], [-1, 236, 34], [1, 236, 34]].map(([lado, y, x0], i) => {
+    const x1 = lado * (x0 + 60 + (i % 3) * 18), y1 = y + (i % 2 ? 26 : -26), x2 = lado * 600;
+    return `<path class="lin traza" pathLength="1" style="${retraso(.35 + i * .05)}" d="M${lado * x0} ${y} L${x1} ${y} L${x1 + lado * 34} ${y1} L${x2} ${y1}"/><circle class="nodo" cx="${x1}" cy="${y}" r="3.4"/>`;
   }).join('');
-  const mecanismo = `<svg viewBox="-600 -350 1200 700" aria-hidden="true">
+  // Estrella de la punta dentro de un engranaje
+  const estrella = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 9 : 22; return `${f(Math.cos(a) * r)} ${f(Math.sin(a) * r)}`; }).join(' L');
+  const mecanismo = `<svg class="mec" viewBox="-600 -380 1200 760" aria-hidden="true">
+    <g class="gira g2 lin fina gris"><circle r="300" stroke-dasharray="3 9"/></g>
+    <g class="gira g1 lin fina">${marcas(282, 96, 8)}</g>
+    <g class="gira g3 lin fina gris"><circle r="262" stroke-dasharray="40 14 6 14"/></g>
     ${pistas}
-    <g class="lin"><circle r="150"/><circle class="fina" r="162"/></g>
-    <g class="gira g1 lin fina">${marcas(132, 72, 7)}</g>
-    <g class="gira g2 lin"><circle r="112" stroke-dasharray="18 10"/><circle r="96"/></g>
-    <g class="gira g1"><path class="lin" d="${engranaje(62, 14, 10)}"/><circle class="lin" r="36"/></g>
-    <g transform="translate(-104 -86)"><g class="gira g2"><path class="lin" d="${engranaje(30, 10, 7)}"/><circle class="lin" r="9"/></g></g>
-    <g transform="translate(108 84)"><g class="gira g3"><path class="lin" d="${engranaje(34, 11, 7)}"/><circle class="lin" r="10"/></g></g>
-    <g class="lin">${[0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a})"><rect class="pestillo" x="70" y="-3" width="60" height="6" rx="3" style="transform-box:fill-box;transform-origin:0 50%"/></g>`).join('')}</g>
-    <text class="marca" text-anchor="middle" y="9">Go!</text>
+    <path class="lin traza" pathLength="1" style="stroke-width:2.2" d="${arbol}"/>
+    ${guirnaldas}${adornos}${esferas}
+    <g transform="translate(0 -262)"><g class="estrella"><g class="gira g1"><path class="lin" style="fill:#fff" d="${engranaje(30, 12, 7)}"/></g><path class="lin" style="fill:#e3000f;stroke-width:1" d="M${estrella} Z"/></g></g>
+    <text class="marca" text-anchor="middle" y="290">FELIZ NAVIDAD</text>
+    <text class="sub" text-anchor="middle" y="318">CLAROGO! · DICIEMBRE 2026</text>
   </svg>`;
-  const caja = document.createElement('div'); caja.id = 'cg-intro'; caja.setAttribute('aria-hidden', 'true');
-  caja.innerHTML = `<div class="hoja izq">${mecanismo}</div><div class="hoja der">${mecanismo}</div>`;
+  const caja = document.createElement('div'); caja.id = 'cg-intro'; caja.setAttribute('aria-hidden', 'true'); caja.style.setProperty('--k', K);
+  caja.innerHTML = `<div class="hoja izq">${mecanismo}</div><div class="hoja der">${mecanismo}</div><canvas></canvas>
+    <div class="barrido"></div><i class="hud a"></i><i class="hud b"></i><i class="hud c"></i><i class="hud d"></i>
+    <span class="hud-t a">SYS.NAVIDAD // 2026</span><span class="hud-t d">NODOS EN LÍNEA</span>`;
   document.body.appendChild(caja);
+
+  // Nieve tecnológica: engranajes chicos y copos hechos de líneas que caen girando
+  const cv = caja.querySelector('canvas'), cx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const medir = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+  medir();
+  const copos = Array.from({ length: Math.round(Math.min(120, innerWidth / 12)) }, () => ({
+    x: Math.random() * innerWidth, y: Math.random() * innerHeight * 1.1 - innerHeight * .35, r: 4 + Math.random() * 7, v: 40 + Math.random() * 70,
+    deriva: (Math.random() - .5) * 30, giro: (Math.random() - .5) * 3, a: Math.random() * 6, tipo: Math.random() < .55 ? 'g' : 'c', rojo: Math.random() < .6
+  }));
+  const dibCopo = c => {
+    cx.save(); cx.translate(c.x * dpr, c.y * dpr); cx.rotate(c.a); cx.scale(dpr, dpr);
+    cx.strokeStyle = c.rojo ? 'rgba(227,0,15,.75)' : 'rgba(120,130,150,.7)'; cx.lineWidth = 1.1; cx.beginPath();
+    if (c.tipo === 'g') {   // engranaje
+      const n = 8, paso = Math.PI * 2 / n;
+      for (let i = 0; i < n; i++) { const a = i * paso; [[a, c.r], [a + paso * .2, c.r * 1.3], [a + paso * .5, c.r * 1.3], [a + paso * .7, c.r], [a + paso, c.r]].forEach(([g, q], j) => { const X = Math.cos(g) * q, Y = Math.sin(g) * q; i === 0 && j === 0 ? cx.moveTo(X, Y) : cx.lineTo(X, Y); }); }
+      cx.closePath(); cx.moveTo(c.r * .4, 0); cx.arc(0, 0, c.r * .4, 0, Math.PI * 2);
+    } else {                // copo de circuito: seis brazos con un nodo en la punta
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, X = Math.cos(a) * c.r * 1.3, Y = Math.sin(a) * c.r * 1.3; cx.moveTo(0, 0); cx.lineTo(X, Y); cx.moveTo(X + 2, Y); cx.arc(X, Y, 2, 0, Math.PI * 2); }
+    }
+    cx.stroke(); cx.restore();
+  };
+  let ult = performance.now(), anim = 0;
+  const nieve = ahora => {
+    const dt = Math.min(.05, (ahora - ult) / 1000); ult = ahora;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    copos.forEach(c => { c.y += c.v * dt; c.x += c.deriva * dt; c.a += c.giro * dt; if (c.y > innerHeight + 20) { c.y = -20; c.x = Math.random() * innerWidth; } dibCopo(c); });
+    anim = requestAnimationFrame(nieve);
+  };
+  anim = requestAnimationFrame(nieve);
+  addEventListener('resize', medir);
+
+  // Villancico de campanas (melodía tradicional de dominio público), sintetizado aquí mismo, sin archivos externos
+  let sonado = false, ac = null;
+  const sonar = () => {
+    if (sonado) return;
+    try { if (localStorage.getItem('clarogo_sonido') === '0') return; } catch (e) {}
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    if (ac.state !== 'running') { ac.resume().then(() => { if (ac.state === 'running') sonar(); }, () => {}); return; }
+    sonado = true;
+    const E = 659.3, G = 784, C = 523.3, D = 587.3, t0 = ac.currentTime + .05, b = .16 * Math.min(K, 1.4);
+    const notas = [[E, 0, 1], [E, 1, 1], [E, 2, 2], [E, 4, 1], [E, 5, 1], [E, 6, 2], [E, 8, 1], [G, 9, 1], [C, 10, 1.5], [D, 11.5, .5], [E, 12, 3]];
+    const salida = ac.createGain(); salida.gain.value = .16; salida.connect(ac.destination);
+    notas.forEach(([fr, ini, dur]) => {
+      const t = t0 + ini * b;
+      [[1, 1], [2.76, .35], [5.4, .12]].forEach(([m, vol]) => {   // campana: tono base y armónicos metálicos
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = fr * m;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(.5, dur * b * 3));
+        o.connect(g); g.connect(salida); o.start(t); o.stop(t + Math.max(.6, dur * b * 3) + .05);
+      });
+    });
+  };
+  sonar();   // si el navegador ya permite sonido, suena al tiro; si no, suena con el primer clic
+
   let fuera = false;
-  const quitar = () => { if (fuera) return; fuera = true; caja.remove(); };
+  const quitar = () => { if (fuera) return; fuera = true; cancelAnimationFrame(anim); removeEventListener('resize', medir); caja.remove(); };
   const abrir = () => caja.classList.add('abre');
-  requestAnimationFrame(() => requestAnimationFrame(abrir));        // la puerta empieza a abrirse a los 0,55 s (transition-delay)
-  caja.addEventListener('click', () => { caja.querySelectorAll('.hoja').forEach(h => h.style.transitionDelay = '0s'); abrir(); setTimeout(quitar, 950); });
-  setTimeout(quitar, 1550);                                           // en total, 1,5 segundos
+  requestAnimationFrame(() => requestAnimationFrame(abrir));        // las hojas esperan su transition-delay (1,75 s, o 3,5 s hoy)
+  caja.addEventListener('click', () => { sonar(); caja.querySelectorAll('.hoja').forEach(h => h.style.transitionDelay = '0s'); caja.style.setProperty('--k', 1); abrir(); setTimeout(quitar, 1100); });
+  setTimeout(quitar, (1.75 + 1.1) * K * 1000 + 100);                // unos 3 segundos; hoy, unos 6
 })();
 </script>
 
@@ -1868,7 +1959,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.68.0';
+const APP_VERSION = '2.69.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
