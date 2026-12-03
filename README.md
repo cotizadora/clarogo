@@ -68,6 +68,14 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.72.0, "Mismo número" u otro número, casilleros en neón y excepción decidida en la llamada
+
+- Pedido de Eduardo: el número a portar debe ser por defecto el mismo número de contacto (el que llega desde GoExt), con un check "Mismo número". Si el cliente porta otro, se desmarca y se abre el casillero para escribirlo.
+- Fila chica: "A portar" muestra el check "Mismo número". Al desmarcarlo aparece el casillero "Otro número" con el cursor puesto. En la ficha, la línea 1 tiene el mismo check y muestra el número de contacto.
+- Al elegir 2 o más líneas (en la fila o en la ficha), se abre al tiro la ficha, el cursor queda en el primer casillero vacío y la pantalla baja a "Números a portar". Los casilleros que faltan brillan en neón, con el aviso "Escribe los números que te dicta el cliente", hasta que están todos.
+- El formulario de venta usa el número de contacto como número a portar cuando está marcado "Mismo número".
+- Excepción de boleta: depende de la conversación (si el cliente puede pagar o no) y de que la deuda quepa en la tabla. El texto del beneficio en el Script ahora sale solo cuando se marca "Sí". Mientras no se decide, el Script muestra el paso "Excepción de boleta: por decidir" con la pregunta y los botones Sí y No. Con "No" o con una deuda que supera el máximo, no sale nada. La decisión se toma desde la fila chica, la ficha o el Script.
+
 ### 03-12-2026: ClaroGo! 2.71.0, excepción de boleta automática
 
 - Pedido de Eduardo: que la planilla y el Script indiquen solos cuándo Claro puede pagar la boleta del cliente en su compañía donante, cruzando la cantidad de líneas a portar con el monto de la deuda según la tabla de Excepciones de Boletas, con un botón para excepcionar la boleta (Sí o No), y que el Script lleve el texto del beneficio.

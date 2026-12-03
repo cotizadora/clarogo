@@ -1225,6 +1225,22 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #ct-tabla .exc-p.nodec button{width:100%;height:18px;padding:0;border:1px solid var(--border);background:#f3f4f6;color:#6b7280}
 #ct-tabla .exc-p.no{background:#fff0f0;border:1px solid #f3c2c2;color:#a30000}
 #ct-tabla .exc-p.falta{background:#fff7d6;border:1px dashed #e0b100;color:#5a3b00;cursor:pointer}
+/* Número a portar: check "Mismo número" u otro número */
+#ct-tabla td.c-tel .mismo-chk{display:flex;align-items:center;gap:4px;margin:0;font-size:.7rem;font-weight:800;color:#14804a;cursor:pointer;white-space:nowrap}
+#ct-tabla td.c-tel .mismo-chk input{display:inline-block!important;width:14px!important;height:14px!important;margin:0;flex:none;accent-color:#14804a}
+#ct-tabla td.c-tel .mismo-chk.solo{margin-right:3px}
+#ct-tabla td.c-tel .tl-port [data-k="fono"]:placeholder-shown{background:#fff7d6;box-shadow:inset 0 0 0 1px #e0b100}
+.fl-mismo{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid #9fd9b7;border-radius:9px;background:#eefaf3;font-weight:800;font-size:.82rem;color:#0d6438;cursor:pointer}
+.fl-mismo input{width:16px!important;height:16px!important;accent-color:#14804a}
+.fl-mismo span{display:flex;flex-direction:column;line-height:1.1}
+.fl-mismo small{font-weight:600;color:var(--muted)}
+.fl-otro{display:flex;align-items:center;gap:6px}
+.fl-otro label{display:flex;flex-direction:column;align-items:center;margin:0;font-size:.6rem;font-weight:700;color:var(--muted);cursor:pointer}
+.fl-otro label input{width:15px!important;height:15px!important}
+.fl-otro [data-k="fono"]{flex:1;min-width:0}
+/* Cliente con 2 o más líneas: los casilleros vacíos brillan en neón hasta que se escriben todos los números */
+.fi-lineas.neon .fl-aviso{margin-left:6px;padding:2px 8px;border-radius:999px;background:#00b8e6;color:#fff;font-size:.68rem;letter-spacing:0;text-transform:none}
+.fi-lineas.neon .ln-item.falta input,.fi-lineas.neon .fl-otro [data-k="fono"]:placeholder-shown{border-color:#00b8e6!important;background:#f0fbff!important;box-shadow:0 0 0 2px #00b8e6,0 0 12px rgba(0,184,230,.55)!important}
 /* Casilleros de líneas en la fila chica */
 #ct-tabla td.c-tel .ln-mini .tl i{color:#1a56b8}
 #ct-tabla td.c-tel .ln-mini .tl.falta input{background:#fff7d6;box-shadow:inset 0 0 0 1px #e0b100}
@@ -1995,7 +2011,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.71.0';
+const APP_VERSION = '2.72.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3233,7 +3249,7 @@ function scCargar(r) {
   SC_CAMPOS.forEach(id => { const e = $('#sc-' + id); if (!e) return; const v = (['calle', 'num', 'int', 'comuna', 'region'].includes(id) && r.direccion ? dir[id] : r[scClave(id)]) || ''; if (e.tagName === 'SELECT') { if (v) e.value = v; else e.selectedIndex = 0; } else e.value = v; });
   if (!r.contacto && r.telefono) $('#sc-contacto').value = r.telefono;
   if (r.sineq) ['eq', 'eqtotal', 'eqpie', 'eqforma'].forEach(k => { $('#sc-' + k).value = ''; });
-  if (!r.fono && r.telefono) $('#sc-fono').value = r.telefono;
+  if (!r.fono && r.telefono && !r.fonoOtro) $('#sc-fono').value = r.telefono;
   const p = SC_PLANES().find(x => x.title === r.plan); if (p) $('#sc-plan').value = p.id;
   $('#sc-rut').dispatchEvent(new Event('input', { bubbles: true }));
   { const pr = $('#sc-fl-precio'), pp = SC_PLANES().find(x => x.id === $('#sc-plan').value); if (pr) pr.textContent = pp ? ofertaLinea({ plan: pp.title, tventa: $('#sc-tipo').value }, 0) : ''; }
@@ -3327,11 +3343,14 @@ function initScript() {
     if (mayor) h += paso(++n, 'Plan contratado', `<p>Le informo que está contratando en la empresa "Claro Chile" el ${F(p.title)}, que incluye ${F(p.min)} dentro del territorio nacional, ${F(p.data)} de navegación y ${F(p.sms)}, y tiene ${valorPlan}, valor que está sujeto a reajuste positivo trimestral de IPC. Le recuerdo que se cobra un valor por minuto adicional de $60 (IVA incluido), y un valor por SMS adicional de $50 (IVA incluido).</p>` + ojo(`${p.cond}. Este plan no incluye bolsa de Roaming ni de Larga Distancia Internacional.`));
     else h += paso(++n, 'Plan contratado', `<p>Le informo que está contratando en la empresa "Claro Chile" el ${F(`Plan ${p.gb} GB Libres${p.netflix ? ' + Netflix Estándar' : ''}`)}, que incluye minutos libres a 300 números para llamar a todo destino dentro de territorio nacional, ${F(p.gb + ' GB')} de navegación + 500 SMS, y tiene ${valorPlan}, valor que está sujeto a reajuste positivo trimestral de IPC. Le recuerdo que se cobra un valor por minuto adicional de $60 (IVA incluido), y un valor por SMS adicional de $50 (IVA incluido). Su servicio también incluye una bolsa de Roaming con ${F(r[1] + ' minutos')}, ${F(r[2] + ' GB')} y ${F(r[3] + ' SMS')}, y una bolsa con ${F(ldi + ' minutos')} para llamada(s) de Larga Distancia Internacional (LDI) a través del Carrier 171, las cuales no serán acumulables y se renovarán en cada ciclo de facturación.</p>`);
     if (nums.length && a) h += paso(++n, 'Planes adicionales', `<p>Además activaremos el mismo plan adicional para ${nums.length === 1 ? 'el siguiente número' : 'los siguientes números'}: ${F(nums.join(', '))}, con ${valorAdic}${nums.length > 1 ? ' cada uno' : ''}.</p>`, true);
-    // Beneficio de pago de boleta: solo si la deuda cabe en la tabla de excepciones según las líneas a portar, y el ejecutivo no marcó "No"
-    if (ex && ex.estado === 'aplica' && filaEx.excBol !== 'no') {
+    // Excepción de boleta: depende de la conversación. Si la deuda cabe en la tabla pero aún no se decide, el Script pide preguntar y elegir Sí o No.
+    if (ex && ex.estado === 'aplica' && !filaEx.excBol) h += paso(++n, 'Excepción de boleta: por decidir', ojo(`El cliente tiene una deuda de ${clp(ex.monto)} en ${esc(excDonante(filaEx))} y porta ${excLin(ex.n)} (máximo ${clp(ex.tope)}). Pregúntale si puede pagar la boleta en estos momentos. Si no puede, excepciona la boleta y aquí aparecerá el texto del beneficio para leerlo.`)
+      + `<div class="fe-bot" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px"><b>¿Excepcionar boleta?</b><button type="button" class="btn sm" data-exc="si" data-excid="${filaEx.id}">✓ Sí, beneficio de excepción</button><button type="button" class="btn sm" data-exc="no" data-excid="${filaEx.id}">No, paga el cliente</button></div>`, true);
+    // Beneficio de pago de boleta: solo cuando la deuda cabe en la tabla según las líneas a portar y el ejecutivo marcó "Sí"
+    if (ex && ex.estado === 'aplica' && filaEx.excBol === 'si') {
       let gx = ''; try { gx = generoDe({ nombre: $v('nombre'), genero: filaEx.genero }); } catch (e) {}
       const est = gx === 'F' ? 'Estimada' : gx === 'M' ? 'Estimado' : 'Estimado(a)', don = excDonante(filaEx), monto = F(clp(ex.monto));
-      h += paso(++n, 'Beneficio de pago de boleta (excepción)', ojo(`Deuda de ${clp(ex.monto)} en ${esc(don)} con ${excLin(ex.n)} a portar: el máximo es ${clp(ex.tope)}, así que <b>aplica la excepción</b>.${filaEx.excBol === 'si' ? ' Marcada como <b>Sí</b>.' : ' Márcala con <b>Sí</b> o <b>No</b> en la caja Excepción de boleta.'}`)
+      h += paso(++n, 'Beneficio de pago de boleta (excepción)', ojo(`Deuda de ${clp(ex.monto)} en ${esc(don)} con ${excLin(ex.n)} a portar: el máximo es ${clp(ex.tope)}. Excepción marcada como <b>Sí</b>.`)
         + `<p style="margin-top:10px">Don/Sra. ${N}, revisamos su cuenta y en su compañía donante, ${F(don)}, el monto de la deuda es de ${monto}. ${est}, ¿cree usted que pueda cancelar la boleta en estos momentos?</p>`
         + ojo('Si el cliente puede pagarla, no sigas con este paso. Si indica que <b>no</b> puede, continúa.')
         + `<p style="margin-top:10px">Usted me indica que no puede cancelarla en estos momentos. De ser así, Claro le brinda un beneficio para que pueda portar su línea y optar a nuestros beneficios.</p>`
@@ -3406,14 +3425,25 @@ const numerosDe = txt => {
 };
 // Cantidad de líneas a portar elegida en la fila (1 a 20); nunca menos que los números ya escritos
 const nLineas = r => Math.min(20, Math.max(+r.nlin || 1, lineasDe(r).length || 1));
-const lineasDe = r => [...new Set([...numerosDe(r.fono || r.telefono).slice(0, 1), ...numerosDe(r.adic)])];
+const lineasDe = r => [...new Set([...numerosDe(r.fonoOtro ? r.fono : (r.fono || r.telefono)).slice(0, 1), ...numerosDe(r.adic)])];
+/* Número a portar de la línea 1: por defecto es el mismo número de contacto (check "Mismo número").
+   Si el cliente porta otro, se desmarca y se abre el casillero para escribirlo (r.fonoOtro). */
+const portaMismo = r => !r.fonoOtro && (!r.fono || telLimpio(r.fono) === telLimpio(r.telefono));
+function portarFilaHTML(r) {
+  if (portaMismo(r)) return `<div class="tl tl-port tl-mismo" title="El número a portar es el mismo número de contacto. Desmárcalo si el cliente porta otro número."><i>A portar</i><label class="mismo-chk"><input type="checkbox" data-mismo checked>Mismo número</label></div>`;
+  return `<div class="tl tl-port" title="El cliente porta otro número. Marca el check si es el mismo número de contacto."><i>A portar</i><label class="mismo-chk solo" title="Mismo número de contacto"><input type="checkbox" data-mismo></label><input data-k="fono" value="${esc(r.fono || '')}" placeholder="Otro número" inputmode="numeric"></div>`;
+}
+function portarFichaHTML(r) {
+  if (portaMismo(r)) return `<label class="fl-p1 fl-mismo" title="Desmárcalo si el cliente porta otro número"><input type="checkbox" data-mismo checked><span>Mismo número<small>${esc(r.telefono || 'de contacto')}</small></span></label>`;
+  return `<div class="fl-p1 fl-otro"><label title="Mismo número de contacto"><input type="checkbox" data-mismo><small>Mismo</small></label><input data-k="fono" value="${esc(r.fono || '')}" placeholder="Otro número" inputmode="numeric" aria-label="Número a portar, línea principal"></div>`;
+}
 function ventaURL(r, numero) {
   const sep = r.calle || r.comuna ? r : dirSeparar(dirTexto(r));
   const planes = { 'Plan 500': 'Plan 500 GB', 'Plan 800': 'Plan 800 GB', 'Plan 1000': 'Plan 1000 GB', 'Plan Persona Mayor': 'Plan Adulto Mayor' };
   const coneq = r.sineq ? 'No' : r.eq ? 'Si' : '';
   const tipo = { port: coneq === 'Si' ? 'Porta con equipo' : 'Porta Post a Post', portpre: 'Porta Pre a Post', ln: 'Venta Linea Nueva', migra: 'Migracion' }[r.tventa || 'port'] || '';
   const v = {
-    fecha: r.fecha || hoyISO(), rut: r.rut, nombre: r.nombre, mail: r.mail, contrato: r.telefono, portar: numero || r.fono,
+    fecha: r.fecha || hoyISO(), rut: r.rut, nombre: r.nombre, mail: r.mail, contrato: r.telefono, portar: numero || lineasDe(r)[0] || r.fono,
     plan: planes[r.plan] || '', dir: dirTexto(r),
     region: fvOpcion(FV_REGIONES, sep.region), comuna: fvOpcion(FV_COMUNAS, sep.comuna), tipo, coneq,
     equipo: coneq === 'Si' ? (r.eqsku || r.eq || '') : ''
@@ -3441,11 +3471,34 @@ function ofertaLinea(r, i) {
    Línea 1 (principal) con su plan para elegir; debajo cada línea adicional con su plan de adicional y su precio. */
 function fichaLineasHTML(r) {
   const planes = PLANES_WA().map(p => `<option${p.title === r.plan ? ' selected' : ''}>${esc(p.title)}</option>`).join('');
-  return `<div class="fi-lineas"><div class="fl-t"><span>📱 Números a portar</span><select data-k="nlin" class="nlin-sel fl-nlin" title="Cantidad de líneas que trae el cliente. Con 2 o más, pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'} a portar</option>`).join('')}</select></div>
-    <div class="fl-fila"><span class="fl-n">1</span><input data-k="fono" value="${esc(r.fono || r.telefono || '')}" placeholder="9XXXXXXXX" inputmode="numeric" aria-label="Número a portar, línea principal">
+  const faltan = nLineas(r) > 1 && lineasDe(r).length < nLineas(r);
+  return `<div class="fi-lineas${faltan ? ' neon' : ''}"><div class="fl-t"><span>📱 Números a portar</span><select data-k="nlin" class="nlin-sel fl-nlin" title="Cantidad de líneas que trae el cliente. Con 2 o más, pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'} a portar</option>`).join('')}</select>${faltan ? `<small class="fl-aviso">Escribe los números que te dicta el cliente</small>` : ''}</div>
+    <div class="fl-fila"><span class="fl-n">1</span>${portarFichaHTML(r)}
       <select data-k="plan" aria-label="Plan de la línea principal"><option value="">Elegir plan</option>${planes}</select>
       <span class="fl-precio">${esc(ofertaLinea(r, 0) || 'Línea principal')}</span></div>
     <input type="hidden" data-k="adic" value="${esc(r.adic || '')}"><div class="ln-ui ln-filas" data-fila="${r.id}"></div></div>`;
+}
+// Repinta el número a portar en la fila y en la ficha, y el aviso de números que faltan
+function portarRepintar(r) {
+  const f = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .tl-port`); if (f) f.outerHTML = portarFilaHTML(r);
+  const p = $(`#ct-body tr.ficha[data-id="${r.id}"] .fl-p1`); if (p) p.outerHTML = portarFichaHTML(r);
+  lineasNeon(r);
+}
+// Bloque "Números a portar" en neón mientras falten números (cliente con 2 o más líneas)
+function lineasNeon(r) {
+  const faltan = nLineas(r) > 1 && lineasDe(r).length < nLineas(r);
+  $$(`#ct-body tr.ficha[data-id="${r.id}"] .fi-lineas`).forEach(b => {
+    b.classList.toggle('neon', faltan);
+    const t = b.querySelector('.fl-t'); let a = t && t.querySelector('.fl-aviso');
+    if (faltan && t && !a) t.insertAdjacentHTML('beforeend', '<small class="fl-aviso">Escribe los números que te dicta el cliente</small>');
+    if (!faltan && a) a.remove();
+  });
+}
+// Primer casillero vacío de la ficha: la línea 1 si es otro número sin escribir, o la primera línea adicional vacía
+function lineasPrimerVacio(r) {
+  const tr = $(`#ct-body tr.ficha[data-id="${r.id}"]`); if (!tr) return null;
+  const l1 = tr.querySelector('.fl-otro [data-k="fono"]'); if (l1 && !l1.value.trim()) return l1;
+  return [...tr.querySelectorAll('.ln-filas .ln-item input')].find(i => !i.value.trim()) || null;
 }
 // Fila chica: un casillero por cada línea adicional, apenas la cantidad de líneas es 2 o más (el mismo dato "adic" de la ficha)
 function lnMiniHTML(r) {
@@ -5542,7 +5595,7 @@ function ctPinta() {
     <td class="c-rut"><input data-k="rut" value="${esc(r.rut)}" placeholder="RUT" title="${esc(r.rut)}"></td>
     <td class="c-nombre${RUTIF_ESPERA.has(r.id) ? ' rutif-espera' : ''}"><textarea data-k="nombre" class="nom" rows="1" placeholder="Pegar nombre" title="${esc(r.nombre)}">${esc(nombreDos(r.nombre))}</textarea></td>
     <td class="c-dir"><textarea data-k="direccion" class="nom" rows="1" placeholder="Dirección" title="${esc(dirTexto(r))}">${esc(dirTexto(r))}</textarea><input data-k="mail" class="mail-2" type="email" value="${esc(r.mail || "")}" placeholder="Correo" title="${esc(r.mail || "Correo electrónico del cliente")}" autocomplete="off"></td>
-    <td class="c-tel"><div class="tel-nom">${esc(r.nombre || '')}</div><label class="tl" title="Número de contacto: el que se llama. Es el que llega por defecto."><i>Contacto</i><input data-k="telefono" value="${esc(r.telefono)}" placeholder="9XXXXXXXX"></label><label class="tl tl-port" title="Número a portar. Si queda vacío, es el mismo número de contacto (en gris). Escríbelo solo si es distinto."><i>A portar</i><input data-k="fono" value="${esc(r.fono || '')}" placeholder="${esc(r.telefono || 'Igual')}"></label><div class="ln-mini">${lnMiniHTML(r)}</div><select data-k="origen" title="Compañía de origen. Cámbiala para revisar la deuda en otra compañía.">${origenOpciones(r.origen)}</select></td>
+    <td class="c-tel"><div class="tel-nom">${esc(r.nombre || '')}</div><label class="tl" title="Número de contacto: el que se llama. Es el que llega por defecto."><i>Contacto</i><input data-k="telefono" value="${esc(r.telefono)}" placeholder="9XXXXXXXX"></label>${portarFilaHTML(r)}<div class="ln-mini">${lnMiniHTML(r)}</div><select data-k="origen" title="Compañía de origen. Cámbiala para revisar la deuda en otra compañía.">${origenOpciones(r.origen)}</select></td>
     <td class="c-deu">${deudaBoton(r)}</td>
     <td class="c-tipo"><select data-k="tipo" title="${esc(tipoTitulo(r.tipo))}">${tipoOpciones(r.tipo)}</select><div class="plan-caja"><div class="plan-ver${r.plan ? '' : ' vacio'}">${esc(r.plan ? r.plan.replace(/^Plan\s+/i, '') : 'Sin plan')}</div><select data-k="plan" class="plan-sel" title="${esc(r.plan || 'Elegir plan')}">${opt(PLANES_WA().map(p => p.title), r.plan, 'Sin plan')}</select></div></td>
     <td class="c-notas"><textarea data-k="notas" class="nom obs" rows="1" readonly placeholder="Observación" title="${esc(r.notas)}">${esc(notaVista(r.notas))}</textarea></td>
@@ -5851,10 +5904,14 @@ function initControl() {
       const mini = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .ln-mini`);
       if (mini) mini.innerHTML = lnMiniHTML(r);
       excRefrescar(r);
+      lineasNeon(r);
       if (r.nlin > 1) {
-        const vacio = mini && [...mini.querySelectorAll('[data-lmini]')].find(i => !i.value.trim());
-        if (vacio && !el.closest('tr.ficha')) setTimeout(() => vacio.focus(), 30);
-        toast(`Escribe el número de las otras ${r.nlin - 1} ${r.nlin === 2 ? 'línea' : 'líneas'}.${excCalc(r) ? ' La excepción de boleta se recalculó.' : ''}`);
+        // 2 o más líneas: se abre al tiro la ficha con los casilleros en neón, listos para escribir lo que dicta el cliente
+        if (!el.closest('tr.ficha') && ctAbierto !== r.id) { ctAbierto = r.id; ctPinta(); }
+        // El cursor queda al tiro en el primer casillero vacío; la pantalla baja a los números cuando la ficha termina de abrirse
+        setTimeout(() => { const v = lineasPrimerVacio(r); if (v) v.focus({ preventScroll: true }); }, 60);
+        setTimeout(() => { const b = $(`#ct-body tr.ficha[data-id="${r.id}"] .fi-lineas`); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 1050);
+        toast(`Cliente con ${r.nlin} líneas: escribe en los casilleros marcados los números que te dicta.${excCalc(r) ? ' La excepción de boleta se recalculó.' : ''}`);
       }
     }
     if (el.dataset.k === 'plan') {
@@ -5867,6 +5924,7 @@ function initControl() {
       $$(`#ct-body tr.ficha[data-id="${r.id}"] .fl-precio`).forEach(x => { x.textContent = ofertaLinea(r, 0) || 'Línea principal'; });
       $$(`#ct-body tr.ficha[data-id="${r.id}"] .ln-filas`).forEach(c => { const o = c.previousElementSibling; if (o && o._lnPinta) o._lnPinta(); });
     }
+    if (el.dataset.k === 'adic' || el.dataset.k === 'fono') lineasNeon(r);
     if (el.dataset.k === 'adic') { const mini = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .ln-mini`); if (mini && !mini.contains(document.activeElement)) mini.innerHTML = lnMiniHTML(r); }
     if (el.dataset.k === 'adic' && nLineas(r) !== +$(`#ct-body tr[data-id="${r.id}"]:not(.ficha) [data-k="nlin"]`)?.value) { $$(`#ct-body [data-id="${r.id}"] [data-k="nlin"]`).forEach(s => { s.value = nLineas(r); }); excRefrescar(r); }
     if (el.dataset.k === 'tipo') { const tr = el.closest('tr'); tr.classList.toggle('t-venta', esVentaTipo(el.value)); el.title = tipoTitulo(el.value); tr.classList.remove('t-verde', 't-rojo', 't-amarillo'); if (tipoColor(el.value)) tr.classList.add(tipoColor(el.value)); }
@@ -5876,7 +5934,7 @@ function initControl() {
     if (el.dataset.k === 'origen' && e.type === 'change') deudaAuto(r);
     // Teléfono de la fila cambiado: si la ficha está abierta, su teléfono de contacto lo sigue (salvo que se haya escrito otro)
     if (el.dataset.k === 'telefono') $$(`#ct-body tr.ficha[data-id="${r.id}"] [data-k="contacto"]`).forEach(x => { if (x !== document.activeElement) x.value = r.contacto || ''; });
-    if (el.dataset.k === 'telefono') $$(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .tl-port input`).forEach(x => { x.placeholder = r.telefono || 'Igual'; });
+    if (el.dataset.k === 'telefono') $$(`#ct-body tr.ficha[data-id="${r.id}"] .fl-mismo small`).forEach(x => { x.textContent = r.telefono || 'de contacto'; });
     // Observaciones de la ficha: al terminar de escribir, lo nuevo queda con su línea de fecha y hora
     if (el.dataset.k === 'notas' && e.type === 'change') {
       const s = notaSellar(el.dataset.antes, el.value);
@@ -5896,9 +5954,19 @@ function initControl() {
     if (e.isTrusted && !r.trabajado) r.trabajado = true;
     r.upd = Date.now(); ctGuardar();
     $$(`#ct-body tr.ficha[data-id="${r.id}"] [data-k="adic"]`).forEach(o => { o.value = r.adic; if (o._lnPinta) o._lnPinta(); });
+    lineasNeon(r);
   };
   body.addEventListener('input', lnMini);
   body.addEventListener('change', lnMini);
+  body.addEventListener('change', e => {
+    const c = e.target.closest('[data-mismo]'); if (!c) return;
+    const tr = c.closest('tr'), r = CT.find(x => x.id === tr.dataset.id); if (!r) return;
+    const enFicha = tr.classList.contains('ficha');
+    r.fono = ''; r.fonoOtro = !c.checked; r.upd = Date.now(); if (!r.trabajado) r.trabajado = true; ctGuardar();
+    portarRepintar(r);
+    if (!c.checked) { const i = enFicha ? $(`#ct-body tr.ficha[data-id="${r.id}"] .fl-otro [data-k="fono"]`) : $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .tl-port [data-k="fono"]`); if (i) i.focus(); toast('Escribe el otro número que el cliente va a portar.'); }
+    else toast('Número a portar: el mismo número de contacto.');
+  });
   body.addEventListener('focusout', () => setTimeout(() => { if (!body.contains(document.activeElement)) { if (ctRepintarPend) ctRepintar(); respSync('edición'); } }, 50));
   const tocaFicha = tr => { if (!tr || tr.classList.contains('ficha') || !tr.dataset.id) return; if (ctAbierto === tr.dataset.id) return ctCerrarFicha(tr.dataset.id); ctAbierto = tr.dataset.id; ctPinta(); };
   // Un clic en cualquier parte de la fila abre su ficha y aparecen los botones de acción a la derecha.
