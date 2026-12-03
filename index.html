@@ -270,7 +270,7 @@ body.s-eligiendo #s-body .btn.s-add{background:#13804a;color:#fff;box-shadow:0 0
 .link:hover{border-left-color:var(--red);background:#fff5f5}
 .link.dest{border-left-color:#0f9d58}
 .link span{font-size:1.15rem;flex:none}
-#ct-tabla td.c-tel select{width:100%}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) select{width:100%}
 #ct-tabla .deu-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:40px;padding:2px 3px;line-height:1.1;border:1px solid var(--border);border-radius:7px;background:#fff;font:inherit;font-size:.7rem;font-weight:800;color:#1f2430;cursor:pointer;white-space:nowrap}
 #ct-tabla .deu-b:hover{border-color:var(--red);background:#fff5f5}
 #ct-tabla .deu-b.ok{border-color:#14804a;color:#fff;background:#14804a}
@@ -557,15 +557,15 @@ body.pf-falta .mute-banner{display:none!important}
 /* Cada fila usa dos líneas: Fecha con Hora, Nombre (nombres arriba y apellidos abajo), Dirección, Teléfono con Compañía y Tipificación con Plan */
 #ct-tabla thead th{height:auto;padding:3px 2px;line-height:1.2;white-space:normal}
 #ct-tabla thead th small{display:block;font-weight:600;color:#6b6f76}
-#ct-tabla td.c-dir,#ct-tabla td.c-tel,#ct-tabla td.c-tipo,#ct-tabla td.c-notas{white-space:normal;height:auto}
-#ct-tabla td.c-tel input,#ct-tabla td.c-tel select,#ct-tabla td.c-tipo select{display:block;height:21px}
-#ct-tabla td.c-tel select{color:var(--muted);font-size:.74rem}
+#ct-tabla td.c-dir,#ct-tabla :is(td.c-tel,td.c-port,td.c-comp),#ct-tabla td.c-tipo,#ct-tabla td.c-notas{white-space:normal;height:auto}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) input,#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) select,#ct-tabla td.c-tipo select{display:block;height:21px}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) select{color:var(--muted);font-size:.74rem}
 /* Celda del cliente en tres líneas: Contacto, A portar (vacío = el mismo de contacto, en gris) y Compañía */
-#ct-tabla td.c-tel .tl{display:flex;align-items:center;margin:0;cursor:text}
-#ct-tabla td.c-tel .tl i{flex:none;width:56px;padding-left:5px;white-space:nowrap;font-style:normal;font-size:.52rem;font-weight:800;line-height:1;letter-spacing:.02em;text-transform:uppercase;color:#7a8190}
-#ct-tabla td.c-tel .tl input{flex:1;display:block;height:20px;padding:0 4px 0 2px}
-#ct-tabla td.c-tel .tl-port input::placeholder{color:#9aa1ac;font-style:italic}
-#ct-tabla td.c-tel select{height:20px}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl{display:flex;align-items:center;margin:0;cursor:text}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl i{flex:none;width:56px;padding-left:5px;white-space:nowrap;font-style:normal;font-size:.52rem;font-weight:800;line-height:1;letter-spacing:.02em;text-transform:uppercase;color:#7a8190}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl input{flex:1;display:block;height:20px;padding:0 4px 0 2px}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl-port input::placeholder{color:#9aa1ac;font-style:italic}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) select{height:20px}
 #ct-tabla td textarea.obs{cursor:pointer;color:var(--text)}
 /* Plan: debajo de la tipificación. El nombre se ve completo y el selector queda invisible encima para elegir */
 #ct-tabla .plan-caja{position:relative;height:21px}
@@ -615,11 +615,11 @@ body.pf-falta .mute-banner{display:none!important}
 #ct-tabla .acc .go:hover{background:var(--red-dk)}
 /* Botones de cada fila en una sola fila, con su texto. Dirección y Observación se reparten en partes iguales el espacio que queda */
 #ct-tabla td.c-acc{vertical-align:middle}
-.c-n{width:86px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:144px}.c-deu{width:76px}.c-exc{width:88px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:164px}
+.c-n{width:86px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:96px}.c-port{width:122px}.c-comp{width:96px}.c-deu{width:76px}.c-exc{width:88px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:164px}
 .c-nombre{width:150px}.c-dir{width:auto}.c-notas{width:auto}
-@media (max-width:1500px){.c-nombre{width:134px} .c-tipo{width:140px} .c-rut{width:86px} .c-deu{width:72px} .c-exc{width:84px} .c-ag{width:76px}}
+@media (max-width:1500px){.c-n{width:72px} .c-fecha{width:70px} .c-nombre{width:108px} .c-tipo{width:118px} .c-rut{width:76px} .c-tel{width:84px} .c-deu{width:68px} .c-exc{width:74px} .c-port{width:104px} .c-comp{width:74px} .c-ag{width:64px} .c-acc{width:146px}}
 @media (max-width:1100px){.plan-caja{display:none} .c-acc{width:148px} #ct-tabla .acc .gen-t{display:none} .c-dir{width:110px}}
-@media (max-width:720px){#ct-tabla .tel-nom{display:block;font-size:.66rem;font-weight:700;line-height:1.2;padding:3px 4px 0;white-space:normal;word-break:break-word;color:var(--text)} #ct-tabla td.c-tel{white-space:normal;height:auto}.c-fecha,.c-notas,.c-rut,.c-nombre,.c-dir{display:none}.c-tel{width:auto}.c-tipo{width:80px}.c-n{width:36px}.c-acc{width:140px} #ct-tabla .acc .fic{padding:0 6px} #ct-tabla .acc .fic .fic-t{display:none} #ct-tabla .acc .gen-t{display:none} #ct-tabla .acc .rutif{display:none} #ct-tabla th,#ct-tabla td,#ct-tabla td input,#ct-tabla td select{font-size:.72rem} #ct-tabla td input{padding:0 4px}}
+@media (max-width:720px){#ct-tabla .tel-nom{display:block;font-size:.66rem;font-weight:700;line-height:1.2;padding:3px 4px 0;white-space:normal;word-break:break-word;color:var(--text)} #ct-tabla :is(td.c-tel,td.c-port,td.c-comp){white-space:normal;height:auto}.c-fecha,.c-notas,.c-rut,.c-nombre,.c-dir{display:none}.c-tel{width:auto}.c-port{width:112px}.c-comp{width:84px}.c-tipo{width:80px}.c-n{width:36px}.c-acc{width:140px} #ct-tabla .acc .fic{padding:0 6px} #ct-tabla .acc .fic .fic-t{display:none} #ct-tabla .acc .gen-t{display:none} #ct-tabla .acc .rutif{display:none} #ct-tabla th,#ct-tabla td,#ct-tabla td input,#ct-tabla td select{font-size:.72rem} #ct-tabla td input{padding:0 4px}}
 #ct-resumen .chip b{margin-left:4px}
 .resp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:.84rem}
 .resp .resp-b{display:flex;gap:6px;flex-wrap:wrap}
@@ -895,6 +895,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 /* Más aire en la cápsula sin que se corte el borde derecho: botones de acción más justos */
 #ct-tabla.vm .acc .gen-t{display:none}
 #ct-tabla.vm .c-acc{width:164px} #ct-tabla.vm .c-ag{width:70px} #ct-tabla.vm .c-tipo{width:128px} #ct-tabla.vm .c-rut{width:82px}
+@media (max-width:1500px){#ct-tabla.vm .c-acc{width:146px} #ct-tabla.vm .c-ag{width:64px} #ct-tabla.vm .c-tipo{width:118px} #ct-tabla.vm .c-rut{width:76px}}
 #ct-tabla.vm .acc .rutif{font-size:.58rem;padding:0 5px;letter-spacing:0}
 #ct-tabla.vm td.c-dir textarea.nom,#ct-tabla.vm td.c-notas textarea.nom{font-size:.76rem}
 #ct-tabla.vm td input,#ct-tabla.vm td select{font-size:.84rem}
@@ -959,14 +960,14 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #ct-tabla.vm td.c-rut input{font-weight:600}
 #ct-tabla.vm td.c-notas textarea.nom{color:#374151}
 #ct-tabla.vm td.c-dir textarea.nom{color:#1f2937}
-#ct-tabla.vm td.c-tel select,#ct-tabla.vm td.c-tipo select.plan-sel{color:#4b5563;font-weight:600}
+#ct-tabla.vm td.c-comp select,#ct-tabla.vm td.c-tipo select.plan-sel{color:#4b5563;font-weight:600}
 #ct-tabla.vm .plan-ver{color:#4b5563;font-weight:700}
 /* Contacto en azul y A portar en naranjo, para distinguirlos de un vistazo */
-#ct-tabla td.c-tel .tl i{color:#1d4ed8}
-#ct-tabla td.c-tel .tl input{font-weight:700;color:#111827}
-#ct-tabla td.c-tel .tl-port i{color:#c2410c}
-#ct-tabla td.c-tel .tl-port input{color:#9a3412}
-#ct-tabla td.c-tel .tl-port input::placeholder{color:#c8a58f;font-weight:600}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl i{color:#1d4ed8}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl input{font-weight:700;color:#111827}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl-port i{color:#c2410c}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl-port input{color:#9a3412}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl-port input::placeholder{color:#c8a58f;font-weight:600}
 #nota-panel,#nota-panel.alt{background:linear-gradient(180deg,#edf3ff 0%,#f7f9ff 40%,#ffffff 100%);border:2px solid #6f94d8;border-top:0;box-shadow:0 18px 38px rgba(26,70,150,.16)}
 #nota-panel .np-txt{border-color:#c5d5f2;box-shadow:inset 0 1px 3px rgba(26,70,150,.08)}
 #ct-tabla tbody tr.nota-abierta > td.c-notas{background:linear-gradient(180deg,#fff9e3,#fff3c9) !important}
@@ -1230,11 +1231,10 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .fi-exc .exc-rs{justify-content:flex-start;gap:14px;margin:0 0 0 6px}
 .fi-exc .exc-r,#sc-out .exc-r{font-size:.86rem}
 /* Número a portar: check "Mismo número" u otro número */
-#ct-tabla td.c-tel .mismo-chk{display:flex;align-items:center;gap:3px;margin:0;font-size:.62rem;letter-spacing:-.01em;font-weight:800;color:#14804a;cursor:pointer;white-space:nowrap}
-#ct-tabla td.c-tel .mismo-chk input{display:inline-block!important;width:14px!important;height:14px!important;margin:0;flex:none;accent-color:#14804a}
-#ct-tabla td.c-tel .mismo-chk.solo{margin-right:3px}
-#ct-tabla td.c-tel .tl-mismo i{width:44px}
-#ct-tabla td.c-tel .tl-port [data-k="fono"]:placeholder-shown{background:#fff7d6;box-shadow:inset 0 0 0 1px #e0b100}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .mismo-chk{display:flex;align-items:center;gap:3px;margin:0;font-size:.62rem;letter-spacing:-.01em;font-weight:800;color:#14804a;cursor:pointer;white-space:nowrap}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .mismo-chk input{display:inline-block!important;width:14px!important;height:14px!important;margin:0;flex:none;accent-color:#14804a}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .mismo-chk.solo{margin-right:3px}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .tl-port [data-k="fono"]:placeholder-shown{background:#fff7d6;box-shadow:inset 0 0 0 1px #e0b100}
 .fl-mismo{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid #9fd9b7;border-radius:9px;background:#eefaf3;font-weight:800;font-size:.82rem;color:#0d6438;cursor:pointer}
 .fl-mismo input{width:16px!important;height:16px!important;accent-color:#14804a}
 .fl-mismo span{display:flex;flex-direction:column;line-height:1.1}
@@ -1246,9 +1246,22 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 /* Cliente con 2 o más líneas: los casilleros vacíos brillan en neón hasta que se escriben todos los números */
 .fi-lineas.neon .fl-aviso{margin-left:6px;padding:2px 8px;border-radius:999px;background:#00b8e6;color:#fff;font-size:.68rem;letter-spacing:0;text-transform:none}
 .fi-lineas.neon .ln-item.falta input,.fi-lineas.neon .fl-otro [data-k="fono"]:placeholder-shown{border-color:#00b8e6!important;background:#f0fbff!important;box-shadow:0 0 0 2px #00b8e6,0 0 12px rgba(0,184,230,.55)!important}
+/* Contacto, A portar y Compañía en celdas separadas: cada línea ocupa la misma altura para que número y compañía queden alineados */
+#ct-tabla td.c-tel .tel-con{width:100%;height:22px;padding:0 3px!important;font-size:.76rem;font-weight:700;color:#111827}
+#ct-tabla td.c-port .tl input{padding:0 3px!important;font-size:.76rem}
+#ct-tabla td.c-exc .exc-rs{gap:4px}
+#ct-tabla td.c-exc .exc-r{gap:2px;font-size:.68rem}
+#ct-tabla td.c-exc .exc-r input{width:15px!important;height:15px!important}
+#ct-tabla td.c-port .tl{height:22px}
+#ct-tabla td.c-port .tl i{width:18px!important;height:18px;margin-right:4px;padding:0!important;border-radius:50%;background:#c2410c;color:#fff!important;font-size:.6rem!important;display:grid;place-items:center;text-transform:none!important;letter-spacing:0!important}
+#ct-tabla td.c-port .ln-mini .tl i{background:#1a56b8}
+#ct-tabla td.c-comp select{display:block;width:100%;height:22px!important;margin:0;font-size:.72rem}
+#ct-tabla td.c-comp select + select{margin-top:0}
+#ct-tabla td.c-comp select[data-acomp]:not(.propia){color:#9aa1ac}
+#ct-tabla td.c-comp select.propia{color:#1a56b8;font-weight:700}
 /* Casilleros de líneas en la fila chica */
-#ct-tabla td.c-tel .ln-mini .tl i{color:#1a56b8}
-#ct-tabla td.c-tel .ln-mini .tl.falta input{background:#fff7d6;box-shadow:inset 0 0 0 1px #e0b100}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .ln-mini .tl i{color:#1a56b8}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .ln-mini .tl.falta input{background:#fff7d6;box-shadow:inset 0 0 0 1px #e0b100}
 /* Cantidad de líneas en la ficha */
 .fi-lineas .fl-nlin{width:auto!important;display:inline-block!important;margin:0 0 0 8px!important;padding:2px 6px;font-size:.78rem!important}
 /* Caja de excepción de boleta (ficha y Script) */
@@ -1704,8 +1717,8 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
     </div>
     <div class="card" id="ag-panel" hidden style="padding:12px 14px"></div>
     <div class="chips" id="ct-resumen"></div>    <div class="ct-wrap"><table id="ct-tabla">
-      <colgroup><col class="c-n"><col class="c-fecha"><col class="c-rut"><col class="c-nombre"><col class="c-dir"><col class="c-tel"><col class="c-deu"><col class="c-exc"><col class="c-tipo"><col class="c-notas"><col class="c-ag"><col class="c-acc"></colgroup>
-      <thead><tr><th class="c-n"></th><th class="c-fecha">Fecha<small>Hora</small></th><th class="c-rut">RUT</th><th class="c-nombre">Nombre</th><th class="c-dir">Dirección<small>Correo</small></th><th class="c-tel" title="Número de contacto, número a portar y compañía de origen">Contacto<small>A portar · Compañía</small></th><th class="c-deu" title="Revisar si el cliente tiene deuda en su compañía">Deuda</th><th class="c-exc" title="Excepción de boleta: Claro paga la deuda en la compañía donante si cabe en la tabla según las líneas a portar. Se decide en la llamada.">Excepción<small>de boleta</small></th><th class="c-tipo">Tipificación<small>Plan</small></th><th class="c-notas">Observación</th><th class="c-ag" title="Agenda una llamada de vuelta">Agendar</th><th class="c-acc" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">Tipo de venta</th></tr></thead>
+      <colgroup><col class="c-n"><col class="c-fecha"><col class="c-rut"><col class="c-nombre"><col class="c-dir"><col class="c-tel"><col class="c-port"><col class="c-comp"><col class="c-deu"><col class="c-exc"><col class="c-tipo"><col class="c-notas"><col class="c-ag"><col class="c-acc"></colgroup>
+      <thead><tr><th class="c-n"></th><th class="c-fecha">Fecha<small>Hora</small></th><th class="c-rut">RUT</th><th class="c-nombre">Nombre</th><th class="c-dir">Dirección<small>Correo</small></th><th class="c-tel" title="Número de contacto: el que se llama">Contacto<small>Se llama</small></th><th class="c-port" title="Número a portar de cada línea. La 1 puede ser el mismo número de contacto.">A portar<small>Cada línea</small></th><th class="c-comp" title="Compañía de origen de cada línea. La 1 es la que se usa para revisar la deuda.">Compañía<small>De cada línea</small></th><th class="c-deu" title="Revisar si el cliente tiene deuda en su compañía">Deuda</th><th class="c-exc" title="Excepción de boleta: Claro paga la deuda en la compañía donante si cabe en la tabla según las líneas a portar. Se decide en la llamada.">Excepción<small>de boleta</small></th><th class="c-tipo">Tipificación<small>Plan</small></th><th class="c-notas">Observación</th><th class="c-ag" title="Agenda una llamada de vuelta">Agendar</th><th class="c-acc" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">Tipo de venta</th></tr></thead>
       <tbody id="ct-body"></tbody>
     </table></div>
     <div class="empty" id="ct-vacio" hidden>No hay llamadas en este período. Pega la primera desde Genesys.</div>
@@ -2016,7 +2029,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.73.0';
+const APP_VERSION = '2.74.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3434,8 +3447,8 @@ const lineasDe = r => [...new Set([...numerosDe(r.fonoOtro ? r.fono : (r.fono ||
    Si el cliente porta otro, se desmarca y se abre el casillero para escribirlo (r.fonoOtro). */
 const portaMismo = r => !r.fonoOtro && (!r.fono || telLimpio(r.fono) === telLimpio(r.telefono));
 function portarFilaHTML(r) {
-  if (portaMismo(r)) return `<div class="tl tl-port tl-mismo" title="El número a portar es el mismo número de contacto. Desmárcalo si el cliente porta otro número."><i>A portar</i><label class="mismo-chk"><input type="checkbox" data-mismo checked>Mismo número</label></div>`;
-  return `<div class="tl tl-port" title="El cliente porta otro número. Marca el check si es el mismo número de contacto."><i>A portar</i><label class="mismo-chk solo" title="Mismo número de contacto"><input type="checkbox" data-mismo></label><input data-k="fono" value="${esc(r.fono || '')}" placeholder="Otro número" inputmode="numeric"></div>`;
+  if (portaMismo(r)) return `<div class="tl tl-port tl-mismo" title="El número a portar es el mismo número de contacto. Desmárcalo si el cliente porta otro número."><i>1</i><label class="mismo-chk"><input type="checkbox" data-mismo checked>Mismo n.º</label></div>`;
+  return `<div class="tl tl-port" title="El cliente porta otro número. Marca el check si es el mismo número de contacto."><i>1</i><label class="mismo-chk solo" title="Mismo número de contacto"><input type="checkbox" data-mismo></label><input data-k="fono" value="${esc(r.fono || '')}" placeholder="Otro número" inputmode="numeric"></div>`;
 }
 function portarFichaHTML(r) {
   if (portaMismo(r)) return `<label class="fl-p1 fl-mismo" title="Desmárcalo si el cliente porta otro número"><input type="checkbox" data-mismo checked><span>Mismo número<small>${esc(r.telefono || 'de contacto')}</small></span></label>`;
@@ -3504,11 +3517,20 @@ function lineasPrimerVacio(r) {
   const l1 = tr.querySelector('.fl-otro [data-k="fono"]'); if (l1 && !l1.value.trim()) return l1;
   return [...tr.querySelectorAll('.ln-filas .ln-item input')].find(i => !i.value.trim()) || null;
 }
+// Compañía de cada línea, en su propia celda y alineada con su número. Vacío en una línea adicional = la misma de la línea 1.
+const adicOrigenes = r => String(r.adicOrigen || '').split('|');
+function compCeldaHTML(r) {
+  const nums = String(r.adic || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+  const extra = nLineas(r) < 2 ? 0 : Math.max(nLineas(r) - 1, nums.length), ao = adicOrigenes(r);
+  return `<select data-k="origen" title="Compañía de origen de la línea 1. Es la que se usa para revisar la deuda.">${origenOpciones(r.origen)}</select>`
+    + Array.from({ length: extra }, (_, i) => `<select data-acomp="${i}" class="${ao[i] ? 'propia' : ''}" title="Compañía de origen de la línea ${i + 2}">${origenOpciones(ao[i] || r.origen)}</select>`).join('');
+}
+function compRepintar(r) { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-comp`); if (td && !td.contains(document.activeElement)) td.innerHTML = compCeldaHTML(r); }
 // Fila chica: un casillero por cada línea adicional, apenas la cantidad de líneas es 2 o más (el mismo dato "adic" de la ficha)
 function lnMiniHTML(r) {
   const n = nLineas(r); if (n < 2) return '';
   const nums = String(r.adic || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
-  return Array.from({ length: Math.max(n - 1, nums.length) }, (_, i) => `<label class="tl tl-lin${nums[i] ? '' : ' falta'}" title="Número a portar de la línea ${i + 2}"><i>Línea ${i + 2}</i><input data-lmini="${i}" value="${esc(nums[i] || '')}" placeholder="9XXXXXXXX" inputmode="numeric"></label>`).join('');
+  return Array.from({ length: Math.max(n - 1, nums.length) }, (_, i) => `<label class="tl tl-lin${nums[i] ? '' : ' falta'}" title="Número a portar de la línea ${i + 2}"><i>${i + 2}</i><input data-lmini="${i}" value="${esc(nums[i] || '')}" placeholder="9XXXXXXXX" inputmode="numeric"></label>`).join('');
 }
 // Etiqueta del plan al lado de cada línea adicional del módulo (se recalcula si cambia el plan)
 const etiquetaAdic = id => i => { const r = CT.find(x => x.id === id); return r ? (ofertaLinea(r, i + 1) || 'Línea adicional') : ''; };
@@ -4493,7 +4515,7 @@ function ctFichaHTML(r) {
   const modulo = ([t, cs]) => { const [c, ico] = MOD[t] || ['cliente', ICO.cliente]; return t === 'Equipo'
       ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin"><input type="checkbox" data-k="sineq"${r.sineq ? ' checked' : ''}> Sin equipo</label><button type="button" class="btn sm s-add" data-eqstock${r.sineq ? ' disabled' : ''} title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar${r.sineq ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${r.sineq ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) + excCajaHTML(r) : ''}${t === 'Despacho' ? cxHTML(r) : ''}</section>`; };
-  return `<tr class="ficha" data-id="${r.id}"><td colspan="12"><div class="ficha-in"><div class="ficha-cont">
+  return `<tr class="ficha" data-id="${r.id}"><td colspan="14"><div class="ficha-in"><div class="ficha-cont">
     <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
     ${r.histTip ? `<div class="fi-hist">🔁 <b>Contactado antes:</b> ${esc(r.histTip)}</div>` : ''}
     <div class="fi-mods">
@@ -5526,7 +5548,7 @@ function initNotaZoom() {
     tr.classList.add('nota-abierta');
     // El cuadro va dentro de la planilla, en su propia fila bajo el cliente: empuja hacia abajo lo que sigue y no tapa nada
     let fn = tr.nextElementSibling;
-    if (!fn || !fn.classList.contains('nota-fila')) { fn = document.createElement('tr'); fn.className = 'nota-fila'; fn.innerHTML = '<td colspan="12"></td>'; tr.after(fn); }
+    if (!fn || !fn.classList.contains('nota-fila')) { fn = document.createElement('tr'); fn.className = 'nota-fila'; fn.innerHTML = '<td colspan="14"></td>'; tr.after(fn); }
     fn.classList.toggle('alt', tr.classList.contains('alt'));
     if (p.parentElement !== fn.firstElementChild) fn.firstElementChild.appendChild(p);
     p.style.left = p.style.top = p.style.width = '';
@@ -5594,13 +5616,15 @@ function ctPinta() {
   cliFlotPinta();
   // Recién abierta: el cliente sube hasta quedar justo debajo de los títulos fijos
   if (animar) setTimeout(() => { const tr = $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`), th = $('#ct-tabla thead'); if (!tr) return; const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, fijo = innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h'), y = tr.getBoundingClientRect().top; if (y < fijo || y > innerHeight * .45) window.scrollTo({ top: scrollY + y - fijo - 10, behavior: 'smooth' }); }, 60);
-  $('#ct-body').innerHTML = lista.map((r, i) => `${i ? '<tr class="sep" aria-hidden="true"><td colspan="12"></td></tr>' : ''}<tr data-id="${r.id}" class="${i % 2 ? 'alt ' : ''}${r.id === ctNuevo ? 'nuevo ' : ''}${r.id === ctNeon ? 'neon ' : ''}${esVentaTipo(r.tipo) ? 't-venta ' : ''}${tipoColor(r.tipo)} ${r.fav ? 'fav ' : ''}${r.borrado ? 'borrado ' : ''}${r.id === ctAbierto ? 'abierta' : ''}">
+  $('#ct-body').innerHTML = lista.map((r, i) => `${i ? '<tr class="sep" aria-hidden="true"><td colspan="14"></td></tr>' : ''}<tr data-id="${r.id}" class="${i % 2 ? 'alt ' : ''}${r.id === ctNuevo ? 'nuevo ' : ''}${r.id === ctNeon ? 'neon ' : ''}${esVentaTipo(r.tipo) ? 't-venta ' : ''}${tipoColor(r.tipo)} ${r.fav ? 'fav ' : ''}${r.borrado ? 'borrado ' : ''}${r.id === ctAbierto ? 'abierta' : ''}">
     <td class="c-n">${r.borrado ? '' : `<button type="button" class="fila-x" data-ct="borrar" title="Eliminar este registro (se puede recuperar en Ver borrados)" aria-label="Eliminar registro">${ICO_BASURA}</button>`}<button class="estrella" data-ct="fav" title="${r.fav ? 'Quitar de favoritos' : 'Marcar como cliente favorito'}">${r.fav ? '★' : '☆'}</button><span data-ct="ficha" title="${esc(ctSeg(r))} · ${ctExtras(r)} datos en la ficha. Clic para abrir la ficha.">${i + 1}</span>${r.histTip ? `<span class="hist-m" title="${esc('Contactado antes. ' + r.histTip)}">🔁</span>` : ''}</td>
     <td class="c-fecha"><input data-k="fecha" value="${esc(fmtF(r.fecha))}" placeholder="DD-MM-AAAA" title="${esc(fmtF(r.fecha))}"><input data-k="hora" class="hora-2" value="${esc(r.hora)}" placeholder="HH:MM" title="Hora"></td>
     <td class="c-rut"><input data-k="rut" value="${esc(r.rut)}" placeholder="RUT" title="${esc(r.rut)}"></td>
     <td class="c-nombre${RUTIF_ESPERA.has(r.id) ? ' rutif-espera' : ''}"><textarea data-k="nombre" class="nom" rows="1" placeholder="Pegar nombre" title="${esc(r.nombre)}">${esc(nombreDos(r.nombre))}</textarea></td>
     <td class="c-dir"><textarea data-k="direccion" class="nom" rows="1" placeholder="Dirección" title="${esc(dirTexto(r))}">${esc(dirTexto(r))}</textarea><input data-k="mail" class="mail-2" type="email" value="${esc(r.mail || "")}" placeholder="Correo" title="${esc(r.mail || "Correo electrónico del cliente")}" autocomplete="off"></td>
-    <td class="c-tel"><div class="tel-nom">${esc(r.nombre || '')}</div><label class="tl" title="Número de contacto: el que se llama. Es el que llega por defecto."><i>Contacto</i><input data-k="telefono" value="${esc(r.telefono)}" placeholder="9XXXXXXXX"></label>${portarFilaHTML(r)}<div class="ln-mini">${lnMiniHTML(r)}</div><select data-k="origen" title="Compañía de origen. Cámbiala para revisar la deuda en otra compañía.">${origenOpciones(r.origen)}</select></td>
+    <td class="c-tel"><div class="tel-nom">${esc(r.nombre || '')}</div><input data-k="telefono" class="tel-con" value="${esc(r.telefono)}" placeholder="9XXXXXXXX" title="Número de contacto: el que se llama. Es el que llega por defecto."></td>
+    <td class="c-port">${portarFilaHTML(r)}<div class="ln-mini">${lnMiniHTML(r)}</div></td>
+    <td class="c-comp">${compCeldaHTML(r)}</td>
     <td class="c-deu">${deudaBoton(r)}</td>
     <td class="c-exc">${r.borrado ? '' : excCelda(r)}</td>
     <td class="c-tipo"><select data-k="tipo" title="${esc(tipoTitulo(r.tipo))}">${tipoOpciones(r.tipo)}</select><div class="plan-caja"><div class="plan-ver${r.plan ? '' : ' vacio'}">${esc(r.plan ? r.plan.replace(/^Plan\s+/i, '') : 'Sin plan')}</div><select data-k="plan" class="plan-sel" title="${esc(r.plan || 'Elegir plan')}">${opt(PLANES_WA().map(p => p.title), r.plan, 'Sin plan')}</select></div></td>
@@ -5632,7 +5656,7 @@ function ctAScript(r) {
    Archivo de texto que se lee fácil en el celular (WhatsApp) y que trae al final los datos completos
    para importarlos en ClaroGo! en otro computador. No se pierde nada: se usa el registro más nuevo. */
 const CT_TXT_COLS = [['fecha', 'Fecha'], ['hora', 'Hora'], ['campana', 'Campaña'], ['cola', 'Cola'], ['rut', 'RUT'], ['nombre', 'Nombre'], ['telefono', 'Teléfono'], ['origen', 'Compañía de origen'], ['deuda', 'Revisión de deuda'], ['histTip', 'Contactos anteriores'], ['tipo', 'Tipificación'], ['plan', 'Plan'], ['notas', 'Observaciones'],
-  ['nac', 'Nacimiento'], ['mail', 'Correo'], ['fono', 'Número a portar'], ['contacto', 'Teléfono de contacto'], ['oferta', 'Oferta de la campaña'], ['medio', 'Validación enviada por'], ['tventa', 'Tipo de venta'], ['adic', 'Líneas adicionales'],
+  ['nac', 'Nacimiento'], ['mail', 'Correo'], ['fono', 'Número a portar'], ['contacto', 'Teléfono de contacto'], ['oferta', 'Oferta de la campaña'], ['medio', 'Validación enviada por'], ['tventa', 'Tipo de venta'], ['adic', 'Líneas adicionales'], ['adicOrigen', 'Compañía de las líneas adicionales'],
   ['eq', 'Equipo'], ['eqsku', 'SKU'], ['eqtotal', 'Monto total'], ['eqpie', 'Pago inicial'], ['eqforma', 'Forma de pago'], ['direccion', 'Dirección'], ['ref', 'Referencia'], ['eta', 'Despacho'], ['agenda', 'Llamar el'], ['agendaObs', 'Observación de la agenda']];
 const CT_MARCA = '--- DATOS PARA IMPORTAR EN CLAROGO! (no modificar) ---';
 function ctArchivoTexto(lista) {
@@ -5909,6 +5933,7 @@ function initControl() {
       $$(`#ct-body tr.ficha[data-id="${r.id}"] .ln-filas`).forEach(c => { const o = c.previousElementSibling; if (o && o._lnPinta) o._lnPinta(); });
       const mini = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .ln-mini`);
       if (mini) mini.innerHTML = lnMiniHTML(r);
+      compRepintar(r);
       excRefrescar(r);
       lineasNeon(r);
       if (r.nlin > 1) {
@@ -5931,10 +5956,10 @@ function initControl() {
       $$(`#ct-body tr.ficha[data-id="${r.id}"] .ln-filas`).forEach(c => { const o = c.previousElementSibling; if (o && o._lnPinta) o._lnPinta(); });
     }
     if (el.dataset.k === 'adic' || el.dataset.k === 'fono') lineasNeon(r);
-    if (el.dataset.k === 'adic') { const mini = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .ln-mini`); if (mini && !mini.contains(document.activeElement)) mini.innerHTML = lnMiniHTML(r); }
+    if (el.dataset.k === 'adic') { const mini = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .ln-mini`); if (mini && !mini.contains(document.activeElement)) mini.innerHTML = lnMiniHTML(r); compRepintar(r); }
     if (el.dataset.k === 'adic' && nLineas(r) !== +$(`#ct-body tr[data-id="${r.id}"]:not(.ficha) [data-k="nlin"]`)?.value) { $$(`#ct-body [data-id="${r.id}"] [data-k="nlin"]`).forEach(s => { s.value = nLineas(r); }); excRefrescar(r); }
     if (el.dataset.k === 'tipo') { const tr = el.closest('tr'); tr.classList.toggle('t-venta', esVentaTipo(el.value)); el.title = tipoTitulo(el.value); tr.classList.remove('t-verde', 't-rojo', 't-amarillo'); if (tipoColor(el.value)) tr.classList.add(tipoColor(el.value)); }
-    if (el.dataset.k === 'origen') { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); excRefrescar(r); }
+    if (el.dataset.k === 'origen') { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); excRefrescar(r); if (e.type === 'change') { $$(`#ct-body tr[data-id="${r.id}"]:not(.ficha) [data-acomp]:not(.propia)`).forEach(x => { x.innerHTML = origenOpciones(r.origen); }); } }
     // RUT listo (Enter, clic afuera o cambio de celda): nombre, dirección y deuda se buscan solos en segundo plano
     if (el.dataset.k === 'rut' && e.type === 'change') { rutifAuto(r); deudaAuto(r); }
     if (el.dataset.k === 'origen' && e.type === 'change') deudaAuto(r);
@@ -5964,6 +5989,15 @@ function initControl() {
   };
   body.addEventListener('input', lnMini);
   body.addEventListener('change', lnMini);
+  // Compañía de una línea adicional: si es la misma de la línea 1 queda vacía (sigue a la línea 1)
+  body.addEventListener('change', e => {
+    const sel = e.target.closest('[data-acomp]'); if (!sel) return;
+    const tr = sel.closest('tr'), r = CT.find(x => x.id === tr.dataset.id); if (!r) return;
+    const ao = adicOrigenes(r), i = +sel.dataset.acomp, v = sel.value === origenNorm(r.origen) ? '' : sel.value;
+    ao[i] = v; while (ao.length && !ao[ao.length - 1]) ao.pop();
+    r.adicOrigen = ao.join('|'); sel.classList.toggle('propia', !!v); r.upd = Date.now(); if (!r.trabajado) r.trabajado = true; ctGuardar();
+    toast(`Línea ${i + 2}: ${sel.value || 'sin compañía'}`);
+  });
   body.addEventListener('change', e => {
     const c = e.target.closest('[data-mismo]'); if (!c) return;
     const tr = c.closest('tr'), r = CT.find(x => x.id === tr.dataset.id); if (!r) return;

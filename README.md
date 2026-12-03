@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 2.74.0 (2026-12-03) Contacto, A portar y Compañía en columnas separadas
+- En la vista chica, el número de contacto, los números a portar y la compañía van cada uno en su propia columna. Ya no se mezclan en la misma celda.
+- La columna Compañía tiene una compañía por cada línea, alineada con su número. Por defecto repite la de la línea 1; si una línea viene de otra compañía, se elige ahí y queda en azul (se guarda en "Compañía de las líneas adicionales", también en las exportaciones).
+- Las líneas se marcan con un número en círculo (1, 2, 3...). Ajustes de tamaño para que nada se corte en pantallas de 1366 px.
+
 ### 03-12-2026: ClaroGo! 2.73.0, columna propia para la excepción de boleta
 
 - Pedido de Eduardo: el botón de excepcionar quedaba apretado dentro del botón de deuda y costaba entenderlo en pantallas chicas. Ahora la excepción tiene su propia columna, "Excepción de boleta", después de Deuda, con dos círculos para elegir: Sí o No.
