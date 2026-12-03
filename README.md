@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.65.0, número de contacto y número a portar por separado en la fila
+
+- En Mi Planilla, la celda del cliente ahora tiene tres líneas con su etiqueta: "Contacto" (el número que llega por defecto y al que se llama), "A portar" y la compañía de origen. Funciona en las vistas Compacta y Mediana.
+- Si el número a portar es el mismo, no hay que escribir nada: el casillero muestra en gris el número de contacto. Si es distinto, se escribe ahí y queda como la línea 1 de "Números a portar" en la ficha, en el Script de Cierre y en el formulario de venta.
+- El título de la columna pasó a "Contacto / A portar · Compañía".
+
 ### 02-12-2026: ClaroGo! 2.64.1 y GoExt 1.76.0, ventanita de GoExt redistribuida y sin barra de desplazamiento
 
 - Tipificación más compacta: en "Por grupo" el nombre de cada grupo va a la izquierda de sus botones, separados por una línea suave, y los botones son de una sola línea y se acomodan según el largo de su texto. En "Más usados" y "A-Z" también quedan en una sola línea.

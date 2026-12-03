@@ -560,6 +560,12 @@ body.pf-falta .mute-banner{display:none!important}
 #ct-tabla td.c-dir,#ct-tabla td.c-tel,#ct-tabla td.c-tipo,#ct-tabla td.c-notas{white-space:normal;height:auto}
 #ct-tabla td.c-tel input,#ct-tabla td.c-tel select,#ct-tabla td.c-tipo select{display:block;height:21px}
 #ct-tabla td.c-tel select{color:var(--muted);font-size:.74rem}
+/* Celda del cliente en tres líneas: Contacto, A portar (vacío = el mismo de contacto, en gris) y Compañía */
+#ct-tabla td.c-tel .tl{display:flex;align-items:center;margin:0;cursor:text}
+#ct-tabla td.c-tel .tl i{flex:none;width:56px;padding-left:5px;white-space:nowrap;font-style:normal;font-size:.52rem;font-weight:800;line-height:1;letter-spacing:.02em;text-transform:uppercase;color:#7a8190}
+#ct-tabla td.c-tel .tl input{flex:1;display:block;height:20px;padding:0 4px 0 2px}
+#ct-tabla td.c-tel .tl-port input::placeholder{color:#9aa1ac;font-style:italic}
+#ct-tabla td.c-tel select{height:20px}
 #ct-tabla td textarea.obs{cursor:pointer;color:var(--text)}
 /* Plan: debajo de la tipificación. El nombre se ve completo y el selector queda invisible encima para elegir */
 #ct-tabla .plan-caja{position:relative;height:21px}
@@ -609,7 +615,7 @@ body.pf-falta .mute-banner{display:none!important}
 #ct-tabla .acc .go:hover{background:var(--red-dk)}
 /* Botones de cada fila en una sola fila, con su texto. Dirección y Observación se reparten en partes iguales el espacio que queda */
 #ct-tabla td.c-acc{vertical-align:middle}
-.c-n{width:86px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:96px}.c-deu{width:76px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:164px}
+.c-n{width:86px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:144px}.c-deu{width:76px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:164px}
 .c-nombre{width:150px}.c-dir{width:auto}.c-notas{width:auto}
 @media (max-width:1500px){.c-nombre{width:134px} .c-tipo{width:140px} .c-rut{width:86px} .c-deu{width:72px} .c-ag{width:76px}}
 @media (max-width:1100px){.plan-caja{display:none} .c-acc{width:148px} #ct-tabla .acc .gen-t{display:none} .c-dir{width:110px}}
@@ -1497,7 +1503,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
     <div class="card" id="ag-panel" hidden style="padding:12px 14px"></div>
     <div class="chips" id="ct-resumen"></div>    <div class="ct-wrap"><table id="ct-tabla">
       <colgroup><col class="c-n"><col class="c-fecha"><col class="c-rut"><col class="c-nombre"><col class="c-dir"><col class="c-tel"><col class="c-deu"><col class="c-tipo"><col class="c-notas"><col class="c-ag"><col class="c-acc"></colgroup>
-      <thead><tr><th class="c-n"></th><th class="c-fecha">Fecha<small>Hora</small></th><th class="c-rut">RUT</th><th class="c-nombre">Nombre</th><th class="c-dir">Dirección<small>Correo</small></th><th class="c-tel" title="Teléfono y compañía de origen">Teléfono<small>Compañía</small></th><th class="c-deu" title="Revisar si el cliente tiene deuda en su compañía">Deuda</th><th class="c-tipo">Tipificación<small>Plan</small></th><th class="c-notas">Observación</th><th class="c-ag" title="Agenda una llamada de vuelta">Agendar</th><th class="c-acc" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">Tipo de venta</th></tr></thead>
+      <thead><tr><th class="c-n"></th><th class="c-fecha">Fecha<small>Hora</small></th><th class="c-rut">RUT</th><th class="c-nombre">Nombre</th><th class="c-dir">Dirección<small>Correo</small></th><th class="c-tel" title="Número de contacto, número a portar y compañía de origen">Contacto<small>A portar · Compañía</small></th><th class="c-deu" title="Revisar si el cliente tiene deuda en su compañía">Deuda</th><th class="c-tipo">Tipificación<small>Plan</small></th><th class="c-notas">Observación</th><th class="c-ag" title="Agenda una llamada de vuelta">Agendar</th><th class="c-acc" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">Tipo de venta</th></tr></thead>
       <tbody id="ct-body"></tbody>
     </table></div>
     <div class="empty" id="ct-vacio" hidden>No hay llamadas en este período. Pega la primera desde Genesys.</div>
@@ -1808,7 +1814,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.64.1';
+const APP_VERSION = '2.65.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -5085,7 +5091,7 @@ function ctPinta() {
     <td class="c-rut"><input data-k="rut" value="${esc(r.rut)}" placeholder="RUT" title="${esc(r.rut)}"></td>
     <td class="c-nombre${RUTIF_ESPERA.has(r.id) ? ' rutif-espera' : ''}"><textarea data-k="nombre" class="nom" rows="1" placeholder="Pegar nombre" title="${esc(r.nombre)}">${esc(nombreDos(r.nombre))}</textarea></td>
     <td class="c-dir"><textarea data-k="direccion" class="nom" rows="1" placeholder="Dirección" title="${esc(dirTexto(r))}">${esc(dirTexto(r))}</textarea><input data-k="mail" class="mail-2" type="email" value="${esc(r.mail || "")}" placeholder="Correo" title="${esc(r.mail || "Correo electrónico del cliente")}" autocomplete="off"></td>
-    <td class="c-tel"><div class="tel-nom">${esc(r.nombre || '')}</div><input data-k="telefono" value="${esc(r.telefono)}" placeholder="9XXXXXXXX" title="${esc(r.telefono)}"><select data-k="origen" title="Compañía de origen. Cámbiala para revisar la deuda en otra compañía.">${origenOpciones(r.origen)}</select></td>
+    <td class="c-tel"><div class="tel-nom">${esc(r.nombre || '')}</div><label class="tl" title="Número de contacto: el que se llama. Es el que llega por defecto."><i>Contacto</i><input data-k="telefono" value="${esc(r.telefono)}" placeholder="9XXXXXXXX"></label><label class="tl tl-port" title="Número a portar. Si queda vacío, es el mismo número de contacto (en gris). Escríbelo solo si es distinto."><i>A portar</i><input data-k="fono" value="${esc(r.fono || '')}" placeholder="${esc(r.telefono || 'Igual')}"></label><select data-k="origen" title="Compañía de origen. Cámbiala para revisar la deuda en otra compañía.">${origenOpciones(r.origen)}</select></td>
     <td class="c-deu">${deudaBoton(r)}</td>
     <td class="c-tipo"><select data-k="tipo" title="${esc(tipoTitulo(r.tipo))}">${tipoOpciones(r.tipo)}</select><div class="plan-caja"><div class="plan-ver${r.plan ? '' : ' vacio'}">${esc(r.plan ? r.plan.replace(/^Plan\s+/i, '') : 'Sin plan')}</div><select data-k="plan" class="plan-sel" title="${esc(r.plan || 'Elegir plan')}">${opt(PLANES_WA().map(p => p.title), r.plan, 'Sin plan')}</select></div></td>
     <td class="c-notas"><textarea data-k="notas" class="nom obs" rows="1" readonly placeholder="Observación" title="${esc(r.notas)}">${esc(notaVista(r.notas))}</textarea></td>
@@ -5405,6 +5411,7 @@ function initControl() {
     if (el.dataset.k === 'origen' && e.type === 'change') deudaAuto(r);
     // Teléfono de la fila cambiado: si la ficha está abierta, su teléfono de contacto lo sigue (salvo que se haya escrito otro)
     if (el.dataset.k === 'telefono') $$(`#ct-body tr.ficha[data-id="${r.id}"] [data-k="contacto"]`).forEach(x => { if (x !== document.activeElement) x.value = r.contacto || ''; });
+    if (el.dataset.k === 'telefono') $$(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .tl-port input`).forEach(x => { x.placeholder = r.telefono || 'Igual'; });
     // Observaciones de la ficha: al terminar de escribir, lo nuevo queda con su línea de fecha y hora
     if (el.dataset.k === 'notas' && e.type === 'change') {
       const s = notaSellar(el.dataset.antes, el.value);
