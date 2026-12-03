@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.66.0, Mi Planilla con colores más claros y con más contraste
+
+- Vista Mediana de Mi Planilla: fondo gris claro neutro en vez del azul grisáceo, títulos de columna en una franja oscura con letra blanca, cápsulas blancas y celestes intercaladas con borde más marcado y una línea suave entre columnas.
+- Textos más oscuros y legibles: nombre y fecha en negrita, RUT más marcado, plan y compañía en gris oscuro, y los casilleros vacíos en un gris que se distingue del texto.
+- En la celda del cliente, "Contacto" va en azul y "A portar" en naranjo, para distinguirlos de un vistazo.
+
 ### 03-12-2026: ClaroGo! 2.65.0, número de contacto y número a portar por separado en la fila
 
 - En Mi Planilla, la celda del cliente ahora tiene tres líneas con su etiqueta: "Contacto" (el número que llega por defecto y al que se llama), "A portar" y la compañía de origen. Funciona en las vistas Compacta y Mediana.

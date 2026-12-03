@@ -913,6 +913,34 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #ct-tabla.vm tbody tr.abierta > td.c-n,#ct-tabla.vm tbody tr.nota-abierta > td.c-n{border-left:2px solid #6f94d8}
 #ct-tabla.vm tbody tr.abierta > td.c-acc,#ct-tabla.vm tbody tr.nota-abierta > td.c-acc{border-right:2px solid #6f94d8}
 #ct-tabla.vm tbody tr.ficha > td,#ct-tabla.vm tbody tr.ficha.alt > td{background:linear-gradient(180deg,#edf3ff 0%,#f7f9ff 45%,#ffffff 100%);border:2px solid #6f94d8;border-top:0;box-shadow:0 18px 38px rgba(26,70,150,.16)}
+/* Paleta de Mi Planilla (vista mediana) con más contraste: fondo gris claro neutro, títulos oscuros con letra blanca,
+   cápsulas blancas y celestes intercaladas, separación clara entre columnas y textos oscuros */
+.ct-wrap:has(#ct-tabla.vm){background:#eef1f6;border:1px solid #d3d9e4;box-shadow:0 4px 14px rgba(20,35,70,.08)}
+#ct-tabla.vm thead th{background:#1f2430 !important;color:#fff !important;font-size:.74rem;font-weight:800;letter-spacing:.01em;padding:8px 4px 6px}
+#ct-tabla.vm thead th small{color:#c9ced8 !important;font-weight:600}
+#ct-tabla.vm thead th:first-child{border-radius:12px 0 0 12px}
+#ct-tabla.vm thead th:last-child{border-radius:0 12px 12px 0}
+#ct-tabla.vm thead tr::after{content:none}
+#ct-tabla.vm tbody tr{--cap:#ffffff;--capb:#cfd6e2;--caph:#f3f8ff;--capn:#f1f3f7}
+#ct-tabla.vm tbody tr.alt{--cap:#f2f6fd;--capb:#c3cee0;--caph:#e9f1fd;--capn:#e6ecf6}
+#ct-tabla.vm tbody tr:not(.sep):not(.ficha) > td + td{box-shadow:inset 1px 0 0 #e3e8f0}
+#ct-tabla.vm tbody tr:not(.sep):not(.ficha){box-shadow:0 2px 6px rgba(20,35,70,.08)}
+#ct-tabla.vm td input,#ct-tabla.vm td select,#ct-tabla.vm td textarea.nom{color:#111827}
+#ct-tabla.vm td input::placeholder,#ct-tabla.vm td textarea.nom::placeholder{color:#a0a7b3}
+#ct-tabla.vm td.c-nombre textarea.nom{font-weight:700}
+#ct-tabla.vm td.c-fecha input{font-weight:700}
+#ct-tabla.vm td.c-fecha input.hora-2{font-weight:600;color:#6b7280}
+#ct-tabla.vm td.c-rut input{font-weight:600}
+#ct-tabla.vm td.c-notas textarea.nom{color:#374151}
+#ct-tabla.vm td.c-dir textarea.nom{color:#1f2937}
+#ct-tabla.vm td.c-tel select,#ct-tabla.vm td.c-tipo select.plan-sel{color:#4b5563;font-weight:600}
+#ct-tabla.vm .plan-ver{color:#4b5563;font-weight:700}
+/* Contacto en azul y A portar en naranjo, para distinguirlos de un vistazo */
+#ct-tabla td.c-tel .tl i{color:#1d4ed8}
+#ct-tabla td.c-tel .tl input{font-weight:700;color:#111827}
+#ct-tabla td.c-tel .tl-port i{color:#c2410c}
+#ct-tabla td.c-tel .tl-port input{color:#9a3412}
+#ct-tabla td.c-tel .tl-port input::placeholder{color:#c8a58f;font-weight:600}
 #nota-panel,#nota-panel.alt{background:linear-gradient(180deg,#edf3ff 0%,#f7f9ff 40%,#ffffff 100%);border:2px solid #6f94d8;border-top:0;box-shadow:0 18px 38px rgba(26,70,150,.16)}
 #nota-panel .np-txt{border-color:#c5d5f2;box-shadow:inset 0 1px 3px rgba(26,70,150,.08)}
 #ct-tabla tbody tr.nota-abierta > td.c-notas{background:linear-gradient(180deg,#fff9e3,#fff3c9) !important}
@@ -1814,7 +1842,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.65.0';
+const APP_VERSION = '2.66.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
