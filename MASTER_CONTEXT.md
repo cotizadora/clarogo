@@ -47,7 +47,6 @@ Este archivo es el punto de entrada. Complementa (no reemplaza) a:
 | Producción | https://cotizadora.github.io/clarogo/ (Mi Planilla: `#control`, Descargas: `#descargas`, Admin: `#admin`) |
 | Instalar GoExt | https://cotizadora.github.io/clarogo/ext/ ; invitación WhatsApp: https://cotizadora.github.io/clarogo/goext/ |
 | Repo GitHub | https://github.com/cotizadora/clarogo |
-| Sitio antiguo (no tocar) | https://financiamiento.neocities.org/ |
 | Git (sin admin) | `C:\Users\Claro\AppData\Local\Programs\Git\cmd\git.exe` (no está en el PATH de las consolas de Claude) |
 | Python | `C:\Users\Claro\AppData\Local\Programs\Python\Python312\python.exe` (usar con `-I`) |
 | Planilla de clientes (PRIVADA) | `C:\ClaroGo\ClaroGo-planilla.json` (carpeta elegida en Mi Planilla; nunca al repo) |
@@ -70,7 +69,7 @@ Este archivo es el punto de entrada. Complementa (no reemplaza) a:
 | `descargas/MuteReal.exe`, `descargas/RememberGo.exe` | Programas de Eduardo que se descargan desde la página | |
 | `herramientas/*.ps1, *.bat` | Stock, horario, zip, login GitHub, servidor de prueba, leer formulario, imagen GoExt | Ver MIGRACION.md §12 |
 | `galeria/`, `galeria/mini/`, `logos/`, `tutoriales/`, íconos, `clarogo-2026.png` | Recursos gráficos | |
-| `original/` | Copia intacta del sitio de Neocities (12-11-2026) | **No modificar** |
+| `original/` | Archivos guardados al inicio del repositorio (12-11-2026). No forman parte del proyecto actual | **No modificar ni usar como fuente** |
 | `.gitignore` | Ignora `.claude/` | |
 
 ### `extension/` (GoExt 1.77.0)
@@ -221,7 +220,8 @@ flowchart LR
 8. **Datos comerciales** (precios, planes, `EXCEPCIONES`, stock): solo con fuente de Eduardo, anotando fecha y fuente en README.
 9. **Codificación**: nunca `Get-Content | Set-Content` de PowerShell 5 sobre `index.html` (rompe acentos y agrega BOM). Usar Edit, `sed` o Python (`open(..., encoding='utf-8', newline='')`). Verificar `grep -c 'Ã'` = 0.
 10. **Zip de GoExt**: solo con `herramientas\armar-zip.ps1`; verificar cantidad de archivos y versión.
-11. **Cada cambio**: subir `APP_VERSION` (y `extension/manifest.json` si cambia GoExt), entrada en README "Historial de cambios", commit, push, verificar en línea.
+11. **Neocities**: https://financiamiento.neocities.org/ **no tiene nada que ver con este proyecto** (lo aclaró Eduardo el 03-12-2026). No usarlo como fuente ni descargarlo, aunque `CLAUDE.md`, `README.md` y `MIGRACION.md` todavía lo mencionen.
+12. **Cada cambio**: subir `APP_VERSION` (y `extension/manifest.json` si cambia GoExt), entrada en README "Historial de cambios", commit, push, verificar en línea.
 
 Antes de modificar: `git status` limpio y `git log` revisado (el último commit es el respaldo). Antes de publicar: probar en el servidor local con navegador integrado, a 1366x768 y celular si toca la planilla.
 
@@ -322,5 +322,6 @@ Errores ya resueltos que no deben repetirse:
 | Credencial de GitHub en este PC | Confirmado 03-12-2026 | Push | `git push --dry-run origin main` |
 | `Documents\CLARO\.claude\launch.json` apunta a un `serve.ps1` temporal | Confirmado | La prueba local puede fallar en una sesión nueva | Ajustar a `herramientas\servidor-prueba.ps1` |
 | Si Eduardo cambió su contraseña de GitHub tras escribirla en el chat (18-11-2026) | Desconocido | Seguridad | Preguntarle |
+| `CLAUDE.md`, `README.md` y `MIGRACION.md` todavía nombran Neocities como sitio del proyecto | Confirmado | Eduardo dice que no tiene relación | Preguntarle si se quitan esas menciones |
 | Significado de "encode" | Desconocido | Pendiente de `CLAUDE.md` | Preguntarle |
 | Fuente oficial para actualizar planes | Acceso pendiente | Datos comerciales | Pedírsela a Eduardo |
