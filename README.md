@@ -68,6 +68,17 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.71.0, excepción de boleta automática
+
+- Pedido de Eduardo: que la planilla y el Script indiquen solos cuándo Claro puede pagar la boleta del cliente en su compañía donante, cruzando la cantidad de líneas a portar con el monto de la deuda según la tabla de Excepciones de Boletas, con un botón para excepcionar la boleta (Sí o No), y que el Script lleve el texto del beneficio.
+- Fuente del texto y de la tabla: script de excepción de boletas enviado por Eduardo el 03-12-2026 (1 línea hasta $18.000, 2 hasta $27.000, 3 hasta $36.000, 4 hasta $45.000, 5 hasta $54.000, 6 o más hasta $63.000). La tabla ya estaba en ClaroGo! y no cambió.
+- Monto de la deuda: llega solo con la revisión de deuda de GoExt (si el portal muestra el monto) o se escribe en la ficha. Si la revisión sale sin deuda, se limpia.
+- Fila chica: bajo el botón de deuda aparece "🎁 Excepción Sí / No" cuando aplica, "✓ Excepción" cuando se marcó Sí, "✗ Sin excepción" cuando la deuda supera el máximo (y con cuántas líneas sí aplicaría) o "Falta el monto". La columna Deuda quedó un poco más ancha.
+- Fila chica: al elegir 2 o más líneas aparecen al tiro los casilleros "Línea 2", "Línea 3"… bajo el número a portar, para escribir cada número sin abrir la ficha. Es el mismo dato de la ficha.
+- Ficha: la cantidad de líneas también se elige en "Números a portar", y en el módulo Venta está la caja "Excepción de boleta" con la deuda, el cálculo, el resultado, los botones Sí y No y la tabla con la fila que corresponde marcada.
+- Script: la misma caja en el módulo Venta y un paso nuevo, "Beneficio de pago de boleta (excepción)", antes de Activación, con la compañía donante y el monto llenos. Sale cuando aplica y no se marcó No.
+- Al marcar Sí queda anotado en la Observación con fecha y hora (una sola vez).
+
 ### 03-12-2026: ClaroGo! 2.70.0, respaldo en una carpeta fija y en tiempo real
 
 - Pedido de Eduardo: que el respaldo, la exportación y la importación entre navegadores sean mucho más fáciles, en una ruta simple y común, con un solo formato y en tiempo real, porque la nube de OneDrive a veces no deja acceder.
