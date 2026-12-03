@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 2.76.0 (2026-12-03) Excepción de boleta: Sí / No siempre a la vista en el Script
+- Cuando la deuda cabe en la tabla, el paso de excepción del Script muestra siempre los círculos Sí / No, para activar o desactivar el beneficio en cualquier momento de la llamada.
+- Sí: aparece el texto del beneficio para leerlo al cliente. No: queda el paso "Excepción de boleta: No" con un aviso de que el cliente paga su boleta y no se lee el beneficio. Sin decidir: el paso "por decidir".
+- Antes, una vez elegido Sí o No, los círculos desaparecían del Script y solo se podía cambiar desde la planilla o la ficha.
+
 ### 2.75.0 (2026-12-03) Número de contacto junto a dirección y correo, y números a portar siempre visibles
 - El número de contacto pasa a la columna de Dirección y Correo, junto a los datos que llegan solos desde GoExt. Se marca como "Fono".
 - La columna A portar queda solo para los números a portar de cada línea. Se quitó la columna Contacto.
