@@ -615,9 +615,9 @@ body.pf-falta .mute-banner{display:none!important}
 #ct-tabla .acc .go:hover{background:var(--red-dk)}
 /* Botones de cada fila en una sola fila, con su texto. Dirección y Observación se reparten en partes iguales el espacio que queda */
 #ct-tabla td.c-acc{vertical-align:middle}
-.c-n{width:86px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:144px}.c-deu{width:92px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:164px}
+.c-n{width:86px}.c-fecha{width:80px}.c-rut{width:90px}.c-tel{width:144px}.c-deu{width:76px}.c-exc{width:88px}.c-tipo{width:150px}.c-ag{width:80px}.c-acc{width:164px}
 .c-nombre{width:150px}.c-dir{width:auto}.c-notas{width:auto}
-@media (max-width:1500px){.c-nombre{width:134px} .c-tipo{width:140px} .c-rut{width:86px} .c-deu{width:88px} .c-ag{width:76px}}
+@media (max-width:1500px){.c-nombre{width:134px} .c-tipo{width:140px} .c-rut{width:86px} .c-deu{width:72px} .c-exc{width:84px} .c-ag{width:76px}}
 @media (max-width:1100px){.plan-caja{display:none} .c-acc{width:148px} #ct-tabla .acc .gen-t{display:none} .c-dir{width:110px}}
 @media (max-width:720px){#ct-tabla .tel-nom{display:block;font-size:.66rem;font-weight:700;line-height:1.2;padding:3px 4px 0;white-space:normal;word-break:break-word;color:var(--text)} #ct-tabla td.c-tel{white-space:normal;height:auto}.c-fecha,.c-notas,.c-rut,.c-nombre,.c-dir{display:none}.c-tel{width:auto}.c-tipo{width:80px}.c-n{width:36px}.c-acc{width:140px} #ct-tabla .acc .fic{padding:0 6px} #ct-tabla .acc .fic .fic-t{display:none} #ct-tabla .acc .gen-t{display:none} #ct-tabla .acc .rutif{display:none} #ct-tabla th,#ct-tabla td,#ct-tabla td input,#ct-tabla td select{font-size:.72rem} #ct-tabla td input{padding:0 4px}}
 #ct-resumen .chip b{margin-left:4px}
@@ -1213,22 +1213,27 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .cb-btn.cb-imp{height:42px;padding:0 18px;font-size:.88rem;font-weight:800;color:#107c41;border:2px solid #21a366;background:#f0fbf5}
 /* Archivo arrastrado sobre la planilla: borde que avisa que se puede soltar */
 #v-control.soltar{outline:3px dashed #21a366;outline-offset:6px;border-radius:12px}
-/* Excepción de boleta: aviso bajo el botón de deuda de la fila */
-#ct-tabla .exc-p{margin-top:3px;padding:2px 3px;border-radius:7px;font-size:.62rem;font-weight:800;line-height:1.15;text-align:center;white-space:normal}
-#ct-tabla .exc-p small{display:block;font-size:.58rem;font-weight:700}
-#ct-tabla .exc-p button{font:inherit;cursor:pointer;border-radius:5px}
-#ct-tabla .exc-p.aplica{background:#fff7d6;border:1px solid #e0b100;color:#5a3b00}
-#ct-tabla .exc-p.aplica .exc-sn{display:flex;gap:3px;margin-top:2px}
-#ct-tabla .exc-p.aplica .exc-sn button{flex:1;height:18px;padding:0;border:1px solid #b88a00;background:#fff;color:#5a3b00}
-#ct-tabla .exc-p.aplica .exc-sn button[data-exc="si"]{background:#14804a;border-color:#14804a;color:#fff}
-#ct-tabla .exc-p.si button{width:100%;height:20px;padding:0;border:0;background:#14804a;color:#fff;box-shadow:0 0 8px rgba(20,128,74,.45)}
-#ct-tabla .exc-p.nodec button{width:100%;height:18px;padding:0;border:1px solid var(--border);background:#f3f4f6;color:#6b7280}
-#ct-tabla .exc-p.no{background:#fff0f0;border:1px solid #f3c2c2;color:#a30000}
-#ct-tabla .exc-p.falta{background:#fff7d6;border:1px dashed #e0b100;color:#5a3b00;cursor:pointer}
+/* Columna Excepción de boleta: círculos Sí / No, separada del botón de deuda */
+#ct-tabla td.c-exc{white-space:normal;text-align:center;vertical-align:middle}
+#ct-tabla td.c-exc small{display:block;font-size:.62rem;font-weight:700;color:var(--muted);line-height:1.2}
+#ct-tabla .exc-vacio{font-size:.66rem;color:#9aa1ac}
+#ct-tabla .exc-falta{width:100%;padding:4px 2px;border:1px dashed #e0b100;border-radius:8px;background:#fff7d6;color:#5a3b00;font:inherit;font-size:.66rem;font-weight:800;cursor:pointer}
+#ct-tabla .exc-no b{display:block;font-size:.7rem;color:#a30000}
+#ct-tabla .exc-ok{padding:3px 2px;border:1px solid #f0d98a;border-radius:9px;background:#fffbea}
+#ct-tabla .exc-ok.si{border-color:#14804a;background:#eefaf3;box-shadow:0 0 8px rgba(20,128,74,.35)}
+.exc-rs{display:flex;justify-content:center;gap:8px;margin-top:3px}
+.exc-r{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:.74rem;font-weight:800;color:#1f2430;cursor:pointer}
+.exc-r input{appearance:none;-webkit-appearance:none;display:inline-block!important;flex:none;width:17px!important;height:17px!important;min-height:0!important;margin:0!important;padding:0!important;border:2px solid #9aa1ac!important;border-radius:50%!important;background:#fff!important;cursor:pointer}
+.exc-r.si input:checked{border-color:#14804a!important;background:radial-gradient(circle,#14804a 0 42%,#fff 48%)!important}
+.exc-r.no input:checked{border-color:#c00000!important;background:radial-gradient(circle,#c00000 0 42%,#fff 48%)!important}
+.exc-r.si.on{color:#14804a}.exc-r.no.on{color:#c00000}
+.fi-exc .exc-rs{justify-content:flex-start;gap:14px;margin:0 0 0 6px}
+.fi-exc .exc-r,#sc-out .exc-r{font-size:.86rem}
 /* Número a portar: check "Mismo número" u otro número */
-#ct-tabla td.c-tel .mismo-chk{display:flex;align-items:center;gap:4px;margin:0;font-size:.7rem;font-weight:800;color:#14804a;cursor:pointer;white-space:nowrap}
+#ct-tabla td.c-tel .mismo-chk{display:flex;align-items:center;gap:3px;margin:0;font-size:.62rem;letter-spacing:-.01em;font-weight:800;color:#14804a;cursor:pointer;white-space:nowrap}
 #ct-tabla td.c-tel .mismo-chk input{display:inline-block!important;width:14px!important;height:14px!important;margin:0;flex:none;accent-color:#14804a}
 #ct-tabla td.c-tel .mismo-chk.solo{margin-right:3px}
+#ct-tabla td.c-tel .tl-mismo i{width:44px}
 #ct-tabla td.c-tel .tl-port [data-k="fono"]:placeholder-shown{background:#fff7d6;box-shadow:inset 0 0 0 1px #e0b100}
 .fl-mismo{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid #9fd9b7;border-radius:9px;background:#eefaf3;font-weight:800;font-size:.82rem;color:#0d6438;cursor:pointer}
 .fl-mismo input{width:16px!important;height:16px!important;accent-color:#14804a}
@@ -1699,8 +1704,8 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
     </div>
     <div class="card" id="ag-panel" hidden style="padding:12px 14px"></div>
     <div class="chips" id="ct-resumen"></div>    <div class="ct-wrap"><table id="ct-tabla">
-      <colgroup><col class="c-n"><col class="c-fecha"><col class="c-rut"><col class="c-nombre"><col class="c-dir"><col class="c-tel"><col class="c-deu"><col class="c-tipo"><col class="c-notas"><col class="c-ag"><col class="c-acc"></colgroup>
-      <thead><tr><th class="c-n"></th><th class="c-fecha">Fecha<small>Hora</small></th><th class="c-rut">RUT</th><th class="c-nombre">Nombre</th><th class="c-dir">Dirección<small>Correo</small></th><th class="c-tel" title="Número de contacto, número a portar y compañía de origen">Contacto<small>A portar · Compañía</small></th><th class="c-deu" title="Revisar si el cliente tiene deuda en su compañía">Deuda</th><th class="c-tipo">Tipificación<small>Plan</small></th><th class="c-notas">Observación</th><th class="c-ag" title="Agenda una llamada de vuelta">Agendar</th><th class="c-acc" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">Tipo de venta</th></tr></thead>
+      <colgroup><col class="c-n"><col class="c-fecha"><col class="c-rut"><col class="c-nombre"><col class="c-dir"><col class="c-tel"><col class="c-deu"><col class="c-exc"><col class="c-tipo"><col class="c-notas"><col class="c-ag"><col class="c-acc"></colgroup>
+      <thead><tr><th class="c-n"></th><th class="c-fecha">Fecha<small>Hora</small></th><th class="c-rut">RUT</th><th class="c-nombre">Nombre</th><th class="c-dir">Dirección<small>Correo</small></th><th class="c-tel" title="Número de contacto, número a portar y compañía de origen">Contacto<small>A portar · Compañía</small></th><th class="c-deu" title="Revisar si el cliente tiene deuda en su compañía">Deuda</th><th class="c-exc" title="Excepción de boleta: Claro paga la deuda en la compañía donante si cabe en la tabla según las líneas a portar. Se decide en la llamada.">Excepción<small>de boleta</small></th><th class="c-tipo">Tipificación<small>Plan</small></th><th class="c-notas">Observación</th><th class="c-ag" title="Agenda una llamada de vuelta">Agendar</th><th class="c-acc" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">Tipo de venta</th></tr></thead>
       <tbody id="ct-body"></tbody>
     </table></div>
     <div class="empty" id="ct-vacio" hidden>No hay llamadas en este período. Pega la primera desde Genesys.</div>
@@ -2011,7 +2016,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.72.0';
+const APP_VERSION = '2.73.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2033,26 +2038,25 @@ function excCalc(r) {
 }
 const excDonante = r => origenNorm(r.origen) || 'su compañía';
 const excLin = n => `${n} ${n === 1 ? 'línea' : 'líneas'}`;
-// Fila chica: aviso bajo el botón de deuda, con los botones Sí y No
-function excPill(r) {
-  const x = excCalc(r); if (!x) return '';
-  const B = (v, t) => `<button type="button" data-exc="${v}" data-excid="${r.id}">${t}</button>`;
-  if (x.estado === 'sinMonto') return `<div class="exc-p falta" data-excver="${r.id}" title="Tiene deuda, pero falta el monto. Ábrelo y escríbelo en Excepción de boleta.">Falta el monto</div>`;
-  if (x.estado === 'no') return `<div class="exc-p no" title="${esc(`La deuda de ${clp(x.monto)} supera el máximo de ${clp(x.tope)} para ${excLin(x.n)}.${x.k ? ` Con ${excLin(x.k)} sí aplica.` : ' Supera el máximo de $63.000.'}`)}">✗ Sin excepción${x.k ? `<small>con ${excLin(x.k)} sí</small>` : ''}</div>`;
-  if (r.excBol === 'si') return `<div class="exc-p si" title="Excepción de boleta: Claro paga ${clp(x.monto)} en ${esc(excDonante(r))}. Clic para cambiar.">${B('', '✓ Excepción')}</div>`;
-  if (r.excBol === 'no') return `<div class="exc-p nodec" title="El cliente no usará la excepción. Clic para cambiar.">${B('', 'Excepción: No')}</div>`;
-  return `<div class="exc-p aplica" title="${esc(`Aplica: ${clp(x.monto)} con ${excLin(x.n)} (máximo ${clp(x.tope)}). ¿Excepcionar la boleta?`)}"><span>🎁 Excepción</span><span class="exc-sn">${B('si', 'Sí')}${B('no', 'No')}</span></div>`;
+// Círculos Sí / No para excepcionar la boleta (fila, ficha y Script)
+const excRadios = (r, suf) => `<span class="exc-rs">${[['si', 'Sí'], ['no', 'No']].map(([v, t]) => `<label class="exc-r ${v}${r.excBol === v ? ' on' : ''}"><input type="radio" name="exc-${r.id}-${suf}" data-exc="${v}" data-excid="${r.id}"${r.excBol === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</span>`;
+// Columna "Excepción" de la fila chica
+function excCelda(r) {
+  const x = excCalc(r);
+  if (!x) return '<span class="exc-vacio" title="El cliente no tiene deuda registrada">Sin deuda</span>';
+  if (x.estado === 'sinMonto') return `<button type="button" class="exc-falta" data-excver="${r.id}" title="Tiene deuda, pero falta el monto. Clic para escribirlo en la ficha.">Falta el monto</button>`;
+  if (x.estado === 'no') return `<div class="exc-no" title="${esc(`La deuda de ${clp(x.monto)} supera el máximo de ${clp(x.tope)} para ${excLin(x.n)}.${x.k ? ` Con ${excLin(x.k)} sí aplica.` : ' Supera el máximo de $63.000.'}`)}"><b>✗ No aplica</b><small>Debe ${clp(x.monto)}</small>${x.k ? `<small>Con ${excLin(x.k)} sí</small>` : ''}</div>`;
+  return `<div class="exc-ok${r.excBol === 'si' ? ' si' : ''}" title="${esc(`Debe ${clp(x.monto)} con ${excLin(x.n)} a portar (máximo ${clp(x.tope)}). Pregunta si puede pagar la boleta y elige.`)}"><small>${clp(x.monto)} de ${clp(x.tope)}</small>${excRadios(r, 'c')}</div>`;
 }
 // Ficha y Script: el cálculo a la vista (deuda, líneas, máximo y resultado) y la tabla con la fila que corresponde
 function excDinHTML(r) {
   const x = excCalc(r), n = nLineas(r);
   const tabla = `<div class="fe-tabla">${EXCEPCIONES.map((e, i) => `<span class="${Math.min(n, 6) === i + 1 ? 'on' : ''}"><b>${e[0].replace(' o más', '+')}</b>${clp(excTope(i + 1))}</span>`).join('')}</div>`;
-  const B = (v, t) => `<button type="button" class="btn sm${r.excBol === v ? ' on' : ''}" data-exc="${v}" data-excid="${r.id}">${t}</button>`;
   let res;
   if (!x) res = `<div class="fe-res">Sin deuda registrada. Si el cliente tiene deuda en ${esc(excDonante(r))}, escribe el monto y el cálculo se hace solo.</div>`;
   else if (x.estado === 'sinMonto') res = `<div class="fe-res falta">Tiene deuda: escribe el monto para calcular la excepción.</div>`;
   else if (x.estado === 'no') res = `<div class="fe-res no">✗ No aplica: ${clp(x.monto)} supera el máximo de ${clp(x.tope)} para ${excLin(x.n)}.${x.k ? ` Con <b>${excLin(x.k)}</b> sí aplica.` : ' El máximo con 6 o más líneas es $63.000.'}</div>`;
-  else res = `<div class="fe-res si">✓ Aplica: ${clp(x.monto)} con ${excLin(x.n)} (máximo ${clp(x.tope)}). Claro puede pagar la boleta.</div><div class="fe-bot"><b>¿Excepcionar boleta?</b>${B('si', '✓ Sí, beneficio de excepción')}${B('no', 'No')}</div>`;
+  else res = `<div class="fe-res si">✓ Aplica: ${clp(x.monto)} con ${excLin(x.n)} (máximo ${clp(x.tope)}). Claro puede pagar la boleta.</div><div class="fe-bot"><b>¿Excepcionar boleta?</b>${excRadios(r, 'f')}</div>`;
   return res + tabla;
 }
 function excCajaHTML(r) {
@@ -2062,7 +2066,7 @@ function excCajaHTML(r) {
 }
 // Repinta la excepción del cliente en todas partes (fila chica, ficha y Script)
 function excRefrescar(r) {
-  const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r);
+  const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-exc`); if (td) td.innerHTML = excCelda(r);
   $$(`[data-excdin="${r.id}"]`).forEach(d => { d.innerHTML = excDinHTML(r); });
   $$(`[data-excmonto="${r.id}"]`).forEach(i => { if (i !== document.activeElement) i.value = excMonto(r) ? clp(excMonto(r)) : ''; });
   if (r.id === SC_FILA && SC_REPINTA) SC_REPINTA();
@@ -3345,7 +3349,7 @@ function initScript() {
     if (nums.length && a) h += paso(++n, 'Planes adicionales', `<p>Además activaremos el mismo plan adicional para ${nums.length === 1 ? 'el siguiente número' : 'los siguientes números'}: ${F(nums.join(', '))}, con ${valorAdic}${nums.length > 1 ? ' cada uno' : ''}.</p>`, true);
     // Excepción de boleta: depende de la conversación. Si la deuda cabe en la tabla pero aún no se decide, el Script pide preguntar y elegir Sí o No.
     if (ex && ex.estado === 'aplica' && !filaEx.excBol) h += paso(++n, 'Excepción de boleta: por decidir', ojo(`El cliente tiene una deuda de ${clp(ex.monto)} en ${esc(excDonante(filaEx))} y porta ${excLin(ex.n)} (máximo ${clp(ex.tope)}). Pregúntale si puede pagar la boleta en estos momentos. Si no puede, excepciona la boleta y aquí aparecerá el texto del beneficio para leerlo.`)
-      + `<div class="fe-bot" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px"><b>¿Excepcionar boleta?</b><button type="button" class="btn sm" data-exc="si" data-excid="${filaEx.id}">✓ Sí, beneficio de excepción</button><button type="button" class="btn sm" data-exc="no" data-excid="${filaEx.id}">No, paga el cliente</button></div>`, true);
+      + `<div class="fe-bot" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px"><b>¿Excepcionar boleta?</b>${excRadios(filaEx, 's2')}</div>`, true);
     // Beneficio de pago de boleta: solo cuando la deuda cabe en la tabla según las líneas a portar y el ejecutivo marcó "Sí"
     if (ex && ex.estado === 'aplica' && filaEx.excBol === 'si') {
       let gx = ''; try { gx = generoDe({ nombre: $v('nombre'), genero: filaEx.genero }); } catch (e) {}
@@ -4218,7 +4222,7 @@ const ORIGENES = ['Claro', 'Entel', 'Movistar', 'WOM', 'Mundo', 'VTR', 'Virgin',
 // Compañía tal como llega de Genesys ("Wom", "ENTEL PCS"...) llevada a una opción del menú, sin perder valores distintos
 const origenNorm = o => { const c = deudaComp({ origen: o }); return c ? { claro: 'Claro', entel: 'Entel', movistar: 'Movistar', wom: 'WOM', mundo: 'Mundo' }[c] : (ORIGENES.find(x => x.toLowerCase() === String(o || '').trim().toLowerCase()) || String(o || '').trim()); };
 const origenOpciones = o => { const v = origenNorm(o), lista = v && !ORIGENES.includes(v) ? [...ORIGENES, v] : ORIGENES; return '<option value="">Compañía</option>' + lista.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join(''); };
-const deudaBoton = r => deudaBotonSolo(r) + excPill(r);
+const deudaBoton = r => deudaBotonSolo(r);
 const deudaBotonSolo = r => {
   const c = deudaComp(r), port = DEUDA_PORTALES.find(x => x[0] === c), est = /tiene deuda/i.test(r.deuda || '') ? ' mal' : r.deuda && c && r.deuda.toLowerCase().startsWith(c) ? ' ok' : '';
   if (!port) return `<button type="button" class="deu-b" data-deuda="?" title="Elige la compañía del cliente para revisar su deuda"><span>Elegir</span><span>compañía</span></button>`;
@@ -4424,6 +4428,7 @@ window.addEventListener('message', e => {
     r.deudaNota = e.data.ts;
   }
   r.upd = Date.now(); ctGuardar();
+  excRefrescar(r);
   // Revisión en segundo plano: el ejecutivo sigue en la planilla. Se actualiza solo esa fila (sin mover la pantalla ni borrar lo que está escribiendo)
   if (deudaFondo.has(r.id)) {
     deudaEsperaMarca(r.id, false);
@@ -4488,7 +4493,7 @@ function ctFichaHTML(r) {
   const modulo = ([t, cs]) => { const [c, ico] = MOD[t] || ['cliente', ICO.cliente]; return t === 'Equipo'
       ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin"><input type="checkbox" data-k="sineq"${r.sineq ? ' checked' : ''}> Sin equipo</label><button type="button" class="btn sm s-add" data-eqstock${r.sineq ? ' disabled' : ''} title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar${r.sineq ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${r.sineq ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) + excCajaHTML(r) : ''}${t === 'Despacho' ? cxHTML(r) : ''}</section>`; };
-  return `<tr class="ficha" data-id="${r.id}"><td colspan="11"><div class="ficha-in"><div class="ficha-cont">
+  return `<tr class="ficha" data-id="${r.id}"><td colspan="12"><div class="ficha-in"><div class="ficha-cont">
     <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
     ${r.histTip ? `<div class="fi-hist">🔁 <b>Contactado antes:</b> ${esc(r.histTip)}</div>` : ''}
     <div class="fi-mods">
@@ -5521,7 +5526,7 @@ function initNotaZoom() {
     tr.classList.add('nota-abierta');
     // El cuadro va dentro de la planilla, en su propia fila bajo el cliente: empuja hacia abajo lo que sigue y no tapa nada
     let fn = tr.nextElementSibling;
-    if (!fn || !fn.classList.contains('nota-fila')) { fn = document.createElement('tr'); fn.className = 'nota-fila'; fn.innerHTML = '<td colspan="11"></td>'; tr.after(fn); }
+    if (!fn || !fn.classList.contains('nota-fila')) { fn = document.createElement('tr'); fn.className = 'nota-fila'; fn.innerHTML = '<td colspan="12"></td>'; tr.after(fn); }
     fn.classList.toggle('alt', tr.classList.contains('alt'));
     if (p.parentElement !== fn.firstElementChild) fn.firstElementChild.appendChild(p);
     p.style.left = p.style.top = p.style.width = '';
@@ -5589,7 +5594,7 @@ function ctPinta() {
   cliFlotPinta();
   // Recién abierta: el cliente sube hasta quedar justo debajo de los títulos fijos
   if (animar) setTimeout(() => { const tr = $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`), th = $('#ct-tabla thead'); if (!tr) return; const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, fijo = innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h'), y = tr.getBoundingClientRect().top; if (y < fijo || y > innerHeight * .45) window.scrollTo({ top: scrollY + y - fijo - 10, behavior: 'smooth' }); }, 60);
-  $('#ct-body').innerHTML = lista.map((r, i) => `${i ? '<tr class="sep" aria-hidden="true"><td colspan="11"></td></tr>' : ''}<tr data-id="${r.id}" class="${i % 2 ? 'alt ' : ''}${r.id === ctNuevo ? 'nuevo ' : ''}${r.id === ctNeon ? 'neon ' : ''}${esVentaTipo(r.tipo) ? 't-venta ' : ''}${tipoColor(r.tipo)} ${r.fav ? 'fav ' : ''}${r.borrado ? 'borrado ' : ''}${r.id === ctAbierto ? 'abierta' : ''}">
+  $('#ct-body').innerHTML = lista.map((r, i) => `${i ? '<tr class="sep" aria-hidden="true"><td colspan="12"></td></tr>' : ''}<tr data-id="${r.id}" class="${i % 2 ? 'alt ' : ''}${r.id === ctNuevo ? 'nuevo ' : ''}${r.id === ctNeon ? 'neon ' : ''}${esVentaTipo(r.tipo) ? 't-venta ' : ''}${tipoColor(r.tipo)} ${r.fav ? 'fav ' : ''}${r.borrado ? 'borrado ' : ''}${r.id === ctAbierto ? 'abierta' : ''}">
     <td class="c-n">${r.borrado ? '' : `<button type="button" class="fila-x" data-ct="borrar" title="Eliminar este registro (se puede recuperar en Ver borrados)" aria-label="Eliminar registro">${ICO_BASURA}</button>`}<button class="estrella" data-ct="fav" title="${r.fav ? 'Quitar de favoritos' : 'Marcar como cliente favorito'}">${r.fav ? '★' : '☆'}</button><span data-ct="ficha" title="${esc(ctSeg(r))} · ${ctExtras(r)} datos en la ficha. Clic para abrir la ficha.">${i + 1}</span>${r.histTip ? `<span class="hist-m" title="${esc('Contactado antes. ' + r.histTip)}">🔁</span>` : ''}</td>
     <td class="c-fecha"><input data-k="fecha" value="${esc(fmtF(r.fecha))}" placeholder="DD-MM-AAAA" title="${esc(fmtF(r.fecha))}"><input data-k="hora" class="hora-2" value="${esc(r.hora)}" placeholder="HH:MM" title="Hora"></td>
     <td class="c-rut"><input data-k="rut" value="${esc(r.rut)}" placeholder="RUT" title="${esc(r.rut)}"></td>
@@ -5597,6 +5602,7 @@ function ctPinta() {
     <td class="c-dir"><textarea data-k="direccion" class="nom" rows="1" placeholder="Dirección" title="${esc(dirTexto(r))}">${esc(dirTexto(r))}</textarea><input data-k="mail" class="mail-2" type="email" value="${esc(r.mail || "")}" placeholder="Correo" title="${esc(r.mail || "Correo electrónico del cliente")}" autocomplete="off"></td>
     <td class="c-tel"><div class="tel-nom">${esc(r.nombre || '')}</div><label class="tl" title="Número de contacto: el que se llama. Es el que llega por defecto."><i>Contacto</i><input data-k="telefono" value="${esc(r.telefono)}" placeholder="9XXXXXXXX"></label>${portarFilaHTML(r)}<div class="ln-mini">${lnMiniHTML(r)}</div><select data-k="origen" title="Compañía de origen. Cámbiala para revisar la deuda en otra compañía.">${origenOpciones(r.origen)}</select></td>
     <td class="c-deu">${deudaBoton(r)}</td>
+    <td class="c-exc">${r.borrado ? '' : excCelda(r)}</td>
     <td class="c-tipo"><select data-k="tipo" title="${esc(tipoTitulo(r.tipo))}">${tipoOpciones(r.tipo)}</select><div class="plan-caja"><div class="plan-ver${r.plan ? '' : ' vacio'}">${esc(r.plan ? r.plan.replace(/^Plan\s+/i, '') : 'Sin plan')}</div><select data-k="plan" class="plan-sel" title="${esc(r.plan || 'Elegir plan')}">${opt(PLANES_WA().map(p => p.title), r.plan, 'Sin plan')}</select></div></td>
     <td class="c-notas"><textarea data-k="notas" class="nom obs" rows="1" readonly placeholder="Observación" title="${esc(r.notas)}">${esc(notaVista(r.notas))}</textarea></td>
     <td class="c-ag">${r.borrado ? '' : agBoton(r)}</td>
@@ -5928,7 +5934,7 @@ function initControl() {
     if (el.dataset.k === 'adic') { const mini = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .ln-mini`); if (mini && !mini.contains(document.activeElement)) mini.innerHTML = lnMiniHTML(r); }
     if (el.dataset.k === 'adic' && nLineas(r) !== +$(`#ct-body tr[data-id="${r.id}"]:not(.ficha) [data-k="nlin"]`)?.value) { $$(`#ct-body [data-id="${r.id}"] [data-k="nlin"]`).forEach(s => { s.value = nLineas(r); }); excRefrescar(r); }
     if (el.dataset.k === 'tipo') { const tr = el.closest('tr'); tr.classList.toggle('t-venta', esVentaTipo(el.value)); el.title = tipoTitulo(el.value); tr.classList.remove('t-verde', 't-rojo', 't-amarillo'); if (tipoColor(el.value)) tr.classList.add(tipoColor(el.value)); }
-    if (el.dataset.k === 'origen') { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); }
+    if (el.dataset.k === 'origen') { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); excRefrescar(r); }
     // RUT listo (Enter, clic afuera o cambio de celda): nombre, dirección y deuda se buscan solos en segundo plano
     if (el.dataset.k === 'rut' && e.type === 'change') { rutifAuto(r); deudaAuto(r); }
     if (el.dataset.k === 'origen' && e.type === 'change') deudaAuto(r);

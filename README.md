@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 03-12-2026: ClaroGo! 2.73.0, columna propia para la excepción de boleta
+
+- Pedido de Eduardo: el botón de excepcionar quedaba apretado dentro del botón de deuda y costaba entenderlo en pantallas chicas. Ahora la excepción tiene su propia columna, "Excepción de boleta", después de Deuda, con dos círculos para elegir: Sí o No.
+- La columna muestra "Sin deuda", "Falta el monto" (clic para escribirlo), "✗ No aplica" con lo que debe y con cuántas líneas sí aplicaría, o el monto frente al máximo con los círculos Sí y No. Con Sí, la celda queda en verde.
+- La ficha y el Script usan los mismos círculos. Elegir en cualquiera de los tres lugares se refleja en los otros y en el Script.
+- El botón de deuda volvió a su tamaño original. El check "Mismo número" de la fila se achicó un poco para que se lea completo en pantallas chicas.
+
 ### 03-12-2026: ClaroGo! 2.72.0, "Mismo número" u otro número, casilleros en neón y excepción decidida en la llamada
 
 - Pedido de Eduardo: el número a portar debe ser por defecto el mismo número de contacto (el que llega desde GoExt), con un check "Mismo número". Si el cliente porta otro, se desmarca y se abre el casillero para escribirlo.
