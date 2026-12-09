@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.92.0 (09-12-2026)
+- Vista chica: al hacer clic en un cuadro (nombre, RUT, dirección, etc.) se escribe ahí mismo y la ficha ya no se agranda sola. La ficha se abre con un clic en un espacio en blanco de la lámina o con el botón de desplegar. Con 2 o más líneas, el cursor pasa a los casilleros de la misma fila.
+- Graduador del fondo de Mi Planilla (☀️ a 🌙) en la barra de arriba: desde claro hasta azul noche. Se recuerda en cada computador.
+- Dirección del cliente y dirección de despacho separadas. La del cliente está en la sección Cliente de la ficha. En Despacho (ficha y Script de Cierre) hay una casilla "Misma dirección del cliente", marcada por defecto. Al desmarcarla se escribe otra dirección de despacho sin tocar la del cliente. El formulario de venta y Chilexpress usan la de despacho. Copiar y exportar incluyen ambas.
+
 ### ClaroGo! 2.91.0 (09-12-2026)
 - RUT en cualquier parte: si el cliente no tiene RUT, la franja grande de la ficha muestra un cuadro amarillo para escribirlo o pegarlo ahí mismo. También se puede escribir en la fila, en la sección Cliente de la ficha o en el Script de Cierre. Todos quedan sincronizados.
 - Apenas el RUT es válido, se buscan solos el nombre completo, la dirección y la deuda, y aparece el aviso "⏳ Buscando datos del cliente…" en la franja, en el cuadro Nombre de la ficha, en la fila y en el Script. Al llegar el nombre, el aviso se va y todo se llena.

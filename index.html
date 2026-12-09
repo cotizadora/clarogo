@@ -1569,6 +1569,14 @@ body.ct-foco #ct-tabla.vm tbody tr.ficha > td{border-radius:16px!important}
 @keyframes fbBusca{0%,100%{opacity:1}50%{opacity:.55}}
 #ct-tabla tr.ficha input.rutif-busca,#sc-nombre.rutif-busca{background:#fff8d6!important;border-color:#e0a800!important;animation:fbBusca 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.fb-busca,#ct-tabla tr.ficha input.rutif-busca,#sc-nombre.rutif-busca{animation:none}}
+/* 2.92: graduador del fondo, casilla de despacho y escritura en la vista chica */
+body:has(#v-control:not([hidden])){background:linear-gradient(180deg,#f3f5f9,#e3e8f0)!important}
+body:has(#v-control:not([hidden]))::before{opacity:var(--fondo,1)}
+body.fondo-claro #v-control #ct-vacio{color:#334155!important}
+.fondo-grad{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid #cbd5e1;font-size:.85rem;cursor:pointer}
+.fondo-grad input{width:120px;accent-color:#e3000f;cursor:pointer}
+.fi-misma{margin-left:auto}
+.fi-misma input{width:16px!important;height:16px!important;accent-color:#14804a}
 </style>
 </head>
 <body data-view="inicio">
@@ -1877,7 +1885,7 @@ body.ct-foco #ct-tabla.vm tbody tr.ficha > td{border-radius:16px!important}
           <div><label for="sc-eqpie">Pago inicial</label><input type="text" id="sc-eqpie" inputmode="numeric" placeholder="$0"></div>
           <div style="grid-column:1/-1"><label for="sc-eqforma">Forma de pago</label><input type="text" id="sc-eqforma" placeholder="Ej: 18 cuotas de $22.000 en la boleta"></div>
         </div></section>
-        <section class="fi-mod fi-m-despacho"><div class="fi-t"><span data-ico="despacho"></span><span>Despacho</span></div><div class="fi-g">
+        <section class="fi-mod fi-m-despacho"><div class="fi-t"><span data-ico="despacho"></span><span>Despacho</span><label class="fi-sin fi-misma" title="Márcalo si el despacho va a la misma dirección del cliente"><input type="checkbox" id="sc-despmisma" checked> Misma dirección del cliente</label></div><div class="fi-g">
           <div><label for="sc-calle">Calle o pasaje <b class="req">*</b></label><input type="text" id="sc-calle" placeholder="Nombre de la calle"></div>
           <div><label for="sc-num">Número <b class="req">*</b></label><input type="text" id="sc-num" placeholder="Número"></div>
           <div><label for="sc-int">N° interior</label><input type="text" id="sc-int" placeholder="Depto, block, casa"></div>
@@ -2294,7 +2302,7 @@ body.ct-foco #ct-tabla.vm tbody tr.ficha > td{border-radius:16px!important}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.91.0';
+const APP_VERSION = '2.92.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3544,10 +3552,17 @@ function scPintaVinculo() {
   try { cliFlotPinta(); } catch (x) {}
 }
 let scCargando = false;
+document.addEventListener('change', e => {
+  if (!e.target || e.target.id !== 'sc-despmisma') return;
+  const r = CT.find(x => x.id === SC_FILA && !x.borrado); if (!r) return;
+  r.despMisma = e.target.checked; r.upd = Date.now(); ctGuardar(); scFirma = ''; scCargar(r);
+  toast(e.target.checked ? 'Despacho: la misma dirección del cliente.' : 'Escribe la dirección de despacho. La dirección del cliente queda guardada aparte.');
+});
 function scCargar(r) {
   scCargando = true;
-  const dir = r.direccion ? dirSeparar(r.direccion) : {};
-  SC_CAMPOS.forEach(id => { const e = $('#sc-' + id); if (!e) return; const v = (['calle', 'num', 'int', 'comuna', 'region'].includes(id) && r.direccion ? dir[id] : r[scClave(id)]) || ''; if (e.tagName === 'SELECT') { if (v) e.value = v; else e.selectedIndex = 0; } else e.value = v; });
+  const misma = despMisma(r), fuente = misma ? r.direccion : r.dirDespacho, dir = fuente ? dirSeparar(fuente) : {};
+  const sm = $('#sc-despmisma'); if (sm) sm.checked = misma;
+  SC_CAMPOS.forEach(id => { const e = $('#sc-' + id); if (!e) return; const esDir = ['calle', 'num', 'int', 'comuna', 'region'].includes(id); const v = (esDir ? (fuente ? dir[id] : misma ? r[scClave(id)] : '') : r[scClave(id)]) || ''; if (e.tagName === 'SELECT') { if (v) e.value = v; else e.selectedIndex = 0; } else e.value = v; });
   if (!r.contacto && r.telefono) $('#sc-contacto').value = r.telefono;
   if (r.sineq) ['eq', 'eqtotal', 'eqpie', 'eqforma'].forEach(k => { $('#sc-' + k).value = ''; });
   if (!r.fono && r.telefono && !r.fonoOtro) $('#sc-fono').value = r.telefono;
@@ -3587,7 +3602,10 @@ function scGuardarEnFila(e) {
   if (id === 'contacto' && r.contacto !== r.telefono) delete r.contactoAuto;   // otro número de contacto escrito en el Script
   if (id === 'rut' && e.type === 'change') { rutifAuto(r); deudaAuto(r); }
   if (id === 'rut' && e.type === 'input') { const rr = r; clearTimeout(window.__rutTeclaSc); window.__rutTeclaSc = setTimeout(() => { if (rutValido(rr.rut || '')) { rutifAuto(rr); deudaAuto(rr); } }, 700); }
-  if (['calle', 'num', 'int', 'comuna', 'region'].includes(id)) { ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { const el = $('#sc-' + k); if (el) r[k] = el.value.trim(); }); r.direccion = dirArmar(r); }
+  if (['calle', 'num', 'int', 'comuna', 'region'].includes(id)) {
+    if (despMisma(r)) { ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { const el = $('#sc-' + k); if (el) r[k] = el.value.trim(); }); r.direccion = dirArmar(r); }
+    else { const o = {}; ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { const el = $('#sc-' + k); o[k] = el ? el.value.trim() : ''; }); r.dirDespacho = dirArmar(o); }   // solo cambia la de despacho
+  }
   if (!r.telefono && (r.contacto || r.fono)) r.telefono = r.contacto || r.fono;
   r.upd = Date.now(); scFirma = r.id + ':' + r.upd; ctGuardar(); ctRepintar();
 }
@@ -3744,13 +3762,13 @@ function portarFichaHTML(r) {
   return `<div class="fl-p1 fl-otro"><label title="Mismo número de contacto"><input type="checkbox" data-mismo><small>Mismo</small></label><input data-k="fono" value="${esc(r.fono || '')}" placeholder="Otro número" inputmode="numeric" aria-label="Número a portar, línea principal"></div>`;
 }
 function ventaURL(r, numero) {
-  const sep = r.calle || r.comuna ? r : dirSeparar(dirTexto(r));
+  const sep = !despMisma(r) ? dirSeparar(dirDespacho(r)) : r.calle || r.comuna ? r : dirSeparar(dirTexto(r));
   const planes = { 'Plan 500': 'Plan 500 GB', 'Plan 800': 'Plan 800 GB', 'Plan 1000': 'Plan 1000 GB', 'Plan Persona Mayor': 'Plan Adulto Mayor' };
   const coneq = r.sineq ? 'No' : r.eq ? 'Si' : '';
   const tipo = { port: coneq === 'Si' ? 'Porta con equipo' : 'Porta Post a Post', portpre: 'Porta Pre a Post', ln: 'Venta Linea Nueva', migra: 'Migracion' }[r.tventa || 'port'] || '';
   const v = {
     fecha: r.fecha || hoyISO(), rut: r.rut, nombre: r.nombre, mail: r.mail, contrato: r.telefono, portar: numero || lineasDe(r)[0] || r.fono,
-    plan: planes[r.plan] || '', dir: dirTexto(r),
+    plan: planes[r.plan] || '', dir: dirDespacho(r),
     region: fvOpcion(FV_REGIONES, sep.region), comuna: fvOpcion(FV_COMUNAS, sep.comuna), tipo, coneq,
     equipo: coneq === 'Si' ? (r.eqsku || r.eq || '') : ''
   };
@@ -4465,7 +4483,7 @@ function leerGenesys(txt) {
 const MEDIOS = ['correo electrónico', 'WhatsApp', 'SMS'];
 const TVENTA = [['port', 'PortIn Post-Post'], ['portpre', 'PortIn Pre-Post'], ['migra', 'Migración'], ['ln', 'Línea nueva']];
 const FICHA = [
-  ['Cliente', [['nombre', 'Nombre completo', 'Pegar nombre'], ['rut', 'RUT', '12345678-9'], ['tipo', 'Tipificación', 'TIPO'], ['nac', 'Fecha de nacimiento', 'DD-MM-AAAA'], ['mail', 'Correo electrónico', 'correo@ejemplo.com'], ['contacto', 'Teléfono de contacto', '9XXXXXXXX'], ['origen', 'Compañía de origen', 'Ej: Movistar'], ['genero', 'Trato en WhatsApp', 'GENERO']]],
+  ['Cliente', [['nombre', 'Nombre completo', 'Pegar nombre'], ['rut', 'RUT', '12345678-9'], ['tipo', 'Tipificación', 'TIPO'], ['direccion', 'Dirección del cliente', 'Calle, número, comuna'], ['nac', 'Fecha de nacimiento', 'DD-MM-AAAA'], ['mail', 'Correo electrónico', 'correo@ejemplo.com'], ['contacto', 'Teléfono de contacto', '9XXXXXXXX'], ['origen', 'Compañía de origen', 'Ej: Movistar'], ['genero', 'Trato en WhatsApp', 'GENERO']]],
   ['Venta', [['medio', 'Validación enviada por', 'MEDIOS'], ['tventa', 'Tipo de venta', 'TVENTA']]],
   ['Equipo', [['eq', 'Equipo', 'Ej: Samsung A17 5G 128GB'], ['eqsku', 'SKU', 'Ej: 70016839'], ['eqtotal', 'Monto total', '$0'], ['eqpie', 'Pago inicial', '$0'], ['eqforma', 'Forma de pago', 'Ej: 18 cuotas de $22.000']]],
   ['Despacho', [['direccion', 'Dirección', 'Ej: Las Zinnias 5790 Huechuraba, Región Metropolitana'], ['ref', 'Referencia o entrecalles', ''], ['eta', 'Tiempo de despacho', '']]]
@@ -4815,12 +4833,14 @@ function ctFichaHTML(r) {
     else if (ph === 'TVENTA') inp = `<select data-k="${k}">${TVENTA.map(([v, t]) => `<option value="${v}"${(r[k] || 'port') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     else if (k === 'adic') inp = `<input type="hidden" data-k="adic" value="${esc(r.adic || '')}"><div class="ln-ui"></div>`;
     else inp = `<input data-k="${k}" value="${esc(k === 'direccion' ? dirTexto(r) : k === 'contacto' ? (r.contacto || r.telefono || '') : (r[k] || ''))}" placeholder="${esc(ph)}"${k === 'region' ? ' list="sc-regiones"' : k === 'eta' ? ' list="sc-etas"' : ''}>`;
-    return `<div${k === 'direccion' || k === 'adic' ? ' style="grid-column:1/-1"' : ''}><label>${k === 'adic' ? 'Líneas adicionales (la línea 1 es el número a portar)' : l}</label>${inp}</div>`;
+    return `<div${k === 'direccion' || k === 'dirDespacho' || k === 'adic' ? ' style="grid-column:1/-1"' : ''}><label>${k === 'adic' ? 'Líneas adicionales (la línea 1 es el número a portar)' : l}</label>${inp}</div>`;
   };
   const eqSin = eqModo(r) === 'propio';
   const MOD = { Cliente: ['cliente', ICO.cliente], Venta: ['venta', ICO.venta], Equipo: ['equipo', ICO.equipo], Despacho: ['despacho', ICO.despacho] };
   const modulo = ([t, cs]) => { const [c, ico] = MOD[t] || ['cliente', ICO.cliente]; return t === 'Equipo'
       ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin fi-modo${eqModo(r) ? '' : ' falta'}">Modalidad <select data-k="eqmodo" title="Define si el cliente lleva equipo y cómo. Es obligatorio para evaluar en el Front.">${EQ_MODOS.map(([v, t]) => `<option value="${v}"${eqModo(r) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label><button type="button" class="btn sm s-add" data-eqstock${eqSin ? ' disabled' : ''} title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar${eqSin ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${eqSin ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
+      : t === 'Despacho'
+      ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Despacho</span><label class="fi-sin fi-misma" title="Márcalo si el despacho va a la misma dirección del cliente. Desmárcalo para escribir otra dirección de despacho."><input type="checkbox" data-k="despMisma"${despMisma(r) ? ' checked' : ''}> Misma dirección del cliente</label></div><div class="fi-g">${cs.map(x => x[0] !== 'direccion' ? x : despMisma(r) ? ['direccion', 'Dirección de despacho (la misma del cliente)', x[2]] : ['dirDespacho', 'Dirección de despacho (distinta a la del cliente)', 'Dirección donde se entrega el equipo']).map(campo).join('')}</div>${cxHTML(r)}</section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) + excCajaHTML(r) : ''}${t === 'Despacho' ? cxHTML(r) : ''}</section>`; };
   return `<tr class="ficha" data-id="${r.id}"><td colspan="13"><div class="ficha-in"><div class="fi-banda">${bandaHTML(r)}</div><div class="ficha-cont">
     <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
@@ -4894,6 +4914,19 @@ function bandaHTML(r) {
 }
 // Carril de las cápsulas de la derecha: se mide su ancho real (cambia según pantalla y zoom) y la ficha se angosta
 // lo necesario para que ningún dato del cliente quede debajo de ellas
+// Graduador del fondo de Mi Planilla: 0 = claro, 100 = azul noche. Se recuerda en este equipo.
+function fondoAplicar(v) {
+  v = Math.max(0, Math.min(100, +v)); document.documentElement.style.setProperty('--fondo', (v / 100).toFixed(2));
+  document.body.classList.toggle('fondo-claro', v < 45);
+  try { localStorage.setItem('clarogo_fondo', String(v)); } catch (e) {}
+  document.querySelectorAll('.fondo-grad input').forEach(i => { if (+i.value !== v) i.value = v; });
+}
+function fondoIniciar() {
+  let v = 100; try { const g = localStorage.getItem('clarogo_fondo'); if (g !== null && g !== '') v = +g; } catch (e) {}
+  const gb = $('#v-control .gbarra'); if (gb && !gb.querySelector('.fondo-grad')) gb.insertAdjacentHTML('beforeend', `<label class="fondo-grad" title="Fondo de Mi Planilla: mueve a la izquierda para más claro y a la derecha para más oscuro"><span>☀️</span><input type="range" min="0" max="100" step="5" value="${v}" aria-label="Fondo de Mi Planilla, de claro a oscuro"><span>🌙</span></label>`);
+  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.fondo-grad')) fondoAplicar(e.target.value); });
+  fondoAplicar(v);
+}
 function railAjustar() {
   const f = $('#cli-flot'), on = document.body.classList.contains('con-capsulas') && f && !f.hidden && innerWidth >= 700, hay = !!$('#ct-body tr.ficha');
   const w = on ? Math.ceil(f.getBoundingClientRect().width) + (innerWidth - Math.ceil(f.getBoundingClientRect().right)) + 18 : 0;
@@ -5688,6 +5721,9 @@ const tituloCalle = v => String(v || '').replace(/\s+/g, ' ').trim().split(' ').
 const dirFormato = txt => { const d = dirSeparar(txt); return d.num && d.comuna ? dirArmar(d) : String(txt || '').replace(/\s+/g, ' ').trim(); };
 const dirArmar = r => { const reg = String(r.region || '').trim().replace(/^regi[oó]n\s+/i, ''); return [[tituloCalle(r.calle), r.num].filter(Boolean).join(' ') + (r.int ? ' ' + r.int : ''), tituloCalle(r.comuna)].filter(Boolean).join(', ').trim() + (reg ? `, Región ${/^(de|del)\s/i.test(reg) ? reg.replace(/^(de|del)\s/i, m => m.toLowerCase()) : reg.charAt(0).toUpperCase() + reg.slice(1)}` : ''); };
 const dirTexto = r => r.direccion || (r.calle || r.num || r.comuna ? dirArmar(r) : '');
+// Despacho: por defecto es la misma dirección del cliente; si se desmarca, se usa la dirección de despacho propia
+const despMisma = r => r.despMisma !== false;
+const dirDespacho = r => despMisma(r) ? dirTexto(r) : String(r.dirDespacho || '').trim();
 /* ── Sucursales Chilexpress en la zona de despacho ──────────────────
    Si el cliente no puede recibir en su dirección, el pedido va a una sucursal Chilexpress.
    La comuna sale del campo Comuna o de la dirección escrita (en la planilla, la ficha o el Script).
@@ -5702,6 +5738,7 @@ const CX_DIAS = [['LU', 'lunes'], ['MA', 'martes'], ['MI', 'miércoles'], ['JU',
 // Comuna del cliente: el campo Comuna, o la comuna que aparece más al final de la dirección (sin contar la región)
 function cxComunaDe(r) {
   if (!r) return '';
+  if (!despMisma(r)) r = Object.assign({}, r, { comuna: '', direccion: dirDespacho(r), calle: '', num: '' });
   const directa = fvOpcion(FV_COMUNAS, r.comuna); if (directa) return directa;
   const txt = ' ' + fvNorm(dirTexto(r)).replace(/\bregion\b.*$/, '') + ' ';
   let mejor = '', fin = -1;
@@ -5823,7 +5860,7 @@ function ctResumen(r) {
     ['Teléfono de contacto', r.contacto && r.contacto.replace(/\D/g, '') !== String(r.telefono || '').replace(/\D/g, '') ? r.contacto : ''],
     ['Número a portar', r.fono && r.fono.replace(/\D/g, '') !== String(r.telefono || '').replace(/\D/g, '') ? r.fono : ''],
     ['Fecha de nacimiento', r.nac], ['Correo', r.mail], ['Compañía de origen', r.origen],
-    ['Dirección', dirFormato(dirTexto(r))], ['Referencia', tituloCalle(r.ref)], ['Despacho', r.cxNoDom ? cxFormatoFila(r) : ''],
+    ['Dirección', dirFormato(dirTexto(r))], ['Dirección de despacho', despMisma(r) ? (dirTexto(r) ? 'La misma' : '') : dirFormato(dirDespacho(r))], ['Referencia', tituloCalle(r.ref)], ['Despacho', r.cxNoDom ? cxFormatoFila(r) : ''],
     ['Plan', r.plan], ['Líneas adicionales', r.adic], ['Tipo de venta', tv], ...equipo,
     ['Tipificación', r.tipo], ['Observaciones', r.notas]
   ].filter(([, v]) => String(v || '').trim());
@@ -6067,14 +6104,14 @@ function ctAScript(r) {
    para importarlos en ClaroGo! en otro computador. No se pierde nada: se usa el registro más nuevo. */
 const CT_TXT_COLS = [['fecha', 'Fecha'], ['hora', 'Hora'], ['campana', 'Campaña'], ['cola', 'Cola'], ['rut', 'RUT'], ['nombre', 'Nombre'], ['telefono', 'Teléfono'], ['origen', 'Compañía de origen'], ['deuda', 'Revisión de deuda'], ['histTip', 'Contactos anteriores'], ['tipo', 'Tipificación'], ['plan', 'Plan'], ['notas', 'Observaciones'],
   ['nac', 'Nacimiento'], ['mail', 'Correo'], ['fono', 'Número a portar'], ['contacto', 'Teléfono de contacto'], ['oferta', 'Oferta de la campaña'], ['medio', 'Validación enviada por'], ['tventa', 'Tipo de venta'], ['adic', 'Líneas adicionales'], ['adicOrigen', 'Compañía de las líneas adicionales'],
-  ['eq', 'Equipo'], ['eqsku', 'SKU'], ['eqtotal', 'Monto total'], ['eqpie', 'Pago inicial'], ['eqforma', 'Forma de pago'], ['direccion', 'Dirección'], ['ref', 'Referencia'], ['eta', 'Despacho'], ['agenda', 'Llamar el'], ['agendaObs', 'Observación de la agenda']];
+  ['eq', 'Equipo'], ['eqsku', 'SKU'], ['eqtotal', 'Monto total'], ['eqpie', 'Pago inicial'], ['eqforma', 'Forma de pago'], ['direccion', 'Dirección'], ['dirDespacho', 'Dirección de despacho'], ['ref', 'Referencia'], ['eta', 'Despacho'], ['agenda', 'Llamar el'], ['agendaObs', 'Observación de la agenda']];
 const CT_MARCA = '--- DATOS PARA IMPORTAR EN CLAROGO! (no modificar) ---';
 function ctArchivoTexto(lista) {
   const ahora = new Date(), tv = Object.fromEntries(TVENTA);
   const out = ['CLAROGO! · DATOS DE CLIENTES', `Exportado: ${ahora.toLocaleString('es-CL')} por ${agenteNombre()}`, `Clientes: ${lista.length}`, ''];
   lista.forEach((r, i) => {
     out.push(`=== Cliente ${i + 1}: ${r.nombre || 'Sin nombre'} ===`);
-    CT_TXT_COLS.forEach(([k, l]) => { const v = k === 'direccion' ? dirTexto(r) : k === 'eq' && r.sineq ? 'Sin equipo' : k === 'tventa' ? (tv[r[k]] || r[k]) : r[k]; if (v != null && String(v).trim()) out.push(`${l}: ${String(v).replace(/\s*\n\s*/g, ' / ')}`); });
+    CT_TXT_COLS.forEach(([k, l]) => { const v = k === 'direccion' ? dirTexto(r) : k === 'dirDespacho' ? dirDespacho(r) : k === 'eq' && r.sineq ? 'Sin equipo' : k === 'tventa' ? (tv[r[k]] || r[k]) : r[k]; if (v != null && String(v).trim()) out.push(`${l}: ${String(v).replace(/\s*\n\s*/g, ' / ')}`); });
     out.push('');
   });
   out.push(CT_MARCA, JSON.stringify({ app: 'clarogo', version: 1, exportado: ahora.toISOString(), clientes: lista }), '--- FIN ---', '');
@@ -6126,7 +6163,7 @@ function ctExcel() {
   const lista = CT.slice().sort((a, b) => String(b.fecha + b.hora).localeCompare(String(a.fecha + a.hora)));
   if (!lista.length) return toast('La planilla está vacía: no hay nada que descargar.');
   const q = s => { s = String(s == null ? '' : s); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const val = (r, k) => k === 'direccion' ? dirTexto(r) : k === 'eq' && r.sineq ? 'Sin equipo' : k === 'fav' || k === 'borrado' ? (r[k] ? 'Sí' : '') : (r[k] || '');
+  const val = (r, k) => k === 'direccion' ? dirTexto(r) : k === 'dirDespacho' ? dirDespacho(r) : k === 'eq' && r.sineq ? 'Sin equipo' : k === 'fav' || k === 'borrado' ? (r[k] ? 'Sí' : '') : (r[k] || '');
   const csv = '﻿' + [...XL_COLS.map(c => c[1]), XL_DATOS].join(';') + '\r\n'
     + lista.map(r => [...XL_COLS.map(c => q(val(r, c[0]))), q(JSON.stringify(r))].join(';')).join('\r\n') + '\r\n';
   const d = new Date(), p = n => String(n).padStart(2, '0');
@@ -6311,6 +6348,7 @@ function initControl() {
   vistaPinta();
   // Barra de controles y títulos fijos: se miden la barra Deshacer/Guardar y la barra de controles para apilarlas arriba
   const medirBarras = () => { const gb = $('#v-control .gbarra'), cb = $('#ct-barra'), th = $('#ct-tabla thead'); document.documentElement.style.setProperty('--gb-h', (gb ? gb.offsetHeight : 0) + 'px'); document.documentElement.style.setProperty('--cb-h', (cb ? cb.offsetHeight : 0) + 'px'); document.documentElement.style.setProperty('--th-h', (th ? th.offsetHeight : 0) + 'px'); };
+  try { fondoIniciar(); } catch (e) {}
   medirBarras(); if ('ResizeObserver' in window) { const ro = new ResizeObserver(medirBarras); [$('#v-control .gbarra'), $('#ct-barra')].forEach(x => x && ro.observe(x)); } window.addEventListener('resize', medirBarras);
   // Crear cliente nuevo: se sube a la primera fila para que se vea dónde quedó
   $('#ct-nueva').addEventListener('click', () => setTimeout(() => { const t = $('#ct-tabla'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 260, behavior: 'smooth' }); }, 80));
@@ -6330,7 +6368,7 @@ function initControl() {
     if (el.dataset.k === 'contacto') delete r.contactoAuto;   // el ejecutivo escribió otro número de contacto
     if (TEL_CAMPOS.includes(el.dataset.k) && el.value !== telLimpio(el.value)) el.value = telLimpio(el.value);
     if (e.type === 'change' && el.dataset.k === 'ref') el.value = tituloCalle(el.value);
-    if (e.type === 'change' && el.dataset.k === 'direccion') el.value = dirFormato(el.value);
+    if (e.type === 'change' && (el.dataset.k === 'direccion' || el.dataset.k === 'dirDespacho')) el.value = dirFormato(el.value);
     if (el.dataset.k === 'fecha') { const m = el.value.trim().match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (!m) return; r.fecha = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
     else if (el.type === 'checkbox') { r[el.dataset.k] = el.checked; if (el.dataset.k === 'sineq' && el.checked) Object.assign(r, { eq: '', eqsku: '', eqtotal: '', eqpie: '', eqforma: '' }); if (e.type === 'change') setTimeout(ctPinta, 0); }
     else { el.title = el.value; r[el.dataset.k] = el.value; if (el.dataset.k === 'nombre') { if (el.tagName === 'TEXTAREA') { el.value = el.value.replace(/\n/g, ' '); r.nombre = el.value; nomAlto(el); } const tn = el.closest('tr').querySelector('.tel-nom'); if (tn) tn.textContent = el.value; } $$(`#ct-body [data-id="${r.id}"] [data-k="${el.dataset.k}"]`).forEach(x => { if (x !== el) x.value = el.value; }); }
@@ -6355,10 +6393,13 @@ function initControl() {
       lineasNeon(r);
       if (r.nlin > 1) {
         // 2 o más líneas: se abre al tiro la ficha con los casilleros en neón, listos para escribir lo que dicta el cliente
-        if (!el.closest('tr.ficha') && ctAbierto !== r.id) { ctAbierto = r.id; ctPinta(); }
-        // El cursor queda al tiro en el primer casillero vacío; la pantalla baja a los números cuando la ficha termina de abrirse
-        setTimeout(() => { const v = lineasPrimerVacio(r); if (v) v.focus({ preventScroll: true }); }, 60);
-        setTimeout(() => { const b = $(`#ct-body tr.ficha[data-id="${r.id}"] .fi-lineas`); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 1050);
+        // Desde la vista chica no se abre la ficha: los casilleros de las otras líneas están en la misma fila
+        if (!el.closest('tr.ficha')) {
+          setTimeout(() => { const v = [...document.querySelectorAll(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .ln-mini input`)].find(x => !x.value); if (v) v.focus({ preventScroll: true }); }, 60);
+        } else {
+          setTimeout(() => { const v = lineasPrimerVacio(r); if (v) v.focus({ preventScroll: true }); }, 60);
+          setTimeout(() => { const b = $(`#ct-body tr.ficha[data-id="${r.id}"] .fi-lineas`); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 1050);
+        }
         toast(`Cliente con ${r.nlin} líneas: escribe en los casilleros marcados los números que te dicta.${excCalc(r) ? ' La excepción de boleta se recalculó.' : ''}`);
       }
     }
@@ -6435,6 +6476,10 @@ function initControl() {
     if (e.button !== 0) return;
     const tr = e.target.closest('tr'); if (!tr || !tr.dataset.id || tr.classList.contains('ficha') || tr.classList.contains('borrado')) return;
     if (ctAbierto === tr.dataset.id || e.target.closest('button, [data-ct], [data-deuda]')) return;
+    // Cuadros de texto, listas y casillas: se escribe ahí mismo, en la vista chica, sin abrir la ficha.
+    // La ficha se abre solo con un clic en un espacio en blanco de la lámina o con el botón de desplegar.
+    const ctrl = e.target.closest('input, select, textarea, label');
+    if (ctrl && !(ctrl.matches('textarea[readonly]'))) return;
     const c = e.target.closest('[data-k]'), k = c && c.dataset.k, id = tr.dataset.id;
     e.preventDefault();
     ctAbierto = id; ctPinta();
