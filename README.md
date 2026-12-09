@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### GoExt 1.78.0 (2026-12-09) Aviso de llamada cortada: Conforme con su compañía y Corta llamada
+- La notificación de Windows de llamada cortada (que solo admite dos botones) muestra siempre "Conforme con su compañía" y un corte de llamada. Antes el segundo botón era la tipificación más usada, y salía "Mudo / sin audio".
+- El botón de corte es "Corta en el saludo", o "Corta en conversación" si esa se usó más en los últimos 30 días.
+- El recuadro dentro de la pestaña no cambia: sigue con "Conforme con su compañía" y las 6 más usadas.
+
 ### 2.77.0 (2026-12-03) Script: todos los números a portar en los datos del cliente
 - En el paso de datos personales del Script salían solo el número de la línea 1 (el de contacto). Ahora, si el cliente porta 2 o más líneas, aparece cada número por separado: "Número a portar de la línea 1", "de la línea 2", etc., para leerlos completos.
 - Con una sola línea queda igual que antes ("El número de teléfono que desea portar").

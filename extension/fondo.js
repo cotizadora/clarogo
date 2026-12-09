@@ -293,6 +293,12 @@ async function botonesCorte() {
   POR_DEFECTO_CORTE.forEach(id => { if (top.length < 6 && !top.includes(id)) top.push(id); });
   return [TIPOS.find(x => x.id === 'cf'), ...top.slice(0, 6).map(id => TIPOS.find(x => x.id === id))].filter(Boolean).map(x => ({ id: x.id, t: x.t }));
 }
+// Corte de llamada más usado en los últimos 30 días: "Corta en el saludo" (cs) o "Corta en conversación" (cc). Si empatan, en el saludo.
+async function corteMasUsado() {
+  let uso = {}; try { uso = (await chrome.storage.local.get('nvUso')).nvUso || {}; } catch (e) {}
+  const desde = Date.now() - 30 * 864e5, puntos = id => (uso[id] || []).filter(t => t > desde).length;
+  return puntos('cc') > puntos('cs') ? 'cc' : 'cs';
+}
 let avisoTab = 0;
 async function tipificarCorte(id) {
   const tp = TIPOS.find(x => x.id === id && x.id !== '__otro'); if (!tp) return { ok: false, texto: 'Tipificación desconocida.' };
@@ -361,7 +367,8 @@ async function finDeLlamada() {
   // - Si no se pudo dibujar: notificación de Windows de respaldo (Windows solo permite dos botones).
   let dibujado = false, alFrente = true;
   const botones = await botonesCorte();
-  botonesNotif = [botones[0] ? botones[0].id : 'cf', botones[1] ? botones[1].id : 'cs'];
+  // Notificación de Windows: siempre "Conforme con su compañía" y "Corta llamada" (la de corte más usada: en el saludo o en conversación)
+  botonesNotif = ['cf', await corteMasUsado()];
   try { const w = await chrome.windows.getLastFocused(); alFrente = !!(w && w.focused); } catch (e) {}
   try {
     let t = null;
