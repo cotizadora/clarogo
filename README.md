@@ -68,6 +68,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### GoExt 1.82.0 (09-12-2026)
+- Front: "📱 Plan y equipo" también aparece en la pantalla "¿Qué necesita el cliente?", a la izquierda de la tarjeta Móvil. Al presionarlo elige Móvil y sigue con el plan, la compañía donadora y el equipo (o sin equipo, si así está en Mi Planilla).
+
 ### ClaroGo! 2.83.0 (09-12-2026)
 - Mi Planilla: nuevo fondo de cristal flexible. Cintas curvas e irregulares cruzan la pantalla en diagonal, unas claras y otras oscuras, sobre un rojo vino que va de oscuro a claro. Reemplaza al rojo parejo.
 - Mi Planilla: cada cliente es una lámina blanca separada, con esquinas redondas, sombra y una franja de color a la izquierda. Entre cliente y cliente se ve el fondo, ya no es un solo bloque.

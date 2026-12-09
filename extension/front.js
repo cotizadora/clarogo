@@ -407,7 +407,8 @@
   const zonaPlan = () => planCards().length > 0 || !!document.querySelector('#filtrarPlanPorta') || !!lista('Compania donadora');
   let peHost = null;
   function botonPlan() {
-    const ver = acActivo && /sale-detail/.test(location.hash || '') && zonaPlan();
+    const movil = !zonaPlan() ? queNecesita() : null;   // pantalla "¿Qué necesita el cliente?": el botón también elige Móvil
+    const ver = acActivo && /sale-detail/.test(location.hash || '') && (zonaPlan() || !!movil) && !dialogoAcred();
     if (!ver) { if (peHost) peHost.style.display = 'none'; return; }
     if (!peHost) {
       peHost = document.createElement('div'); peHost.id = 'goext-plan';
@@ -423,9 +424,13 @@
       addEventListener('scroll', () => botonPlan(), true);
     }
     peHost.style.display = '';
+    const w = peHost.offsetWidth || 130;
+    if (movil) {   // a la izquierda de la tarjeta Móvil
+      const m = (movil.closest('button, [role=button], mat-card, .mat-card, a') || movil).getBoundingClientRect();
+      peHost.style.top = Math.round(m.top + m.height / 2 - 14) + 'px'; peHost.style.left = Math.round(Math.max(8, m.left - w - 14)) + 'px'; return;
+    }
     const ref = document.querySelector('#filtrarPlanPorta') || [...document.querySelectorAll('h1,h2,h3,h4,label,div')].find(x => visible(x) && sinTilde(x.textContent).trim() === 'datos de portabilidad');
     const r = ref && visible(ref) ? ref.getBoundingClientRect() : null;
-    const w = peHost.offsetWidth || 130;
     if (r) { const der = r.right + 10 + w < innerWidth - 8; peHost.style.top = Math.round(r.top + r.height / 2 - 14) + 'px'; peHost.style.left = Math.round(der ? r.right + 10 : Math.max(8, r.left - w - 10)) + 'px'; }   // a la derecha del buscador o, si no cabe, a su izquierda
     else { peHost.style.top = '130px'; peHost.style.left = (innerWidth - w - 24) + 'px'; }
   }
