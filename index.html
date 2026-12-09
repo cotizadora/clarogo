@@ -1467,6 +1467,62 @@ body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.
 .neon-eq{position:relative;z-index:3;animation:neonEq 1.1s ease-in-out infinite!important;outline:2px solid #00b8e6!important;outline-offset:2px}
 @keyframes neonEq{0%,100%{box-shadow:0 0 0 2px #00b8e6,0 0 10px rgba(0,184,230,.55)}50%{box-shadow:0 0 0 4px #00b8e6,0 0 24px rgba(0,184,230,.9)}}
 @media (prefers-reduced-motion:reduce){.neon-eq{animation:none!important;box-shadow:0 0 0 3px #00b8e6}}
+/* ===== 2.88: fondo sereno, franja grande del cliente y filas con más aire =====
+   IDEA papel perla con luces suaves en las esquinas (rojo Claro muy diluido, durazno, índigo y celeste) y una trama de puntos casi invisible.
+   Descansa la vista en jornadas largas; las láminas blancas de cada cliente flotan con sombras suaves. */
+body:has(#v-control:not([hidden])){--bg:#eef1f6;background:#eef1f6}
+body:has(#v-control:not([hidden]))::before{background:
+  radial-gradient(rgba(15,23,42,.05) 1px,transparent 1.3px) 0 0/22px 22px,
+  radial-gradient(1100px 680px at 6% -12%,rgba(227,0,15,.13),transparent 62%),
+  radial-gradient(900px 620px at 104% 4%,rgba(255,153,102,.16),transparent 60%),
+  radial-gradient(1000px 760px at 88% 112%,rgba(99,102,241,.12),transparent 62%),
+  radial-gradient(820px 600px at -4% 104%,rgba(14,165,233,.10),transparent 60%),
+  linear-gradient(180deg,#f8f9fc,#e8ecf3)}
+body:not(.tema-claro):has(#v-control:not([hidden])){--bg:#0f1420;background:#0f1420}
+body:not(.tema-claro):has(#v-control:not([hidden]))::before{background:
+  radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.3px) 0 0/22px 22px,
+  radial-gradient(1100px 680px at 6% -12%,rgba(227,0,15,.22),transparent 62%),
+  radial-gradient(1000px 760px at 88% 112%,rgba(99,102,241,.18),transparent 62%),
+  radial-gradient(820px 600px at -4% 104%,rgba(14,165,233,.12),transparent 60%),
+  linear-gradient(180deg,#121826,#0c111b)}
+/* Barras: cristal claro, sin rojo */
+#v-control .gbarra{background:rgba(255,255,255,.72)!important;border:1px solid rgba(15,23,42,.08)!important;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+#v-control .gbarra .btn:not(.dark){background:#fff;color:#334155;border:1px solid #cbd5e1}
+#v-control .gbarra .gestado{color:#15803d;text-shadow:none}
+#v-control .gbarra .gestado.pend{color:#b45309}
+#v-control .ct-barra{background:rgba(255,255,255,.9)!important;border:1px solid rgba(15,23,42,.06)!important;box-shadow:0 6px 22px rgba(15,23,42,.08)!important}
+#ct-tabla.vm thead th{background:rgba(255,255,255,.85)!important;color:#334155!important;border-bottom:1px solid #e2e8f0}
+#ct-tabla.vm thead th small{color:#64748b!important}
+#v-control #ct-vacio{color:#334155}
+/* Láminas de cliente: sombras suaves en vez de sombras rojas pesadas */
+#ct-tabla.vm tbody tr:not(.sep):not(.ficha){box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 22px rgba(15,23,42,.08)!important}
+#ct-tabla.vm tbody tr:not(.sep):not(.ficha):hover{box-shadow:0 0 0 2px rgba(227,0,15,.22),0 12px 28px rgba(15,23,42,.12)!important}
+#ct-tabla.vm tbody tr.ficha > td{box-shadow:0 16px 44px rgba(15,23,42,.16)!important}
+/* Vista de la lista: cada cliente un poco más alto; la observación crece según lo escrito */
+@media (min-width:721px){#ct-tabla.vm tbody tr:not(.sep):not(.ficha) > td{height:100px}}
+#ct-tabla tbody tr:not(.ficha) textarea.obs{max-height:6.8em!important;field-sizing:content}
+#ct-tabla .fi-obs textarea.fi-obs-txt{min-height:64px!important}
+/* "Mismo número" de la fila (copia el fono de contacto como número a portar): botón más ancho y fácil de ver */
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .mismo-chk{padding:3px 9px;border:1.5px solid #14804a;border-radius:999px;background:#eafaf1;justify-content:center;gap:4px}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .mismo-chk.solo{border-color:#94a3b8;background:#f1f5f9}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .mismo-chk input{width:16px!important;height:16px!important}
+#ct-tabla :is(td.c-tel,td.c-port,td.c-comp) .mismo-chk:hover{box-shadow:0 0 0 3px rgba(20,128,74,.18)}
+/* Ficha abierta: sin barra de guardado ni fila de resumen; arriba queda fija la franja grande del cliente */
+body.ct-foco #v-control .gbarra{display:none!important}
+body.ct-foco #ct-tabla tbody tr.abierta{display:none}
+body.ct-foco #ct-tabla.vm tbody tr.ficha > td{border-radius:16px!important}
+.fi-banda{position:sticky;top:calc(var(--top-h,0px) + 6px);z-index:7;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px 14px 18px;margin:0 0 12px;border-radius:14px;background:linear-gradient(135deg,#111827,#1e293b);color:#fff;border-left:8px solid #e3000f;box-shadow:0 10px 28px rgba(15,23,42,.28)}
+.fb-quien{min-width:0}
+.fb-nom{font-size:clamp(1.35rem,2.3vw,2.1rem);font-weight:900;line-height:1.1;letter-spacing:.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.fb-nom.falta{color:#fde047}
+.fb-nom small{margin-left:10px;font-size:.5em;font-weight:700;color:#fcd34d;text-transform:none;letter-spacing:0}
+.fb-datos{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px;font-size:clamp(1.05rem,1.5vw,1.35rem);font-weight:800}
+.fb-tel{letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.fb-comp{padding:2px 14px;border-radius:999px;background:#e3000f;color:#fff}
+.fb-rut{color:#cbd5e1;font-weight:700;font-size:.85em}
+.fb-cerrar{flex:none;height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}
+.fb-cerrar:hover{background:rgba(255,255,255,.24)}
+@media (max-width:640px){.fi-banda{padding:10px 12px;gap:10px} .fb-cerrar{height:38px;padding:0 10px}}
 </style>
 </head>
 <body data-view="inicio">
@@ -2192,7 +2248,7 @@ body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.87.0';
+const APP_VERSION = '2.88.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2969,7 +3025,7 @@ function ctIrAEquipo(id) {
     if (!quieto) return;
     const fi = $(`#ct-body tr.ficha[data-id="${id}"]`), z = fi && fi.querySelector('.fi-m-equipo'); if (!fi) return;
     const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, th = $('#ct-tabla thead');
-    const fijo = v('--top-h') + (th && getComputedStyle(th).position === 'sticky' ? th.offsetHeight : 0) + 12;
+    const bd = fi.querySelector('.fi-banda'), fijo = v('--top-h') + (th && getComputedStyle(th).position === 'sticky' ? th.offsetHeight : 0) + (z && bd ? bd.offsetHeight : 0) + 12;
     const el = z || fi, y = el.getBoundingClientRect().top + scrollY - fijo;
     if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
     if (luz && z) { z.classList.remove('fi-llega'); void z.offsetWidth; z.classList.add('fi-llega'); }
@@ -4362,7 +4418,7 @@ function leerGenesys(txt) {
 const MEDIOS = ['correo electrónico', 'WhatsApp', 'SMS'];
 const TVENTA = [['port', 'PortIn Post-Post'], ['portpre', 'PortIn Pre-Post'], ['migra', 'Migración'], ['ln', 'Línea nueva']];
 const FICHA = [
-  ['Cliente', [['nac', 'Fecha de nacimiento', 'DD-MM-AAAA'], ['mail', 'Correo electrónico', 'correo@ejemplo.com'], ['contacto', 'Teléfono de contacto', '9XXXXXXXX'], ['origen', 'Compañía de origen', 'Ej: Movistar'], ['genero', 'Trato en WhatsApp', 'GENERO']]],
+  ['Cliente', [['nombre', 'Nombre completo', 'Pegar nombre'], ['rut', 'RUT', '12345678-9'], ['tipo', 'Tipificación', 'TIPO'], ['nac', 'Fecha de nacimiento', 'DD-MM-AAAA'], ['mail', 'Correo electrónico', 'correo@ejemplo.com'], ['contacto', 'Teléfono de contacto', '9XXXXXXXX'], ['origen', 'Compañía de origen', 'Ej: Movistar'], ['genero', 'Trato en WhatsApp', 'GENERO']]],
   ['Venta', [['medio', 'Validación enviada por', 'MEDIOS'], ['tventa', 'Tipo de venta', 'TVENTA']]],
   ['Equipo', [['eq', 'Equipo', 'Ej: Samsung A17 5G 128GB'], ['eqsku', 'SKU', 'Ej: 70016839'], ['eqtotal', 'Monto total', '$0'], ['eqpie', 'Pago inicial', '$0'], ['eqforma', 'Forma de pago', 'Ej: 18 cuotas de $22.000']]],
   ['Despacho', [['direccion', 'Dirección', 'Ej: Las Zinnias 5790 Huechuraba, Región Metropolitana'], ['ref', 'Referencia o entrecalles', ''], ['eta', 'Tiempo de despacho', '']]]
@@ -4704,6 +4760,7 @@ function ctFichaHTML(r) {
     let inp;
     if (ph === 'MEDIOS') inp = `<select data-k="${k}"><option value="">Elegir</option>${MEDIOS.map(x => `<option${r[k] === x ? ' selected' : ''}>${x}</option>`).join('')}</select>`;
     else if (ph === 'GENERO') { const auto = generoPorNombre(r.nombre); inp = `<select data-k="${k}"><option value="">Automático${auto ? ` (${auto === 'F' ? 'estimada' : 'estimado'})` : r.nombre ? ' (solo el nombre)' : ''}</option><option value="F"${r[k] === 'F' ? ' selected' : ''}>Mujer: estimada</option><option value="M"${r[k] === 'M' ? ' selected' : ''}>Hombre: estimado</option><option value="N"${r[k] === 'N' ? ' selected' : ''}>Sin estimado(a), solo el nombre</option></select>`; }
+    else if (ph === 'TIPO') inp = `<select data-k="tipo" title="${esc(tipoTitulo(r.tipo))}">${tipoOpciones(r.tipo)}</select>`;
     else if (ph === 'TVENTA') inp = `<select data-k="${k}">${TVENTA.map(([v, t]) => `<option value="${v}"${(r[k] || 'port') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     else if (k === 'adic') inp = `<input type="hidden" data-k="adic" value="${esc(r.adic || '')}"><div class="ln-ui"></div>`;
     else inp = `<input data-k="${k}" value="${esc(k === 'direccion' ? dirTexto(r) : k === 'contacto' ? (r.contacto || r.telefono || '') : (r[k] || ''))}" placeholder="${esc(ph)}"${k === 'region' ? ' list="sc-regiones"' : k === 'eta' ? ' list="sc-etas"' : ''}>`;
@@ -4714,7 +4771,7 @@ function ctFichaHTML(r) {
   const modulo = ([t, cs]) => { const [c, ico] = MOD[t] || ['cliente', ICO.cliente]; return t === 'Equipo'
       ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin fi-modo${eqModo(r) ? '' : ' falta'}">Modalidad <select data-k="eqmodo" title="Define si el cliente lleva equipo y cómo. Es obligatorio para evaluar en el Front.">${EQ_MODOS.map(([v, t]) => `<option value="${v}"${eqModo(r) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label><button type="button" class="btn sm s-add" data-eqstock${eqSin ? ' disabled' : ''} title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar${eqSin ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${eqSin ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) + excCajaHTML(r) : ''}${t === 'Despacho' ? cxHTML(r) : ''}</section>`; };
-  return `<tr class="ficha" data-id="${r.id}"><td colspan="13"><div class="ficha-in"><div class="ficha-cont">
+  return `<tr class="ficha" data-id="${r.id}"><td colspan="13"><div class="ficha-in"><div class="fi-banda">${bandaHTML(r)}</div><div class="ficha-cont">
     <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
     ${r.histTip ? `<div class="fi-hist">🔁 <b>Contactado antes:</b> ${esc(r.histTip)}</div>` : ''}
     <div class="fi-mods">
@@ -4774,6 +4831,15 @@ function eqModo(r) {
   return r.eqmodo || (r.sineq ? 'propio' : r.eq ? 'arriendo' : '');
 }
 // Señala en neón un control de la zona de Equipo de la ficha (modalidad o Elegir en el Stock)
+// Franja de la ficha abierta: de quién se trata, en grande (nombre o, si falta, pedir el RUT), el fono de la llamada y su compañía
+function bandaHTML(r) {
+  const nom = String(r.nombre || '').trim(), rut = String(r.rut || '').trim(), tel = String(r.telefono || r.contacto || '').replace(/\D/g, '').slice(-9);
+  const telV = tel.length === 9 ? `${tel[0]} ${tel.slice(1, 5)} ${tel.slice(5)}` : tel;
+  const grande = nom ? esc(nom) : rut ? `RUT ${esc(rut)} <small>falta el nombre</small>` : 'PIDE EL RUT DEL CLIENTE';
+  return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}</div><div class="fb-datos"><span class="fb-tel">📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut">RUT ${esc(rut)}</span>` : ''}</div></div><button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
+}
+function bandaAct(r) { document.querySelectorAll(`#ct-body tr.ficha[data-id="${r.id}"] .fi-banda`).forEach(b => { b.innerHTML = bandaHTML(r); }); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-banda="cerrar"]'); if (b && ctAbierto) ctCerrarFicha(ctAbierto); });
 function ctNeonEquipo(id, sel) {
   ctIrAEquipo(id);
   const pinta = () => { const el = $(`#ct-body tr.ficha[data-id="${id}"] ${sel}`); if (!el) return; el.classList.add('neon-eq'); setTimeout(() => el.classList.remove('neon-eq'), 9000); };
@@ -5864,7 +5930,7 @@ function ctPinta() {
   document.body.classList.toggle('ct-foco', $('#ct-tabla').classList.contains('enfoque') && location.hash === '#control');   // fondo oscuro: la lámina del cliente queda sola a la vista
   cliFlotPinta();
   // Recién abierta: el cliente sube hasta quedar justo debajo de los títulos fijos
-  if (animar) setTimeout(() => { const tr = $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`), th = $('#ct-tabla thead'); if (!tr) return; const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, fijo = innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h'), y = tr.getBoundingClientRect().top; if (y < fijo || y > innerHeight * .45) window.scrollTo({ top: scrollY + y - fijo - 10, behavior: 'smooth' }); }, 60);
+  if (animar) setTimeout(() => { const tr = $(`#ct-body tr.ficha[data-id="${ctAbierto}"]`) || $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`), th = $('#ct-tabla thead'); if (!tr) return; const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, fijo = document.body.classList.contains('ct-foco') ? v('--top-h') : innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h'), y = tr.getBoundingClientRect().top; if (y < fijo || y > innerHeight * .45) window.scrollTo({ top: scrollY + y - fijo - 10, behavior: 'smooth' }); }, 60);
   $('#ct-body').innerHTML = lista.map((r, i) => `${i ? '<tr class="sep" aria-hidden="true"><td colspan="13"></td></tr>' : ''}<tr data-id="${r.id}" class="${i % 2 ? 'alt ' : ''}${r.id === ctNuevo ? 'nuevo ' : ''}${r.id === ctNeon ? 'neon ' : ''}${esVentaTipo(r.tipo) ? 't-venta ' : ''}${tipoColor(r.tipo)} ${r.fav ? 'fav ' : ''}${r.borrado ? 'borrado ' : ''}${r.id === ctAbierto ? 'abierta' : ''}">
     <td class="c-n">${r.borrado ? '' : `<button type="button" class="fila-x" data-ct="borrar" title="Eliminar este registro (se puede recuperar en Ver borrados)" aria-label="Eliminar registro">${ICO_BASURA}</button>`}<button class="estrella" data-ct="fav" title="${r.fav ? 'Quitar de favoritos' : 'Marcar como cliente favorito'}">${r.fav ? '★' : '☆'}</button><span data-ct="ficha" title="${esc(ctSeg(r))} · ${ctExtras(r)} datos en la ficha. Clic para abrir la ficha.">${i + 1}</span>${r.histTip ? `<span class="hist-m" title="${esc('Contactado antes. ' + r.histTip)}">🔁</span>` : ''}</td>
     <td class="c-fecha"><input data-k="fecha" value="${esc(fmtF(r.fecha))}" placeholder="DD-MM-AAAA" title="${esc(fmtF(r.fecha))}"><input data-k="hora" class="hora-2" value="${esc(r.hora)}" placeholder="HH:MM" title="Hora"></td>
@@ -6178,6 +6244,7 @@ function initControl() {
       if (e.type === 'change') setTimeout(() => { ctPinta(); if (el.value && el.value !== 'propio' && !r.eq) ctNeonEquipo(r.id, '[data-eqstock]'); }, 0);
     }
     r.upd = Date.now(); ctGuardar();
+    if (['nombre', 'rut', 'telefono', 'contacto', 'origen'].includes(el.dataset.k)) bandaAct(r);
     if (['plan', 'eq', 'sineq', 'eqmodo'].includes(el.dataset.k)) try { cliFlotPinta(); } catch (x) {}   // aviso neón de Evaluar en Front
     // Dirección corregida a mano: manda sobre la que estaba separada en calle, número, comuna y región
     if (el.dataset.k === 'direccion') ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { delete r[k]; });

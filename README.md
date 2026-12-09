@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.88.0 (09-12-2026)
+- Mi Planilla, fondo nuevo: gris perla claro con luces suaves en las esquinas y una trama de puntos casi invisible, en vez del rojo con cintas. Barras y encabezados en cristal claro y sombras más suaves. En modo oscuro, la misma idea en azul noche.
+- Ficha abierta: arriba queda fija una franja oscura con el nombre completo en grande o, si falta, "PIDE EL RUT DEL CLIENTE", junto con el fono de la llamada, su compañía y el RUT. Tiene su propio botón Cerrar ficha.
+- Con la ficha abierta se ocultan la fila de resumen del cliente y la barra Deshacer/Guardar, para dejar más espacio. Nombre completo, RUT y tipificación ahora también están en la sección Cliente de la ficha.
+- Vista de la lista: cada cliente es un poco más alto y la observación crece según lo escrito. En la ficha, la observación parte más chica y crece con el texto.
+- Botón "Mismo número" de la fila, que copia el fono de contacto como número a portar: más ancho, en forma de botón.
+
 ### ClaroGo! 2.87.0 y GoExt 1.85.0 (09-12-2026)
 - Ficha del cliente, zona Equipo: nueva lista "Modalidad" con Arriendo (18 cuotas), Venta o Sin equipo (propio). Reemplaza la casilla Sin equipo. Los clientes antiguos la toman de lo que ya tenían.
 - Evaluar en Front no se envía si falta la modalidad: la ficha baja a la zona de Equipo y la lista queda en neón. Si es con equipo y falta cuál, queda en neón "Elegir en el Stock".
