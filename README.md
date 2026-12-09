@@ -68,6 +68,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.95.0 (09-12-2026)
+- Con un cliente abierto ya no existe la zona difuminada: las otras filas se ocultan y la página parte en el título de la ficha, así que no se puede subir más allá de él. Al cerrar la ficha vuelven a aparecer todos los clientes.
+
 ### ClaroGo! 2.94.0 (09-12-2026)
 - Con un cliente abierto, la página siempre queda con su ficha arriba (la franja con el nombre justo bajo el menú): al abrirla, al llegar una llamada, al volver a Mi Planilla desde otra sección y al recargar. Ya no queda mostrando la zona de abajo con las filas difuminadas. Si mueves la pantalla con la rueda o el teclado, se respeta lo que hiciste. Al volver del Stock sigue bajando a la zona de equipos.
 

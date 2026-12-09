@@ -1583,6 +1583,10 @@ body.fondo-claro #v-control #ct-vacio{color:#334155!important}
 .tel-chip{position:fixed;z-index:9999;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;background:#0f172a;color:#fff;font:700 13px/1.2 system-ui,Segoe UI,Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .tel-chip button{border:0;border-radius:999px;padding:6px 12px;background:#16a34a;color:#fff;font:inherit;cursor:pointer}
 .tel-chip button:hover{background:#15803d}
+/* 2.95: con un cliente abierto no hay zona difuminada: la página parte en el título de su ficha */
+body.ct-foco #ct-tabla.enfoque #ct-body > tr:not(.ficha){display:none!important}
+body.ct-foco #ct-tabla.enfoque thead{visibility:hidden}
+body.ct-foco #v-control{padding-bottom:0}
 </style>
 </head>
 <body data-view="inicio">
@@ -2308,7 +2312,7 @@ body.fondo-claro #v-control #ct-vacio{color:#334155!important}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.94.0';
+const APP_VERSION = '2.95.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
