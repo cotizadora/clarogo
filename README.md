@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.91.0 (09-12-2026)
+- RUT en cualquier parte: si el cliente no tiene RUT, la franja grande de la ficha muestra un cuadro amarillo para escribirlo o pegarlo ahí mismo. También se puede escribir en la fila, en la sección Cliente de la ficha o en el Script de Cierre. Todos quedan sincronizados.
+- Apenas el RUT es válido, se buscan solos el nombre completo, la dirección y la deuda, y aparece el aviso "⏳ Buscando datos del cliente…" en la franja, en el cuadro Nombre de la ficha, en la fila y en el Script. Al llegar el nombre, el aviso se va y todo se llena.
+- Script de Cierre: el RUT también busca mientras se escribe y guarda al cliente en Mi Planilla apenas el RUT es válido. Si el nombre llega mientras estás en el Script, se actualiza ahí mismo.
+
 ### ClaroGo! 2.90.0 (09-12-2026)
 - Mi Planilla: los títulos (Fecha, RUT, Nombre, Dirección y correo, A portar, Compañía, Deuda, Excepción, Tipificación · Plan, Observación, Agendar, Tipo de venta) van dentro de cada lámina, sobre cada dato. La fila general de títulos quedó como una franja fina que solo sirve para arrastrar el ancho de las columnas.
 - Menú lateral de cápsulas: su ancho se mide en vivo según la pantalla y el zoom, y la ficha se angosta lo necesario para que ningún dato del cliente quede debajo.

@@ -1559,6 +1559,16 @@ body.ct-foco #ct-tabla.vm tbody tr.ficha > td{border-radius:16px!important}
 #ct-tabla:not(.vm) tbody tr.ficha > td{background:#fff!important;border-radius:14px}
 #v-control .ct-wrap:has(#ct-tabla:not(.vm)){background:transparent!important;border:0!important;box-shadow:none!important}
 #v-control .ct-wrap.desliza{overflow-x:auto!important;padding-bottom:6px}
+/* 2.91: RUT en la franja grande y aviso de búsqueda */
+.fb-rutin{display:flex;align-items:center;gap:10px;margin:10px 0 2px;max-width:520px}
+.fb-rutin span{font-size:.8rem;font-weight:900;letter-spacing:.08em;color:#fde047}
+#ct-tabla tbody td .fb-rutin input{flex:1;min-width:0;height:46px!important;padding:0 14px!important;border-radius:12px!important;border:2px dashed #fde047!important;background:#fffbea!important;color:#0f172a!important;font:inherit;font-size:1.3rem!important;font-weight:800;letter-spacing:.03em}
+#ct-tabla tbody td .fb-rutin input:focus{outline:none!important;border-style:solid!important;border-color:#fff!important;background:#fff!important;box-shadow:0 0 0 4px rgba(253,224,71,.5)!important}
+.fb-rutin input::placeholder{color:#a16207;font-weight:700;font-size:1rem}
+.fb-busca{display:inline-flex;align-items:center;margin-left:12px;padding:3px 12px;border-radius:999px;background:#fde047;color:#3a2a00;font-size:.42em;font-weight:900;letter-spacing:.02em;text-transform:none;vertical-align:middle;animation:fbBusca 1.2s ease-in-out infinite}
+@keyframes fbBusca{0%,100%{opacity:1}50%{opacity:.55}}
+#ct-tabla tr.ficha input.rutif-busca,#sc-nombre.rutif-busca{background:#fff8d6!important;border-color:#e0a800!important;animation:fbBusca 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.fb-busca,#ct-tabla tr.ficha input.rutif-busca,#sc-nombre.rutif-busca{animation:none}}
 </style>
 </head>
 <body data-view="inicio">
@@ -2284,7 +2294,7 @@ body.ct-foco #ct-tabla.vm tbody tr.ficha > td{border-radius:16px!important}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.90.0';
+const APP_VERSION = '2.91.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3567,7 +3577,7 @@ function scGuardarEnFila(e) {
   let r = CT.find(x => x.id === SC_FILA && !x.borrado);
   if (!r) {
     const rut = $('#sc-rut').value.trim(), nom = $('#sc-nombre').value.trim();
-    if (e.type !== 'change' || !((rut && rutValido(rut)) || nom.length >= 3)) return;
+    if (!((rut && rutValido(rut)) || (e.type === 'change' && nom.length >= 3))) return;
     r = ctAgregar({ rut: rutValido(rut) ? rut : '', nombre: nom, telefono: $('#sc-contacto').value.trim() || $('#sc-fono').value.trim() }, true);
     SC_CAMPOS.forEach(k => { const el = $('#sc-' + k); if (el && el.tagName !== 'SELECT' && el.value.trim() && !r[scClave(k)]) r[scClave(k)] = el.value.trim(); });
     scVincular(r.id); toast('Cliente guardado en Mi Planilla');
@@ -3576,6 +3586,7 @@ function scGuardarEnFila(e) {
   else r[scClave(id)] = e.target.value.trim();
   if (id === 'contacto' && r.contacto !== r.telefono) delete r.contactoAuto;   // otro número de contacto escrito en el Script
   if (id === 'rut' && e.type === 'change') { rutifAuto(r); deudaAuto(r); }
+  if (id === 'rut' && e.type === 'input') { const rr = r; clearTimeout(window.__rutTeclaSc); window.__rutTeclaSc = setTimeout(() => { if (rutValido(rr.rut || '')) { rutifAuto(rr); deudaAuto(rr); } }, 700); }
   if (['calle', 'num', 'int', 'comuna', 'region'].includes(id)) { ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { const el = $('#sc-' + k); if (el) r[k] = el.value.trim(); }); r.direccion = dirArmar(r); }
   if (!r.telefono && (r.contacto || r.fono)) r.telefono = r.contacto || r.fono;
   r.upd = Date.now(); scFirma = r.id + ':' + r.upd; ctGuardar(); ctRepintar();
@@ -4589,6 +4600,9 @@ const RUTIF_ESPERA = new Set();
 function rutifEsperaMarca(id, on) {
   if (on) RUTIF_ESPERA.add(id); else RUTIF_ESPERA.delete(id);
   const td = $(`#ct-body tr[data-id="${id}"]:not(.ficha) td.c-nombre`); if (td) td.classList.toggle('rutif-espera', on);
+  document.querySelectorAll(`#ct-body tr.ficha[data-id="${id}"] [data-k="nombre"]`).forEach(x => { x.classList.toggle('rutif-busca', on); if (on && !x.value) x.placeholder = '⏳ Buscando datos…'; if (!on) x.placeholder = 'Pegar nombre'; });
+  const r = CT.find(x => x.id === id); if (r) bandaAct(r);
+  const sc = $('#sc-nombre'); if (sc && SC_FILA === id) { sc.classList.toggle('rutif-busca', on); if (on && !sc.value) sc.placeholder = '⏳ Buscando datos…'; }
 }
 function rutifAuto(r) {
   if (!r || !document.documentElement.dataset.clarogoRutifFondo || /prueba/i.test(r.nombre || '')) return;
@@ -4598,7 +4612,7 @@ function rutifAuto(r) {
   window.__rutifFondo = r.id;
   window.postMessage({ tipo: 'clarogo-rutif', rut: r.rut, id: r.id, fondo: true }, location.origin);
   rutifEsperaMarca(r.id, true);
-  toast('⏳ Buscando nombre y dirección en el Rutificador… Se llenan solos en esta fila. Puedes seguir trabajando.');
+  toast('⏳ Buscando datos del cliente (nombre completo, dirección y deuda)… Se llenan solos. Puedes seguir trabajando.');
   clearTimeout(window.__rutifFondoReloj);
   window.__rutifFondoReloj = setTimeout(() => {
     if (window.__rutifFondo !== r.id) return;
@@ -4623,6 +4637,7 @@ window.addEventListener('message', e => {
     if (nomF) r.nombre = nomF.slice(0, 120);
     if (dirF) { r.direccion = dirFormato(dirF); ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { delete r[k]; }); }
     r.upd = Date.now(); ctGuardar(); ctPinta();
+    if (location.hash === '#script' && SC_FILA === r.id) try { scFirma = ''; scRefrescar(); } catch (x) {}
     toast('✅ Rutificador: ' + [r.nombre, r.direccion].filter(Boolean).join(' · '));
     const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-nombre`);
     if (td && location.hash === '#control') { td.classList.remove('neon'); void td.offsetWidth; td.classList.add('neon'); setTimeout(() => td.classList.remove('neon'), 8000); }
@@ -4872,7 +4887,10 @@ function bandaHTML(r) {
   const nom = String(r.nombre || '').trim(), rut = String(r.rut || '').trim(), tel = String(r.telefono || r.contacto || '').replace(/\D/g, '').slice(-9);
   const telV = tel.length === 9 ? `${tel[0]} ${tel.slice(1, 5)} ${tel.slice(5)}` : tel;
   const grande = nom ? esc(nom) : rut ? `RUT ${esc(rut)} <small>falta el nombre</small>` : 'PIDE EL RUT DEL CLIENTE';
-  return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}</div><div class="fb-datos"><span class="fb-tel">📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut">RUT ${esc(rut)}</span>` : ''}</div></div><button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
+  const busca = RUTIF_ESPERA.has(r.id) ? '<span class="fb-busca">⏳ Buscando datos del cliente…</span>' : '';
+  const rutOk = rut && rutValido(rut);
+  const cuadro = rutOk ? '' : `<label class="fb-rutin"><span>RUT</span><input data-k="rut" value="${esc(rut)}" placeholder="Escribe o pega el RUT aquí" inputmode="text" autocomplete="off" title="Al escribir un RUT válido se buscan solos el nombre completo, la dirección y la deuda"></label>`;
+  return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}${busca}</div>${cuadro}<div class="fb-datos"><span class="fb-tel">📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut">RUT ${esc(rut)}</span>` : ''}</div></div><button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
 }
 // Carril de las cápsulas de la derecha: se mide su ancho real (cambia según pantalla y zoom) y la ficha se angosta
 // lo necesario para que ningún dato del cliente quede debajo de ellas
@@ -4904,8 +4922,19 @@ function railAjustar() {
   const ini = () => { const f = $('#cli-flot'); if (!f) return setTimeout(ini, 500); if ('ResizeObserver' in window) new ResizeObserver(pide).observe(f); new MutationObserver(pide).observe(f, { attributes: true, attributeFilter: ['hidden', 'class'] }); new MutationObserver(pide).observe(document.body, { attributes: true, attributeFilter: ['class'] }); };
   ini();
 })();
-function bandaAct(r) { document.querySelectorAll(`#ct-body tr.ficha[data-id="${r.id}"] .fi-banda`).forEach(b => { b.innerHTML = bandaHTML(r); }); }
+function bandaAct(r, forzar) {
+  document.querySelectorAll(`#ct-body tr.ficha[data-id="${r.id}"] .fi-banda`).forEach(b => {
+    if (!forzar && b.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') {   // se está escribiendo el RUT: solo el aviso
+      const n = b.querySelector('.fb-nom'), v = b.querySelector('.fb-busca');
+      if (RUTIF_ESPERA.has(r.id) && n && !v) n.insertAdjacentHTML('beforeend', '<span class="fb-busca">⏳ Buscando datos del cliente…</span>');
+      if (!RUTIF_ESPERA.has(r.id) && v) v.remove();
+      return;
+    }
+    b.innerHTML = bandaHTML(r);
+  });
+}
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-banda="cerrar"]'); if (b && ctAbierto) ctCerrarFicha(ctAbierto); });
+document.addEventListener('focusout', e => { const b = e.target.closest && e.target.closest('.fi-banda'); if (!b) return; setTimeout(() => { if (b.contains(document.activeElement)) return; const r = CT.find(x => x.id === (b.closest('tr') || {}).dataset?.id); if (r) bandaAct(r, true); }, 150); });
 function ctNeonEquipo(id, sel) {
   ctIrAEquipo(id);
   const pinta = () => { const el = $(`#ct-body tr.ficha[data-id="${id}"] ${sel}`); if (!el) return; el.classList.add('neon-eq'); setTimeout(() => el.classList.remove('neon-eq'), 9000); };
@@ -6311,7 +6340,7 @@ function initControl() {
       if (e.type === 'change') setTimeout(() => { ctPinta(); if (el.value && el.value !== 'propio' && !r.eq) ctNeonEquipo(r.id, '[data-eqstock]'); }, 0);
     }
     r.upd = Date.now(); ctGuardar();
-    if (['nombre', 'rut', 'telefono', 'contacto', 'origen'].includes(el.dataset.k)) bandaAct(r);
+    if (['nombre', 'rut', 'telefono', 'contacto', 'origen'].includes(el.dataset.k)) bandaAct(r, e.type === 'change' && !el.closest('.fi-banda'));
     if (['plan', 'eq', 'sineq', 'eqmodo'].includes(el.dataset.k)) try { cliFlotPinta(); } catch (x) {}   // aviso neón de Evaluar en Front
     // Dirección corregida a mano: manda sobre la que estaba separada en calle, número, comuna y región
     if (el.dataset.k === 'direccion') ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { delete r[k]; });
