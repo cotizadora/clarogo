@@ -1203,7 +1203,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
   .ficha .fi-top{position:static !important;box-shadow:none;padding:6px 10px;margin-bottom:8px}
   /* Carril libre a la derecha solo para las cápsulas en Mi Planilla (el Script se mantiene como estaba) */
   #v-control{padding-right:70px;transition:padding-right .9s cubic-bezier(.45,0,.2,1)}   /* la burbuja "Mejorar ClaroGo!" no tapa la tabla */
-  body.con-capsulas #v-control{padding-right:232px}
+  body.con-capsulas #v-control{padding-right:var(--rail,232px)}
 }
 @media (max-width:699px){#cli-flot.ficha .cf-extra{display:none}}
 /* Pantallas bajas: cápsulas más bajas (sin la segunda línea) para que no tapen la barra de controles */
@@ -1522,6 +1522,43 @@ body.ct-foco #ct-tabla.vm tbody tr.ficha > td{border-radius:16px!important}
 .fb-cerrar{flex:none;height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}
 .fb-cerrar:hover{background:rgba(255,255,255,.24)}
 @media (max-width:640px){.fi-banda{padding:10px 12px;gap:10px} .fb-cerrar{height:38px;padding:0 10px}}
+/* ===== 2.90: títulos dentro de cada lámina (sin fila general fija), carril de cápsulas medido y fondo único ===== */
+@media (min-width:721px){
+  /* La fila general de títulos se reduce a una franja fina solo para arrastrar el ancho de las columnas */
+  #v-control #ct-tabla thead th{position:static!important;height:12px;padding:0!important;font-size:0!important;line-height:0;color:transparent!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  #v-control #ct-tabla thead th small{display:none!important}
+  #v-control #ct-tabla thead,#v-control #ct-tabla thead tr{background:transparent!important;box-shadow:none!important;border:0!important}
+  #ct-tabla th .col-res{top:2px;height:8px;right:-2px;width:5px;border-radius:3px;background:rgba(255,255,255,.22)}
+  #ct-tabla th .col-res:hover,#ct-tabla th .col-res.on{background:rgba(255,255,255,.7)}
+  /* Cada dato con su título arriba, en todas las láminas */
+  #ct-tabla tbody tr[data-id]:not(.ficha):not(.sep) > td{vertical-align:top;padding-top:8px}
+  #ct-tabla tbody tr[data-id]:not(.ficha):not(.sep) > td:not(.c-n)::before{display:block;margin:0 2px 4px;font-size:.6rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;line-height:1.15;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ct-tabla tbody tr[data-id] > td.c-fecha::before{content:"Fecha"}
+  #ct-tabla tbody tr[data-id] > td.c-rut::before{content:"RUT"}
+  #ct-tabla tbody tr[data-id] > td.c-nombre::before{content:"Nombre"}
+  #ct-tabla tbody tr[data-id] > td.c-dir::before{content:"Dirección y correo"}
+  #ct-tabla tbody tr[data-id] > td.c-port::before{content:"A portar"}
+  #ct-tabla tbody tr[data-id] > td.c-comp::before{content:"Compañía"}
+  #ct-tabla tbody tr[data-id] > td.c-deu::before{content:"Deuda"}
+  #ct-tabla tbody tr[data-id] > td.c-exc::before{content:"Excepción"}
+  #ct-tabla tbody tr[data-id] > td.c-tipo::before{content:"Tipificación · Plan"}
+  #ct-tabla tbody tr[data-id] > td.c-notas::before{content:"Observación"}
+  #ct-tabla tbody tr[data-id] > td.c-ag::before{content:"Agendar"}
+  #ct-tabla tbody tr[data-id] > td.c-acc::before{content:"Tipo de venta"}
+  #ct-tabla tbody tr.borrado > td.c-acc::before{content:""}
+  #ct-tabla.vm tbody tr:not(.sep):not(.ficha) > td{height:108px}
+}
+/* Vista Compacta: mismo fondo oscuro y cada cliente como lámina blanca separada */
+#ct-tabla:not(.vm){border-collapse:separate;border-spacing:0 8px}
+#ct-tabla:not(.vm) tbody tr[data-id]:not(.ficha) > td{background:#fff!important}
+#ct-tabla:not(.vm) tbody tr.alt[data-id]:not(.ficha) > td{background:#f6f8fc!important}
+#ct-tabla:not(.vm) tbody tr[data-id]:not(.ficha) > td.c-n{border-radius:12px 0 0 12px;border-left:5px solid #1d4ed8}
+#ct-tabla:not(.vm) tbody tr.alt[data-id]:not(.ficha) > td.c-n{border-left-color:#0f766e}
+#ct-tabla:not(.vm) tbody tr[data-id]:not(.ficha) > td:last-child{border-radius:0 12px 12px 0}
+#ct-tabla:not(.vm) tbody tr[data-id]:not(.ficha){box-shadow:0 6px 18px rgba(0,0,0,.28)}
+#ct-tabla:not(.vm) tbody tr.ficha > td{background:#fff!important;border-radius:14px}
+#v-control .ct-wrap:has(#ct-tabla:not(.vm)){background:transparent!important;border:0!important;box-shadow:none!important}
+#v-control .ct-wrap.desliza{overflow-x:auto!important;padding-bottom:6px}
 </style>
 </head>
 <body data-view="inicio">
@@ -2247,7 +2284,7 @@ body.ct-foco #ct-tabla.vm tbody tr.ficha > td{border-radius:16px!important}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.89.0';
+const APP_VERSION = '2.90.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4565,7 +4602,7 @@ function rutifAuto(r) {
   clearTimeout(window.__rutifFondoReloj);
   window.__rutifFondoReloj = setTimeout(() => {
     if (window.__rutifFondo !== r.id) return;
-    window.__rutifFondo = ''; rutifEsperaMarca(r.id, false);
+    window.__rutifFondo = ''; rutifEsperaMarca(r.id, false); r.rutifAuto = '';   // permite volver a buscar
     toast('El Rutificador no respondió a tiempo. Puedes usar el botón RUTIFICADOR de la fila.');
   }, 30000);
 }
@@ -4837,6 +4874,36 @@ function bandaHTML(r) {
   const grande = nom ? esc(nom) : rut ? `RUT ${esc(rut)} <small>falta el nombre</small>` : 'PIDE EL RUT DEL CLIENTE';
   return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}</div><div class="fb-datos"><span class="fb-tel">📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut">RUT ${esc(rut)}</span>` : ''}</div></div><button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
 }
+// Carril de las cápsulas de la derecha: se mide su ancho real (cambia según pantalla y zoom) y la ficha se angosta
+// lo necesario para que ningún dato del cliente quede debajo de ellas
+function railAjustar() {
+  const f = $('#cli-flot'), on = document.body.classList.contains('con-capsulas') && f && !f.hidden && innerWidth >= 700, hay = !!$('#ct-body tr.ficha');
+  const w = on ? Math.ceil(f.getBoundingClientRect().width) + (innerWidth - Math.ceil(f.getBoundingClientRect().right)) + 18 : 0;
+  if (on) document.documentElement.style.setProperty('--rail', w + 'px');
+  // Lista sin ficha abierta: si las columnas no caben (pantalla angosta o zoom), la tabla se achica un poco
+  // y, si aún no cabe, se desliza de lado. Así nunca quedan columnas escondidas a la derecha.
+  const t = $('#ct-tabla'), tw = t && t.closest('.ct-wrap');
+  if (t && tw) {
+    t.style.zoom = ''; tw.classList.remove('desliza');
+    if (!document.body.classList.contains('ct-foco') && innerWidth >= 721 && location.hash === '#control') {
+      const need = t.getBoundingClientRect().width, avail = tw.clientWidth;
+      if (need > avail + 2) { const z = Math.max(.88, avail / need); t.style.zoom = z; if (need * z > avail + 2) tw.classList.add('desliza'); }
+    }
+  }
+  document.querySelectorAll('#ct-body tr.ficha .ficha-in').forEach(fi => {
+    fi.style.maxWidth = '';
+    if (!on && !hay) return;
+    const wrap = fi.closest('.ct-wrap'), lim = Math.min(on ? innerWidth - w : innerWidth, wrap ? wrap.getBoundingClientRect().right - 12 : innerWidth);
+    if (fi.getBoundingClientRect().right > lim) fi.style.maxWidth = Math.max(300, Math.floor(lim - fi.getBoundingClientRect().left)) + 'px';
+  });
+}
+(() => {
+  let t = 0; const pide = () => { clearTimeout(t); t = setTimeout(railAjustar, 60); };
+  addEventListener('resize', pide); addEventListener('hashchange', pide);
+  document.addEventListener('scroll', e => { if (e.target === document || (e.target.classList && e.target.classList.contains('ct-wrap'))) pide(); }, true);
+  const ini = () => { const f = $('#cli-flot'); if (!f) return setTimeout(ini, 500); if ('ResizeObserver' in window) new ResizeObserver(pide).observe(f); new MutationObserver(pide).observe(f, { attributes: true, attributeFilter: ['hidden', 'class'] }); new MutationObserver(pide).observe(document.body, { attributes: true, attributeFilter: ['class'] }); };
+  ini();
+})();
 function bandaAct(r) { document.querySelectorAll(`#ct-body tr.ficha[data-id="${r.id}"] .fi-banda`).forEach(b => { b.innerHTML = bandaHTML(r); }); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-banda="cerrar"]'); if (b && ctAbierto) ctCerrarFicha(ctAbierto); });
 function ctNeonEquipo(id, sel) {
@@ -5766,7 +5833,7 @@ function ctAgregar(datos, silencioso) {
   const fila = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fecha: hoyISO(), hora: `${p(d.getHours())}:${p(d.getMinutes())}`, campana: '', cola: '', rut: '', nombre: '', telefono: '', tipo: '', plan: '', notas: '' }, datos, { upd: Date.now() });
   if (fila.rut) fila.rut = rutSinCeros(fila.rut);
   const dup = silencioso && fila.rut && CT.find(x => !x.borrado && x.rut === fila.rut && x.fecha === fila.fecha);
-  if (dup) { if (!silencioso) { ctNuevo = dup.id; ctPinta(); toast('Este cliente ya está en la planilla de hoy'); } return dup; }
+  if (dup) { setTimeout(() => { rutifAuto(dup); deudaAuto(dup); }, 400); if (!silencioso) { ctNuevo = dup.id; ctPinta(); toast('Este cliente ya está en la planilla de hoy'); } return dup; }
   // Cruce: si el teléfono ya estuvo en la planilla, se anota cuándo se llamó y cómo se tipificó
   const t9 = String(fila.telefono || '').replace(/\D/g, '').slice(-9);
   if (t9.length === 9) {
@@ -5948,6 +6015,7 @@ function ctPinta() {
       : `<div class="tv-caja"><div class="tv-sels"><select data-k="tventa" class="tv-sel" title="Tipo de venta. Por defecto, portabilidad de pospago a pospago">${TVENTA.map(([v, t]) => `<option value="${v}"${(r.tventa || 'port') === v ? ' selected' : ''}>${esc(t.replace('PortIn ', 'Porta '))}</option>`).join('')}</select><select data-k="nlin" class="nlin-sel" title="Cantidad de líneas que trae el cliente. Con 2 o más, la ficha pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'}</option>`).join('')}</select></div><button type="button" class="fila-exp${r.id === ctAbierto ? ' on' : ''}" data-ct="ficha" title="${r.id === ctAbierto ? 'Contraer: cerrar la ficha' : 'Expandir: abrir la ficha con todos los datos'}" aria-label="${r.id === ctAbierto ? 'Contraer ficha' : 'Expandir ficha'}">${r.id === ctAbierto ? ICO_CONTRAER : ICO_EXPANDIR}</button></div>`}</td>
   </tr>${r.id === ctAbierto && !r.borrado ? ctFichaHTML(r).replace('<tr class="ficha"', `<tr class="ficha${i % 2 ? ' alt' : ''}${animar ? ' abre' : ''}"`) : ''}`).join('');
   $$('#ct-body textarea.nom').forEach(nomAlto); if (window.__notaUbicar) window.__notaUbicar();
+  setTimeout(railAjustar, 0); setTimeout(railAjustar, 1100);
   $$('#ct-body .ln-ui').forEach(c => lineasUI(c, c.previousElementSibling, c.dataset.fila ? etiquetaAdic(c.dataset.fila) : null));
   $('#ct-vacio').hidden = lista.length > 0;
   // Si el período oculta registros, se dice cuántos hay y se ofrece verlos (los registros nunca se borran solos)
@@ -6282,6 +6350,8 @@ function initControl() {
     if (el.dataset.k === 'origen') { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); excRefrescar(r); if (e.type === 'change') { $$(`#ct-body tr[data-id="${r.id}"]:not(.ficha) [data-acomp]:not(.propia)`).forEach(x => { x.innerHTML = origenOpciones(r.origen); }); } }
     // RUT listo (Enter, clic afuera o cambio de celda): nombre, dirección y deuda se buscan solos en segundo plano
     if (el.dataset.k === 'rut' && e.type === 'change') { rutifAuto(r); deudaAuto(r); }
+    // Mientras se escribe (en la fila o en la ficha): apenas el RUT es válido se busca el nombre completo y la deuda
+    if (el.dataset.k === 'rut' && e.type === 'input') { clearTimeout(window.__rutTecla); window.__rutTecla = setTimeout(() => { if (rutValido(r.rut || '')) { rutifAuto(r); deudaAuto(r); } }, 700); }
     if (el.dataset.k === 'origen' && e.type === 'change') deudaAuto(r);
     // Teléfono de la fila cambiado: si la ficha está abierta, su teléfono de contacto lo sigue (salvo que se haya escrito otro)
     if (el.dataset.k === 'telefono') $$(`#ct-body tr.ficha[data-id="${r.id}"] [data-k="contacto"]`).forEach(x => { if (x !== document.activeElement) x.value = r.contacto || ''; });

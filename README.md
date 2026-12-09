@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.90.0 (09-12-2026)
+- Mi Planilla: los títulos (Fecha, RUT, Nombre, Dirección y correo, A portar, Compañía, Deuda, Excepción, Tipificación · Plan, Observación, Agendar, Tipo de venta) van dentro de cada lámina, sobre cada dato. La fila general de títulos quedó como una franja fina que solo sirve para arrastrar el ancho de las columnas.
+- Menú lateral de cápsulas: su ancho se mide en vivo según la pantalla y el zoom, y la ficha se angosta lo necesario para que ningún dato del cliente quede debajo.
+- Pantallas angostas: si las columnas no caben, la tabla se achica un poco y, si aún no cabe, se desliza de lado. Antes, en algunos computadores, Observación, Agendar y Tipo de venta quedaban escondidas a la derecha.
+- Vista Compacta con el mismo fondo oscuro y cada cliente como lámina blanca separada.
+- RUT: al escribirlo, en la fila o en la ficha, apenas es válido se busca al tiro el nombre completo y la deuda, sin tener que salir del cuadro. Si el Rutificador no responde, se puede volver a buscar. También se busca cuando la extensión trae un cliente que ya estaba en la planilla del día.
+
 ### ClaroGo! 2.89.0 (09-12-2026)
 - Mi Planilla, fondo con contraste: azul noche con luces suaves carmesí, violeta y turquesa, un brillo diagonal tenue y una trama de puntos fina. Las láminas blancas de cada cliente resaltan con claridad. Es igual en modo claro y oscuro.
 
