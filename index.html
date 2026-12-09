@@ -1363,6 +1363,28 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #ct-tabla.vm td.c-dir .con-2 input{text-overflow:clip}
 /* Vista chica: filtros en dos columnas para que la lista de clientes se vea antes */
 @media (max-width:720px){#v-control .cb-filtros{display:grid;grid-template-columns:1fr 1fr;gap:6px} #v-control .cb-filtros #ct-q{grid-column:1/-1} #v-control .cb-filtros select,#v-control .cb-filtros .chk{width:100%;min-width:0;margin:0} #v-control .ct-barra .cb-fila:first-child{display:flex;flex-wrap:wrap;gap:6px}}
+
+/* ===== 2.79: cliente abierto = una lámina clara sobre un fondo oscuro ===== */
+body.ct-foco:has(#v-control:not([hidden])){--bg:#141c2b;background:#141c2b;transition:background .35s ease}
+body.ct-foco #v-control .gbarra{background:#141c2b;border-bottom-color:#2b3850}
+body.ct-foco #v-control .gbarra .gestado{color:#7ee2a0}
+body.ct-foco #v-control .gbarra .btn:not(.dark){background:#243049;color:#dbe4f3;border-color:#33425e}
+body.ct-foco #v-control #ct-barra,body.ct-foco #v-control #ct-resp,body.ct-foco #v-control #ct-resumen,body.ct-foco #v-control #ag-panel{filter:brightness(.42) grayscale(.6);transition:filter .3s ease}
+body.ct-foco #v-control #ct-barra:hover,body.ct-foco #v-control #ct-resumen:hover{opacity:1;filter:none}
+body.ct-foco #v-control .ct-wrap{background:transparent;border-color:transparent;box-shadow:none}
+body.ct-foco #ct-tabla thead th{background:#0b111c;color:#8a97ad;border-color:#0b111c}
+body.ct-foco #ct-tabla thead th small{color:#5f6c82}
+body.ct-foco #ct-tabla tbody tr.sep td{background:transparent}
+/* Los otros clientes casi desaparecen en el fondo oscuro */
+body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta) > td{background:#1c2638!important;border-color:#263248!important;opacity:.28;filter:grayscale(1) blur(1.5px)}
+body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta){box-shadow:none}
+body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta):hover > td{opacity:.7;filter:none}
+/* La lámina: fila del cliente y su ficha en blanco, con un solo borde claro y luz alrededor */
+body.ct-foco #ct-tabla tbody tr.abierta > td,body.ct-foco #ct-tabla tbody tr.abierta:hover > td{background:#ffffff;border-top:3px solid #6ea8ff;border-bottom:1px dashed #c3d4f0}
+body.ct-foco #ct-tabla tbody tr.abierta > td.c-n{background:#eef3fc;border-left:9px solid #e3000f}
+body.ct-foco #ct-tabla tbody tr.abierta > td:last-child{border-right:3px solid #6ea8ff}
+body.ct-foco #ct-tabla tbody tr.abierta{box-shadow:0 0 0 1px #6ea8ff,0 -6px 30px rgba(110,168,255,.35)}
+body.ct-foco #ct-tabla tbody tr.ficha > td,body.ct-foco #ct-tabla.vm tbody tr.ficha > td,body.ct-foco #ct-tabla.vm tbody tr.ficha.alt > td{background:#ffffff;border:3px solid #6ea8ff;border-top:0;box-shadow:0 22px 50px rgba(0,0,0,.55),0 10px 34px rgba(110,168,255,.3)}
 </style>
 </head>
 <body data-view="inicio">
@@ -2088,7 +2110,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.78.0';
+const APP_VERSION = '2.79.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2920,6 +2942,8 @@ function initStock() {
     else if (para) { ctAbierto = para.id; location.hash = 'control'; setTimeout(() => { ctPinta(); const t = $(`#ct-body tr.ficha[data-id="${para.id}"]`); if (t) t.scrollIntoView({ block: 'center' }); }, 150); }
   });
   window.addEventListener('hashchange', () => { if (location.hash === '#stock') stockParaPinta(); });
+  // El fondo oscuro de la ficha abierta es solo para Mi Planilla
+  window.addEventListener('hashchange', () => { document.body.classList.toggle('ct-foco', location.hash === '#control' && !!document.querySelector('#ct-tabla.enfoque')); });
   stockParaPinta();
   // En escritorio la tabla muestra el modelo en tercera columna: se reordena con CSS de tabla normal
   const repintar = () => { sTodo = false; pintarStock(); };
@@ -5684,6 +5708,7 @@ function ctPinta() {
   const fmtF = iso => { const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : iso; };
   const animar = ctAbierto && ctAbierto !== ctFichaVista; ctFichaVista = ctAbierto;   // la ficha se estira solo cuando recién se abre
   $('#ct-tabla').classList.toggle('enfoque', !!ctAbierto && lista.some(r => r.id === ctAbierto && !r.borrado));
+  document.body.classList.toggle('ct-foco', $('#ct-tabla').classList.contains('enfoque') && location.hash === '#control');   // fondo oscuro: la lámina del cliente queda sola a la vista
   cliFlotPinta();
   // Recién abierta: el cliente sube hasta quedar justo debajo de los títulos fijos
   if (animar) setTimeout(() => { const tr = $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`), th = $('#ct-tabla thead'); if (!tr) return; const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, fijo = innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h'), y = tr.getBoundingClientRect().top; if (y < fijo || y > innerHeight * .45) window.scrollTo({ top: scrollY + y - fijo - 10, behavior: 'smooth' }); }, 60);

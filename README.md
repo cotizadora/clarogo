@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.79.0 (09-12-2026)
+- Mi Planilla: al abrir un cliente, el fondo de la planilla pasa a un azul muy oscuro. La fila del cliente y su ficha quedan en blanco, con un solo borde azul claro y luz alrededor, como una sola lámina.
+- Los demás clientes, la barra de filtros y los contadores se oscurecen (los otros clientes además se difuminan). Al pasar el mouse vuelven a verse.
+- El fondo oscuro es solo para Mi Planilla con una ficha abierta. Al cerrarla o ir a otra sección vuelve a lo normal.
+
 ### ClaroGo! 2.78.0 y GoExt 1.80.0 (09-12-2026)
 - Mi Planilla: filas más altas en la vista grande, con más contraste entre clientes (borde marcado y franja de color) y más espacio para dirección, correo y fono.
 - Mi Planilla: con un cliente abierto, los demás se apagan y se difuminan. Al pasar el mouse vuelven a verse.
