@@ -1470,21 +1470,21 @@ body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.
 /* ===== 2.88: fondo sereno, franja grande del cliente y filas con más aire =====
    IDEA papel perla con luces suaves en las esquinas (rojo Claro muy diluido, durazno, índigo y celeste) y una trama de puntos casi invisible.
    Descansa la vista en jornadas largas; las láminas blancas de cada cliente flotan con sombras suaves. */
-body:has(#v-control:not([hidden])){--bg:#eef1f6;background:#eef1f6}
+/* 2.89: aurora sobre azul noche. Fondo profundo para que cada lámina blanca resalte con fuerza,
+   con luces suaves (carmesí Claro arriba a la izquierda, violeta arriba a la derecha, turquesa abajo),
+   un brillo diagonal muy tenue y una trama de puntos fina. Elegante y sin cansar la vista. */
+body:has(#v-control:not([hidden])){--bg:#0d1324;background:#0d1324}
 body:has(#v-control:not([hidden]))::before{background:
-  radial-gradient(rgba(15,23,42,.05) 1px,transparent 1.3px) 0 0/22px 22px,
-  radial-gradient(1100px 680px at 6% -12%,rgba(227,0,15,.13),transparent 62%),
-  radial-gradient(900px 620px at 104% 4%,rgba(255,153,102,.16),transparent 60%),
-  radial-gradient(1000px 760px at 88% 112%,rgba(99,102,241,.12),transparent 62%),
-  radial-gradient(820px 600px at -4% 104%,rgba(14,165,233,.10),transparent 60%),
-  linear-gradient(180deg,#f8f9fc,#e8ecf3)}
-body:not(.tema-claro):has(#v-control:not([hidden])){--bg:#0f1420;background:#0f1420}
-body:not(.tema-claro):has(#v-control:not([hidden]))::before{background:
-  radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.3px) 0 0/22px 22px,
-  radial-gradient(1100px 680px at 6% -12%,rgba(227,0,15,.22),transparent 62%),
-  radial-gradient(1000px 760px at 88% 112%,rgba(99,102,241,.18),transparent 62%),
-  radial-gradient(820px 600px at -4% 104%,rgba(14,165,233,.12),transparent 60%),
-  linear-gradient(180deg,#121826,#0c111b)}
+  radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.4px) 0 0/24px 24px,
+  linear-gradient(115deg,transparent 38%,rgba(255,255,255,.045) 48%,transparent 58%),
+  radial-gradient(1200px 820px at -6% -14%,rgba(227,0,15,.55),transparent 60%),
+  radial-gradient(950px 720px at 106% 2%,rgba(124,58,237,.38),transparent 62%),
+  radial-gradient(1100px 800px at 84% 112%,rgba(8,145,178,.40),transparent 62%),
+  radial-gradient(800px 620px at -4% 108%,rgba(190,18,60,.30),transparent 60%),
+  linear-gradient(160deg,#1b2140 0%,#111830 45%,#0a0f1f 100%)!important}
+body:not(.tema-claro):has(#v-control:not([hidden])){--bg:#0d1324;background:#0d1324}
+#v-control #ct-vacio{color:#e2e8f0!important}
+#v-control #ct-resumen .chip:not(.on){background:rgba(255,255,255,.92)}
 /* Barras: cristal claro, sin rojo */
 #v-control .gbarra{background:rgba(255,255,255,.72)!important;border:1px solid rgba(15,23,42,.08)!important;box-shadow:0 4px 14px rgba(15,23,42,.06)}
 #v-control .gbarra .btn:not(.dark){background:#fff;color:#334155;border:1px solid #cbd5e1}
@@ -1493,7 +1493,6 @@ body:not(.tema-claro):has(#v-control:not([hidden]))::before{background:
 #v-control .ct-barra{background:rgba(255,255,255,.9)!important;border:1px solid rgba(15,23,42,.06)!important;box-shadow:0 6px 22px rgba(15,23,42,.08)!important}
 #ct-tabla.vm thead th{background:rgba(255,255,255,.85)!important;color:#334155!important;border-bottom:1px solid #e2e8f0}
 #ct-tabla.vm thead th small{color:#64748b!important}
-#v-control #ct-vacio{color:#334155}
 /* Láminas de cliente: sombras suaves en vez de sombras rojas pesadas */
 #ct-tabla.vm tbody tr:not(.sep):not(.ficha){box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 22px rgba(15,23,42,.08)!important}
 #ct-tabla.vm tbody tr:not(.sep):not(.ficha):hover{box-shadow:0 0 0 2px rgba(227,0,15,.22),0 12px 28px rgba(15,23,42,.12)!important}
@@ -2248,7 +2247,7 @@ body.ct-foco #ct-tabla.vm tbody tr.ficha > td{border-radius:16px!important}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.88.0';
+const APP_VERSION = '2.89.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 

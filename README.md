@@ -68,6 +68,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.89.0 (09-12-2026)
+- Mi Planilla, fondo con contraste: azul noche con luces suaves carmesí, violeta y turquesa, un brillo diagonal tenue y una trama de puntos fina. Las láminas blancas de cada cliente resaltan con claridad. Es igual en modo claro y oscuro.
+
 ### ClaroGo! 2.88.0 (09-12-2026)
 - Mi Planilla, fondo nuevo: gris perla claro con luces suaves en las esquinas y una trama de puntos casi invisible, en vez del rojo con cintas. Barras y encabezados en cristal claro y sombras más suaves. En modo oscuro, la misma idea en azul noche.
 - Ficha abierta: arriba queda fija una franja oscura con el nombre completo en grande o, si falta, "PIDE EL RUT DEL CLIENTE", junto con el fono de la llamada, su compañía y el RUT. Tiene su propio botón Cerrar ficha.
