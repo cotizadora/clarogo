@@ -74,6 +74,12 @@ Opción con Tampermonkey:
 - Al lado del botón quedan las opciones Arriendo, Venta y Propio para elegirlas a mano.
 - Evaluar en Front ahora envía también si el cliente es sin equipo.
 
+### ClaroGo! 2.85.0 y GoExt 1.84.0 (09-12-2026)
+- Front, botón "📦 Equipo": si en Mi Planilla está marcado "sin equipo", elige el tipo de adquisición Propio. Si tiene equipo en cuotas, elige Arriendo.
+- Con Arriendo: espera que se confirme el aviso del equipo, elige la marca de Mi Planilla y después pega el SKU en Modelo. Si la lista muestra un solo equipo con ese SKU lo elige; si no, el ejecutivo lo elige. Agregar lo presiona el ejecutivo.
+- Al lado del botón quedan las opciones Arriendo, Venta y Propio para elegirlas a mano.
+- Evaluar en Front ahora envía también si el cliente es sin equipo.
+
 ### ClaroGo! 2.84.0 y GoExt 1.83.0 (09-12-2026)
 - Front: el botón de plan y el de equipo ahora van separados.
 - "📱 Plan" (junto a la tarjeta Móvil o a "Buscar plan..."): elige Móvil, el plan por GB, la compañía donadora y el número a portar, y presiona Validar.

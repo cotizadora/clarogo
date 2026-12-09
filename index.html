@@ -1455,6 +1455,9 @@ body:has(#v-control:not([hidden])) main{position:relative;z-index:0}
 #ct-tabla tbody td input:focus,#ct-tabla tbody td select:focus,#ct-tabla tbody td textarea:focus{background:#fff!important;border-color:#e3000f!important;box-shadow:0 0 0 3px rgba(227,0,15,.16)!important}
 /* Con un cliente abierto, los demás quedan como cristal empañado */
 body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta) > td{background:rgba(255,255,255,.5)!important;opacity:.4}
+/* 2.86: al volver del Stock, la zona de Equipo de la ficha se ilumina un momento */
+.fi-m-equipo.fi-llega{animation:fiLlega 1.8s ease-out}
+@keyframes fiLlega{0%,30%{box-shadow:0 0 0 3px #e0a800,0 0 18px rgba(224,168,0,.6)}100%{box-shadow:0 0 0 0 transparent}}
 </style>
 </head>
 <body data-view="inicio">
@@ -2180,7 +2183,7 @@ body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.85.0';
+const APP_VERSION = '2.86.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2947,6 +2950,17 @@ function stockElegirPara(id, volver) {
   location.hash = 'stock';
   setTimeout(() => { const q = $('#s-q'); if (q) q.focus(); window.scrollTo({ top: 0 }); }, 120);
 }
+// Vuelve a Mi Planilla con la ficha del cliente abierta y la deja en la zona de Equipo
+function ctIrAEquipo(id) {
+  ctAbierto = id; location.hash = 'control';
+  const ir = () => {
+    if (ctAbierto !== id) { ctAbierto = id; ctPinta(); }
+    const fi = $(`#ct-body tr.ficha[data-id="${id}"]`), z = fi && fi.querySelector('.fi-m-equipo');
+    if (z) { z.scrollIntoView({ block: 'center' }); z.classList.remove('fi-llega'); void z.offsetWidth; z.classList.add('fi-llega'); }
+    else if (fi) fi.scrollIntoView({ block: 'center' });
+  };
+  setTimeout(() => { ctPinta(); ir(); }, 150); setTimeout(ir, 600);
+}
 function stockParaPinta() {
   const box = $('#s-para'); if (!box) return;
   const r = stockParaFila();
@@ -2967,8 +2981,7 @@ function stockAnadir(sku) {
   ctGuardar(); stockParaFijar(null);
   if (volver === 'script') { scVincular(r.id); location.hash = 'script'; }
   else {
-    ctAbierto = r.id; location.hash = 'control';
-    setTimeout(() => { ctPinta(); const t = $(`#ct-body tr.ficha[data-id="${r.id}"]`); if (t) t.scrollIntoView({ block: 'center' }); }, 150);
+    ctIrAEquipo(r.id);
   }
   toast(`🛒 ${nombre} añadido a ${r.nombre || 'la ficha del cliente'}. El Script de Cierre ya lo incluye.` + (stockOk(eq) ? '' : ` Ojo: tiene ${eq.stock} unidades y con 60 o menos no pasa por el Front.`));
 }
@@ -3009,7 +3022,7 @@ function initStock() {
     if (b.dataset.para === 'quitar') return stockParaFijar(null);
     stockParaFijar(null);
     if (para && para.volver === 'script') location.hash = 'script';
-    else if (para) { ctAbierto = para.id; location.hash = 'control'; setTimeout(() => { ctPinta(); const t = $(`#ct-body tr.ficha[data-id="${para.id}"]`); if (t) t.scrollIntoView({ block: 'center' }); }, 150); }
+    else if (para) ctIrAEquipo(para.id);
   });
   window.addEventListener('hashchange', () => { if (location.hash === '#stock') stockParaPinta(); });
   // El fondo oscuro de la ficha abierta es solo para Mi Planilla
@@ -4650,9 +4663,10 @@ window.addEventListener('wheel', e => {
 }, { passive: false });
 // Ficha abierta: un clic en la zona exterior (fondo, encabezados u otro cliente) la cierra. También sigue el botón Cerrar ficha.
 let ctAbiertoAlPresionar = '';   // la ficha que estaba abierta al presionar: el mismo clic que abre una ficha no la cierra
-document.addEventListener('pointerdown', () => { ctAbiertoAlPresionar = ctAbierto; }, true);
+let ctHashAlPresionar = '';   // un clic que empezó en otra sección (por ejemplo Añadir equipo en el Stock) no cierra la ficha
+document.addEventListener('pointerdown', () => { ctAbiertoAlPresionar = ctAbierto; ctHashAlPresionar = location.hash; }, true);
 document.addEventListener('click', e => {
-  if (!ctAbierto || ctAbierto !== ctAbiertoAlPresionar || location.hash !== '#control' || !document.body.classList.contains('ct-foco') || e.button !== 0) return;
+  if (!ctAbierto || ctAbierto !== ctAbiertoAlPresionar || location.hash !== '#control' || ctHashAlPresionar !== '#control' || !document.body.classList.contains('ct-foco') || e.button !== 0) return;
   const t = e.target; if (!(t instanceof Element) || !document.contains(t)) return;
   if (t.closest('tr.abierta, tr.ficha, #cli-flot, header, nav, .gbarra, [role=dialog], dialog, .modal, .toast, #nota-panel, #toast')) return;
   if (!t.closest('#v-control') && t !== document.body && !t.closest('main')) return;   // pie de página y otras capas: no
