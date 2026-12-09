@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.97.0 y GoExt 1.87.0 (09-12-2026)
+- GoExt, botón 📦 Equipo: cuando aparece el aviso "Información importante de tu equipo móvil", el panel explica claramente que debes leerlo, marcar la confirmación y presionar Aceptar (GoExt nunca la marca por ti). Apenas se cierra el aviso, sigue solo con la marca y el SKU. Si el aviso no se cierra, hay un botón "Ya lo acepté, seguir". Además espera hasta 3 segundos a que aparezca el aviso, para no adelantarse.
+- GoExt, botón 📦 Equipo en dos filas: arriba el equipo de Mi Planilla y la ×; abajo Arriendo, Venta y Sin equipo (la modalidad de la planilla destacada en amarillo). Ocupa la mitad del ancho.
+
 ### ClaroGo! 2.96.0 (09-12-2026)
 - Corregido: leyendo el Script (o el formulario de venta), la página saltaba sola a Mi Planilla cuando llegaba el nombre del Rutificador o una lectura de Genesys. Ahora nada te saca del Script: los datos llegan igual a la planilla y al Script, pero la pantalla no se mueve.
 - Cada sección recuerda dónde estabas: si vas a otra sección y vuelves al Script (u Ofertas, Stock, etc.), apareces en el mismo punto.

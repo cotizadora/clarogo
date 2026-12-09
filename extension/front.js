@@ -559,16 +559,18 @@
         button{font:700 12px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
           background:linear-gradient(180deg,#fff27a,#ffd21f 60%,#f5b800);box-shadow:0 4px 12px rgba(180,130,0,.3)}
         button:hover{filter:brightness(1.05)}
-        .b{display:flex;align-items:center;gap:4px}
+        .b{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+        .f{display:flex;align-items:center;gap:4px}
+        .f2{padding-left:26px}
         button.o{background:#fff;border-color:#d1d5db;color:#374151;padding:3px 8px;font-size:11px;box-shadow:none}
         button.o:hover{border-color:#e0a800}
         button.o.on{border-color:#e0a800;background:#fff8d6;color:#3a2a00}
         button.p{max-width:330px;overflow:hidden;text-overflow:ellipsis}
         ${FLOT_CSS}
-      </style><div class="b"><span class="g" title="Arrastra para mover. Doble clic: vuelve a su lugar">⠿</span><button type="button" data-t="" class="p" title="Hace lo que dice Mi Planilla: sin equipo, Propio. Con equipo, Arriendo o Venta con la marca y el SKU">📦 Equipo</button>
-        <button type="button" class="o" data-t="arriendo" title="Arriendo con la marca y el SKU de Mi Planilla">Arriendo</button>
+      </style><div class="b"><div class="f"><span class="g" title="Arrastra para mover. Doble clic: vuelve a su lugar">⠿</span><button type="button" data-t="" class="p" title="Hace lo que dice Mi Planilla: sin equipo, Propio. Con equipo, Arriendo o Venta con la marca y el SKU">📦 Equipo</button><button type="button" class="x" title="Cerrar (vuelve la próxima vez que entres a elegir el equipo)">×</button></div>
+        <div class="f f2"><button type="button" class="o" data-t="arriendo" title="Arriendo con la marca y el SKU de Mi Planilla">Arriendo</button>
         <button type="button" class="o" data-t="venta" title="Venta con la marca y el SKU de Mi Planilla">Venta</button>
-        <button type="button" class="o" data-t="propio" title="Sin equipo: equipo propio del cliente">Sin equipo</button><button type="button" class="x" title="Cerrar (vuelve la próxima vez que entres a elegir el equipo)">×</button></div>`;
+        <button type="button" class="o" data-t="propio" title="Sin equipo: equipo propio del cliente">Sin equipo</button></div></div>`;
       raiz.querySelectorAll('button:not(.x)').forEach(b => { b.onclick = () => equipoSolo(b.dataset.t); });
       flotArmar(eqHost, raiz, 'equipo');
       document.documentElement.appendChild(eqHost);
@@ -578,7 +580,7 @@
     eqHost.style.display = '';
     if (flotUbicar(eqHost, 'equipo')) return;
     const r = ref.getBoundingClientRect();
-    eqHost.style.top = Math.round(r.top + r.height / 2 - 14) + 'px';
+    eqHost.style.top = Math.round(r.top + r.height / 2 - (eqHost.offsetHeight || 60) / 2) + 'px';
     eqHost.style.left = Math.round(Math.min(innerWidth - (eqHost.offsetWidth || 280) - 8, r.right + 14)) + 'px';
   }
   // El botón dice lo que tiene Mi Planilla y se actualiza solo cuando el ejecutivo la cambia
@@ -610,10 +612,19 @@
         panel(`<p>${rA === true ? '✅' : '⚠️'} Equipo propio${d.sineq ? ' (sin equipo en Mi Planilla)' : ''}.</p><small>${pasos.map(escH).join('<br>')}</small><small>Completa el IMEI si el Front lo pide y presiona tú <b>Agregar</b>.</small>`); enganchar();
         return;
       }
-      await espera(600);
-      if (dialogoArriendo()) {
-        avance('Aviso del equipo: léelo al cliente y marca la confirmación');
-        for (let i = 0; i < 600 && dialogoArriendo(); i++) await espera(300);   // hasta 3 minutos
+      // El aviso de arriendo puede tardar en aparecer: se espera hasta 3 segundos
+      for (let i = 0; i < 10 && !dialogoArriendo(); i++) await espera(300);
+      const dlgA = dialogoArriendo();
+      if (dlgA) {
+        // GoExt no marca la confirmación: la marca el ejecutivo. Apenas se cierra el aviso, sigue solo con la marca y el SKU.
+        arriendoAvisado = dlgA; revisarArriendo._neon && revisarArriendo._neon(dlgA);
+        let seguir = false;
+        panel(`<p>👉 <b>Léele al cliente</b> el aviso del equipo en arriendo, marca <b>"Confirmo que he entregado esta información"</b> y presiona <b>Aceptar</b>.</p><small>Apenas cierres el aviso, GoExt sigue solo con la marca y el SKU.</small><small>${pasos.map(escH).join('<br>')}</small><div style="margin-top:8px"><button type="button" data-a="seguir" style="font:700 12px Segoe UI,Arial,sans-serif;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;background:#ffd21f;color:#3a2a00;cursor:pointer">Ya lo acepté, seguir</button></div>`); enganchar();
+        const bs = raiz && raiz.querySelector('[data-a=seguir]'); if (bs) bs.onclick = () => { seguir = true; };
+        for (let i = 0; i < 600 && !seguir && dialogoArriendo(); i++) await espera(300);   // hasta 3 minutos
+        if (dialogoArriendo() && !seguir) throw new Error('el aviso del equipo sigue abierto. Márcalo, presiona Aceptar y vuelve a presionar 📦 Equipo');
+        avance('Aviso del equipo: ✓ aceptado');
+        await espera(500);
       }
       await sinCarga();
       if (!conEq) throw new Error('falta el equipo en Mi Planilla. Elígelo en su ficha con "Elegir en el Stock" y vuelve a presionar 📦: el botón ya sabrá cuál es, sin recargar');
@@ -642,12 +653,16 @@
   // Cuadro "Información importante de tu equipo móvil" (arriendo): GoExt no lo confirma; marca en neón la casilla y lo pide
   const dialogoArriendo = () => [...document.querySelectorAll('mat-dialog-container, .mat-dialog-container, [role=dialog]')].find(x => visible(x) && /informacion importante/.test(sinTilde(x.textContent))) || null;
   let arriendoAvisado = null;
-  function revisarArriendo() {
-    const dlg = dialogoArriendo(); if (!dlg) { arriendoAvisado = null; return; }
-    if (arriendoAvisado === dlg) return; arriendoAvisado = dlg;
+  revisarArriendo._neon = dlg => {
     const chk = dlg.querySelector('mat-checkbox, .mat-checkbox, input[type=checkbox]');
     const caja = chk && (chk.closest('mat-checkbox, .mat-checkbox') || chk.parentElement);
     if (caja) { caja.style.outline = '3px solid #00b8e6'; caja.style.outlineOffset = '4px'; caja.style.borderRadius = '6px'; caja.style.boxShadow = '0 0 18px rgba(0,184,230,.7)'; }
+  };
+  function revisarArriendo() {
+    const dlg = dialogoArriendo(); if (!dlg) { arriendoAvisado = null; return; }
+    if (arriendoAvisado === dlg) return; arriendoAvisado = dlg;
+    revisarArriendo._neon(dlg);
+    if (eqOcupado) return;   // si 📦 Equipo está cargando, su panel ya lo explica
     panel('<p>👉 <b>Léele al cliente</b> el aviso del equipo en arriendo y marca <b>"Confirmo que he entregado esta información"</b>. Después presiona <b>Aceptar</b>.</p>'); enganchar();
   }
   // "RESULTADO VALIDACIÓN" de la portabilidad: se lleva a la observación del cliente en Mi Planilla
