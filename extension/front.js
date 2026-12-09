@@ -616,10 +616,10 @@
       for (let i = 0; i < 10 && !dialogoArriendo(); i++) await espera(300);
       const dlgA = dialogoArriendo();
       if (dlgA) {
-        // GoExt no marca la confirmación: la marca el ejecutivo. Apenas se cierra el aviso, sigue solo con la marca y el SKU.
-        arriendoAvisado = dlgA; revisarArriendo._neon && revisarArriendo._neon(dlgA);
+        // GoExt marca sola la confirmación (pedido de Eduardo). El ejecutivo lee el aviso y presiona Aceptar; después sigue solo con la marca y el SKU.
+        arriendoAvisado = dlgA; const marcada = await revisarArriendo._marcar(dlgA);
         let seguir = false;
-        panel(`<p>👉 <b>Léele al cliente</b> el aviso del equipo en arriendo, marca <b>"Confirmo que he entregado esta información"</b> y presiona <b>Aceptar</b>.</p><small>Apenas cierres el aviso, GoExt sigue solo con la marca y el SKU.</small><small>${pasos.map(escH).join('<br>')}</small><div style="margin-top:8px"><button type="button" data-a="seguir" style="font:700 12px Segoe UI,Arial,sans-serif;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;background:#ffd21f;color:#3a2a00;cursor:pointer">Ya lo acepté, seguir</button></div>`); enganchar();
+        panel(`<p>👉 <b>Léele al cliente</b> el aviso del equipo en arriendo${marcada ? '. La confirmación ya quedó <b>marcada</b>: presiona <b>Aceptar</b>.' : ', marca <b>"Confirmo que he entregado esta información"</b> y presiona <b>Aceptar</b>.'}</p><small>Apenas cierres el aviso, GoExt sigue solo con la marca y el SKU.</small><small>${pasos.map(escH).join('<br>')}</small><div style="margin-top:8px"><button type="button" data-a="seguir" style="font:700 12px Segoe UI,Arial,sans-serif;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;background:#ffd21f;color:#3a2a00;cursor:pointer">Ya lo acepté, seguir</button></div>`); enganchar();
         const bs = raiz && raiz.querySelector('[data-a=seguir]'); if (bs) bs.onclick = () => { seguir = true; };
         for (let i = 0; i < 600 && !seguir && dialogoArriendo(); i++) await espera(300);   // hasta 3 minutos
         if (dialogoArriendo() && !seguir) throw new Error('el aviso del equipo sigue abierto. Márcalo, presiona Aceptar y vuelve a presionar 📦 Equipo');
@@ -650,7 +650,7 @@
       panel(`<p>⚠️ GoExt no pudo cargar el equipo: ${escH(e && e.message || e)}</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar();
     } finally { eqOcupado = false; }
   }
-  // Cuadro "Información importante de tu equipo móvil" (arriendo): GoExt no lo confirma; marca en neón la casilla y lo pide
+  // Cuadro "Información importante de tu equipo móvil" (arriendo): GoExt marca sola la casilla de confirmación; el ejecutivo presiona Aceptar
   const dialogoArriendo = () => [...document.querySelectorAll('mat-dialog-container, .mat-dialog-container, [role=dialog]')].find(x => visible(x) && /informacion importante/.test(sinTilde(x.textContent))) || null;
   let arriendoAvisado = null;
   revisarArriendo._neon = dlg => {
@@ -658,12 +658,24 @@
     const caja = chk && (chk.closest('mat-checkbox, .mat-checkbox') || chk.parentElement);
     if (caja) { caja.style.outline = '3px solid #00b8e6'; caja.style.outlineOffset = '4px'; caja.style.borderRadius = '6px'; caja.style.boxShadow = '0 0 18px rgba(0,184,230,.7)'; }
   };
-  function revisarArriendo() {
+  // Marca la casilla "Confirmo que he entregado esta información…" si aún no lo está. Devuelve true si quedó marcada.
+  revisarArriendo._marcar = async dlg => {
+    const inp = dlg.querySelector('input[type=checkbox]');
+    const marcado = () => !!(inp && inp.checked) || !!dlg.querySelector('.mat-checkbox-checked, .mat-mdc-checkbox-checked, [aria-checked=true]');
+    if (!acActivo) { revisarArriendo._neon(dlg); return false; }
+    if (!marcado()) {
+      const cajas = [inp, dlg.querySelector('.mat-checkbox-layout, .mdc-checkbox, label'), dlg.querySelector('mat-checkbox, .mat-checkbox')].filter(Boolean);
+      for (const c of cajas) { if (marcado()) break; try { c.click(); } catch (e) {} await espera(250); }
+    }
+    if (!marcado()) revisarArriendo._neon(dlg);
+    return marcado();
+  };
+  async function revisarArriendo() {
     const dlg = dialogoArriendo(); if (!dlg) { arriendoAvisado = null; return; }
     if (arriendoAvisado === dlg) return; arriendoAvisado = dlg;
-    revisarArriendo._neon(dlg);
-    if (eqOcupado) return;   // si 📦 Equipo está cargando, su panel ya lo explica
-    panel('<p>👉 <b>Léele al cliente</b> el aviso del equipo en arriendo y marca <b>"Confirmo que he entregado esta información"</b>. Después presiona <b>Aceptar</b>.</p>'); enganchar();
+    if (eqOcupado) return;   // si 📦 Equipo está cargando, él la marca y su panel lo explica
+    const ok = await revisarArriendo._marcar(dlg);
+    panel(ok ? '<p>✅ GoExt marcó <b>"Confirmo que he entregado esta información"</b>. Léele el aviso al cliente y presiona <b>Aceptar</b>.</p>' : '<p>👉 <b>Léele al cliente</b> el aviso del equipo en arriendo y marca <b>"Confirmo que he entregado esta información"</b>. Después presiona <b>Aceptar</b>.</p>'); enganchar();
   }
   // "RESULTADO VALIDACIÓN" de la portabilidad: se lleva a la observación del cliente en Mi Planilla
   const dialogoValidacion = () => [...document.querySelectorAll('mat-dialog-container, .mat-dialog-container, [role=dialog]')].find(x => visible(x) && /resultado validacion/.test(sinTilde(x.textContent))) || null;

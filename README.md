@@ -68,6 +68,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.98.0 y GoExt 1.88.0 (09-12-2026)
+- GoExt marca sola la casilla "Confirmo que he entregado esta información al titular de esta contratación" del aviso de equipo en arriendo (pedido de Eduardo, reemplaza la regla anterior de no marcarla). El ejecutivo lee el aviso al cliente y presiona Aceptar; después GoExt sigue solo con la marca y el SKU. Funciona tanto con el botón 📦 Equipo como al elegir Arriendo a mano.
+
 ### ClaroGo! 2.97.0 y GoExt 1.87.0 (09-12-2026)
 - GoExt, botón 📦 Equipo: cuando aparece el aviso "Información importante de tu equipo móvil", el panel explica claramente que debes leerlo, marcar la confirmación y presionar Aceptar (GoExt nunca la marca por ti). Apenas se cierra el aviso, sigue solo con la marca y el SKU. Si el aviso no se cierra, hay un botón "Ya lo acepté, seguir". Además espera hasta 3 segundos a que aparezca el aviso, para no adelantarse.
 - GoExt, botón 📦 Equipo en dos filas: arriba el equipo de Mi Planilla y la ×; abajo Arriendo, Venta y Sin equipo (la modalidad de la planilla destacada en amarillo). Ocupa la mitad del ancho.
