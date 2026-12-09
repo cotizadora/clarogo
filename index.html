@@ -1577,6 +1577,12 @@ body.fondo-claro #v-control #ct-vacio{color:#334155!important}
 .fondo-grad input{width:120px;accent-color:#e3000f;cursor:pointer}
 .fi-misma{margin-left:auto}
 .fi-misma input{width:16px!important;height:16px!important;accent-color:#14804a}
+/* 2.93: clic en el teléfono copia y ofrece llamar */
+.fb-tel{cursor:pointer}
+.fb-tel:hover{text-decoration:underline}
+.tel-chip{position:fixed;z-index:9999;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;background:#0f172a;color:#fff;font:700 13px/1.2 system-ui,Segoe UI,Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tel-chip button{border:0;border-radius:999px;padding:6px 12px;background:#16a34a;color:#fff;font:inherit;cursor:pointer}
+.tel-chip button:hover{background:#15803d}
 </style>
 </head>
 <body data-view="inicio">
@@ -2302,7 +2308,7 @@ body.fondo-claro #v-control #ct-vacio{color:#334155!important}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.92.0';
+const APP_VERSION = '2.93.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4853,14 +4859,37 @@ function ctFichaHTML(r) {
 }
 // Completa una fila con lo leído de Genesys: solo llena lo vacío, nunca borra lo que ya escribiste
 /* Llamar desde Mi Planilla: el botón de Genesys de cada fila copia el número y GoExt lo marca en Genesys por la cola de salida */
-function llamarGenesys(r) {
-  const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
+function llamarGenesys(r, numero) {
+  const tel = String(numero || r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
   if (!/^9\d{8}$|^[2-8]\d{8}$/.test(tel)) return toast('Esta fila no tiene un teléfono de 9 dígitos para llamar.');
   try { navigator.clipboard.writeText(tel).catch(() => {}); } catch (e) {}
   if (!document.documentElement.dataset.clarogoLlamar) return toast(`Número ${tel} copiado. Actualiza GoExt para que marque sola; por ahora pégalo en Genesys.`);
   window.postMessage({ tipo: 'clarogo-llamar', tel }, location.origin);
   toast(`📞 Marcando ${tel} en Genesys…`);
 }
+// Clic en un número de teléfono (franja grande o casilleros): se copia al tiro y aparece "📞 Llamar" al lado
+const TEL_SEL = '.fb-tel, [data-k="telefono"], [data-k="contacto"], [data-k="fono"], [data-lmini], .fi-lineas input';
+let telChip = null, telChipT = 0;
+function telChipCerrar() { if (telChip) { telChip.remove(); telChip = null; } clearTimeout(telChipT); }
+document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('.tel-chip')) return;
+  const el = e.target.closest && e.target.closest(TEL_SEL);
+  if (!el || !el.closest('#v-control')) return telChipCerrar();
+  const tel = String(el.matches('input, textarea') ? el.value : el.textContent).replace(/\D/g, '').slice(-9);
+  if (!/^9\d{8}$|^[2-8]\d{8}$/.test(tel)) return telChipCerrar();
+  try { navigator.clipboard.writeText(tel).catch(() => {}); } catch (x) {}
+  const tr = el.closest('tr[data-id]'), r = tr && CT.find(x => x.id === tr.dataset.id);
+  telChipCerrar();
+  telChip = document.createElement('div'); telChip.className = 'tel-chip';
+  telChip.innerHTML = `<span>✓ ${tel} copiado</span><button type="button" title="Marcar este número en Genesys">📞 Llamar</button>`;
+  document.body.appendChild(telChip);
+  const b = el.getBoundingClientRect(), w = telChip.offsetWidth;
+  telChip.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, b.left))) + 'px';
+  telChip.style.top = Math.round(b.bottom + 6 + telChip.offsetHeight > innerHeight ? b.top - telChip.offsetHeight - 6 : b.bottom + 6) + 'px';
+  telChip.querySelector('button').onclick = () => { telChipCerrar(); llamarGenesys(r || {}, tel); };
+  telChipT = setTimeout(telChipCerrar, 12000);
+}, true);
+addEventListener('scroll', () => { if (telChip) telChipCerrar(); }, true);
 window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-llamar-res') return;
   toast(e.data.ok ? `📞 Llamando a ${e.data.tel} desde Genesys` : `No se pudo marcar solo: ${e.data.paso || 'error'} El número ${e.data.tel} quedó copiado para pegarlo en Genesys.`);
@@ -4910,7 +4939,7 @@ function bandaHTML(r) {
   const busca = RUTIF_ESPERA.has(r.id) ? '<span class="fb-busca">⏳ Buscando datos del cliente…</span>' : '';
   const rutOk = rut && rutValido(rut);
   const cuadro = rutOk ? '' : `<label class="fb-rutin"><span>RUT</span><input data-k="rut" value="${esc(rut)}" placeholder="Escribe o pega el RUT aquí" inputmode="text" autocomplete="off" title="Al escribir un RUT válido se buscan solos el nombre completo, la dirección y la deuda"></label>`;
-  return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}${busca}</div>${cuadro}<div class="fb-datos"><span class="fb-tel">📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut">RUT ${esc(rut)}</span>` : ''}</div></div><button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
+  return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}${busca}</div>${cuadro}<div class="fb-datos"><span class="fb-tel"${tel ? ' title="Clic: copia el número y te ofrece llamar"' : ''}>📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut">RUT ${esc(rut)}</span>` : ''}</div></div><button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
 }
 // Carril de las cápsulas de la derecha: se mide su ancho real (cambia según pantalla y zoom) y la ficha se angosta
 // lo necesario para que ningún dato del cliente quede debajo de ellas

@@ -402,14 +402,40 @@
     acHost.style.top = Math.round(r.bottom + 8) + 'px';
     acHost.style.left = Math.round(r.left + r.width / 2 - (acHost.offsetWidth || 160) / 2) + 'px';
   }
+  // ---------- Botones "Plan" y "Equipo": se mueven con el agarre ⠿ y se cierran con la × ----------
+  // Movido: queda donde lo dejaste (doble clic en ⠿ lo devuelve a su lugar automático).
+  // Cerrado: no vuelve en esa pantalla; reaparece la próxima vez que entres a la zona del plan o del equipo.
+  const flotPos = {}, flotCerrado = {};
+  try { chrome.storage.local.get('front_flot_pos').then(o => { Object.assign(flotPos, o.front_flot_pos || {}); }, () => {}); } catch (e) {}
+  const FLOT_CSS = `.g{cursor:grab;color:#9a7b00;padding:0 4px;font-size:15px;line-height:1;user-select:none;background:#fff;border-radius:999px;box-shadow:0 0 0 1px rgba(224,168,0,.6)}
+        .g:active{cursor:grabbing}
+        button.x{background:#f3f4f6!important;border-color:#d1d5db!important;color:#6b7280!important;padding:2px 8px!important;font-size:13px!important;box-shadow:none!important}
+        button.x:hover{background:#fee2e2!important;color:#b91c1c!important}`;
+  function flotArmar(host, raiz, clave, alCerrar) {
+    const g = raiz.querySelector('.g'), x = raiz.querySelector('button.x');
+    x.onclick = ev => { ev.stopPropagation(); flotCerrado[clave] = true; host.style.display = 'none'; if (alCerrar) alCerrar(); };
+    g.addEventListener('dblclick', () => { delete flotPos[clave]; try { chrome.storage.local.set({ front_flot_pos: flotPos }); } catch (e) {} capsulaAcred(); });
+    g.addEventListener('pointerdown', ev => {
+      ev.preventDefault(); const r0 = host.getBoundingClientRect(), dx = ev.clientX - r0.left, dy = ev.clientY - r0.top;
+      const mover = e2 => { flotPos[clave] = { x: Math.max(0, Math.min(innerWidth - 60, e2.clientX - dx)), y: Math.max(0, Math.min(innerHeight - 30, e2.clientY - dy)) }; host.style.left = flotPos[clave].x + 'px'; host.style.top = flotPos[clave].y + 'px'; };
+      const soltar = () => { removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); try { chrome.storage.local.set({ front_flot_pos: flotPos }); } catch (e) {} };
+      addEventListener('pointermove', mover); addEventListener('pointerup', soltar);
+    });
+  }
+  // Devuelve true si el botón quedó en la posición que eligió el ejecutivo
+  function flotUbicar(host, clave) {
+    const p = flotPos[clave]; if (!p) return false;
+    host.style.left = Math.min(p.x, innerWidth - 60) + 'px'; host.style.top = Math.min(p.y, innerHeight - 30) + 'px'; return true;
+  }
   // ---------- Botón "Plan": siempre a la vista en la zona donde se elige el plan ----------
-  // Va al lado del buscador "Buscar plan..." (o de "Datos de portabilidad"). No se puede quitar de la pantalla.
+  // Va al lado del buscador "Buscar plan..." (o de "Datos de portabilidad").
   const zonaPlan = () => planCards().length > 0 || !!document.querySelector('#filtrarPlanPorta') || !!lista('Compania donadora');
   let peHost = null;
   function botonPlan() {
     const movil = !zonaPlan() ? queNecesita() : null;   // pantalla "¿Qué necesita el cliente?": el botón también elige Móvil
     const ver = acActivo && /sale-detail/.test(location.hash || '') && (zonaPlan() || !!movil) && !dialogoAcred();
-    if (!ver) { if (peHost) peHost.style.display = 'none'; return; }
+    if (!ver) { flotCerrado.plan = false; if (peHost) peHost.style.display = 'none'; return; }
+    if (flotCerrado.plan) { if (peHost) peHost.style.display = 'none'; return; }
     if (!peHost) {
       peHost = document.createElement('div'); peHost.id = 'goext-plan';
       peHost.style.cssText = 'position:fixed;z-index:2147483645';
@@ -418,12 +444,16 @@
         button{font:700 12px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
           background:linear-gradient(180deg,#fff27a,#ffd21f 60%,#f5b800);box-shadow:0 4px 12px rgba(180,130,0,.3)}
         button:hover{filter:brightness(1.05)}
-      </style><button type="button" title="Elige Móvil, el plan por GB, la compañía donadora y el número a portar de Mi Planilla, y presiona Validar">📱 Plan</button>`;
-      raiz.querySelector('button').onclick = planEquipo;
+        .b{display:flex;align-items:center;gap:4px}
+        ${FLOT_CSS}
+      </style><div class="b"><span class="g" title="Arrastra para mover. Doble clic: vuelve a su lugar">⠿</span><button type="button" class="p" title="Elige Móvil, el plan por GB, la compañía donadora y el número a portar de Mi Planilla, y presiona Validar">📱 Plan</button><button type="button" class="x" title="Cerrar (vuelve la próxima vez que entres a elegir el plan)">×</button></div>`;
+      raiz.querySelector('button.p').onclick = planEquipo;
+      flotArmar(peHost, raiz, 'plan');
       document.documentElement.appendChild(peHost);
       addEventListener('scroll', () => botonPlan(), true);
     }
     peHost.style.display = '';
+    if (flotUbicar(peHost, 'plan')) return;
     const w = peHost.offsetWidth || 130;
     if (movil) {   // a la izquierda de la tarjeta Móvil
       const m = (movil.closest('button, [role=button], mat-card, .mat-card, a') || movil).getBoundingClientRect();
@@ -519,7 +549,8 @@
   let eqHost = null, eqOcupado = false;
   function botonEquipo() {
     const ref = acActivo && /sale-detail/.test(location.hash || '') ? zonaEquipo() : null;
-    if (!ref || dialogoArriendo()) { if (eqHost) eqHost.style.display = 'none'; return; }
+    if (!ref) flotCerrado.equipo = false;
+    if (!ref || dialogoArriendo() || flotCerrado.equipo) { if (eqHost) eqHost.style.display = 'none'; return; }
     if (!eqHost) {
       eqHost = document.createElement('div'); eqHost.id = 'goext-equipo';
       eqHost.style.cssText = 'position:fixed;z-index:2147483645';
@@ -533,16 +564,19 @@
         button.o:hover{border-color:#e0a800}
         button.o.on{border-color:#e0a800;background:#fff8d6;color:#3a2a00}
         button.p{max-width:330px;overflow:hidden;text-overflow:ellipsis}
-      </style><div class="b"><button type="button" data-t="" class="p" title="Hace lo que dice Mi Planilla: sin equipo, Propio. Con equipo, Arriendo o Venta con la marca y el SKU">📦 Equipo</button>
+        ${FLOT_CSS}
+      </style><div class="b"><span class="g" title="Arrastra para mover. Doble clic: vuelve a su lugar">⠿</span><button type="button" data-t="" class="p" title="Hace lo que dice Mi Planilla: sin equipo, Propio. Con equipo, Arriendo o Venta con la marca y el SKU">📦 Equipo</button>
         <button type="button" class="o" data-t="arriendo" title="Arriendo con la marca y el SKU de Mi Planilla">Arriendo</button>
         <button type="button" class="o" data-t="venta" title="Venta con la marca y el SKU de Mi Planilla">Venta</button>
-        <button type="button" class="o" data-t="propio" title="Sin equipo: equipo propio del cliente">Sin equipo</button></div>`;
-      raiz.querySelectorAll('button').forEach(b => { b.onclick = () => equipoSolo(b.dataset.t); });
+        <button type="button" class="o" data-t="propio" title="Sin equipo: equipo propio del cliente">Sin equipo</button><button type="button" class="x" title="Cerrar (vuelve la próxima vez que entres a elegir el equipo)">×</button></div>`;
+      raiz.querySelectorAll('button:not(.x)').forEach(b => { b.onclick = () => equipoSolo(b.dataset.t); });
+      flotArmar(eqHost, raiz, 'equipo');
       document.documentElement.appendChild(eqHost);
       eqEtiqueta();
       addEventListener('scroll', () => botonEquipo(), true);
     }
     eqHost.style.display = '';
+    if (flotUbicar(eqHost, 'equipo')) return;
     const r = ref.getBoundingClientRect();
     eqHost.style.top = Math.round(r.top + r.height / 2 - 14) + 'px';
     eqHost.style.left = Math.round(Math.min(innerWidth - (eqHost.offsetWidth || 280) - 8, r.right + 14)) + 'px';

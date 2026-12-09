@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.93.0 y GoExt 1.86.0 (09-12-2026)
+- Teléfono: un clic en el número de la franja grande o en cualquier casillero de teléfono (contacto, número a portar, otras líneas) lo copia al tiro al portapapeles y muestra al lado "📞 Llamar" para marcarlo en Genesys. En los casilleros se sigue pudiendo escribir y la ficha no se abre.
+- GoExt: los botones "📱 Plan" y "📦 Equipo" del Front tienen un agarre ⠿ para moverlos donde quieras (queda guardado; doble clic en ⠿ lo devuelve a su lugar) y una × para cerrarlos. Cerrado, no vuelve en esa pantalla y reaparece la próxima vez que entres a la zona del plan o del equipo.
+
 ### ClaroGo! 2.92.0 (09-12-2026)
 - Vista chica: al hacer clic en un cuadro (nombre, RUT, dirección, etc.) se escribe ahí mismo y la ficha ya no se agranda sola. La ficha se abre con un clic en un espacio en blanco de la lámina o con el botón de desplegar. Con 2 o más líneas, el cursor pasa a los casilleros de la misma fila.
 - Graduador del fondo de Mi Planilla (☀️ a 🌙) en la barra de arriba: desde claro hasta azul noche. Se recuerda en cada computador.
