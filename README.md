@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Reel: versión para celular (09-12-2026)
+- Pedido de Eduardo: `reel/` se usa cómodo en el teléfono (vista previa arriba, opciones en lista y botón Crear video fijo abajo). En el celular el video se comparte directo a WhatsApp o se guarda. Si el navegador no puede crear el MP4 rápido (iPhone), lo graba en tiempo real.
+
 ### Reel: video liviano para historias de WhatsApp (09-12-2026)
 - Pedido de Eduardo: el MP4 de `reel/` pesaba demasiado y WhatsApp no lo aceptaba. Ahora siempre se exporta en 720x1280, H.264 Main, audio AAC y cerca de 4,5 MB (máximo unos 5 MB en el video más largo).
 

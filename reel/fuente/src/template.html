@@ -69,14 +69,30 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .m{background:#0e0e13;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px}.m img{height:70px;display:block;margin:0 auto 4px;object-fit:contain}.m b{display:block}.m small{color:var(--mut)}
 .m.miss{border-color:var(--red);background:#2a0d0b}.up{display:inline-block;margin-top:5px;color:#fff;cursor:pointer;text-decoration:underline;font-size:11px}.up input{display:none}
 @media (max-height:820px){header{padding:7px 18px}main{padding:10px 16px;gap:14px}.col{gap:9px}.card{padding:10px 14px}label.l{margin:6px 0 3px}input[type=text],input[type=tel]{padding:8px 11px}.primary{padding:11px}.seg span{padding:7px 4px}.note{margin-top:6px}.themes i{height:38px}.fonts b{font-size:22px}}
-@media (max-width:1000px){body{display:block}main{display:flex;flex-direction:column}#cv{height:auto;width:100%;max-width:420px}}
+.btnlink{display:flex;align-items:center;justify-content:center;text-decoration:none;font:400 18px D_bebas;letter-spacing:1px;border-radius:12px;flex:1}#after>*{flex:1}
+/* celular */
+@media (max-width:1000px){
+  body{display:block;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  header{padding:8px 12px}header h1{font-size:19px}header span{display:none}
+  main{display:flex;flex-direction:column;padding:10px;gap:10px}
+  .col{display:contents}
+  .preview{order:1}.c-datos{order:2}.c-estilo{order:3}.c-fuente{order:4}.c-musica{order:5;overflow:visible!important}.c-vel{order:6}.c-stock{order:7}
+  #cv{height:min(60vh,560px);width:auto;max-width:100%;border-radius:14px}
+  .ctrl{max-width:340px}
+  input[type=text],input[type=tel],textarea{font-size:16px}
+  .c-dl{position:fixed;left:0;right:0;bottom:0;z-index:20;border-radius:16px 16px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+  .c-dl h2,.c-dl .note{display:none}.c-dl .status{min-height:0;margin-top:6px}
+  .seg span{padding:10px 4px}
+  .dgrid{grid-template-columns:1fr;overflow:auto}.dgrid>div{overflow:visible}
+  dialog{padding:14px;width:96vw}
+}
 </style>
 </head>
 <body>
 <header><img src="__LOGO__" alt="Claro"><h1>Generador de reel · Portabilidad</h1><span>Historias 720×1280 liviano · Herramienta no oficial de Eduardo Pérez (ClaroGo!)</span></header>
 <main>
 <section class="col">
-  <div class="card">
+  <div class="card c-datos">
     <h2>1 · Tus datos</h2>
     <label class="l">Nombre como aparecerá en el video</label>
     <input id="nombre" type="text" maxlength="28" value="__NOMBRE__" placeholder="Ej: Eduardo Pérez">
@@ -88,19 +104,20 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
       <label><input type="radio" name="gen" value="f" __GEN_F__><span>Ejecutiva</span></label>
     </div>
   </div>
-  <div class="card">
+  <div class="card c-vel">
     <h2>Velocidad <small id="durInfo"></small></h2>
     <div class="seg" id="speeds"></div>
     <p class="note">Auto muestra todo el stock en 30 s. Las demás cambian el tiempo de cada equipo (máximo 59 s).</p>
   </div>
-  <div class="card">
+  <div class="card c-dl">
     <h2>Descargar</h2>
-    <button class="primary" id="go">Descargar MP4</button>
+    <button class="primary" id="go">Crear video</button>
     <div class="bar" id="bar"><i></i></div>
     <div class="status" id="st"></div>
-    <p class="note">Video liviano (720x1280, cerca de 5 MB) que aceptan las historias de WhatsApp e Instagram. Usa Chrome o Edge de computador.</p>
+    <div id="after" style="display:none;gap:8px;margin-top:8px"><button class="primary" id="share" style="background:#25D366;font-size:20px;padding:11px">Compartir en WhatsApp</button><a class="ghost btnlink" id="save" download>Guardar video</a></div>
+    <p class="note">Video liviano (720x1280, cerca de 5 MB) para historias de WhatsApp e Instagram. En computador se descarga solo; en el celular aparece Compartir.</p>
   </div>
-  <div class="card" style="padding:10px 16px">
+  <div class="card c-stock" style="padding:10px 16px">
     <p class="note" id="stInfo" style="margin:0 0 8px"></p>
     <button class="ghost" id="openStock">Stock y fotos de equipos</button>
   </div>
@@ -111,15 +128,15 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <p class="note" id="info"></p>
 </section>
 <section class="col">
-  <div class="card">
+  <div class="card c-estilo">
     <h2>Estilo</h2>
     <div class="themes" id="themes"></div>
   </div>
-  <div class="card">
+  <div class="card c-fuente">
     <h2>Tipografía de títulos</h2>
     <div class="fonts" id="fonts"></div>
   </div>
-  <div class="card" style="flex:1;min-height:0;overflow:auto">
+  <div class="card c-musica" style="flex:1;min-height:0;overflow:auto">
     <h2>Música <small>canciones de Eduardo</small></h2>
     <div class="songs" id="songs"></div>
   </div>
@@ -225,53 +242,99 @@ async function loadClaroGo(force) {
     if (force) savePrefs(); applyStock(); return true;
   } catch (e) { return false; }
 }
+// ---- exportación ----
+// 1) WebCodecs + AAC (rápido: computador y Android con Chrome). 2) Si falta, MediaRecorder en MP4 (tiempo real: iPhone y otros).
+let lastBlob = null, lastName = '';
+const isPhone = () => matchMedia('(pointer:coarse)').matches;
+function recMime() { if (!window.MediaRecorder) return null; for (const m of ['video/mp4;codecs=avc1.4d401f,mp4a.40.2', 'video/mp4;codecs="avc1.42E01F, mp4a.40.2"', 'video/mp4;codecs=avc1,mp4a', 'video/mp4;codecs=avc1,opus', 'video/mp4']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} } return null; }
+async function webCodecsOk(vCfg, ABR) {
+  if (window.__forceRec || !('VideoEncoder' in window) || !('AudioEncoder' in window)) return false;
+  let v = false; for (const cd of vCfg.codecs) { try { if ((await VideoEncoder.isConfigSupported({ ...vCfg.base, codec: cd })).supported) { vCfg.base.codec = cd; v = true; break; } } catch (e) {} }
+  if (!v) return false;
+  try { return (await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: ABR })).supported || !!window.__test; } catch (e) { return !!window.__test; }
+}
+async function viaWebCodecs(c, buf, vc, VW, VH, ABR, hq, prog) {
+  let aCodec = 'mp4a.40.2', am = 'aac';
+  try { if (!(await AudioEncoder.isConfigSupported({ codec: aCodec, sampleRate: 48000, numberOfChannels: 2, bitrate: ABR })).supported) { aCodec = 'opus'; am = 'opus'; } } catch (e) { aCodec = 'opus'; am = 'opus'; }
+  const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: VW, height: VH, frameRate: FPS }, audio: { codec: am, numberOfChannels: 2, sampleRate: 48000 }, fastStart: 'in-memory' });
+  let err = null;
+  const venc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e }); venc.configure(vc);
+  const aenc = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => err = e });
+  aenc.configure({ codec: aCodec, sampleRate: 48000, numberOfChannels: 2, bitrate: ABR });
+  const S0 = Math.round(songStart * buf.sampleRate), N = Math.min(buf.length - S0, Math.round(DUR * 48000)), L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, step = 4800, FO = Math.round(0.6 * 48000);
+  for (let i = 0; i < N; i += step) { const n = Math.min(step, N - i); const data = new Float32Array(n * 2); data.set(L.subarray(S0 + i, S0 + i + n), 0); data.set(R.subarray(S0 + i, S0 + i + n), n);
+    for (let j = 0; j < n; j++) { const left = N - (i + j); if (left < FO) { const gn = left / FO; data[j] *= gn; data[n + j] *= gn; } }
+    aenc.encode(new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data })); }
+  await aenc.flush();
+  const frames = Math.round(DUR * FPS); const off = document.createElement('canvas'); off.width = 1080; off.height = 1920; const octx = off.getContext('2d');
+  const sm = document.createElement('canvas'); sm.width = VW; sm.height = VH; const sctx = sm.getContext('2d'); sctx.imageSmoothingQuality = 'high';
+  for (let f = 0; f < frames; f++) {
+    if (err) throw err;
+    setStyle(OPT); renderFrame(octx, A, plan, c, f / FPS);
+    if (!hq) sctx.drawImage(off, 0, 0, VW, VH);
+    const vf = new VideoFrame(hq ? off : sm, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    venc.encode(vf, { keyFrame: f % 60 === 0 }); vf.close();
+    while (venc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
+    if (f % 10 === 0) { prog(f / frames); await new Promise(r => setTimeout(r, 0)); }
+  }
+  await venc.flush(); muxer.finalize();
+  return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+}
+async function viaRecorder(c, buf, ac, mime, VW, VH, vbr, ABR, prog) {
+  const off = document.createElement('canvas'); off.width = 1080; off.height = 1920; const octx = off.getContext('2d');
+  const sm = document.createElement('canvas'); sm.width = VW; sm.height = VH; const sctx = sm.getContext('2d'); sctx.imageSmoothingQuality = 'high';
+  const paint = t => { setStyle(OPT); renderFrame(octx, A, plan, c, t); sctx.drawImage(off, 0, 0, VW, VH); };
+  paint(0);
+  const stream = sm.captureStream(FPS);
+  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const dest = ac.createMediaStreamDestination(); src.connect(g); g.connect(dest);
+  stream.addTrack(dest.stream.getAudioTracks()[0]);
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: vbr, audioBitsPerSecond: ABR });
+  const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => rec.onstop = r);
+  rec.start(1000);
+  const t0 = ac.currentTime + 0.15; src.start(t0, songStart, DUR + 0.3);
+  g.gain.setValueAtTime(1, t0 + DUR - 0.6); g.gain.linearRampToValueAtTime(0, t0 + DUR);
+  await new Promise(res => { const tick = () => { const t = ac.currentTime - t0; if (t >= DUR) return res(); paint(Math.max(0, t)); prog(Math.max(0, t) / DUR); requestAnimationFrame(tick); }; tick(); });
+  paint(DUR - 0.01); await new Promise(r => setTimeout(r, 120));
+  rec.stop(); await stopped; try { src.stop(); } catch (e) {}
+  return new Blob(chunks, { type: 'video/mp4' });
+}
 async function exportMp4(hq) {
   const c = cfg(); if (!$('nombre').value.trim() || !$('telefono').value.trim()) { $('st').textContent = 'Escribe tu nombre y tu WhatsApp primero.'; return; }
-  if (!('VideoEncoder' in window)) { $('st').textContent = 'Este navegador no puede exportar video. Usa Chrome o Edge actualizado en computador.'; return; }
-  const btn = $('go'); btn.disabled = true; $('bar').style.display = 'block'; const bar = $('bar').firstElementChild; playing = false;
+  // el AudioContext se crea dentro del toque, si no el iPhone no lo deja sonar
+  const ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume();
+  const btn = $('go'); btn.disabled = true; $('bar').style.display = 'block'; const bar = $('bar').firstElementChild; $('after').style.display = 'none';
+  if (playing) $('play').click();
+  let wl = null; try { wl = await navigator.wakeLock?.request('screen'); } catch (e) {}
   try {
-    // WhatsApp: 720x1280, H.264 Main 3.1, unos 4,5 MB en total; Instagram: 1080x1920 a 10 Mbps
+    // siempre liviano para historias: 720x1280, H.264 Main 3.1, AAC, cerca de 4,5 MB
     const VW = hq ? 1080 : 720, VH = hq ? 1920 : 1280, ABR = hq ? 192000 : 128000;
     const vbr = hq ? 10_000_000 : Math.round(Math.max(650_000, Math.min(1_600_000, 4.5 * 8 * 1048576 / DUR - ABR)));
-    const vCfg = { codec: hq ? 'avc1.640033' : 'avc1.4d401f', width: VW, height: VH, bitrate: vbr, bitrateMode: 'variable', framerate: FPS, latencyMode: 'quality', avc: { format: 'avc' } };
-    for (const cd of (hq ? ['avc1.640033', 'avc1.4d0033'] : ['avc1.4d401f', 'avc1.42e01f', 'avc1.640028'])) { vCfg.codec = cd; if ((await VideoEncoder.isConfigSupported(vCfg)).supported) break; }
-    // audio
-    const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
-    const ab = await (await fetch(song().src)).arrayBuffer(); const buf = await ac.decodeAudioData(ab); ac.close();
-    let aCodec = null; for (const cand of [{ codec: 'mp4a.40.2', m: 'aac' }, { codec: 'opus', m: 'opus' }]) { try { if ((await AudioEncoder.isConfigSupported({ codec: cand.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: ABR })).supported) { aCodec = cand; break; } } catch (e) {} }
-    if (!hq && !window.__test && (!aCodec || aCodec.m !== 'aac')) { throw new Error('este navegador no tiene audio AAC, que WhatsApp necesita. Actualiza Chrome o usa Edge'); }
-    const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: VW, height: VH, frameRate: FPS }, audio: aCodec ? { codec: aCodec.m, numberOfChannels: 2, sampleRate: 48000 } : undefined, fastStart: 'in-memory' });
-    let err = null;
-    const venc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e }); venc.configure(vCfg);
-    if (aCodec) {
-      const aenc = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => err = e });
-      aenc.configure({ codec: aCodec.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: ABR });
-      const S0 = Math.round(songStart * buf.sampleRate), N = Math.min(buf.length - S0, Math.round(DUR * 48000)), L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, step = 4800, FO = Math.round(0.6 * 48000);
-      for (let i = 0; i < N; i += step) { const n = Math.min(step, N - i); const data = new Float32Array(n * 2); data.set(L.subarray(S0 + i, S0 + i + n), 0); data.set(R.subarray(S0 + i, S0 + i + n), n);
-        for (let j = 0; j < n; j++) { const left = N - (i + j); if (left < FO) { const gn = left / FO; data[j] *= gn; data[n + j] *= gn; } }
-        aenc.encode(new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data })); }
-      await aenc.flush();
+    const vc = { base: { codec: '', width: VW, height: VH, bitrate: vbr, bitrateMode: 'variable', framerate: FPS, latencyMode: 'quality', avc: { format: 'avc' } }, codecs: hq ? ['avc1.640033', 'avc1.4d0033'] : ['avc1.4d401f', 'avc1.42e01f', 'avc1.640028'] };
+    $('st').textContent = 'Preparando música…';
+    const ab = await (await fetch(song().src)).arrayBuffer();
+    const buf = await new Promise((res, rej) => { const pr = ac.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej); });
+    let blob;
+    if (await webCodecsOk(vc, ABR)) {
+      let b48 = buf;
+      if (buf.sampleRate !== 48000) { const oc = new OfflineAudioContext(2, Math.ceil(buf.duration * 48000), 48000); const s = oc.createBufferSource(); s.buffer = buf; s.connect(oc.destination); s.start(); b48 = await oc.startRendering(); }
+      LITE = !hq;
+      blob = await viaWebCodecs(c, b48, vc.base, VW, VH, ABR, hq, p => { bar.style.width = (p * 100).toFixed(1) + '%'; $('st').textContent = `Creando video… ${Math.round(p * 100)}%`; });
+    } else {
+      const mime = recMime(); if (!mime) throw new Error('este navegador no puede crear MP4. Usa Chrome en Android o computador, o Safari actualizado en iPhone');
+      LITE = !hq;
+      blob = await viaRecorder(c, buf, ac, mime, VW, VH, vbr, ABR, p => { bar.style.width = (p * 100).toFixed(1) + '%'; $('st').textContent = `Grabando video… ${Math.round(p * 100)}% (deja la pantalla encendida en esta página)`; });
     }
-    const frames = Math.round(DUR * FPS); const off = document.createElement('canvas'); off.width = 1080; off.height = 1920; const octx = off.getContext('2d');
-    const sm = document.createElement('canvas'); sm.width = VW; sm.height = VH; const sctx = sm.getContext('2d'); sctx.imageSmoothingQuality = 'high';
-    LITE = !hq;
-    for (let f = 0; f < frames; f++) {
-      if (err) throw err;
-      setStyle(OPT); renderFrame(octx, A, plan, c, f / FPS);
-      if (!hq) sctx.drawImage(off, 0, 0, VW, VH);
-      const vf = new VideoFrame(hq ? off : sm, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
-      venc.encode(vf, { keyFrame: f % 60 === 0 }); vf.close();
-      while (venc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 4));
-      if (f % 10 === 0) { bar.style.width = (f / frames * 100).toFixed(1) + '%'; $('st').textContent = `Creando video… ${Math.round(f / frames * 100)}%`; await new Promise(r => setTimeout(r, 0)); }
-    }
-    await venc.flush(); muxer.finalize(); LITE = false;
-    const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'Reel_Claro_' + c.nombre.replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, '_') + (hq ? '_HD' : '') + '.mp4'; document.body.appendChild(a); a.click(); a.remove();
-    bar.style.width = '100%'; $('st').textContent = `Listo · ${(blob.size / 1048576).toFixed(1)} MB` + (aCodec && aCodec.m === 'opus' ? ' (audio Opus: si Instagram no lo acepta, usa Chrome actualizado)' : '');
+    lastBlob = blob; lastName = 'Reel_Claro_' + c.nombre.replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, '_') + (hq ? '_HD' : '') + '.mp4';
+    const url = URL.createObjectURL(blob); $('save').href = url; $('save').download = lastName;
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], lastName, { type: 'video/mp4' })] }));
+    $('share').style.display = canShare ? '' : 'none'; $('after').style.display = 'flex';
+    if (!isPhone()) $('save').click();
+    bar.style.width = '100%'; $('st').textContent = `Listo · ${(blob.size / 1048576).toFixed(1)} MB` + (canShare ? ' · toca Compartir y elige WhatsApp' : '');
   } catch (e) { console.error(e); $('st').textContent = 'No se pudo crear el video: ' + (e.message || e); }
-  LITE = false; btn.disabled = false;
+  LITE = false; btn.disabled = false; try { wl && wl.release(); } catch (e) {} try { ac.close(); } catch (e) {}
 }
+$('share').onclick = async () => { if (!lastBlob) return; try { await navigator.share({ files: [new File([lastBlob], lastName, { type: 'video/mp4' })] }); } catch (e) {} };
 $('go').onclick = () => exportMp4(false); // siempre liviano (pedido de Eduardo); exportMp4(true) queda para 1080x1920
 window.__renderAt = (t) => { setStyle(OPT); renderFrame(ctx, A, plan, cfg(), t); };
 window.__opt = (o) => { Object.assign(OPT, o); buildOptions(); $('aud').src = song().src; replan(); return DUR; };

@@ -18,8 +18,9 @@ Página de una sola pieza (`reel/index.html`, todo incrustado: fuentes, logo, m�
 2. Filtra equipos con pie $0 y stock de 60 o más (el mínimo se cambia en la página). Junta los colores del mismo modelo. Calcula total = cuota x 18.
 3. Si no puede leer el CSV (por ejemplo abriendo el archivo local), usa `fuente/stock.txt`.
 4. Orden del video: intro "¿Todavía pagas de más?", logo y "Pórtate a Claro", tarjeta por marca, un equipo por pulso con precio animado, y cierre "Contáctame al WhatsApp" con "Tu ejecutivo/ejecutiva Claro", el nombre y el teléfono. El cierre es obligatorio en todos los videos.
-5. La exportación se hace en el navegador con WebCodecs (Chrome o Edge de computador) y `mp4-muxer`. No hay servidor.
-6. Modelos sin foto aparecen en rojo en "Actualizar stock". Se puede subir una foto ahí mismo (queda solo en ese navegador, en localStorage).
+5. La exportación se hace en el navegador, sin servidor. Primero intenta WebCodecs con AAC y `mp4-muxer` (rápido: computador y Android con Chrome). Si el navegador no tiene eso (por ejemplo iPhone), graba en tiempo real con MediaRecorder en MP4 (dura lo mismo que el video; la pantalla debe quedar encendida, se pide Wake Lock). En el celular, al terminar aparecen "Compartir en WhatsApp" (Web Share con el archivo) y "Guardar video"; en computador se descarga solo.
+6. Versión para celular (pedido de Eduardo: lo usan en el metro): bajo 1000 px de ancho las tarjetas se apilan con la vista previa arriba y el botón Crear video fijo abajo. Probar siempre en 390x844 además de PC.
+7. Modelos sin foto aparecen en rojo en "Actualizar stock". Se puede subir una foto ahí mismo (queda solo en ese navegador, en localStorage).
 
 ## 3. Archivos
 
