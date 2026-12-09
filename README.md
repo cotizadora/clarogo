@@ -68,6 +68,14 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.87.0 y GoExt 1.85.0 (09-12-2026)
+- Ficha del cliente, zona Equipo: nueva lista "Modalidad" con Arriendo (18 cuotas), Venta o Sin equipo (propio). Reemplaza la casilla Sin equipo. Los clientes antiguos la toman de lo que ya tenían.
+- Evaluar en Front no se envía si falta la modalidad: la ficha baja a la zona de Equipo y la lista queda en neón. Si es con equipo y falta cuál, queda en neón "Elegir en el Stock".
+- Al elegir Arriendo o Venta sin equipo, "Elegir en el Stock" se marca en neón. Añadir equipo desde el Stock deja la modalidad en Arriendo, salvo que sea Venta.
+- La vuelta desde el Stock se ancla mejor: la ficha se redibuja y la pantalla queda en la zona de Equipo, aunque la planilla tarde en dibujarse.
+- Front en vivo: lo que se cambie en la planilla del cliente enviado al Front (plan, equipo, modalidad, líneas) llega solo a GoExt, sin volver a evaluar ni recargar.
+- GoExt, botón amarillo de Equipo: muestra lo que dice la planilla ("Sin equipo (Propio)", "Arriendo: equipo" o "Venta: equipo") y se actualiza solo. Las opciones chicas son Arriendo, Venta y Sin equipo, con la de la planilla marcada.
+
 ### ClaroGo! 2.86.0 (09-12-2026)
 - Mi Planilla: al elegir un equipo en el Stock desde la ficha del cliente y presionar "Añadir equipo", vuelves a la planilla con la ficha abierta y justo en la zona de Equipo, que se ilumina un momento.
 - Antes, ese mismo clic contaba como un clic afuera y cerraba la ficha.

@@ -82,16 +82,33 @@ window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-llamar' || !/^\d{9}$/.test(String(e.data.tel || ''))) return;
   try { chrome.runtime.sendMessage({ tipo: 'llamar-genesys', tel: String(e.data.tel) }).then(r => window.postMessage(Object.assign({ tipo: 'clarogo-llamar-res', tel: String(e.data.tel) }, r || { ok: false, paso: 'GoExt no respondió.' }), location.origin), () => window.postMessage({ tipo: 'clarogo-llamar-res', tel: String(e.data.tel), ok: false, paso: 'GoExt no respondió. Actualízala o recárgala.' }, location.origin)); } catch (x) {}
 });
+// Datos del cliente para el Front, revisados (mismo formato para Evaluar en Front y para los cambios en vivo)
+function limpiaFront(d) {
+  const s = (v, n) => String(v == null ? '' : v).slice(0, n);
+  return { rut: s(d.rut, 14), nombre: s(d.nombre, 60), apellido: s(d.apellido, 60), tel: s(d.tel, 9).replace(/\D/g, ''), mail: s(d.mail, 80), tcli: /^(natural)$/.test(d.tcli) ? d.tcli : 'natural', tventa: /^(port|portpre|ln|migra)$/.test(d.tventa) ? d.tventa : 'port', lineas: Math.min(20, Math.max(1, +d.lineas || 1)), origen: s(d.origen, 30),
+    // Plan y equipo (tercera capa del Front): GB del plan, si lleva Netflix, número a portar de la línea 1 y equipo (marca y modelo)
+    gb: Math.max(0, Math.min(5000, +d.gb || 0)), netflix: d.netflix === true, plan: s(d.plan, 60), portar: s(d.portar, 9).replace(/\D/g, ''),
+    marca: s(d.marca, 30), modelo: s(d.modelo, 80), sku: s(d.sku, 20).replace(/[^0-9A-Za-z-]/g, ''), sineq: d.sineq === true, eqmodo: /^(arriendo|venta|propio)$/.test(d.eqmodo) ? d.eqmodo : '' };
+}
 // 9. Evaluar en Front: ClaroGo! manda los datos del cliente y GoExt los completa en "Nueva intención de venta" del Front
 document.documentElement.dataset.clarogoFront = '1';
 window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-front' || !e.data.datos) return;
-  const d = e.data.datos, s = (v, n) => String(v == null ? '' : v).slice(0, n);
-  const datos = { rut: s(d.rut, 14), nombre: s(d.nombre, 60), apellido: s(d.apellido, 60), tel: s(d.tel, 9).replace(/\D/g, ''), mail: s(d.mail, 80), tcli: /^(natural)$/.test(d.tcli) ? d.tcli : 'natural', tventa: /^(port|portpre|ln|migra)$/.test(d.tventa) ? d.tventa : 'port', lineas: Math.min(20, Math.max(1, +d.lineas || 1)), origen: s(d.origen, 30),
-    // Plan y equipo (tercera capa del Front): GB del plan, si lleva Netflix, número a portar de la línea 1 y equipo (marca y modelo)
-    gb: Math.max(0, Math.min(5000, +d.gb || 0)), netflix: d.netflix === true, plan: s(d.plan, 60), portar: s(d.portar, 9).replace(/\D/g, ''),
-    marca: s(d.marca, 30), modelo: s(d.modelo, 80), sku: s(d.sku, 20).replace(/[^0-9A-Za-z-]/g, ''), sineq: d.sineq === true };
+  const datos = limpiaFront(e.data.datos);
   try { chrome.runtime.sendMessage({ tipo: 'front-pedido', datos }).then(r => window.postMessage(Object.assign({ tipo: 'clarogo-front-res' }, r || { ok: false }), location.origin), () => window.postMessage({ tipo: 'clarogo-front-res', ok: false }, location.origin)); } catch (x) {}
+});
+// 9b. Cambios en vivo: si el ejecutivo corrige al cliente en Mi Planilla (plan, equipo, modalidad, líneas),
+//     se actualiza lo que GoExt tiene para el Front, sin abrir nada ni repetir la evaluación.
+window.addEventListener('message', async e => {
+  if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-front-act' || !e.data.datos) return;
+  const datos = limpiaFront(e.data.datos), rut = x => String(x || '').replace(/[^0-9kK]/g, '').toUpperCase();
+  try {
+    const o = await chrome.storage.local.get(['front_ultimo', 'front_pedido']), cambio = {};
+    if (o.front_ultimo && o.front_ultimo.datos && rut(o.front_ultimo.datos.rut) === rut(datos.rut)) cambio.front_ultimo = Object.assign({}, o.front_ultimo, { datos, act: Date.now() });
+    if (o.front_pedido && o.front_pedido.datos && rut(o.front_pedido.datos.rut) === rut(datos.rut)) cambio.front_vivo = { datos, ts: Date.now() };
+    if (!cambio.front_ultimo && !o.front_ultimo) cambio.front_ultimo = { datos, ts: Date.now(), act: Date.now() };
+    if (Object.keys(cambio).length) await chrome.storage.local.set(cambio);
+  } catch (x) {}
 });
 // 10. Respuesta del Front al presionar Validar: se anota en la observación del cliente en Mi Planilla.
 //     Queda en espera (front_resultados) hasta que ClaroGo! confirma; si hay varias pestañas, la página evita repetirla.

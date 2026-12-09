@@ -448,8 +448,16 @@
   }
   const textoBoton = b => sinTilde(b.textContent).replace(/\b[a-z]+_[a-z_]+\b/g, '').replace(/\s+/g, ' ').trim();
   const neon = (el, ms) => { if (!el) return; el.style.boxShadow = '0 0 0 3px #fff, 0 0 0 6px #00b8e6, 0 0 22px rgba(0,184,230,.8)'; setTimeout(() => { el.style.boxShadow = ''; }, ms || 20000); };
+  // Lo último que mandó Mi Planilla: el cliente evaluado o, si el ejecutivo lo corrigió después, su versión en vivo
+  async function ultimosDatos() {
+    try {
+      const o = await chrome.storage.local.get(['front_ultimo', 'front_vivo']), u = o.front_ultimo, v = o.front_vivo;
+      const t = x => x ? (x.act || x.ts || 0) : -1;
+      return ((t(v) > t(u) ? v : u) || {}).datos || {};
+    } catch (e) { return {}; }
+  }
   async function datosPlanilla() {
-    let d = {}; try { const o = await chrome.storage.local.get('front_ultimo'); d = (o.front_ultimo && o.front_ultimo.datos) || {}; } catch (e) {}
+    const d = await ultimosDatos();
     const rutD = String(d.rut || '').replace(/[^0-9kK]/g, '').toUpperCase(), pagina = document.body.innerText.replace(/[^0-9kK]/g, '').toUpperCase();
     return { d, mismo: rutD.length > 6 && pagina.includes(rutD) };
   }
@@ -523,12 +531,15 @@
         .b{display:flex;align-items:center;gap:4px}
         button.o{background:#fff;border-color:#d1d5db;color:#374151;padding:3px 8px;font-size:11px;box-shadow:none}
         button.o:hover{border-color:#e0a800}
-      </style><div class="b"><button type="button" data-t="" title="Según Mi Planilla: sin equipo, Propio. Equipo en cuotas, Arriendo con la marca y el SKU">📦 Equipo</button>
+        button.o.on{border-color:#e0a800;background:#fff8d6;color:#3a2a00}
+        button.p{max-width:330px;overflow:hidden;text-overflow:ellipsis}
+      </style><div class="b"><button type="button" data-t="" class="p" title="Hace lo que dice Mi Planilla: sin equipo, Propio. Con equipo, Arriendo o Venta con la marca y el SKU">📦 Equipo</button>
         <button type="button" class="o" data-t="arriendo" title="Arriendo con la marca y el SKU de Mi Planilla">Arriendo</button>
         <button type="button" class="o" data-t="venta" title="Venta con la marca y el SKU de Mi Planilla">Venta</button>
-        <button type="button" class="o" data-t="propio" title="Equipo propio del cliente (sin equipo)">Propio</button></div>`;
+        <button type="button" class="o" data-t="propio" title="Sin equipo: equipo propio del cliente">Sin equipo</button></div>`;
       raiz.querySelectorAll('button').forEach(b => { b.onclick = () => equipoSolo(b.dataset.t); });
       document.documentElement.appendChild(eqHost);
+      eqEtiqueta();
       addEventListener('scroll', () => botonEquipo(), true);
     }
     eqHost.style.display = '';
@@ -536,6 +547,17 @@
     eqHost.style.top = Math.round(r.top + r.height / 2 - 14) + 'px';
     eqHost.style.left = Math.round(Math.min(innerWidth - (eqHost.offsetWidth || 280) - 8, r.right + 14)) + 'px';
   }
+  // El botón dice lo que tiene Mi Planilla y se actualiza solo cuando el ejecutivo la cambia
+  async function eqEtiqueta() {
+    if (!eqHost) return;
+    const d = await ultimosDatos(), raiz = eqHost.shadowRoot, b = raiz.querySelector('button.p');
+    const modo = d.eqmodo || (d.sineq ? 'propio' : (d.marca || d.sku) ? 'arriendo' : ''), eq = [d.marca, d.modelo].filter(Boolean).join(' ');
+    b.textContent = modo === 'propio' ? '📦 Sin equipo (Propio)' : modo ? `📦 ${modo === 'venta' ? 'Venta' : 'Arriendo'}: ${eq || 'falta el equipo en Mi Planilla'}` : '📦 Equipo';
+    b.title = (modo ? 'Mi Planilla: ' + b.textContent.slice(3) + (d.sku ? ' (SKU ' + d.sku + ')' : '') + '. ' : '') + 'Presiona para cargarlo en el Front.';
+    raiz.querySelectorAll('button.o').forEach(x => x.classList.toggle('on', x.dataset.t === modo));
+    botonEquipo();
+  }
+  chrome.storage.onChanged.addListener((c, a) => { if (a === 'local' && (c.front_ultimo || c.front_vivo)) eqEtiqueta(); });
   // Tipo de adquisición: Propio (sin equipo en Mi Planilla), Arriendo (equipo en cuotas) o Venta (a mano).
   // Con equipo: luego la marca de Mi Planilla y después el SKU en Modelo, para que el ejecutivo lo agregue.
   async function equipoSolo(tipoMano) {
@@ -545,7 +567,7 @@
       const { d, mismo } = await datosPlanilla();
       if (!mismo && !tipoMano) throw new Error('este RUT no es el último cliente enviado desde ClaroGo!. Presiona "Evaluar en Front" en Mi Planilla o usa Arriendo, Venta o Propio');
       const conEq = !!(d.marca || d.sku);
-      const tipo = tipoMano || (d.sineq || !conEq ? 'propio' : 'arriendo');
+      const tipo = tipoMano || d.eqmodo || (d.sineq || !conEq ? 'propio' : 'arriendo');
       const nombreT = { propio: 'Propio', arriendo: 'Arriendo', venta: 'Venta' }[tipo];
       // 1. Tipo de adquisición
       const rA = await elegir('Tipo de adquisicion', t => new RegExp(tipo).test(t), () => {});
@@ -560,7 +582,7 @@
         for (let i = 0; i < 600 && dialogoArriendo(); i++) await espera(300);   // hasta 3 minutos
       }
       await sinCarga();
-      if (!conEq) throw new Error('el cliente no tiene equipo en Mi Planilla. Elige la marca y el modelo tú');
+      if (!conEq) throw new Error('falta el equipo en Mi Planilla. Elígelo en su ficha con "Elegir en el Stock" y vuelve a presionar 📦: el botón ya sabrá cuál es, sin recargar');
       // 2. Marca de Mi Planilla
       const m = sinTilde(d.marca || '');
       const rM = d.marca ? await autocompletar('brand', d.marca, t => t === m ? 3 : t.includes(m) ? 2 : 0) : false;
@@ -619,7 +641,7 @@
     const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Completando <b>Cambiar acreditación</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
     try {
       // Datos de Mi Planilla: sirven si el RUT de la pantalla es el del último cliente enviado
-      let d = {}; try { const o = await chrome.storage.local.get('front_ultimo'); d = (o.front_ultimo && o.front_ultimo.datos) || {}; } catch (e) {}
+      const d = await ultimosDatos();
       const rutD = String(d.rut || '').replace(/[^0-9kK]/g, '').toUpperCase(), pagina = document.body.innerText.replace(/[^0-9kK]/g, '').toUpperCase();
       const mismo = rutD.length > 6 && pagina.includes(rutD);
       const lineas = mismo ? Math.max(1, +d.lineas || 1) : 1, comp = mismo ? String(d.origen || '').trim() : '';

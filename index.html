@@ -1458,6 +1458,15 @@ body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.
 /* 2.86: al volver del Stock, la zona de Equipo de la ficha se ilumina un momento */
 .fi-m-equipo.fi-llega{animation:fiLlega 1.8s ease-out}
 @keyframes fiLlega{0%,30%{box-shadow:0 0 0 3px #e0a800,0 0 18px rgba(224,168,0,.6)}100%{box-shadow:0 0 0 0 transparent}}
+/* 2.87: modalidad del equipo y señal neón en la zona de Equipo */
+.fi-m-equipo .fi-t{flex-wrap:wrap;row-gap:6px}
+.fi-modo{gap:6px}
+.fi-m-equipo .fi-t .fi-modo{margin-left:14px}
+.fi-modo select{width:auto;min-width:170px;padding:3px 6px;font-size:.78rem;font-weight:700}
+.fi-modo.falta select{border-color:#e9b949;background:#fff7e0}
+.neon-eq{position:relative;z-index:3;animation:neonEq 1.1s ease-in-out infinite!important;outline:2px solid #00b8e6!important;outline-offset:2px}
+@keyframes neonEq{0%,100%{box-shadow:0 0 0 2px #00b8e6,0 0 10px rgba(0,184,230,.55)}50%{box-shadow:0 0 0 4px #00b8e6,0 0 24px rgba(0,184,230,.9)}}
+@media (prefers-reduced-motion:reduce){.neon-eq{animation:none!important;box-shadow:0 0 0 3px #00b8e6}}
 </style>
 </head>
 <body data-view="inicio">
@@ -2183,7 +2192,7 @@ body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.86.0';
+const APP_VERSION = '2.87.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2952,14 +2961,21 @@ function stockElegirPara(id, volver) {
 }
 // Vuelve a Mi Planilla con la ficha del cliente abierta y la deja en la zona de Equipo
 function ctIrAEquipo(id) {
-  ctAbierto = id; location.hash = 'control';
-  const ir = () => {
-    if (ctAbierto !== id) { ctAbierto = id; ctPinta(); }
-    const fi = $(`#ct-body tr.ficha[data-id="${id}"]`), z = fi && fi.querySelector('.fi-m-equipo');
-    if (z) { z.scrollIntoView({ block: 'center' }); z.classList.remove('fi-llega'); void z.offsetWidth; z.classList.add('fi-llega'); }
-    else if (fi) fi.scrollIntoView({ block: 'center' });
+  ctAbierto = id; if (location.hash !== '#control') location.hash = 'control';
+  // Se repite unos instantes (la planilla termina de dibujarse y la ficha se estira) hasta que el ejecutivo mueva la pantalla
+  let quieto = true; const suelta = () => { quieto = false; }; ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, suelta, { once: true, passive: true }));
+  const ir = (luz, pinta) => {
+    if (pinta || ctAbierto !== id || !$(`#ct-body tr.ficha[data-id="${id}"]`)) { ctAbierto = id; ctPinta(); }
+    if (!quieto) return;
+    const fi = $(`#ct-body tr.ficha[data-id="${id}"]`), z = fi && fi.querySelector('.fi-m-equipo'); if (!fi) return;
+    const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, th = $('#ct-tabla thead');
+    const fijo = v('--top-h') + (th && getComputedStyle(th).position === 'sticky' ? th.offsetHeight : 0) + 12;
+    const el = z || fi, y = el.getBoundingClientRect().top + scrollY - fijo;
+    if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+    if (luz && z) { z.classList.remove('fi-llega'); void z.offsetWidth; z.classList.add('fi-llega'); }
   };
-  setTimeout(() => { ctPinta(); ir(); }, 150); setTimeout(ir, 600);
+  [120, 350, 700, 1100, 1600].forEach((t, i) => setTimeout(() => ir(i === 1, i === 0), t));
+  setTimeout(() => ['wheel', 'touchstart', 'keydown'].forEach(t => removeEventListener(t, suelta)), 1800);
 }
 function stockParaPinta() {
   const box = $('#s-para'); if (!box) return;
@@ -2977,7 +2993,7 @@ function stockAnadir(sku) {
   if (!r) { stockParaPinta(); $('#s-para').scrollIntoView({ block: 'center' }); return toast('No sé a qué cliente añadirlo. Entra al Stock desde la ficha del cliente con "Elegir en el Stock".'); }
   const volver = stockPara && stockPara.id === r.id ? stockPara.volver : 'control';
   const nombre = [eq.marca, eq.modelo].filter(Boolean).join(' ');
-  Object.assign(r, { sineq: false, eqsku: eq.sku, eq: nombre, eqpie: clp(eq.pie), eqtotal: clp(total(eq)), eqforma: `18 cuotas de ${clp(eq.cuotas)}`, upd: Date.now() });
+  Object.assign(r, { sineq: false, eqmodo: r.eqmodo === 'venta' ? 'venta' : 'arriendo', eqsku: eq.sku, eq: nombre, eqpie: clp(eq.pie), eqtotal: clp(total(eq)), eqforma: `18 cuotas de ${clp(eq.cuotas)}`, upd: Date.now() });
   ctGuardar(); stockParaFijar(null);
   if (volver === 'script') { scVincular(r.id); location.hash = 'script'; }
   else {
@@ -4018,7 +4034,7 @@ function favPorDeuda() {
   CT.forEach(r => { if (!r.borrado && !r.fav && !r.favNo && temaDeuda(r)) { r.fav = true; r.favAuto = Date.now(); n++; } });
   return n;
 }
-function ctGuardar() { contactoDefecto(); const nuevosFav = favPorDeuda(); undoRegistrar(); ctGuardarLocal(); if (nuevosFav) setTimeout(() => { try { ctRepintar(); } catch (e) {} }, 50); gMarcarGuardado(); clearTimeout(ctTimer); ctTimer = setTimeout(() => respSync('edición'), AUTO_EDIT_SEG * 1000); }
+function ctGuardar() { try { frontVivoAct(); } catch (e) {} contactoDefecto(); const nuevosFav = favPorDeuda(); undoRegistrar(); ctGuardarLocal(); if (nuevosFav) setTimeout(() => { try { ctRepintar(); } catch (e) {} }, 50); gMarcarGuardado(); clearTimeout(ctTimer); ctTimer = setTimeout(() => respSync('edición'), AUTO_EDIT_SEG * 1000); }
 
 /* ── Deshacer y Guardar ─────────────────────────────────────────────
    Antes de cada grupo de cambios (los cambios seguidos con menos de 1,2 segundos entre sí cuentan como uno)
@@ -4693,9 +4709,10 @@ function ctFichaHTML(r) {
     else inp = `<input data-k="${k}" value="${esc(k === 'direccion' ? dirTexto(r) : k === 'contacto' ? (r.contacto || r.telefono || '') : (r[k] || ''))}" placeholder="${esc(ph)}"${k === 'region' ? ' list="sc-regiones"' : k === 'eta' ? ' list="sc-etas"' : ''}>`;
     return `<div${k === 'direccion' || k === 'adic' ? ' style="grid-column:1/-1"' : ''}><label>${k === 'adic' ? 'Líneas adicionales (la línea 1 es el número a portar)' : l}</label>${inp}</div>`;
   };
+  const eqSin = eqModo(r) === 'propio';
   const MOD = { Cliente: ['cliente', ICO.cliente], Venta: ['venta', ICO.venta], Equipo: ['equipo', ICO.equipo], Despacho: ['despacho', ICO.despacho] };
   const modulo = ([t, cs]) => { const [c, ico] = MOD[t] || ['cliente', ICO.cliente]; return t === 'Equipo'
-      ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin"><input type="checkbox" data-k="sineq"${r.sineq ? ' checked' : ''}> Sin equipo</label><button type="button" class="btn sm s-add" data-eqstock${r.sineq ? ' disabled' : ''} title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar${r.sineq ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${r.sineq ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
+      ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin fi-modo${eqModo(r) ? '' : ' falta'}">Modalidad <select data-k="eqmodo" title="Define si el cliente lleva equipo y cómo. Es obligatorio para evaluar en el Front.">${EQ_MODOS.map(([v, t]) => `<option value="${v}"${eqModo(r) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label><button type="button" class="btn sm s-add" data-eqstock${eqSin ? ' disabled' : ''} title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar${eqSin ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${eqSin ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) + excCajaHTML(r) : ''}${t === 'Despacho' ? cxHTML(r) : ''}</section>`; };
   return `<tr class="ficha" data-id="${r.id}"><td colspan="13"><div class="ficha-in"><div class="ficha-cont">
     <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
@@ -4750,6 +4767,40 @@ function marcarFalta(r, k) {
 }
 // Menú "Respaldo y archivos" de Mi Planilla: se cierra al elegir una opción o al hacer clic fuera
 document.addEventListener('click', e => { const m = document.getElementById('ct-adm'); if (m && m.open && (!m.contains(e.target) || e.target.closest('.ct-adm-p button'))) m.open = false; });
+// Modalidad del equipo: arriendo (18 cuotas), venta o propio (sin equipo). Los clientes antiguos la toman de lo que ya tenían.
+const EQ_MODOS = [['', '¿Con o sin equipo?'], ['arriendo', 'Arriendo (18 cuotas)'], ['venta', 'Venta'], ['propio', 'Sin equipo (propio)']];
+function eqModo(r) {
+  if (r.eqmodo === 'propio' && r.eq) return 'arriendo';
+  return r.eqmodo || (r.sineq ? 'propio' : r.eq ? 'arriendo' : '');
+}
+// Señala en neón un control de la zona de Equipo de la ficha (modalidad o Elegir en el Stock)
+function ctNeonEquipo(id, sel) {
+  ctIrAEquipo(id);
+  const pinta = () => { const el = $(`#ct-body tr.ficha[data-id="${id}"] ${sel}`); if (!el) return; el.classList.add('neon-eq'); setTimeout(() => el.classList.remove('neon-eq'), 9000); };
+  setTimeout(pinta, 200); setTimeout(pinta, 700);
+}
+// Datos que GoExt usa en el Front (sin efectos: también sirve para actualizar el Front en vivo)
+function datosFront(r) {
+  const rut = frontRut(r.rut); if (!rut) return null;
+  const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9), modo = eqModo(r), sin = modo === 'propio';
+  const pl = PLANES_VIGENTES.find(x => x.title === r.plan), eqTxt = sin ? '' : String(r.eq || '').trim();
+  return Object.assign({ rut, tel, mail: String(r.mail || '').trim(), tcli: 'natural', tventa: r.tventa || 'port', lineas: nLineas(r), origen: String(r.origen || '').trim(),
+    gb: pl ? pl.gb : 0, netflix: !!(pl && pl.netflix), plan: r.plan || '', portar: String(lineasDe(r)[0] || r.telefono || '').replace(/\D/g, '').slice(-9),
+    marca: eqTxt.split(' ')[0] || '', modelo: eqTxt.split(' ').slice(1).join(' '), sku: sin ? '' : String(r.eqsku || '').trim(), sineq: sin, eqmodo: modo }, frontPartirNombre(r.nombre));
+}
+// Front en vivo: el último cliente enviado al Front se vuelve a mandar a GoExt cada vez que cambia en la planilla,
+// así los botones amarillos del Front usan lo nuevo sin volver a presionar Evaluar en Front ni recargar.
+let frontVivo = ''; try { frontVivo = sessionStorage.getItem('clarogo_front_vivo') || ''; } catch (e) {}
+let frontVivoTxt = '', frontVivoTimer = 0;
+function frontVivoAct() {
+  if (!frontVivo || !document.documentElement.dataset.clarogoFront) return;
+  clearTimeout(frontVivoTimer);
+  frontVivoTimer = setTimeout(() => {
+    const r = CT.find(x => x.id === frontVivo && !x.borrado), d = r && datosFront(r); if (!d) return;
+    const t = JSON.stringify(d); if (t === frontVivoTxt) return; frontVivoTxt = t;
+    window.postMessage({ tipo: 'clarogo-front-act', datos: d }, location.origin);
+  }, 400);
+}
 function enviarFront(r) {
   const rut = frontRut(r.rut);
   if (!rut) { marcarFalta(r, 'rut'); return toast('⚠️ Falta el RUT: es obligatorio para evaluar en el Front. Escríbelo en el cuadro marcado en rojo.'); }
@@ -4759,18 +4810,20 @@ function enviarFront(r) {
     const m = correoDeNombre(r.nombre) || correoDeNombre('cliente' + String(r.rut || '').replace(/[^0-9kK]/g, ''));
     if (m) { r.mail = m; r.upd = Date.now(); ctGuardar(); $$(`#ct-body tr[data-id="${r.id}"] [data-k="mail"]`).forEach(x => { x.value = m; x.title = m; }); toast(`Sin correo: se usará ${m} (puedes cambiarlo).`); }
   }
-  // Por defecto: persona natural y portabilidad post a post; si la ficha tiene otro tipo de venta, se usa ese
+  // Antes de evaluar: la modalidad del equipo tiene que estar definida y, si lleva equipo, cuál es
+  const modo = eqModo(r);
+  if (!modo) { ctNeonEquipo(r.id, '[data-k="eqmodo"]'); return toast('📦 Antes de evaluar, define la modalidad: ¿el cliente va con equipo (arriendo o venta) o sin equipo? Está marcada en la zona de Equipo.'); }
+  if (modo !== 'propio' && !String(r.eq || '').trim()) { ctNeonEquipo(r.id, '[data-eqstock]'); return toast('📦 El cliente va con equipo: indica cuál. Presiona "Elegir en el Stock", que está marcado en la zona de Equipo.'); }
+  // Por defecto: persona natural y portabilidad post a post; si la ficha tiene otro tipo de venta, se usa ese.
   // Plan (por GB, con o sin Netflix), número a portar de la línea 1 y equipo: GoExt los usa en "Selecciona tu plan" y "Configuración y portabilidad"
-  const pl = PLANES_VIGENTES.find(x => x.title === r.plan), eqTxt = r.sineq ? '' : String(r.eq || '').trim();
-  const datos = Object.assign({ rut, tel, mail: String(r.mail || '').trim(), tcli: 'natural', tventa: r.tventa || 'port', lineas: nLineas(r), origen: String(r.origen || '').trim(),
-    gb: pl ? pl.gb : 0, netflix: !!(pl && pl.netflix), plan: r.plan || '', portar: String(lineasDe(r)[0] || r.telefono || '').replace(/\D/g, '').slice(-9),
-    marca: eqTxt.split(' ')[0] || '', modelo: eqTxt.split(' ').slice(1).join(' '), sku: r.sineq ? '' : String(r.eqsku || '').trim(), sineq: !!r.sineq }, frontPartirNombre(r.nombre));
+  const datos = datosFront(r);
   if (!document.documentElement.dataset.clarogoFront) {
     try { navigator.clipboard.writeText(rut).catch(() => {}); } catch (e) {}
     window.open('https://fvc-prod.clarovtrcloud.com/', 'clarogo-front');
     return toast(`RUT ${rut} copiado. Actualiza GoExt para que los datos del cliente se completen solos en el Front.`);
   }
   window.postMessage({ tipo: 'clarogo-front', datos }, location.origin);
+  frontVivo = r.id; frontVivoTxt = JSON.stringify(datos); try { sessionStorage.setItem('clarogo_front_vivo', r.id); } catch (e) {}
   toast(`Enviando a ${nombreCorto(r.nombre) || rut} al Front para evaluarlo…`);
 }
 window.addEventListener('message', e => {
@@ -4794,7 +4847,7 @@ function cliFlotPinta() {
   const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
   const pago = !!(r.pagoTs && !r.pagoListo);   // ya pagó su boleta: "Ir al Script" invita a leer el contrato
   // Plan y equipo listos (o sin equipo): la cápsula Evaluar en Front se enciende en neón con un dedito
-  const listoFront = !!r.plan && !!(r.eq || r.sineq);
+  const listoFront = !!r.plan && (eqModo(r) === 'propio' || (!!eqModo(r) && !!r.eq));
   const clave = [r.id, script, tel, r.nombre, r.deuda, pago, listoFront].join('|'); if (f.dataset.k === clave) return; f.dataset.k = clave;   // no se vuelve a dibujar si es el mismo cliente (la entrada se anima una vez)
   f.dataset.id = r.id;
   // Mismo orden en el Script y en la ficha: Llamar, Subir venta y, en la ficha, Script, WhatsApp, archivo y Cerrar
@@ -6119,8 +6172,13 @@ function initControl() {
     if (el.dataset.k === 'fecha') { const m = el.value.trim().match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (!m) return; r.fecha = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
     else if (el.type === 'checkbox') { r[el.dataset.k] = el.checked; if (el.dataset.k === 'sineq' && el.checked) Object.assign(r, { eq: '', eqsku: '', eqtotal: '', eqpie: '', eqforma: '' }); if (e.type === 'change') setTimeout(ctPinta, 0); }
     else { el.title = el.value; r[el.dataset.k] = el.value; if (el.dataset.k === 'nombre') { if (el.tagName === 'TEXTAREA') { el.value = el.value.replace(/\n/g, ' '); r.nombre = el.value; nomAlto(el); } const tn = el.closest('tr').querySelector('.tel-nom'); if (tn) tn.textContent = el.value; } $$(`#ct-body [data-id="${r.id}"] [data-k="${el.dataset.k}"]`).forEach(x => { if (x !== el) x.value = el.value; }); }
+    if (el.dataset.k === 'eqmodo') {   // modalidad: sin equipo limpia el equipo; con equipo deja de ser "sin equipo"
+      r.sineq = el.value === 'propio';
+      if (r.sineq) Object.assign(r, { eq: '', eqsku: '', eqtotal: '', eqpie: '', eqforma: '' });
+      if (e.type === 'change') setTimeout(() => { ctPinta(); if (el.value && el.value !== 'propio' && !r.eq) ctNeonEquipo(r.id, '[data-eqstock]'); }, 0);
+    }
     r.upd = Date.now(); ctGuardar();
-    if (['plan', 'eq', 'sineq'].includes(el.dataset.k)) try { cliFlotPinta(); } catch (x) {}   // aviso neón de Evaluar en Front
+    if (['plan', 'eq', 'sineq', 'eqmodo'].includes(el.dataset.k)) try { cliFlotPinta(); } catch (x) {}   // aviso neón de Evaluar en Front
     // Dirección corregida a mano: manda sobre la que estaba separada en calle, número, comuna y región
     if (el.dataset.k === 'direccion') ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { delete r[k]; });
     // Cantidad de líneas cambiada en la fila: la ficha pide al tiro un casillero por cada línea adicional
