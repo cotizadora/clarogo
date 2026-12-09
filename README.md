@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.82.0 (09-12-2026)
+- Mi Planilla: los clientes a los que solo se les envió una propuesta desde GoExt y no tienen datos (sin RUT, plan, equipo, correo ni dirección) quedan ocultos por defecto. No se borran: aparecen al buscarlos o al marcar "Con oferta enviada", que muestra cuántos hay ocultos. Siguen visibles si son favoritos, tienen agenda pendiente o son venta.
+- Mi Planilla: cada cuadro de entrada es blanco y tiene borde. Los vacíos se ven amarillo suave con borde punteado, para que se note qué falta llenar. Las celdas tienen fondo gris azulado y líneas divisorias marcadas.
+- Mi Planilla: RUT y fecha se ven completos en su cuadro, y la barra de Guardar tiene un fondo firme para leer "Todo guardado".
+
 ### ClaroGo! 2.81.0 (09-12-2026)
 - Mi Planilla: nuevo fondo exterior rojo corporativo con curvas claras, líneas diagonales suaves y efecto cristal en las barras. Es el mismo con la ficha abierta o cerrada y reemplaza al azul oscuro.
 - Mi Planilla: con la ficha abierta, un clic en la zona exterior (el fondo, los títulos de columnas u otro cliente) la cierra. El botón "Cerrar ficha" sigue funcionando.
