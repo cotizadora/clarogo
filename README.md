@@ -14,6 +14,7 @@ Portal de apoyo para ventas de equipos y planes con portabilidad. Es una herrami
 - `galeria/`: imágenes de equipos optimizadas (1600 px) y `galeria/mini/` con las miniaturas.
 - `tutoriales/`: los tres tutoriales interactivos originales, sin fuentes externas.
 - `original/`: copia intacta del sitio de Neocities descargada el 12-11-2026. No se modifica.
+- `reel/`: generador del reel de portabilidad para historias (ver `reel/README.md`).
 - `CLAUDE.md`: instrucciones del proyecto.
 
 ## Cómo actualizar el stock
@@ -67,6 +68,9 @@ Opción con Tampermonkey:
 5. No tener activa a la vez la extensión antigua ClaroGo! Genesys.
 
 ## Historial de cambios
+
+### Generador de reel de portabilidad (09-12-2026)
+- Nueva página `reel/` (https://cotizadora.github.io/clarogo/reel/): cada ejecutivo o ejecutiva descarga un reel MP4 de 29,5 s para historias con los equipos de pie $0 y su nombre y WhatsApp al final. Lee el stock de `datos/stock.csv` (Stock Diario 09-12, fuente: Excel de Eduardo). No cambia el portal principal. Detalles en `reel/README.md`.
 
 ### ClaroGo! 2.99.0 y GoExt 1.89.0 (09-12-2026)
 - GoExt, aviso de equipo en arriendo: además de marcar la confirmación, presiona Aceptar solo (pedido de Eduardo). Con el botón 📦 Equipo sigue de corrido con la marca y el SKU. Si la casilla no se pudiera marcar, la deja en neón y pide hacerlo a mano.

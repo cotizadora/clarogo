@@ -1,0 +1,240 @@
+SKU: 70016735
+Marca: ZTE
+Modelo: V80 Max 256GB Negro
+Pie: $0
+Cuota: $15.500
+Total: $279.000
+Stock: 320
+----------------
+SKU: 70017961
+Marca: MOTOROLA
+Modelo: G17 128GB Evening Blue
+Pie: $0
+Cuota: $15.500
+Total: $279.000
+Stock: 298
+----------------
+SKU: 70016866
+Marca: ZTE
+Modelo: A76 256GB Negro
+Pie: $0
+Cuota: $16.500
+Total: $297.000
+Stock: 220
+----------------
+SKU: 70016492
+Marca: HONOR
+Modelo: X6D 5G 256GB Cyan
+Pie: $0
+Cuota: $17.000
+Total: $306.000
+Stock: 498
+----------------
+SKU: 70018015
+Marca: HONOR
+Modelo: X5D 128GB Silver
+Pie: $0
+Cuota: $18.000
+Total: $324.000
+Stock: 93
+----------------
+SKU: 70018022
+Marca: HONOR
+Modelo: X5D 128GB Blue
+Pie: $0
+Cuota: $18.000
+Total: $324.000
+Stock: 70
+----------------
+SKU: 70017461
+Marca: XIAOMI
+Modelo: Redmi 17C 5G 128GB Cafe
+Pie: $0
+Cuota: $19.500
+Total: $351.000
+Stock: 783
+----------------
+SKU: 70017984
+Marca: SAMSUNG
+Modelo: A08 128GB Dark Blue
+Pie: $0
+Cuota: $19.500
+Total: $351.000
+Stock: 356
+----------------
+SKU: 70015362
+Marca: ZTE
+Modelo: Nubia Air 5G 256GB Negro
+Pie: $0
+Cuota: $21.000
+Total: $378.000
+Stock: 86
+----------------
+SKU: 70017305
+Marca: XIAOMI
+Modelo: Redmi 17 5G 128GB Azul
+Pie: $0
+Cuota: $21.500
+Total: $387.000
+Stock: 552
+----------------
+SKU: 70017296
+Marca: XIAOMI
+Modelo: Redmi 17 5G 128GB Black
+Pie: $0
+Cuota: $21.500
+Total: $387.000
+Stock: 298
+----------------
+SKU: 70017940
+Marca: MOTOROLA
+Modelo: G37 5G 128GB Impenetrable
+Pie: $0
+Cuota: $21.500
+Total: $387.000
+Stock: 169
+----------------
+SKU: 70015278
+Marca: SAMSUNG
+Modelo: A17 5G 128GB Black
+Pie: $0
+Cuota: $22.000
+Total: $396.000
+Stock: 944
+----------------
+SKU: 70017976
+Marca: MOTOROLA
+Modelo: G47 5G 256GB Impenetrable
+Pie: $0
+Cuota: $22.500
+Total: $405.000
+Stock: 104
+----------------
+SKU: 70016636
+Marca: SAMSUNG
+Modelo: A07 5G 128GB Black
+Pie: $0
+Cuota: $26.000
+Total: $468.000
+Stock: 315
+----------------
+SKU: 70017439
+Marca: XIAOMI
+Modelo: Redmi Note 17 5G 128GB Negro
+Pie: $0
+Cuota: $26.500
+Total: $477.000
+Stock: 495
+----------------
+SKU: 70017448
+Marca: XIAOMI
+Modelo: Redmi Note 17 5G 128GB Verde Azulado
+Pie: $0
+Cuota: $26.500
+Total: $477.000
+Stock: 259
+----------------
+SKU: 70017505
+Marca: XIAOMI
+Modelo: Redmi Note 17 5G 128GB Negro+Buds 6 Play
+Pie: $0
+Cuota: $26.500
+Total: $477.000
+Stock: 70
+----------------
+SKU: 70016847
+Marca: ZTE
+Modelo: Nubia Neo 5 5G 256GB Negro
+Pie: $0
+Cuota: $27.000
+Total: $486.000
+Stock: 224
+----------------
+SKU: 70017177
+Marca: SAMSUNG
+Modelo: A27 5G 128GB Negro
+Pie: $0
+Cuota: $28.000
+Total: $504.000
+Stock: 762
+----------------
+SKU: 70017345
+Marca: ZTE
+Modelo: Nubia Air 512GB Negro
+Pie: $0
+Cuota: $30.000
+Total: $540.000
+Stock: 165
+----------------
+SKU: 70016890
+Marca: MOTOROLA
+Modelo: Edge 60 256GB Azul C
+Pie: $0
+Cuota: $30.500
+Total: $549.000
+Stock: 911
+----------------
+SKU: 70016894
+Marca: MOTOROLA
+Modelo: Edge 60 256GB Verde C
+Pie: $0
+Cuota: $30.500
+Total: $549.000
+Stock: 101
+----------------
+SKU: 70018099
+Marca: ZTE
+Modelo: Nubia Neo 5 GT 5G 256GB + Game Pad Plateado c Gpad
+Pie: $0
+Cuota: $31.000
+Total: $558.000
+Stock: 164
+----------------
+SKU: 70018064
+Marca: ZTE
+Modelo: Nubia Neo 5 GT 5G 256GB + Game Pad Negro c Gpad
+Pie: $0
+Cuota: $31.000
+Total: $558.000
+Stock: 152
+----------------
+SKU: 70016683
+Marca: SAMSUNG
+Modelo: A37 5G 128GB Gray
+Pie: $0
+Cuota: $35.000
+Total: $630.000
+Stock: 789
+----------------
+SKU: 70016661
+Marca: SAMSUNG
+Modelo: A57 5G 128GB Gray
+Pie: $0
+Cuota: $40.000
+Total: $720.000
+Stock: 575
+----------------
+SKU: 70016699
+Marca: SAMSUNG
+Modelo: A37 5G 256GB Gray
+Pie: $0
+Cuota: $42.500
+Total: $765.000
+Stock: 539
+----------------
+SKU: 70016436
+Marca: MOTOROLA
+Modelo: Edge 70 512GB Gris
+Pie: $0
+Cuota: $44.000
+Total: $792.000
+Stock: 118
+----------------
+SKU: 70016652
+Marca: SAMSUNG
+Modelo: A57 5G 256GB Gray
+Pie: $0
+Cuota: $50.000
+Total: $900.000
+Stock: 911
+----------------

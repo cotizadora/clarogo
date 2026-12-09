@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Pórtate a Claro · Generador</title>
+<style>
+@font-face{font-family:Bebas;src:url(data:font/ttf;base64,__FONT_BEBAS__) format('truetype');}
+@font-face{font-family:Grotesk;src:url(data:font/ttf;base64,__FONT_GROTESK__) format('truetype');}
+@font-face{font-family:GroteskB;src:url(data:font/ttf;base64,__FONT_GROTESK_B__) format('truetype');}
+:root{--red:#DA291C;--bg:#0b0b0e;--panel:#15151b;--line:#2a2a33;--txt:#f1f1f4;--mut:#9a9aa6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Grotesk,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid var(--line)}
+header img{height:34px}header h1{font:400 30px Bebas;letter-spacing:1px;margin:0}
+header span{color:var(--mut);font-size:14px}
+main{display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:28px;padding:28px;max-width:1300px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+.card h2{font:400 26px Bebas;letter-spacing:1px;margin:0 0 14px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;letter-spacing:.5px}
+input[type=text],input[type=tel],textarea{width:100%;background:#0e0e13;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 14px;font:16px Grotesk}
+input:focus,textarea:focus{outline:2px solid var(--red);border-color:transparent}
+.seg{display:flex;gap:8px}.seg label{flex:1;margin:0}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--txt);font-size:15px}
+.seg input:checked+span{background:var(--red);border-color:var(--red)}
+button{font:400 24px Bebas;letter-spacing:1px;border:0;border-radius:14px;padding:16px 18px;cursor:pointer;width:100%}
+.primary{background:var(--red);color:#fff}.primary:disabled{opacity:.5;cursor:wait}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-size:20px;padding:12px}
+.bar{height:8px;background:#22222a;border-radius:8px;overflow:hidden;margin-top:12px;display:none}.bar i{display:block;height:100%;width:0;background:var(--red)}
+.status{font-size:13px;color:var(--mut);margin-top:10px;min-height:18px}
+.preview{position:sticky;top:20px;display:flex;flex-direction:column;align-items:center}
+canvas#cv{width:min(420px,90vw);aspect-ratio:9/16;border-radius:22px;border:1px solid var(--line);background:#000;box-shadow:0 30px 80px rgba(218,41,28,.18)}
+.ctrl{display:flex;gap:10px;align-items:center;width:min(420px,90vw);margin-top:12px}.ctrl button{width:auto;font-size:20px;padding:10px 16px}
+.ctrl input{flex:1;accent-color:var(--red)}
+details summary{cursor:pointer;color:var(--txt);font:400 22px Bebas;letter-spacing:1px}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+.m{background:#0e0e13;border:1px solid var(--line);border-radius:12px;padding:8px;font-size:12px;text-align:center}
+.m img{height:70px;object-fit:contain;display:block;margin:0 auto 6px}.m.miss{border-color:#a33}.m small{color:var(--mut);display:block}
+.m input{display:none}.m .up{display:inline-block;margin-top:6px;color:#ff6b5e;cursor:pointer;text-decoration:underline}
+.note{font-size:13px;color:var(--mut);line-height:1.5}
+@media(max-width:860px){main{grid-template-columns:1fr}.preview{position:static}}
+</style>
+</head>
+<body>
+<header><img src="__LOGO__" alt="Claro"><h1>Generador de reel · Portabilidad</h1><span>Historias 1080×1920 · 30 s · Herramienta no oficial de Eduardo Pérez (ClaroGo!)</span></header>
+<main>
+<section>
+  <div class="card">
+    <h2>1 · Tus datos</h2>
+    <label>Nombre como aparecerá en el video</label>
+    <input id="nombre" type="text" maxlength="28" value="__NOMBRE__" placeholder="Ej: Eduardo Pérez">
+    <label>WhatsApp de contacto</label>
+    <input id="telefono" type="tel" maxlength="20" value="__TELEFONO__" placeholder="+56 9 1234 5678">
+    <label>Aparece como</label>
+    <div class="seg">
+      <label><input type="radio" name="gen" value="m" __GEN_M__><span>Ejecutivo</span></label>
+      <label><input type="radio" name="gen" value="f" __GEN_F__><span>Ejecutiva</span></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>2 · Descargar</h2>
+    <button class="primary" id="go">Descargar MP4 en alta calidad</button>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="status" id="st"></div>
+    <p class="note">Funciona en Chrome o Edge de computador. Tarda menos de un minuto. El video queda listo para subir a historias de Instagram o WhatsApp.</p>
+  </div>
+  <div class="card">
+    <details id="stockBox">
+      <summary>3 · Actualizar stock (opcional)</summary>
+      <p class="note" id="stInfo"></p>
+      <label>Stock mínimo para aparecer en el video</label>
+      <input id="minStock" type="text" inputmode="numeric" value="60" style="max-width:120px">
+      <button class="ghost" id="loadCG" style="margin-top:10px">Cargar stock de hoy desde ClaroGo!</button>
+      <p class="note">También puedes pegar aquí el listado de equipos con el mismo formato de siempre (SKU, Marca, Modelo, Pie, Cuota, Total, Stock). Los colores del mismo modelo se juntan solos. Si aparece un equipo sin foto, súbela con el botón del recuadro rojo (PNG con fondo transparente se ve mejor).</p>
+      <textarea id="stock" rows="10"></textarea>
+      <div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="apply">Aplicar stock</button><button class="ghost" id="reset">Volver al stock original</button></div>
+      <div class="models" id="models"></div>
+    </details>
+  </div>
+</section>
+<section class="preview">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="ctrl"><button class="ghost" id="play">▶ Ver</button><input id="seek" type="range" min="0" max="1000" value="985"></div>
+  <p class="note" id="info"></p>
+</section>
+</main>
+<audio id="aud" src="data:audio/mp4;base64,__MUSIC__" preload="auto"></audio>
+<script>__MUXER__</script>
+<script>__REEL__</script>
+<script>
+const DEFAULT_STOCK = __STOCK__;
+const PHONES = __PHONES__;
+const A = { phones: {}, logo: null, wa: null };
+let plan = null, playing = false, t0 = 0, curT = DUR * 0.985;
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+function img(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
+function cfg() { return { nombre: $('nombre').value.trim() || 'Tu nombre', telefono: $('telefono').value.trim() || '+56 9 0000 0000', genero: document.querySelector('input[name=gen]:checked').value }; }
+function savePrefs() { try { localStorage.setItem('claroReel', JSON.stringify({ ...cfg(), stock: $('stock').value })); } catch (e) {} }
+function loadPrefs() { try { const p = JSON.parse(localStorage.getItem('claroReel') || 'null'); if (p) { if (p.nombre) $('nombre').value = p.nombre; if (p.telefono) $('telefono').value = p.telefono; if (p.genero) document.querySelector(`input[name=gen][value=${p.genero}]`).checked = true; if (p.stock) $('stock').value = p.stock; } } catch (e) {} }
+async function loadPhones() { for (const [id, src] of Object.entries(PHONES)) { const i = await img(src); if (i) A.phones[id] = i; } }
+function applyStock() {
+  const groups = groupStock(parseStock($('stock').value || DEFAULT_STOCK));
+  plan = buildPlan(groups); prepPhones(A); listModels(groups);
+  $('info').textContent = `${plan.groups.length} equipos de ${plan.brands.length} marcas · ${DUR.toFixed(1)} s`;
+  draw();
+}
+function listModels(groups) {
+  const box = $('models'); box.innerHTML = '';
+  for (const g of groups) {
+    const d = document.createElement('div'); const has = !!A.phones[g.id]; d.className = 'm' + (has ? '' : ' miss');
+    d.innerHTML = (has ? `<img src="${A.phones[g.id].src}">` : '') + `<b>${g.name}</b><small>${money(g.cuota)} al mes</small>` + `<label class="up">${has ? 'cambiar foto' : 'subir foto'}<input type="file" accept="image/*"></label>`;
+    d.querySelector('input').onchange = async e => { const f = e.target.files[0]; if (!f) return; const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); }); const i = await img(url); if (i) { A.phones[g.id] = i; try { const extra = JSON.parse(localStorage.getItem('claroFotos') || '{}'); extra[g.id] = url; localStorage.setItem('claroFotos', JSON.stringify(extra)); } catch (e) {} applyStock(); } };
+    box.appendChild(d);
+  }
+}
+function draw() { if (plan) renderFrame(ctx, A, plan, cfg(), curT); }
+function loop() { if (!playing) return; curT = (performance.now() - t0) / 1000; if (curT >= DUR) { playing = false; $('play').textContent = '▶ Ver'; curT = DUR - 0.01; } $('seek').value = Math.round(curT / DUR * 1000); draw(); requestAnimationFrame(loop); }
+$('play').onclick = () => { if (playing) { playing = false; $('aud').pause(); $('play').textContent = '▶ Ver'; return; } if (curT >= DUR - 0.1) curT = 0; playing = true; $('play').textContent = '❚❚ Pausa'; const a = $('aud'); a.currentTime = curT; a.play().catch(() => {}); t0 = performance.now() - curT * 1000; loop(); };
+$('seek').oninput = e => { curT = e.target.value / 1000 * DUR; if (playing) { $('aud').currentTime = curT; t0 = performance.now() - curT * 1000; } draw(); };
+for (const id of ['nombre', 'telefono']) $(id).oninput = () => { savePrefs(); if (!playing) { curT = Math.max(curT, (TOTAL - OUTRO + 4) * B); $('seek').value = Math.round(curT / DUR * 1000); } draw(); };
+document.querySelectorAll('input[name=gen]').forEach(r => r.onchange = () => { savePrefs(); draw(); });
+$('apply').onclick = () => { localStorage.setItem('claroReelManual', '1'); savePrefs(); applyStock(); };
+$('loadCG').onclick = async () => { const ok = await loadClaroGo(true); if (!ok) $('stInfo').textContent = 'No se pudo leer el stock de ClaroGo! (solo funciona desde la página publicada).'; };
+$('reset').onclick = () => { localStorage.removeItem('claroReelManual'); $('stock').value = DEFAULT_STOCK; savePrefs(); applyStock(); };
+
+async function loadClaroGo(force) {
+  try {
+    if (!/^https?:/.test(location.protocol)) return false;
+    const r = await fetch('../datos/stock.csv', { cache: 'no-store' }); if (!r.ok) return false;
+    const rows = (await r.text()).replace(/^\ufeff/, '').trim().split(/\r?\n/).map(l => l.split(';'));
+    const head = rows.shift().map(s => s.trim().toLowerCase()); const ix = k => head.indexOf(k);
+    const min = parseInt($('minStock').value, 10) || 0; const out = [];
+    for (const c of rows) {
+      const stock = parseInt(c[ix('stock')], 10) || 0, pie = parseInt(c[ix('pie')], 10) || 0, cuota = parseInt(c[ix('cuotas')], 10) || 0;
+      if (stock < Math.max(1, min) || pie !== 0 || !cuota) continue;
+      out.push(`SKU: ${c[ix('sku')]}\nMarca: ${c[ix('marca')]}\nModelo: ${c[ix('modelo')]}\nPie: $${pie}\nCuota: $${cuota}\nTotal: $${cuota * 18}\nStock: ${stock}\n----------------`);
+    }
+    if (!out.length) return false;
+    let fecha = ''; try { const i = await (await fetch('../datos/stock-info.json', { cache: 'no-store' })).json(); fecha = i.fecha ? i.fecha.split('-').reverse().join('-') : ''; } catch (e) {}
+    $('stock').value = out.join('\n\n'); $('stInfo').textContent = `Stock de ClaroGo! ${fecha ? 'del ' + fecha : ''}: ${out.length} equipos con pie $0 y stock de ${min} o más.`;
+    if (force) savePrefs(); applyStock(); return true;
+  } catch (e) { return false; }
+}
+async function exportMp4() {
+  const c = cfg(); if (!$('nombre').value.trim() || !$('telefono').value.trim()) { $('st').textContent = 'Escribe tu nombre y tu WhatsApp primero.'; return; }
+  if (!('VideoEncoder' in window)) { $('st').textContent = 'Este navegador no puede exportar video. Usa Chrome o Edge actualizado en computador.'; return; }
+  const btn = $('go'); btn.disabled = true; $('bar').style.display = 'block'; const bar = $('bar').firstElementChild; playing = false;
+  try {
+    const vCfg = { codec: 'avc1.640033', width: 1080, height: 1920, bitrate: 10_000_000, framerate: FPS, avc: { format: 'avc' } };
+    if (!(await VideoEncoder.isConfigSupported(vCfg)).supported) vCfg.codec = 'avc1.4d0033';
+    // audio
+    const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+    const ab = await (await fetch($('aud').src)).arrayBuffer(); const buf = await ac.decodeAudioData(ab); ac.close();
+    let aCodec = null; for (const cand of [{ codec: 'mp4a.40.2', m: 'aac' }, { codec: 'opus', m: 'opus' }]) { try { if ((await AudioEncoder.isConfigSupported({ codec: cand.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })).supported) { aCodec = cand; break; } } catch (e) {} }
+    const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: 1080, height: 1920, frameRate: FPS }, audio: aCodec ? { codec: aCodec.m, numberOfChannels: 2, sampleRate: 48000 } : undefined, fastStart: 'in-memory' });
+    let err = null;
+    const venc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e }); venc.configure(vCfg);
+    if (aCodec) {
+      const aenc = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => err = e });
+      aenc.configure({ codec: aCodec.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 });
+      const N = Math.min(buf.length, Math.round(DUR * 48000)), L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, step = 4800;
+      for (let i = 0; i < N; i += step) { const n = Math.min(step, N - i); const data = new Float32Array(n * 2); data.set(L.subarray(i, i + n), 0); data.set(R.subarray(i, i + n), n);
+        aenc.encode(new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data })); }
+      await aenc.flush();
+    }
+    const frames = Math.round(DUR * FPS); const off = document.createElement('canvas'); off.width = 1080; off.height = 1920; const octx = off.getContext('2d');
+    for (let f = 0; f < frames; f++) {
+      if (err) throw err;
+      renderFrame(octx, A, plan, c, f / FPS);
+      const vf = new VideoFrame(off, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      venc.encode(vf, { keyFrame: f % 60 === 0 }); vf.close();
+      while (venc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 4));
+      if (f % 10 === 0) { bar.style.width = (f / frames * 100).toFixed(1) + '%'; $('st').textContent = `Creando video… ${Math.round(f / frames * 100)}%`; await new Promise(r => setTimeout(r, 0)); }
+    }
+    await venc.flush(); muxer.finalize();
+    const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'Reel_Claro_' + c.nombre.replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, '_') + '.mp4'; document.body.appendChild(a); a.click(); a.remove();
+    bar.style.width = '100%'; $('st').textContent = `Listo · ${(blob.size / 1048576).toFixed(1)} MB` + (aCodec && aCodec.m === 'opus' ? ' (audio Opus: si Instagram no lo acepta, usa Chrome actualizado)' : '');
+  } catch (e) { console.error(e); $('st').textContent = 'No se pudo crear el video: ' + (e.message || e); }
+  btn.disabled = false;
+}
+$('go').onclick = exportMp4;
+window.__renderAt = (t) => { renderFrame(ctx, A, plan, cfg(), t); };
+
+(async () => {
+  $('stock').value = DEFAULT_STOCK; loadPrefs();
+  A.logo = await img('__LOGO__'); A.wa = await img('__WA__');
+  await loadPhones();
+  try { const extra = JSON.parse(localStorage.getItem('claroFotos') || '{}'); for (const [id, u] of Object.entries(extra)) { const i = await img(u); if (i) A.phones[id] = i; } } catch (e) {}
+  await document.fonts.load('100px Bebas'); await document.fonts.load('40px Grotesk');
+  applyStock(); if (!localStorage.getItem('claroReelManual')) await loadClaroGo(false); window.__ready = true;
+})();
+</script>
+</body>
+</html>
