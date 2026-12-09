@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Reel: estilos, tipografías, música y velocidad (09-12-2026)
+- Pedido de Eduardo: en `reel/` se puede elegir estilo (Noche premium, Rojo total, Blanco retail), tipografía de títulos (Bebas Neue, Anton, Archivo Black, Playfair Display), una de 6 canciones suyas (carpeta `reel/musica/`) y velocidad (Auto 30 s, Rápida, Media, Pausada, máximo 59 s). La página se reorganizó en 3 columnas para verse completa sin scroll en PC; el stock y las fotos quedan en una ventana aparte. Sin cambios en precios ni stock.
+
 ### Reel: miniatura para WhatsApp y guía para Claude Code (09-12-2026)
 - `reel/` ahora muestra una miniatura (`reel/miniatura.jpg`, 1200x630) con título y descripción al compartir el enlace por WhatsApp.
 - Nuevo `reel/CLAUDE.md` con cómo funciona el generador y cómo actualizarlo; el `CLAUDE.md` de la raíz y `MIGRACION.md` apuntan a él.

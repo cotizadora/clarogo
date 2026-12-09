@@ -8,7 +8,8 @@ Página de una sola pieza (`reel/index.html`, todo incrustado: fuentes, logo, m�
 
 - Enlace para compartir (con miniatura para WhatsApp): https://cotizadora.github.io/clarogo/reel/
 - Video: 1080x1920, 30 fps, 29,5 s, H.264 alta calidad, audio AAC (Opus si el navegador no tiene AAC).
-- Estilo elegido por Eduardo: "Noche premium" (fondo negro, rojo Claro #DA291C, tipografías Bebas Neue y Space Grotesk). Eduardo pidió un resultado de agencia, nada que parezca una presentación escolar.
+- Opciones que elige cada ejecutivo (se guardan en su navegador): estilo (Noche premium, Rojo total, Blanco retail), tipografía de títulos (Bebas Neue, Anton, Archivo Black, Playfair Display), música (6 canciones de Eduardo) y velocidad (Auto 30 s, Rápida, Media, Pausada; máximo 59 s). Por defecto: Noche premium, Bebas Neue, Massive Supersaw Anthem, Auto 30 s.
+- Eduardo pidió un resultado de agencia, nada que parezca una presentación escolar. La página debe verse completa sin scroll en un PC (3 columnas: datos y descarga, vista previa, opciones; el stock va en una ventana aparte).
 - Es una herramienta no oficial de Eduardo Pérez (ClaroGo!). Debe seguir diciéndolo en la página.
 
 ## 2. Cómo funciona
@@ -26,17 +27,19 @@ Página de una sola pieza (`reel/index.html`, todo incrustado: fuentes, logo, m�
 reel/
   index.html          <- página publicada (se genera, no editar a mano)
   miniatura.jpg       <- vista previa 1200x630 para WhatsApp (og:image)
+  musica/             <- canciones cortadas (m4a); la primera también va incrustada en index.html
   README.md           <- guía corta para ejecutivos
   CLAUDE.md           <- este archivo
   fuente/
     build.py          <- arma la página: python3 build.py -> claro_reel.html
     miniatura.py      <- arma miniatura.jpg
-    src/reel.js       <- motor de animación (canvas 2D, sincronizado a 130 BPM)
+    musica.py         <- corta las canciones y escribe musica.json (pulso medido e inicio)
+    src/reel.js       <- motor de animación (canvas 2D, al pulso de la canción; THEMES, FONTS y SPEEDS)
     src/template.html <- interfaz y etiquetas de vista previa (og:)
     src/mp4-muxer.js  <- librería MP4 incrustada (sin CDN)
     fotos/            <- PNG con fondo transparente, uno por modelo
     fotos/fotos.json  <- relación id de modelo -> archivo de foto
-    assets/           <- logo blanco, glifo WhatsApp, fuentes .ttf, musica.m4a
+    assets/           <- logo blanco, glifo WhatsApp, fuentes .ttf
     stock.txt         <- stock de respaldo
     config.json       <- nombre y teléfono por defecto (vacíos a propósito)
 ```
@@ -56,7 +59,9 @@ cp claro_reel.html ../index.html && rm claro_reel.html
 
 **Cambiar la miniatura de WhatsApp:** editar `fuente/miniatura.py`, correr `python3 miniatura.py` y publicar. WhatsApp guarda la vista previa en caché: para verla nueva, compartir el enlace con `?v=2` al final.
 
-**Cambiar la música:** solo canciones de Eduardo (las crea él). Nunca música generada ni cumbia o ritmos tropicales. Reemplazar `assets/musica.m4a` con un tramo de 29,5 s; si el BPM no es 130 hay que ajustar `B` en `reel.js` (segundos por pulso).
+**Agregar o cambiar música:** solo canciones de Eduardo (las crea él). Nunca música generada ni cumbia o ritmos tropicales. Agregar la canción a la lista `SONGS` de `fuente/musica.py` con su pulso en segundos (60 / BPM, medido) y el segundo donde parte el tramo fuerte, correr `python3 musica.py` y volver a armar. Cada tramo dura unos 61 s para cubrir la velocidad Pausada; si el video no alcanza, la página retrocede compases completos. Se dejó fuera "Patagonia's Silent Breath" por ser ambiental.
+
+**Agregar un estilo o tipografía:** estilos en `THEMES` de `reel.js` (colores de fondo, textos, insignia, panel de marca, cortina); tipografías en `FONTS` (el .ttf en `assets/`, su `@font-face` en `template.html` y su reemplazo en `build.py`; `k` iguala el tamaño visual con Bebas).
 
 **Probar la exportación:** abrir la página publicada en Chrome, escribir un nombre y teléfono de prueba y descargar. Tarda cerca de un minuto y pesa unos 35 MB.
 

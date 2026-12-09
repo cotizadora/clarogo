@@ -1,0 +1,62 @@
+[
+ {
+  "id": "massive",
+  "nombre": "Massive Supersaw Anthem",
+  "estilo": "Electrónica con energía",
+  "bpm": 130.2,
+  "B": 0.4608,
+  "inicio": 7.3728,
+  "largo": 60.859,
+  "archivo": "musica/massive.m4a"
+ },
+ {
+  "id": "neon",
+  "nombre": "Neon Impact",
+  "estilo": "Electrónica moderna",
+  "bpm": 131.0,
+  "B": 0.45785,
+  "inicio": 21.9768,
+  "largo": 61.377,
+  "archivo": "musica/neon.m4a"
+ },
+ {
+  "id": "cowbell",
+  "nombre": "Dark Cowbell Drive",
+  "estilo": "Intensa y rápida",
+  "bpm": 150.0,
+  "B": 0.40013,
+  "inicio": 30.4099,
+  "largo": 60.819,
+  "archivo": "musica/cowbell.m4a"
+ },
+ {
+  "id": "sunny",
+  "nombre": "Sunny Horizons",
+  "estilo": "Alegre y luminosa",
+  "bpm": 123.6,
+  "B": 0.48544,
+  "inicio": 0.0,
+  "largo": 61.5,
+  "archivo": "musica/sunny.m4a"
+ },
+ {
+  "id": "bright",
+  "nombre": "Bright New Day",
+  "estilo": "Optimista",
+  "bpm": 109.4,
+  "B": 0.5482,
+  "inicio": 17.5424,
+  "largo": 61.352,
+  "archivo": "musica/bright.m4a"
+ },
+ {
+  "id": "smoky",
+  "nombre": "Smoky Corner Table",
+  "estilo": "Elegante y relajada",
+  "bpm": 166.0,
+  "B": 0.36147,
+  "inicio": 0.0,
+  "largo": 61.5,
+  "archivo": "musica/smoky.m4a"
+ }
+]

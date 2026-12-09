@@ -20,76 +20,89 @@
 <meta name="twitter:image" content="https://cotizadora.github.io/clarogo/reel/miniatura.jpg">
 <meta name="theme-color" content="#DA291C">
 <style>
-@font-face{font-family:Bebas;src:url(data:font/ttf;base64,__FONT_BEBAS__) format('truetype');}
+@font-face{font-family:D_bebas;src:url(data:font/ttf;base64,__FONT_BEBAS__) format('truetype');}
+@font-face{font-family:D_anton;src:url(data:font/ttf;base64,__FONT_ANTON__) format('truetype');}
+@font-face{font-family:D_archivo;src:url(data:font/ttf;base64,__FONT_ARCHIVO__) format('truetype');}
+@font-face{font-family:D_playfair;src:url(data:font/ttf;base64,__FONT_PLAYFAIR__) format('truetype');}
 @font-face{font-family:Grotesk;src:url(data:font/ttf;base64,__FONT_GROTESK__) format('truetype');}
 @font-face{font-family:GroteskB;src:url(data:font/ttf;base64,__FONT_GROTESK_B__) format('truetype');}
-:root{--red:#DA291C;--bg:#0b0b0e;--panel:#15151b;--line:#2a2a33;--txt:#f1f1f4;--mut:#9a9aa6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Grotesk,system-ui,sans-serif}
-header{display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid var(--line)}
-header img{height:34px}header h1{font:400 30px Bebas;letter-spacing:1px;margin:0}
-header span{color:var(--mut);font-size:14px}
-main{display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:28px;padding:28px;max-width:1300px;margin:0 auto}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
-.card h2{font:400 26px Bebas;letter-spacing:1px;margin:0 0 14px}
-label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;letter-spacing:.5px}
-input[type=text],input[type=tel],textarea{width:100%;background:#0e0e13;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 14px;font:16px Grotesk}
+:root{--red:#DA291C;--bg:#0b0b0e;--panel:#141419;--line:#2a2a33;--txt:#f1f1f4;--mut:#9a9aa6}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--txt);font-family:Grotesk,system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:10px 22px;border-bottom:1px solid var(--line);flex:none}
+header img{height:26px}header h1{font:400 24px D_bebas;letter-spacing:1px;margin:0}
+header span{color:var(--mut);font-size:12.5px;margin-left:auto;text-align:right}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(270px,1fr) auto minmax(300px,1.15fr);gap:18px;padding:14px 18px;max-width:1700px;width:100%;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h2{font:400 20px D_bebas;letter-spacing:1px;margin:0 0 8px;display:flex;align-items:center;gap:8px}.card h2 small{font:12px Grotesk;color:var(--mut);letter-spacing:0;margin-left:auto}
+label.l{display:block;font-size:12px;color:var(--mut);margin:8px 0 4px;letter-spacing:.4px}
+input[type=text],input[type=tel],textarea{width:100%;background:#0e0e13;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font:15px Grotesk}
 input:focus,textarea:focus{outline:2px solid var(--red);border-color:transparent}
-.seg{display:flex;gap:8px}.seg label{flex:1;margin:0}.seg input{display:none}
-.seg span{display:block;text-align:center;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--txt);font-size:15px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg label{flex:1;margin:0;min-width:0}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:9px 6px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--txt);font-size:13px;white-space:nowrap}
 .seg input:checked+span{background:var(--red);border-color:var(--red)}
-button{font:400 24px Bebas;letter-spacing:1px;border:0;border-radius:14px;padding:16px 18px;cursor:pointer;width:100%}
-.primary{background:var(--red);color:#fff}.primary:disabled{opacity:.5;cursor:wait}
-.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-size:20px;padding:12px}
-.bar{height:8px;background:#22222a;border-radius:8px;overflow:hidden;margin-top:12px;display:none}.bar i{display:block;height:100%;width:0;background:var(--red)}
-.status{font-size:13px;color:var(--mut);margin-top:10px;min-height:18px}
-.preview{position:sticky;top:20px;display:flex;flex-direction:column;align-items:center}
-canvas#cv{width:min(420px,90vw);aspect-ratio:9/16;border-radius:22px;border:1px solid var(--line);background:#000;box-shadow:0 30px 80px rgba(218,41,28,.18)}
-.ctrl{display:flex;gap:10px;align-items:center;width:min(420px,90vw);margin-top:12px}.ctrl button{width:auto;font-size:20px;padding:10px 16px}
-.ctrl input{flex:1;accent-color:var(--red)}
-details summary{cursor:pointer;color:var(--txt);font:400 22px Bebas;letter-spacing:1px}
-.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
-.m{background:#0e0e13;border:1px solid var(--line);border-radius:12px;padding:8px;font-size:12px;text-align:center}
-.m img{height:70px;object-fit:contain;display:block;margin:0 auto 6px}.m.miss{border-color:#a33}.m small{color:var(--mut);display:block}
-.m input{display:none}.m .up{display:inline-block;margin-top:6px;color:#ff6b5e;cursor:pointer;text-decoration:underline}
-.note{font-size:13px;color:var(--mut);line-height:1.5}
-@media(max-width:860px){main{grid-template-columns:1fr}.preview{position:static}}
+button{font:400 20px D_bebas;letter-spacing:1px;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;width:100%}
+.primary{background:var(--red);color:#fff;font-size:24px;padding:14px}.primary:disabled{opacity:.5;cursor:wait}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-size:17px;padding:9px}
+.ghost:hover{border-color:#555}
+.bar{height:7px;background:#22222a;border-radius:8px;overflow:hidden;margin-top:10px;display:none}.bar i{display:block;height:100%;width:0;background:var(--red)}
+.status{margin-top:8px;font-size:13px;min-height:18px}.note{color:var(--mut);font-size:12px;line-height:1.45;margin:8px 0 0}
+.preview{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
+#cv{height:calc(100% - 76px);aspect-ratio:9/16;width:auto;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000}
+.ctrl{display:flex;gap:8px;align-items:center;width:100%;max-width:440px}.ctrl button{width:auto;padding:7px 14px;font-size:16px}.ctrl input{flex:1;accent-color:var(--red)}
+#info{margin:0;text-align:center}
+/* estilo */
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.themes input,.fonts input,.songs input{display:none}
+.themes span{display:block;border:2px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;text-align:center;font-size:12px}
+.themes i{display:block;height:46px;border-radius:8px;margin-bottom:5px;position:relative;overflow:hidden}
+.themes i b{position:absolute;left:8px;right:8px;bottom:7px;height:7px;border-radius:4px}
+.themes input:checked+span,.fonts input:checked+span,.songs input:checked+span{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.fonts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.fonts span{display:block;border:2px solid var(--line);border-radius:12px;padding:6px 8px;cursor:pointer;text-align:center}
+.fonts b{display:block;font-weight:400;font-size:26px;line-height:1.15;white-space:nowrap;overflow:hidden}.fonts small{color:var(--mut);font-size:11px}
+.songs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.songs span{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer;line-height:1.25}
+.songs b{font:13px GroteskB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.songs small{color:var(--mut);font-size:11px}
+/* stock */
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:18px;padding:18px 20px;width:min(1100px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.dgrid{display:grid;grid-template-columns:1fr 1.3fr;gap:18px;max-height:calc(90vh - 90px)}.dgrid>div{min-height:0;overflow:auto}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.m{background:#0e0e13;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px}.m img{height:70px;display:block;margin:0 auto 4px;object-fit:contain}.m b{display:block}.m small{color:var(--mut)}
+.m.miss{border-color:var(--red);background:#2a0d0b}.up{display:inline-block;margin-top:5px;color:#fff;cursor:pointer;text-decoration:underline;font-size:11px}.up input{display:none}
+@media (max-height:820px){header{padding:7px 18px}main{padding:10px 16px;gap:14px}.col{gap:9px}.card{padding:10px 14px}label.l{margin:6px 0 3px}input[type=text],input[type=tel]{padding:8px 11px}.primary{padding:11px}.seg span{padding:7px 4px}.note{margin-top:6px}.themes i{height:38px}.fonts b{font-size:22px}}
+@media (max-width:1000px){body{display:block}main{display:flex;flex-direction:column}#cv{height:auto;width:100%;max-width:420px}}
 </style>
 </head>
 <body>
-<header><img src="__LOGO__" alt="Claro"><h1>Generador de reel · Portabilidad</h1><span>Historias 1080×1920 · 30 s · Herramienta no oficial de Eduardo Pérez (ClaroGo!)</span></header>
+<header><img src="__LOGO__" alt="Claro"><h1>Generador de reel · Portabilidad</h1><span>Historias 1080×1920 · Herramienta no oficial de Eduardo Pérez (ClaroGo!)</span></header>
 <main>
-<section>
+<section class="col">
   <div class="card">
     <h2>1 · Tus datos</h2>
-    <label>Nombre como aparecerá en el video</label>
+    <label class="l">Nombre como aparecerá en el video</label>
     <input id="nombre" type="text" maxlength="28" value="__NOMBRE__" placeholder="Ej: Eduardo Pérez">
-    <label>WhatsApp de contacto</label>
+    <label class="l">WhatsApp de contacto</label>
     <input id="telefono" type="tel" maxlength="20" value="__TELEFONO__" placeholder="+56 9 1234 5678">
-    <label>Aparece como</label>
+    <label class="l">Aparece como</label>
     <div class="seg">
       <label><input type="radio" name="gen" value="m" __GEN_M__><span>Ejecutivo</span></label>
       <label><input type="radio" name="gen" value="f" __GEN_F__><span>Ejecutiva</span></label>
     </div>
   </div>
   <div class="card">
-    <h2>2 · Descargar</h2>
+    <h2>Velocidad <small id="durInfo"></small></h2>
+    <div class="seg" id="speeds"></div>
+    <p class="note">Auto muestra todo el stock en 30 s. Las demás cambian el tiempo de cada equipo (máximo 59 s).</p>
+  </div>
+  <div class="card">
+    <h2>Descargar</h2>
     <button class="primary" id="go">Descargar MP4 en alta calidad</button>
     <div class="bar" id="bar"><i></i></div>
     <div class="status" id="st"></div>
-    <p class="note">Funciona en Chrome o Edge de computador. Tarda menos de un minuto. El video queda listo para subir a historias de Instagram o WhatsApp.</p>
+    <p class="note">Chrome o Edge de computador · cerca de un minuto · listo para historias.</p>
   </div>
-  <div class="card">
-    <details id="stockBox">
-      <summary>3 · Actualizar stock (opcional)</summary>
-      <p class="note" id="stInfo"></p>
-      <label>Stock mínimo para aparecer en el video</label>
-      <input id="minStock" type="text" inputmode="numeric" value="60" style="max-width:120px">
-      <button class="ghost" id="loadCG" style="margin-top:10px">Cargar stock de hoy desde ClaroGo!</button>
-      <p class="note">También puedes pegar aquí el listado de equipos con el mismo formato de siempre (SKU, Marca, Modelo, Pie, Cuota, Total, Stock). Los colores del mismo modelo se juntan solos. Si aparece un equipo sin foto, súbela con el botón del recuadro rojo (PNG con fondo transparente se ve mejor).</p>
-      <textarea id="stock" rows="10"></textarea>
-      <div style="display:flex;gap:10px;margin-top:10px"><button class="ghost" id="apply">Aplicar stock</button><button class="ghost" id="reset">Volver al stock original</button></div>
-      <div class="models" id="models"></div>
-    </details>
+  <div class="card" style="padding:10px 16px">
+    <p class="note" id="stInfo" style="margin:0 0 8px"></p>
+    <button class="ghost" id="openStock">Stock y fotos de equipos</button>
   </div>
 </section>
 <section class="preview">
@@ -97,27 +110,82 @@ details summary{cursor:pointer;color:var(--txt);font:400 22px Bebas;letter-spaci
   <div class="ctrl"><button class="ghost" id="play">▶ Ver</button><input id="seek" type="range" min="0" max="1000" value="985"></div>
   <p class="note" id="info"></p>
 </section>
+<section class="col">
+  <div class="card">
+    <h2>Estilo</h2>
+    <div class="themes" id="themes"></div>
+  </div>
+  <div class="card">
+    <h2>Tipografía de títulos</h2>
+    <div class="fonts" id="fonts"></div>
+  </div>
+  <div class="card" style="flex:1;min-height:0;overflow:auto">
+    <h2>Música <small>canciones de Eduardo</small></h2>
+    <div class="songs" id="songs"></div>
+  </div>
+</section>
 </main>
-<audio id="aud" src="data:audio/mp4;base64,__MUSIC__" preload="auto"></audio>
+<dialog id="stockDlg">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><h2 style="font:400 24px D_bebas;margin:0;letter-spacing:1px">Stock y fotos de equipos</h2><button class="ghost" id="closeStock" style="width:auto;margin-left:auto;padding:6px 16px">Cerrar</button></div>
+  <div class="dgrid">
+    <div>
+      <label class="l">Stock mínimo para aparecer en el video</label>
+      <div style="display:flex;gap:8px"><input id="minStock" type="text" inputmode="numeric" value="60" style="max-width:90px"><button class="ghost" id="loadCG">Cargar stock de hoy desde ClaroGo!</button></div>
+      <p class="note">También puedes pegar el listado de equipos con el formato de siempre (SKU, Marca, Modelo, Pie, Cuota, Total, Stock). Los colores del mismo modelo se juntan solos.</p>
+      <textarea id="stock" rows="12" style="margin-top:8px"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" id="apply">Aplicar stock</button><button class="ghost" id="reset">Volver al stock original</button></div>
+    </div>
+    <div>
+      <p class="note" style="margin-top:0">Si un equipo aparece en rojo, no tiene foto: súbela con "subir foto" (PNG con fondo transparente se ve mejor). Queda guardada en este navegador.</p>
+      <div class="models" id="models"></div>
+    </div>
+  </div>
+</dialog>
+<audio id="aud" preload="auto"></audio>
 <script>__MUXER__</script>
 <script>__REEL__</script>
 <script>
 const DEFAULT_STOCK = __STOCK__;
 const PHONES = __PHONES__;
+const SONGS = __SONGS__;
+const OPT = { estilo: 'noche', fuente: 'bebas', musica: SONGS[0].id, velocidad: 'auto' };
+let songStart = 0;
+const song = () => SONGS.find(x => x.id === OPT.musica) || SONGS[0];
 const A = { phones: {}, logo: null, wa: null };
 let plan = null, playing = false, t0 = 0, curT = DUR * 0.985;
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 function img(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
 function cfg() { return { nombre: $('nombre').value.trim() || 'Tu nombre', telefono: $('telefono').value.trim() || '+56 9 0000 0000', genero: document.querySelector('input[name=gen]:checked').value }; }
-function savePrefs() { try { localStorage.setItem('claroReel', JSON.stringify({ ...cfg(), stock: $('stock').value })); } catch (e) {} }
-function loadPrefs() { try { const p = JSON.parse(localStorage.getItem('claroReel') || 'null'); if (p) { if (p.nombre) $('nombre').value = p.nombre; if (p.telefono) $('telefono').value = p.telefono; if (p.genero) document.querySelector(`input[name=gen][value=${p.genero}]`).checked = true; if (p.stock) $('stock').value = p.stock; } } catch (e) {} }
+function savePrefs() { try { localStorage.setItem('claroReel', JSON.stringify({ nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim(), genero: cfg().genero, stock: $('stock').value, opt: OPT })); } catch (e) {} }
+function loadPrefs() { try { const p = JSON.parse(localStorage.getItem('claroReel') || 'null'); if (p) { if (p.nombre) $('nombre').value = p.nombre; if (p.telefono) $('telefono').value = p.telefono; if (p.genero) document.querySelector(`input[name=gen][value=${p.genero}]`).checked = true; if (p.stock) $('stock').value = p.stock; if (p.opt) for (const k of Object.keys(OPT)) if (p.opt[k]) OPT[k] = p.opt[k]; if (!SONGS.some(x => x.id === OPT.musica)) OPT.musica = SONGS[0].id; } } catch (e) {} }
+// ---- opciones: estilo, tipografía, música y velocidad ----
+function radios(box, name, items, cur, html, onpick) {
+  box.innerHTML = '';
+  for (const [k, v] of items) { const l = document.createElement('label'); l.innerHTML = `<input type="radio" name="${name}" value="${k}" ${k === cur ? 'checked' : ''}><span>${html(k, v)}</span>`; l.querySelector('input').onchange = () => onpick(k); box.appendChild(l); }
+}
+const SW = { noche: ['#07070a', 'radial-gradient(circle at 50% 60%,#c3261a,#07070a 70%)', '#DA291C'], rojo: ['#C11E12', 'radial-gradient(circle at 50% 60%,#ff5c46,#b8180f 75%)', '#fff'], blanco: ['#f5f5f7', 'linear-gradient(#DA291C 0 26%,#f5f5f7 26%)', '#DA291C'] };
+function buildOptions() {
+  radios($('themes'), 'estilo', Object.entries(THEMES), OPT.estilo, (k, v) => `<i style="background:${SW[k][1]}"><b style="background:${SW[k][2]}"></b></i>${v.nombre}`, k => { OPT.estilo = k; savePrefs(); draw(); });
+  radios($('fonts'), 'fuente', Object.entries(FONTS), OPT.fuente, (k, v) => `<b style="font-family:${v.fam}">PÓRTATE</b><small>${v.nombre}</small>`, k => { OPT.fuente = k; savePrefs(); draw(); });
+  radios($('songs'), 'musica', SONGS.map(x => [x.id, x]), OPT.musica, (k, v) => `<b>${v.nombre}</b><small>${v.estilo} · ${Math.round(v.bpm)} BPM</small>`, k => { OPT.musica = k; savePrefs(); setSong(true); });
+  radios($('speeds'), 'vel', Object.entries(SPEEDS), OPT.velocidad, (k, v) => v.nombre, k => { OPT.velocidad = k; savePrefs(); replan(); });
+}
+function setSong(play) {
+  const sg = song(); const a = $('aud'); const was = playing; if (playing) { playing = false; a.pause(); $('play').textContent = '▶ Ver'; }
+  a.src = sg.src; replan(); if (play) { curT = 0; $('play').click(); }
+}
+function replan() { if (!lastGroups) return; plan = buildPlan(lastGroups, { B: song().B, velocidad: OPT.velocidad });
+  const sg = song(); songStart = sg.inicio; const lim = sg.largo - 0.4; if (songStart + DUR > lim) songStart = Math.max(0, songStart - Math.ceil((songStart + DUR - lim) / (4 * B)) * 4 * B);
+  curT = Math.min(curT, DUR - 0.01);
+  const cut = lastGroups.length - plan.groups.length;
+  $('info').textContent = `${plan.groups.length} equipos de ${plan.brands.length} marcas · ${DUR.toFixed(1).replace('.', ',')} s` + (cut > 0 ? ` · ${cut} no caben: elige otra velocidad o sube el stock mínimo` : '');
+  $('durInfo').textContent = DUR.toFixed(1).replace('.', ',') + ' s'; draw(); }
+let lastGroups = null;
 async function loadPhones() { for (const [id, src] of Object.entries(PHONES)) { const i = await img(src); if (i) A.phones[id] = i; } }
 function applyStock() {
   const groups = groupStock(parseStock($('stock').value || DEFAULT_STOCK));
-  plan = buildPlan(groups); prepPhones(A); listModels(groups);
-  $('info').textContent = `${plan.groups.length} equipos de ${plan.brands.length} marcas · ${DUR.toFixed(1)} s`;
-  draw();
+  lastGroups = groups; prepPhones(A); listModels(groups); replan();
 }
 function listModels(groups) {
   const box = $('models'); box.innerHTML = '';
@@ -128,12 +196,13 @@ function listModels(groups) {
     box.appendChild(d);
   }
 }
-function draw() { if (plan) renderFrame(ctx, A, plan, cfg(), curT); }
-function loop() { if (!playing) return; curT = (performance.now() - t0) / 1000; if (curT >= DUR) { playing = false; $('play').textContent = '▶ Ver'; curT = DUR - 0.01; } $('seek').value = Math.round(curT / DUR * 1000); draw(); requestAnimationFrame(loop); }
-$('play').onclick = () => { if (playing) { playing = false; $('aud').pause(); $('play').textContent = '▶ Ver'; return; } if (curT >= DUR - 0.1) curT = 0; playing = true; $('play').textContent = '❚❚ Pausa'; const a = $('aud'); a.currentTime = curT; a.play().catch(() => {}); t0 = performance.now() - curT * 1000; loop(); };
-$('seek').oninput = e => { curT = e.target.value / 1000 * DUR; if (playing) { $('aud').currentTime = curT; t0 = performance.now() - curT * 1000; } draw(); };
+function draw() { if (plan) { setStyle(OPT); renderFrame(ctx, A, plan, cfg(), curT); } }
+function loop() { if (!playing) return; curT = (performance.now() - t0) / 1000; const a = $('aud'); if (curT > DUR - 0.6) a.volume = Math.max(0, (DUR - curT) / 0.6); else a.volume = 1; if (curT >= DUR) { playing = false; a.pause(); $('play').textContent = '▶ Ver'; curT = DUR - 0.01; } $('seek').value = Math.round(curT / DUR * 1000); draw(); requestAnimationFrame(loop); }
+$('play').onclick = () => { if (playing) { playing = false; $('aud').pause(); $('play').textContent = '▶ Ver'; return; } if (curT >= DUR - 0.1) curT = 0; playing = true; $('play').textContent = '❚❚ Pausa'; const a = $('aud'); a.currentTime = songStart + curT; a.play().catch(() => {}); t0 = performance.now() - curT * 1000; loop(); };
+$('seek').oninput = e => { curT = e.target.value / 1000 * DUR; if (playing) { $('aud').currentTime = songStart + curT; t0 = performance.now() - curT * 1000; } draw(); };
 for (const id of ['nombre', 'telefono']) $(id).oninput = () => { savePrefs(); if (!playing) { curT = Math.max(curT, (TOTAL - OUTRO + 4) * B); $('seek').value = Math.round(curT / DUR * 1000); } draw(); };
 document.querySelectorAll('input[name=gen]').forEach(r => r.onchange = () => { savePrefs(); draw(); });
+$('openStock').onclick = () => $('stockDlg').showModal(); $('closeStock').onclick = () => $('stockDlg').close();
 $('apply').onclick = () => { localStorage.setItem('claroReelManual', '1'); savePrefs(); applyStock(); };
 $('loadCG').onclick = async () => { const ok = await loadClaroGo(true); if (!ok) $('stInfo').textContent = 'No se pudo leer el stock de ClaroGo! (solo funciona desde la página publicada).'; };
 $('reset').onclick = () => { localStorage.removeItem('claroReelManual'); $('stock').value = DEFAULT_STOCK; savePrefs(); applyStock(); };
@@ -165,7 +234,7 @@ async function exportMp4() {
     if (!(await VideoEncoder.isConfigSupported(vCfg)).supported) vCfg.codec = 'avc1.4d0033';
     // audio
     const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
-    const ab = await (await fetch($('aud').src)).arrayBuffer(); const buf = await ac.decodeAudioData(ab); ac.close();
+    const ab = await (await fetch(song().src)).arrayBuffer(); const buf = await ac.decodeAudioData(ab); ac.close();
     let aCodec = null; for (const cand of [{ codec: 'mp4a.40.2', m: 'aac' }, { codec: 'opus', m: 'opus' }]) { try { if ((await AudioEncoder.isConfigSupported({ codec: cand.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })).supported) { aCodec = cand; break; } } catch (e) {} }
     const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: 1080, height: 1920, frameRate: FPS }, audio: aCodec ? { codec: aCodec.m, numberOfChannels: 2, sampleRate: 48000 } : undefined, fastStart: 'in-memory' });
     let err = null;
@@ -173,15 +242,16 @@ async function exportMp4() {
     if (aCodec) {
       const aenc = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => err = e });
       aenc.configure({ codec: aCodec.codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 });
-      const N = Math.min(buf.length, Math.round(DUR * 48000)), L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, step = 4800;
-      for (let i = 0; i < N; i += step) { const n = Math.min(step, N - i); const data = new Float32Array(n * 2); data.set(L.subarray(i, i + n), 0); data.set(R.subarray(i, i + n), n);
+      const S0 = Math.round(songStart * buf.sampleRate), N = Math.min(buf.length - S0, Math.round(DUR * 48000)), L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, step = 4800, FO = Math.round(0.6 * 48000);
+      for (let i = 0; i < N; i += step) { const n = Math.min(step, N - i); const data = new Float32Array(n * 2); data.set(L.subarray(S0 + i, S0 + i + n), 0); data.set(R.subarray(S0 + i, S0 + i + n), n);
+        for (let j = 0; j < n; j++) { const left = N - (i + j); if (left < FO) { const gn = left / FO; data[j] *= gn; data[n + j] *= gn; } }
         aenc.encode(new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data })); }
       await aenc.flush();
     }
     const frames = Math.round(DUR * FPS); const off = document.createElement('canvas'); off.width = 1080; off.height = 1920; const octx = off.getContext('2d');
     for (let f = 0; f < frames; f++) {
       if (err) throw err;
-      renderFrame(octx, A, plan, c, f / FPS);
+      setStyle(OPT); renderFrame(octx, A, plan, c, f / FPS);
       const vf = new VideoFrame(off, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
       venc.encode(vf, { keyFrame: f % 60 === 0 }); vf.close();
       while (venc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 4));
@@ -196,14 +266,15 @@ async function exportMp4() {
   btn.disabled = false;
 }
 $('go').onclick = exportMp4;
-window.__renderAt = (t) => { renderFrame(ctx, A, plan, cfg(), t); };
+window.__renderAt = (t) => { setStyle(OPT); renderFrame(ctx, A, plan, cfg(), t); };
+window.__opt = (o) => { Object.assign(OPT, o); buildOptions(); $('aud').src = song().src; replan(); return DUR; };
 
 (async () => {
-  $('stock').value = DEFAULT_STOCK; loadPrefs();
+  $('stock').value = DEFAULT_STOCK; loadPrefs(); buildOptions(); $('aud').src = song().src;
   A.logo = await img('__LOGO__'); A.wa = await img('__WA__');
   await loadPhones();
   try { const extra = JSON.parse(localStorage.getItem('claroFotos') || '{}'); for (const [id, u] of Object.entries(extra)) { const i = await img(u); if (i) A.phones[id] = i; } } catch (e) {}
-  await document.fonts.load('100px Bebas'); await document.fonts.load('40px Grotesk');
+  for (const f of Object.values(FONTS)) await document.fonts.load('100px ' + f.fam); await document.fonts.load('40px Grotesk'); await document.fonts.load('40px GroteskB');
   applyStock(); if (!localStorage.getItem('claroReelManual')) await loadClaroGo(false); window.__ready = true;
 })();
 </script>

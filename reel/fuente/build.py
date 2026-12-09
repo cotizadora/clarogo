@@ -14,13 +14,20 @@ phones = {k: img_data(os.path.join(R, 'fotos', v), 1000) for k, v in fotos.items
 cfg = json.load(open(os.path.join(R, 'config.json'), encoding='utf-8'))
 stock = open(os.path.join(R, 'stock.txt'), encoding='utf-8').read().strip()
 html = open(os.path.join(R, 'src', 'template.html'), encoding='utf-8').read()
+# canciones: la primera va incrustada (funciona sin internet), las demás se leen desde ../musica/
+songs = json.load(open(os.path.join(R, 'musica.json'), encoding='utf-8'))
+for i, sg in enumerate(songs):
+    sg['src'] = ('data:audio/mp4;base64,' + b64(os.path.join(R, '..', sg['archivo']))) if i == 0 else sg['archivo']
 rep = {
  '__FONT_BEBAS__': b64(os.path.join(R, 'assets', 'bebas-neue-400-normal.ttf')),
  '__FONT_GROTESK__': b64(os.path.join(R, 'assets', 'space-grotesk-500-normal.ttf')),
  '__FONT_GROTESK_B__': b64(os.path.join(R, 'assets', 'space-grotesk-700-normal.ttf')),
  '__LOGO__': img_data(os.path.join(R, 'assets', 'claro_logo_blanco.png'), fmt='PNG'),
  '__WA__': img_data(os.path.join(R, 'assets', 'whatsapp_glifo.png'), fmt='PNG'),
- '__MUSIC__': b64(os.path.join(R, 'assets', 'musica.m4a')),
+ '__FONT_ANTON__': b64(os.path.join(R, 'assets', 'anton-400-normal.ttf')),
+ '__FONT_ARCHIVO__': b64(os.path.join(R, 'assets', 'archivo-black-400-normal.ttf')),
+ '__FONT_PLAYFAIR__': b64(os.path.join(R, 'assets', 'playfair-display-900-normal.ttf')),
+ '__SONGS__': json.dumps(songs, ensure_ascii=False),
  '__MUXER__': open(os.path.join(R, 'src', 'mp4-muxer.js'), encoding='utf-8').read(),
  '__REEL__': open(os.path.join(R, 'src', 'reel.js'), encoding='utf-8').read(),
  '__STOCK__': json.dumps(stock, ensure_ascii=False),
