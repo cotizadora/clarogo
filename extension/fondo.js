@@ -351,8 +351,45 @@ chrome.notifications.onButtonClicked.addListener((id, i) => {
   tipificarCorte(botonesNotif[i] || 'cf').then(r => { try { chrome.notifications.create('cg-tip-' + Date.now(), { type: 'basic', iconUrl: 'icono-128.png', title: r.ok ? '✅ Llamada tipificada' : 'GoExt', message: r.texto, priority: 1 }); } catch (e) {} });
   chrome.notifications.clear(id);
 });
-async function finDeLlamada() {
+// ¿Sigue la llamada en curso? Busca en la pestaña de Genesys el botón rojo de colgar ("Desconectar") visible y activo.
+// Si no lo encuentra (o no puede revisar), responde false y el aviso funciona como antes.
+function botonColgarVisible() {
+  const re = /desconect|disconnect/i;
+  const ver = raiz => {
+    for (const el of raiz.querySelectorAll('button,[role="button"],gux-button')) {
+      const t = [el.getAttribute('aria-label'), el.getAttribute('title')].join(' ');
+      if (re.test(t) && !el.disabled && el.getAttribute('aria-disabled') !== 'true' && el.getClientRects().length) return true;
+    }
+    for (const el of raiz.querySelectorAll('*')) if (el.shadowRoot && ver(el.shadowRoot)) return true;
+    return false;
+  };
+  try { return ver(document); } catch (e) { return false; }
+}
+async function llamadaSigueActiva() {
+  try {
+    const gs = await chrome.tabs.query({ url: ['https://*.pure.cloud/*', 'https://*.mypurecloud.com/*', 'https://*.genesys.cloud/*'] });
+    for (const t of gs) {
+      const res = await chrome.scripting.executeScript({ target: { tabId: t.id }, func: botonColgarVisible }).catch(() => []);
+      if (res.some(x => x && x.result === true)) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+let finEsperaDesde = 0;
+async function finDeLlamada(desdeEspera) {
   if (Date.now() - ultimoFin < 15000) return;   // una sola alerta por llamada
+  if (finEsperaDesde && !desdeEspera) return;   // ya se está esperando que termine esta llamada
+  // El tipificador de abajo a la derecha sale solo cuando la llamada terminó de verdad.
+  // Si Genesys mostró sus códigos de conclusión con la llamada todavía en curso, se espera (revisando cada 2 segundos, hasta 30 minutos)
+  // a que la llamada termine, y recién ahí se revisa si cortó el cliente o el ejecutivo.
+  await new Promise(z => setTimeout(z, 1500));
+  if (await llamadaSigueActiva()) {
+    if (!finEsperaDesde) finEsperaDesde = Date.now();
+    if (Date.now() - finEsperaDesde < 30 * 60000) setTimeout(() => finDeLlamada(true), 2000); else finEsperaDesde = 0;
+    return;
+  }
+  finEsperaDesde = 0;
+  if (Date.now() - ultimoFin < 15000) return;
   ultimoFin = Date.now();
   let o = {}; try { o = await chrome.storage.local.get(['corte_ejecutivo', 'ultima_llamada', 'op_corte']); } catch (e) {}
   if (o.corte_ejecutivo && Date.now() - o.corte_ejecutivo < 8000) return;   // cortó el ejecutivo

@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### GoExt 1.79.0 (2026-12-09) El tipificador de llamada cortada sale solo cuando la llamada terminó
+- El recuadro de tipificación de abajo a la derecha (y la notificación de Windows) aparecía a veces con la llamada todavía en curso, porque se activa cuando Genesys muestra sus códigos de conclusión.
+- Ahora, antes de mostrarlo, GoExt revisa en la pestaña de Genesys si sigue visible el botón rojo de colgar ("Desconectar"). Si la llamada sigue, espera (revisa cada 2 segundos, hasta 30 minutos) y recién cuando termina decide: si cortó el ejecutivo no sale nada; si cortó el cliente, sale el tipificador.
+- Si GoExt no encuentra ese botón en Genesys, funciona igual que antes. Falta confirmarlo con llamadas reales.
+
 ### GoExt 1.78.0 (2026-12-09) Aviso de llamada cortada: Conforme con su compañía y Corta llamada
 - La notificación de Windows de llamada cortada (que solo admite dos botones) muestra siempre "Conforme con su compañía" y un corte de llamada. Antes el segundo botón era la tipificación más usada, y salía "Mudo / sin audio".
 - El botón de corte es "Corta en el saludo", o "Corta en conversación" si esa se usó más en los últimos 30 días.
