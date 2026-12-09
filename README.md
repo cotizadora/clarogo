@@ -68,6 +68,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.84.0 y GoExt 1.83.0 (09-12-2026)
+- Front: el botón de plan y el de equipo ahora van separados.
+- "📱 Plan" (junto a la tarjeta Móvil o a "Buscar plan..."): elige Móvil, el plan por GB, la compañía donadora y el número a portar, y presiona Validar.
+- "📦 Equipo" (junto a "Seleccionar tipo de adquisición"): elige Arriendo, espera que se confirme el aviso del equipo y busca el equipo de Mi Planilla primero por su SKU y, si no aparece, por marca y modelo. Si el cliente es sin equipo, avisa y no cambia nada.
+- Evaluar en Front ahora envía también el SKU del equipo.
+- Falta comprobar en una venta real si la lista de modelos del Front muestra el SKU.
+
 ### GoExt 1.82.0 (09-12-2026)
 - Front: "📱 Plan y equipo" también aparece en la pantalla "¿Qué necesita el cliente?", a la izquierda de la tarjeta Móvil. Al presionarlo elige Móvil y sigue con el plan, la compañía donadora y el equipo (o sin equipo, si así está en Mi Planilla).
 

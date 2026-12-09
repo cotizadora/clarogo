@@ -364,7 +364,7 @@
   let barraOculta = false, barraPos = null;
   try { chrome.storage.local.get('front_barra_pos').then(o => { barraPos = o.front_barra_pos || null; }, () => {}); } catch (e) {}
   function capsulaAcred() {
-    botonPlan();   // "Plan y equipo" va aparte, en la zona donde se elige el plan
+    botonPlan(); botonEquipo();   // "Plan" y "Equipo" van aparte, cada uno en su zona
     const enDetalle = acActivo && !barraOculta && /sale-detail/.test(location.hash || '');
     const bA = enDetalle && !zonaPlan() ? botonAcred() : null;
     if (!bA || dialogoAcred()) { if (acHost) acHost.style.display = 'none'; return; }
@@ -402,7 +402,7 @@
     acHost.style.top = Math.round(r.bottom + 8) + 'px';
     acHost.style.left = Math.round(r.left + r.width / 2 - (acHost.offsetWidth || 160) / 2) + 'px';
   }
-  // ---------- Botón "Plan y equipo": siempre a la vista en la zona donde se elige el plan ----------
+  // ---------- Botón "Plan": siempre a la vista en la zona donde se elige el plan ----------
   // Va al lado del buscador "Buscar plan..." (o de "Datos de portabilidad"). No se puede quitar de la pantalla.
   const zonaPlan = () => planCards().length > 0 || !!document.querySelector('#filtrarPlanPorta') || !!lista('Compania donadora');
   let peHost = null;
@@ -418,7 +418,7 @@
         button{font:700 12px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
           background:linear-gradient(180deg,#fff27a,#ffd21f 60%,#f5b800);box-shadow:0 4px 12px rgba(180,130,0,.3)}
         button:hover{filter:brightness(1.05)}
-      </style><button type="button" title="Elige Móvil, el plan por GB, la compañía donadora y el número a portar de Mi Planilla, valida y, si hay equipo, arriendo con marca y modelo">📱 Plan y equipo</button>`;
+      </style><button type="button" title="Elige Móvil, el plan por GB, la compañía donadora y el número a portar de Mi Planilla, y presiona Validar">📱 Plan</button>`;
       raiz.querySelector('button').onclick = planEquipo;
       document.documentElement.appendChild(peHost);
       addEventListener('scroll', () => botonPlan(), true);
@@ -466,7 +466,7 @@
   let peOcupado = false;
   async function planEquipo() {
     if (peOcupado) return; peOcupado = true;
-    const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Cargando <b>plan y equipo</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
+    const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Cargando el <b>plan</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
     try {
       const { d, mismo } = await datosPlanilla();
       if (!mismo) throw new Error('este RUT no es el último cliente enviado desde ClaroGo!. Presiona "Evaluar en Front" en Mi Planilla y vuelve a intentarlo');
@@ -500,26 +500,64 @@
         const v = [...document.querySelectorAll('app-portability-data button, button')].find(b => visible(b) && textoBoton(b) === 'validar');
         if (v && !v.disabled) { clic(v); avance('Validar: presionado (el resultado va a la observación)'); for (let i = 0; i < 40 && !dialogoValidacion(); i++) await espera(300); await espera(400); revisarValidacion(); }
       }
-      // 6. Equipo: arriendo, marca y modelo
-      if (d.marca) {
-        const rA = await elegir('Tipo de adquisicion', t => /arriendo/.test(t), () => {}); avance(`Tipo de adquisición: ${rA === true ? '✓ Arriendo' : '✗ ' + rA}`);
-        await espera(600);
-        if (dialogoArriendo()) {
-          avance('Aviso del arriendo: léelo al cliente y marca la confirmación');
-          for (let i = 0; i < 600 && dialogoArriendo(); i++) await espera(300);   // hasta 3 minutos
-        }
-        await sinCarga();
-        const m = sinTilde(d.marca), toks = sinTilde(d.modelo).split(/\s+/).filter(x => x.length > 1);
-        const rM = await autocompletar('brand', d.marca, t => t === m ? 3 : t.includes(m) ? 2 : 0); avance(`Marca: ${rM ? '✓ ' + rM : '✗ elígela tú'}`);
-        await espera(500); await sinCarga();
-        const rMo = rM ? await autocompletar('model', d.modelo.split(/\s+/).slice(0, 2).join(' '), t => toks.filter(k => t.includes(k)).length) : false;
-        avance(`Modelo: ${rMo ? '✓ ' + rMo : '✗ elígelo tú (' + d.modelo + ')'}`);
-      }
-      const ag = [...document.querySelectorAll('button')].find(b => visible(b) && textoBoton(b) === 'agregar'); neon(ag);
-      panel(`<p>✅ Plan${d.marca ? ' y equipo' : ''} cargados.</p><small>${pasos.map(escH).join('<br>')}</small><small>Revisa y presiona tú <b>Agregar</b> (GoExt no lo presiona).</small>`); enganchar();
+      panel(`<p>✅ Plan cargado.</p><small>${pasos.map(escH).join('<br>')}</small><small>${d.marca || d.sku ? 'Ahora usa <b>📦 Equipo</b> en "Seleccionar tipo de adquisición".' : 'Sin equipo en Mi Planilla: deja el tipo de adquisición como está. Revisa y presiona tú <b>Agregar</b>.'}</small>`); enganchar();
     } catch (e) {
-      panel(`<p>⚠️ GoExt no pudo cargar plan y equipo: ${escH(e && e.message || e)}</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar();
+      panel(`<p>⚠️ GoExt no pudo cargar el plan: ${escH(e && e.message || e)}</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar();
     } finally { peOcupado = false; }
+  }
+
+  // ---------- Botón "Equipo": en "Seleccionar tipo de adquisición". Arriendo y el equipo de Mi Planilla buscado por SKU ----------
+  const zonaEquipo = () => [...document.querySelectorAll('.sale-plan-card__section-title label, label, h3, h4')].find(x => visible(x) && /^seleccionar tipo de adquisicion$/.test(sinTilde(x.textContent).trim())) || null;
+  let eqHost = null, eqOcupado = false;
+  function botonEquipo() {
+    const ref = acActivo && /sale-detail/.test(location.hash || '') ? zonaEquipo() : null;
+    if (!ref || dialogoArriendo()) { if (eqHost) eqHost.style.display = 'none'; return; }
+    if (!eqHost) {
+      eqHost = document.createElement('div'); eqHost.id = 'goext-equipo';
+      eqHost.style.cssText = 'position:fixed;z-index:2147483645';
+      const raiz = eqHost.attachShadow({ mode: 'open' });
+      raiz.innerHTML = `<style>
+        button{font:700 12px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
+          background:linear-gradient(180deg,#fff27a,#ffd21f 60%,#f5b800);box-shadow:0 4px 12px rgba(180,130,0,.3)}
+        button:hover{filter:brightness(1.05)}
+      </style><button type="button" title="Elige Arriendo y busca el equipo de Mi Planilla por su SKU (marca y modelo)">📦 Equipo</button>`;
+      raiz.querySelector('button').onclick = equipoSolo;
+      document.documentElement.appendChild(eqHost);
+      addEventListener('scroll', () => botonEquipo(), true);
+    }
+    eqHost.style.display = '';
+    const r = ref.getBoundingClientRect();
+    eqHost.style.top = Math.round(r.top + r.height / 2 - 14) + 'px';
+    eqHost.style.left = Math.round(Math.min(innerWidth - (eqHost.offsetWidth || 100) - 8, r.right + 14)) + 'px';
+  }
+  async function equipoSolo() {
+    if (eqOcupado) return; eqOcupado = true;
+    const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Cargando el <b>equipo</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
+    try {
+      const { d, mismo } = await datosPlanilla();
+      if (!mismo) throw new Error('este RUT no es el último cliente enviado desde ClaroGo!. Presiona "Evaluar en Front" en Mi Planilla y vuelve a intentarlo');
+      if (!d.marca && !d.sku) throw new Error('el cliente no tiene equipo en Mi Planilla (sin equipo). Deja el tipo de adquisición como está');
+      const rA = await elegir('Tipo de adquisicion', t => /arriendo/.test(t), () => {}); avance(`Tipo de adquisición: ${rA === true ? '✓ Arriendo' : '✗ ' + rA}`);
+      await espera(600);
+      if (dialogoArriendo()) {
+        avance('Aviso del arriendo: léelo al cliente y marca la confirmación');
+        for (let i = 0; i < 600 && dialogoArriendo(); i++) await espera(300);   // hasta 3 minutos
+      }
+      await sinCarga();
+      const sku = String(d.sku || '').trim(), m = sinTilde(d.marca || ''), toks = sinTilde(d.modelo || '').split(/\s+/).filter(x => x.length > 1);
+      const rM = d.marca ? await autocompletar('brand', d.marca, t => t === m ? 3 : t.includes(m) ? 2 : 0) : false;
+      avance(`Marca: ${rM ? '✓ ' + rM : '✗ elígela tú' + (d.marca ? ' (' + d.marca + ')' : '')}`);
+      await espera(500); await sinCarga();
+      // Modelo: primero por SKU (si la lista lo muestra); si no, por las palabras del modelo
+      let rMo = false;
+      if (sku) rMo = await autocompletar('model', sku, t => t.includes(sinTilde(sku)) ? 100 : 0);
+      if (!rMo && d.modelo) rMo = await autocompletar('model', d.modelo.split(/\s+/).slice(0, 2).join(' '), t => (sku && t.includes(sinTilde(sku)) ? 100 : 0) + toks.filter(k => t.includes(k)).length);
+      avance(`Modelo: ${rMo ? '✓ ' + rMo : '✗ elígelo tú (' + [d.modelo, sku && 'SKU ' + sku].filter(Boolean).join(', ') + ')'}`);
+      const ag = [...document.querySelectorAll('button')].find(b => visible(b) && textoBoton(b) === 'agregar'); neon(ag);
+      panel(`<p>${rMo ? '✅' : '⚠️'} Equipo${rMo ? ' cargado' : ': revisa'}.</p><small>${pasos.map(escH).join('<br>')}</small><small>Revisa y presiona tú <b>Agregar</b> (GoExt no lo presiona).</small>`); enganchar();
+    } catch (e) {
+      panel(`<p>⚠️ GoExt no pudo cargar el equipo: ${escH(e && e.message || e)}</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar();
+    } finally { eqOcupado = false; }
   }
   // Cuadro "Información importante de tu equipo móvil" (arriendo): GoExt no lo confirma; marca en neón la casilla y lo pide
   const dialogoArriendo = () => [...document.querySelectorAll('mat-dialog-container, .mat-dialog-container, [role=dialog]')].find(x => visible(x) && /informacion importante/.test(sinTilde(x.textContent))) || null;

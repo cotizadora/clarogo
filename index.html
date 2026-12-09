@@ -2180,7 +2180,7 @@ body.ct-foco #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.83.0';
+const APP_VERSION = '2.84.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4750,7 +4750,7 @@ function enviarFront(r) {
   const pl = PLANES_VIGENTES.find(x => x.title === r.plan), eqTxt = r.sineq ? '' : String(r.eq || '').trim();
   const datos = Object.assign({ rut, tel, mail: String(r.mail || '').trim(), tcli: 'natural', tventa: r.tventa || 'port', lineas: nLineas(r), origen: String(r.origen || '').trim(),
     gb: pl ? pl.gb : 0, netflix: !!(pl && pl.netflix), plan: r.plan || '', portar: String(lineasDe(r)[0] || r.telefono || '').replace(/\D/g, '').slice(-9),
-    marca: eqTxt.split(' ')[0] || '', modelo: eqTxt.split(' ').slice(1).join(' ') }, frontPartirNombre(r.nombre));
+    marca: eqTxt.split(' ')[0] || '', modelo: eqTxt.split(' ').slice(1).join(' '), sku: r.sineq ? '' : String(r.eqsku || '').trim() }, frontPartirNombre(r.nombre));
   if (!document.documentElement.dataset.clarogoFront) {
     try { navigator.clipboard.writeText(rut).catch(() => {}); } catch (e) {}
     window.open('https://fvc-prod.clarovtrcloud.com/', 'clarogo-front');
