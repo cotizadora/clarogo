@@ -68,6 +68,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.80.0 (09-12-2026)
+- Mi Planilla: con una ficha abierta se quitan la barra de botones, los filtros y los contadores (antes quedaban oscurecidos y estorbaban). El cliente queda justo bajo los títulos de las columnas y la ficha usa toda la pantalla. Al cerrar la ficha vuelven.
+
 ### GoExt 1.81.0 (09-12-2026)
 - Front: "📱 Plan y equipo" ya no sale en la zona de evaluación. Ahora aparece solo donde se elige el plan, al lado del buscador "Buscar plan..." (o de "Datos de portabilidad"), y siempre está a la vista: no tiene × para quitarlo.
 - Front: en la zona de evaluación queda solo "⚡ Evaluación", que se puede mover o quitar con la ×.

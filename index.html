@@ -1369,8 +1369,9 @@ body.ct-foco:has(#v-control:not([hidden])){--bg:#141c2b;background:#141c2b;trans
 body.ct-foco #v-control .gbarra{background:#141c2b;border-bottom-color:#2b3850}
 body.ct-foco #v-control .gbarra .gestado{color:#7ee2a0}
 body.ct-foco #v-control .gbarra .btn:not(.dark){background:#243049;color:#dbe4f3;border-color:#33425e}
-body.ct-foco #v-control #ct-barra,body.ct-foco #v-control #ct-resp,body.ct-foco #v-control #ct-resumen,body.ct-foco #v-control #ag-panel{filter:brightness(.42) grayscale(.6);transition:filter .3s ease}
-body.ct-foco #v-control #ct-barra:hover,body.ct-foco #v-control #ct-resumen:hover{opacity:1;filter:none}
+/* Con la ficha abierta se quitan los filtros, la barra de botones y los contadores: vuelven al cerrar la ficha */
+body.ct-foco #v-control #ct-barra,body.ct-foco #v-control #ct-resp,body.ct-foco #v-control #ct-resumen,body.ct-foco #v-control #ag-panel{display:none!important}
+body.ct-foco #v-control .gbarra{padding:3px 0;margin:0 0 4px}
 body.ct-foco #v-control .ct-wrap{background:transparent;border-color:transparent;box-shadow:none}
 body.ct-foco #ct-tabla thead th{background:#0b111c;color:#8a97ad;border-color:#0b111c}
 body.ct-foco #ct-tabla thead th small{color:#5f6c82}
@@ -2110,7 +2111,7 @@ body.ct-foco #ct-tabla tbody tr.ficha > td,body.ct-foco #ct-tabla.vm tbody tr.fi
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.79.0';
+const APP_VERSION = '2.80.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
