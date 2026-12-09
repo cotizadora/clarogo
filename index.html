@@ -1092,6 +1092,12 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 /* Evaluar en Front: cápsula roja en la ficha y botón en cada fila de la planilla (mediana y compacta) */
 .cf-front{background:linear-gradient(180deg,#ff2a37,#c8000c);box-shadow:0 8px 20px rgba(200,0,12,.38)}
 .cf-front:hover{box-shadow:0 0 0 3px rgba(255,42,55,.3),0 0 24px rgba(255,42,55,.65)}
+/* Plan y equipo listos: neón moderado y un dedito que apunta a la cápsula */
+.cf-front.listo-front{position:relative;animation:cfNeonFront 1.6s ease-in-out infinite}
+.cf-front.listo-front::before{content:'👉';position:absolute;left:-34px;top:50%;font-size:1.6rem;transform:translateY(-50%);animation:cfDedo 1s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+@keyframes cfNeonFront{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 4px #00d4ff,0 0 14px rgba(0,212,255,.55)}50%{box-shadow:0 0 0 2px #fff,0 0 0 4px #00d4ff,0 0 28px rgba(0,212,255,.95)}}
+@keyframes cfDedo{0%,100%{transform:translate(0,-50%)}50%{transform:translate(6px,-50%)}}
+@media (prefers-reduced-motion:reduce){.cf-front.listo-front,.cf-front.listo-front::before{animation:none}}
 #ct-tabla .acc .frt{flex:0 0 auto;padding:0 7px;display:flex;align-items:center;gap:4px;color:#b80010;font-weight:800;font-size:.72rem;background:#fff0f1}
 #ct-tabla .acc .frt:hover{background:#ffdfe2}
 #ct-tabla .acc .frt svg{width:16px;height:16px}
@@ -1312,6 +1318,51 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #cli-flot.ficha .cf-btn b{font-size:.86rem;line-height:1.15}
 #cli-flot.ficha .cf-btn small{font-size:.66rem;line-height:1.1}
 @media (max-height:700px){#cli-flot.ficha .cf-btn small{display:none}#cli-flot.ficha .cf-btn svg{width:26px;height:26px;padding:4px}#cli-flot.ficha .cf-sep{height:3px;flex-basis:3px}.cf-mb{width:34px;height:34px}}
+
+/* ===== Mi Planilla 2.78: más alto, más contraste y foco en el cliente activo ===== */
+/* Parte superior compacta: sin título ni texto de ayuda (la pestaña Mi Planilla ya lo dice); respaldo y archivos en un menú */
+#v-control > h1.h,#v-control > p.sub{display:none}
+#v-control .gbarra{padding:5px 0;margin:0 0 6px}
+#v-control .ct-barra{padding:8px 10px;margin-bottom:8px}
+#v-control .ct-barra .cb-fila{gap:6px}
+#v-control .ct-barra .cb-fila + .cb-fila{margin-top:6px}
+.ct-adm{position:relative}
+.ct-adm > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:12px;border:1.5px solid #c9ced8;background:#f6f7f9;font-weight:800;font-size:.86rem;color:#334155;white-space:nowrap}
+.ct-adm > summary::-webkit-details-marker{display:none}
+.ct-adm[open] > summary{background:#e8edf5;border-color:#94a3b8}
+.ct-adm-p{position:absolute;top:calc(100% + 6px);left:0;z-index:30;display:flex;flex-direction:column;gap:6px;padding:10px;min-width:250px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.22)}
+.ct-adm-p .cb-btn{width:100%;justify-content:flex-start}
+@media (min-width:721px){
+/* Vista mediana: cada cliente en una cápsula más alta, con borde y franja de color bien marcados */
+#ct-tabla.vm tr.sep td{height:16px}
+#ct-tabla.vm tbody tr{--cap:#ffffff;--capb:#7f93b8;--caph:#f3f7ff;--capn:#e3e9f5;--franja:#1a56b8}
+#ct-tabla.vm tbody tr.alt{--cap:#e4ecfb;--capb:#6f86b3;--caph:#d9e4fa;--capn:#cdd9f1;--franja:#0f766e}
+#ct-tabla.vm tbody tr:not(.sep):not(.ficha) > td{height:84px;border-top:2px solid var(--capb);border-bottom:2px solid var(--capb);font-size:.9rem;vertical-align:middle}
+#ct-tabla.vm tbody tr:not(.ficha) > td.c-n{border-left:7px solid var(--franja)}
+#ct-tabla.vm tbody tr:not(.ficha) > td.c-acc{border-right:2px solid var(--capb)}
+#ct-tabla.vm tbody tr:not(.sep):not(.ficha){box-shadow:0 6px 16px rgba(20,35,70,.18)}
+#ct-tabla.vm td input,#ct-tabla.vm td select,#ct-tabla.vm td textarea.nom{font-size:.88rem}
+/* Contacto con más aire: dirección, correo y fono en tres renglones claros */
+#ct-tabla.vm td.c-dir{padding:6px 2px}
+#ct-tabla.vm td.c-dir textarea.nom{line-height:1.35}
+#ct-tabla.vm td.c-dir input.mail-2{height:24px;font-size:.82rem}
+#ct-tabla.vm td.c-dir .con-2{margin-top:3px}
+#ct-tabla.vm td.c-dir .con-2 b{font-size:.64rem}
+#ct-tabla.vm td.c-dir .con-2 input{height:24px;font-size:.9rem}
+#ct-tabla.vm td.c-port{padding:5px 2px}
+#ct-tabla.vm .tl{min-height:24px}
+}
+/* Cliente activo: los demás se apagan y se difuminan para que el que se trabaja quede solo a la vista */
+#ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta) > td{opacity:.22;filter:grayscale(1) blur(1.2px)}
+#ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta):hover > td{opacity:.8;filter:none}
+#ct-tabla.enfoque tbody tr:not(.abierta):not(.ficha){box-shadow:none}
+#ct-tabla.vm tbody tr.abierta > td{border-top:3px solid #1a56b8;background:#eaf1ff}
+#ct-tabla.vm tbody tr.abierta > td.c-n{border-left:9px solid #e3000f}
+/* Más ancho para el contacto: la observación cede espacio y el correo puede ir en dos renglones */
+@media (max-width:1500px){#ct-tabla.vm .c-notas{width:118px} #ct-tabla.vm .c-exc{width:64px} #ct-tabla.vm .c-deu{width:62px} #ct-tabla.vm .c-fecha{width:64px}}
+#ct-tabla.vm td.c-dir .con-2 input{text-overflow:clip}
+/* Vista chica: filtros en dos columnas para que la lista de clientes se vea antes */
+@media (max-width:720px){#v-control .cb-filtros{display:grid;grid-template-columns:1fr 1fr;gap:6px} #v-control .cb-filtros #ct-q{grid-column:1/-1} #v-control .cb-filtros select,#v-control .cb-filtros .chk{width:100%;min-width:0;margin:0} #v-control .ct-barra .cb-fila:first-child{display:flex;flex-wrap:wrap;gap:6px}}
 </style>
 </head>
 <body data-view="inicio">
@@ -1705,10 +1756,12 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
     <div class="card ct-barra" id="ct-barra">
       <div class="cb-fila">
         <button class="cb-btn cb-nuevo" id="ct-nueva" title="Agrega un cliente en blanco al comienzo de la planilla para llenarlo a mano">➕ Crear cliente nuevo</button>
+        <details class="ct-adm" id="ct-adm"><summary title="Excel, exportar, importar y cliente de prueba">⚙️ Respaldo y archivos ▾</summary><div class="ct-adm-p">
         <button class="cb-btn cb-excel" id="ct-excel" title="Descarga toda la planilla (todo el historial) en un archivo para Excel, con la fecha y hora del respaldo en el nombre"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1d6f42"/><rect x="12" y="3" width="10" height="18" rx="0" fill="#21a366"/><rect x="12" y="3" width="10" height="9" fill="#33c481"/><path d="M5.2 8l2.6 4-2.7 4h2l1.7-2.7 1.7 2.7h2l-2.7-4 2.6-4h-2l-1.6 2.6L7.2 8z" fill="#fff"/></svg> Descargar como Excel</button>
         <button class="cb-btn cb-imp" id="ct-exportar" title="Descarga toda la planilla en el archivo ClaroGo-planilla.json, el mismo formato del respaldo. Para pasarla a otro navegador o computador.">⬇️ Exportar planilla</button>
         <button class="cb-btn cb-imp" id="ct-importar" title="Carga la planilla desde ClaroGo-planilla.json (o un Excel o archivo antiguo de ClaroGo!). Junta los clientes sin borrar nada. También puedes arrastrar el archivo a la planilla.">📂 Importar</button><input type="file" id="ct-imp-file" accept=".csv,.xlsx,.txt,.json,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         <button class="cb-btn cb-suave" id="ct-prueba" title="Crea un cliente de prueba con 6 líneas para ver cómo se sube la venta línea por línea">🧪 Prueba</button>
+        </div></details>
         <div class="ct-vista" role="group" aria-label="Vista de la planilla"><button type="button" data-vista="media" title="Vista mediana: cada cliente en su propia cápsula, con más espacio">▤ Mediana</button><button type="button" data-vista="compacta" title="Una sola línea por cliente, como antes">☰ Compacta</button></div>
       </div>
       <div class="cb-fila cb-filtros">
@@ -2035,7 +2088,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.77.0';
+const APP_VERSION = '2.78.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4576,6 +4629,8 @@ function marcarFalta(r, k) {
     if (els[0]) { els[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); els[0].focus(); }
   }, 250);
 }
+// Menú "Respaldo y archivos" de Mi Planilla: se cierra al elegir una opción o al hacer clic fuera
+document.addEventListener('click', e => { const m = document.getElementById('ct-adm'); if (m && m.open && (!m.contains(e.target) || e.target.closest('.ct-adm-p button'))) m.open = false; });
 function enviarFront(r) {
   const rut = frontRut(r.rut);
   if (!rut) { marcarFalta(r, 'rut'); return toast('⚠️ Falta el RUT: es obligatorio para evaluar en el Front. Escríbelo en el cuadro marcado en rojo.'); }
@@ -4586,7 +4641,11 @@ function enviarFront(r) {
     if (m) { r.mail = m; r.upd = Date.now(); ctGuardar(); $$(`#ct-body tr[data-id="${r.id}"] [data-k="mail"]`).forEach(x => { x.value = m; x.title = m; }); toast(`Sin correo: se usará ${m} (puedes cambiarlo).`); }
   }
   // Por defecto: persona natural y portabilidad post a post; si la ficha tiene otro tipo de venta, se usa ese
-  const datos = Object.assign({ rut, tel, mail: String(r.mail || '').trim(), tcli: 'natural', tventa: r.tventa || 'port', lineas: nLineas(r), origen: String(r.origen || '').trim() }, frontPartirNombre(r.nombre));
+  // Plan (por GB, con o sin Netflix), número a portar de la línea 1 y equipo: GoExt los usa en "Selecciona tu plan" y "Configuración y portabilidad"
+  const pl = PLANES_VIGENTES.find(x => x.title === r.plan), eqTxt = r.sineq ? '' : String(r.eq || '').trim();
+  const datos = Object.assign({ rut, tel, mail: String(r.mail || '').trim(), tcli: 'natural', tventa: r.tventa || 'port', lineas: nLineas(r), origen: String(r.origen || '').trim(),
+    gb: pl ? pl.gb : 0, netflix: !!(pl && pl.netflix), plan: r.plan || '', portar: String(lineasDe(r)[0] || r.telefono || '').replace(/\D/g, '').slice(-9),
+    marca: eqTxt.split(' ')[0] || '', modelo: eqTxt.split(' ').slice(1).join(' ') }, frontPartirNombre(r.nombre));
   if (!document.documentElement.dataset.clarogoFront) {
     try { navigator.clipboard.writeText(rut).catch(() => {}); } catch (e) {}
     window.open('https://fvc-prod.clarovtrcloud.com/', 'clarogo-front');
@@ -4615,7 +4674,9 @@ function cliFlotPinta() {
   f.classList.remove('saliendo'); f.hidden = false; document.body.classList.add('con-capsulas');
   const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
   const pago = !!(r.pagoTs && !r.pagoListo);   // ya pagó su boleta: "Ir al Script" invita a leer el contrato
-  const clave = [r.id, script, tel, r.nombre, r.deuda, pago].join('|'); if (f.dataset.k === clave) return; f.dataset.k = clave;   // no se vuelve a dibujar si es el mismo cliente (la entrada se anima una vez)
+  // Plan y equipo listos (o sin equipo): la cápsula Evaluar en Front se enciende en neón con un dedito
+  const listoFront = !!r.plan && !!(r.eq || r.sineq);
+  const clave = [r.id, script, tel, r.nombre, r.deuda, pago, listoFront].join('|'); if (f.dataset.k === clave) return; f.dataset.k = clave;   // no se vuelve a dibujar si es el mismo cliente (la entrada se anima una vez)
   f.dataset.id = r.id;
   // Mismo orden en el Script y en la ficha: Llamar, Subir venta y, en la ficha, Script, WhatsApp, archivo y Cerrar
   const cap = (cls, cf, ico, t, s, tit) => `<button type="button" class="cf-btn ${cls}" data-cf="${cf}" title="${tit}">${ico}<span><b>${t}</b><small>${s}</small></span></button>`;
@@ -4627,7 +4688,7 @@ function cliFlotPinta() {
     : cap('cf-wa', 'wa', ICO_CF.wa, 'Enviar propuesta', 'Por WhatsApp', 'Abre WhatsApp Web con este cliente para enviarle la propuesta')
       + '<i class="cf-sep" aria-hidden="true"></i>'
       + cap('cf-deu', 'deuda', ICO_CF.deuda, 'Revisar deuda', esc(String(r.deuda || 'Boletas en su compañía').replace(/\s*\(.*\)$/, '')), 'Revisa si el cliente tiene deuda (boletas) en su compañía de origen')
-      + cap('cf-front', 'front', ICO_FRONT, 'Evaluar en Front', 'Nueva intención de venta', 'Envía RUT, nombre, móvil y correo de este cliente al Front para evaluarlo')
+      + cap('cf-front' + (listoFront ? ' listo-front' : ''), 'front', ICO_FRONT, 'Evaluar en Front', listoFront ? '👉 Plan y equipo listos' : 'Nueva intención de venta', listoFront ? 'Plan y equipo listos: envía al cliente al Front. Ahí GoExt elige el plan, la compañía donadora y el equipo en arriendo' : 'Envía RUT, nombre, móvil y correo de este cliente al Front para evaluarlo')
       + cap('cf-rutif', 'rutificador', ICO_CF.rutif, 'Rutificador', 'Nombre y dirección', 'Copia el RUT y busca el nombre completo y la dirección en el Rutificador')
       + '<i class="cf-sep" aria-hidden="true"></i>'
       + cap('cf-form', 'form', ICO_GFORM, 'Subir venta', 'Formulario de Google', 'Abre el formulario de ventas de Google con los datos de este cliente')
@@ -5934,6 +5995,7 @@ function initControl() {
     else if (el.type === 'checkbox') { r[el.dataset.k] = el.checked; if (el.dataset.k === 'sineq' && el.checked) Object.assign(r, { eq: '', eqsku: '', eqtotal: '', eqpie: '', eqforma: '' }); if (e.type === 'change') setTimeout(ctPinta, 0); }
     else { el.title = el.value; r[el.dataset.k] = el.value; if (el.dataset.k === 'nombre') { if (el.tagName === 'TEXTAREA') { el.value = el.value.replace(/\n/g, ' '); r.nombre = el.value; nomAlto(el); } const tn = el.closest('tr').querySelector('.tel-nom'); if (tn) tn.textContent = el.value; } $$(`#ct-body [data-id="${r.id}"] [data-k="${el.dataset.k}"]`).forEach(x => { if (x !== el) x.value = el.value; }); }
     r.upd = Date.now(); ctGuardar();
+    if (['plan', 'eq', 'sineq'].includes(el.dataset.k)) try { cliFlotPinta(); } catch (x) {}   // aviso neón de Evaluar en Front
     // Dirección corregida a mano: manda sobre la que estaba separada en calle, número, comuna y región
     if (el.dataset.k === 'direccion') ['calle', 'num', 'int', 'comuna', 'region'].forEach(k => { delete r[k]; });
     // Cantidad de líneas cambiada en la fila: la ficha pide al tiro un casillero por cada línea adicional

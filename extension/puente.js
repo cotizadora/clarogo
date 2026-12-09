@@ -87,7 +87,10 @@ document.documentElement.dataset.clarogoFront = '1';
 window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-front' || !e.data.datos) return;
   const d = e.data.datos, s = (v, n) => String(v == null ? '' : v).slice(0, n);
-  const datos = { rut: s(d.rut, 14), nombre: s(d.nombre, 60), apellido: s(d.apellido, 60), tel: s(d.tel, 9).replace(/\D/g, ''), mail: s(d.mail, 80), tcli: /^(natural)$/.test(d.tcli) ? d.tcli : 'natural', tventa: /^(port|portpre|ln|migra)$/.test(d.tventa) ? d.tventa : 'port', lineas: Math.min(20, Math.max(1, +d.lineas || 1)), origen: s(d.origen, 30) };
+  const datos = { rut: s(d.rut, 14), nombre: s(d.nombre, 60), apellido: s(d.apellido, 60), tel: s(d.tel, 9).replace(/\D/g, ''), mail: s(d.mail, 80), tcli: /^(natural)$/.test(d.tcli) ? d.tcli : 'natural', tventa: /^(port|portpre|ln|migra)$/.test(d.tventa) ? d.tventa : 'port', lineas: Math.min(20, Math.max(1, +d.lineas || 1)), origen: s(d.origen, 30),
+    // Plan y equipo (tercera capa del Front): GB del plan, si lleva Netflix, número a portar de la línea 1 y equipo (marca y modelo)
+    gb: Math.max(0, Math.min(5000, +d.gb || 0)), netflix: d.netflix === true, plan: s(d.plan, 60), portar: s(d.portar, 9).replace(/\D/g, ''),
+    marca: s(d.marca, 30), modelo: s(d.modelo, 80) };
   try { chrome.runtime.sendMessage({ tipo: 'front-pedido', datos }).then(r => window.postMessage(Object.assign({ tipo: 'clarogo-front-res' }, r || { ok: false }), location.origin), () => window.postMessage({ tipo: 'clarogo-front-res', ok: false }, location.origin)); } catch (x) {}
 });
 // 10. Respuesta del Front al presionar Validar: se anota en la observación del cliente en Mi Planilla.

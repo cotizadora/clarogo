@@ -395,8 +395,8 @@ async function finDeLlamada(desdeEspera) {
   if (o.corte_ejecutivo && Date.now() - o.corte_ejecutivo < 8000) return;   // cortó el ejecutivo
   const temprano = !!(o.ultima_llamada && Date.now() - o.ultima_llamada.ts < 25000);
   try { await chrome.storage.local.set({ corte: { ts: Date.now(), temprano } }); } catch (e) {}
-  // Interruptor "Aviso de llamada cortada" de GoExt (apagado por defecto): sin él no aparece el recuadro ni la notificación
-  if (o.op_corte !== true) return;
+  // Interruptor "Aviso de llamada cortada" de GoExt (activo por defecto): sin él no aparece el recuadro ni la notificación
+  if (o.op_corte === false) return;   // activo por defecto
   // El aviso es un recuadro chico abajo a la derecha, con "Conforme con su compañía" y las 6 más usadas.
   // - Navegador al frente: se dibuja en la pestaña que el ejecutivo está mirando.
   // - Ejecutivo en otro programa: GoExt trae al frente la pestaña de Genesys (lo único que puede traer al frente)

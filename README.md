@@ -68,6 +68,19 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.78.0 y GoExt 1.80.0 (09-12-2026)
+- Mi Planilla: filas más altas en la vista grande, con más contraste entre clientes (borde marcado y franja de color) y más espacio para dirección, correo y fono.
+- Mi Planilla: con un cliente abierto, los demás se apagan y se difuminan. Al pasar el mouse vuelven a verse.
+- Mi Planilla: parte superior más compacta. Excel, exportar, importar y prueba quedan en el menú "Respaldo y archivos". En la vista chica los filtros van en dos columnas.
+- Mi Planilla: cuando el cliente tiene plan y equipo (o sin equipo), "Evaluar en Front" se enciende en neón con un dedito.
+- Evaluar en Front ahora también envía a GoExt el plan (GB y si lleva Netflix), el número a portar de la línea 1 y la marca y modelo del equipo.
+- GoExt: todo activo por defecto, menos el reloj de Genesys.
+- GoExt en el Front: botones chicos sin la etiqueta GoExt ("⚡ Evaluación" y "📱 Plan y equipo"), que se pueden mover arrastrando y quitar con la ×.
+- GoExt en el Front, "Plan y equipo": elige Móvil, la tarjeta del plan por GB (la busca aunque no sea la primera), la compañía donadora, el número a portar, presiona Validar y, si hay equipo, Arriendo con marca y modelo. Agregar lo presiona el ejecutivo.
+- GoExt en el Front: el cuadro "Información importante de tu equipo móvil" se marca en neón y pide confirmarlo. GoExt no lo marca solo.
+- GoExt en el Front: el "RESULTADO VALIDACIÓN" (estado, número, compañía, mensaje OAP y posibles rechazos) queda en la observación del cliente en Mi Planilla.
+- Probado con una copia guardada del Front, sin conexión al Front real. Falta probarlo en una venta real.
+
 ### GoExt 1.79.0 (2026-12-09) El tipificador de llamada cortada sale solo cuando la llamada terminó
 - El recuadro de tipificación de abajo a la derecha (y la notificación de Windows) aparecía a veces con la llamada todavía en curso, porque se activa cuando Genesys muestra sus códigos de conclusión.
 - Ahora, antes de mostrarlo, GoExt revisa en la pestaña de Genesys si sigue visible el botón rojo de colgar ("Desconectar"). Si la llamada sigue, espera (revisa cada 2 segundos, hasta 30 minutos) y recién cuando termina decide: si cortó el ejecutivo no sale nada; si cortó el cliente, sale el tipificador.

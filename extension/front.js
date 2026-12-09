@@ -350,39 +350,180 @@
   // compañía donante, que salen de Mi Planilla (del último cliente enviado desde ClaroGo!, si es el mismo RUT).
   const ACRED = { tipo: t => /competencia/.test(t), antig: '12', cargo: '30000' };
   let acHost = null, acRaiz = null, acOcupado = false;
-  // Interruptor "Botón Autorrellenar en el Front" de GoExt (apagado por defecto)
+  // Interruptor "Botones de GoExt en el Front" (activo por defecto)
   let acActivo = false;
   try {
-    chrome.storage.local.get('op_front').then(o => { acActivo = o.op_front === true; capsulaAcred(); }, () => {});
-    chrome.storage.onChanged.addListener((c, a) => { if (a === 'local' && c.op_front) { acActivo = c.op_front.newValue === true; capsulaAcred(); } });
+    chrome.storage.local.get('op_front').then(o => { acActivo = o.op_front !== false; capsulaAcred(); }, () => {});
+    chrome.storage.onChanged.addListener((c, a) => { if (a === 'local' && c.op_front) { acActivo = c.op_front.newValue !== false; capsulaAcred(); } });
   } catch (e) {}
   const botonAcred = () => [...document.querySelectorAll('button, a')].find(b => /cambiar acreditaci/.test(sinTilde(b.textContent)) && visible(b));
   const dialogoAcred = () => { const c = campo('Cantidad de Lineas'); return c && visible(c) ? c : null; };
+  // ---------- Barra chica de GoExt en el detalle de la venta ----------
+  // Botones chicos (ícono y texto): "Evaluación" (Cambiar acreditación) y "Plan y equipo". Se puede mover arrastrando
+  // desde el punto de agarre (la posición queda guardada) y quitar de la pantalla con la × (vuelve al recargar el Front).
+  let barraOculta = false, barraPos = null;
+  try { chrome.storage.local.get('front_barra_pos').then(o => { barraPos = o.front_barra_pos || null; }, () => {}); } catch (e) {}
   function capsulaAcred() {
-    const b = acActivo && /sale-detail/.test(location.hash || '') ? botonAcred() : null;
-    if (!b || dialogoAcred()) { if (acHost) acHost.style.display = 'none'; return; }
+    const enDetalle = acActivo && !barraOculta && /sale-detail/.test(location.hash || '');
+    const bA = enDetalle ? botonAcred() : null, hayPlan = enDetalle && (!!bA || planCards().length > 0 || !!lista('Compania donadora') || !!queNecesita());
+    if (!enDetalle || dialogoAcred() || (!bA && !hayPlan)) { if (acHost) acHost.style.display = 'none'; return; }
     if (!acHost) {
       acHost = document.createElement('div'); acHost.id = 'goext-acred';
       acHost.style.cssText = 'position:fixed;z-index:2147483645';
       acRaiz = acHost.attachShadow({ mode: 'open' });
       acRaiz.innerHTML = `<style>
-        button{font:800 13px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1.5px solid #e0a800;border-radius:999px;padding:6px 18px 6px 6px;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;letter-spacing:.01em;
-          background:linear-gradient(180deg,#fff27a,#ffd21f 55%,#f5b800);box-shadow:0 6px 16px rgba(180,130,0,.35);animation:neon 1.8s ease-in-out infinite;transition:transform .15s}
-        button:hover{transform:translateY(-1px) scale(1.03)} button[disabled]{opacity:.7;cursor:wait;animation:none}
-        i{font-style:normal;background:#3a2a00;color:#ffe45c;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800}
-        @keyframes neon{0%,100%{box-shadow:0 0 0 0 rgba(255,210,31,.6),0 6px 16px rgba(180,130,0,.35)}50%{box-shadow:0 0 0 9px rgba(255,210,31,0),0 0 24px rgba(255,200,0,.85)}}
-        @media (prefers-reduced-motion:reduce){button{animation:none}}
-      </style><button type="button" title="GoExt completa Cambiar acreditación: Cliente Competencia, líneas y compañía de Mi Planilla, antigüedad 12 meses y cargo fijo 30000"><i>GoExt</i>⚡ Autorrellenar evaluación</button>`;
-      acRaiz.querySelector('button').onclick = autorrellenar;
+        .b{display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.22),0 0 0 1px rgba(224,168,0,.6);font:700 12px Segoe UI,Arial,sans-serif}
+        .g{cursor:grab;color:#9a7b00;padding:0 3px;font-size:14px;line-height:1;user-select:none}
+        .g:active{cursor:grabbing}
+        button{font:700 12px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1px solid #e0a800;border-radius:999px;padding:4px 10px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
+          background:linear-gradient(180deg,#fff27a,#ffd21f 60%,#f5b800)}
+        button:hover{filter:brightness(1.05)} button[disabled]{opacity:.6;cursor:wait}
+        button.x{background:#f3f4f6;border-color:#d1d5db;color:#6b7280;padding:2px 7px;font-size:13px}
+        button[hidden]{display:none}
+      </style><div class="b"><span class="g" title="Arrastra para mover">⠿</span>
+        <button type="button" data-a="acred" title="Completa Cambiar acreditación: Cliente Competencia, líneas y compañía de Mi Planilla, antigüedad 12 meses y cargo fijo 30000">⚡ Evaluación</button>
+        <button type="button" data-a="plan" title="Elige Móvil, el plan por GB, la compañía donadora, el número a portar, valida y, si hay equipo, arriendo con marca y modelo de Mi Planilla">📱 Plan y equipo</button>
+        <button type="button" class="x" data-a="quitar" title="Quitar de la pantalla (vuelve al recargar el Front)">×</button></div>`;
+      acRaiz.querySelector('[data-a=acred]').onclick = autorrellenar;
+      acRaiz.querySelector('[data-a=plan]').onclick = planEquipo;
+      acRaiz.querySelector('[data-a=quitar]').onclick = () => { barraOculta = true; acHost.style.display = 'none'; };
+      // Arrastrar
+      const g = acRaiz.querySelector('.g');
+      g.addEventListener('pointerdown', ev => {
+        ev.preventDefault(); const r0 = acHost.getBoundingClientRect(), dx = ev.clientX - r0.left, dy = ev.clientY - r0.top;
+        const mover = e2 => { barraPos = { x: Math.max(0, Math.min(innerWidth - 60, e2.clientX - dx)), y: Math.max(0, Math.min(innerHeight - 30, e2.clientY - dy)) }; acHost.style.left = barraPos.x + 'px'; acHost.style.top = barraPos.y + 'px'; };
+        const soltar = () => { removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); try { chrome.storage.local.set({ front_barra_pos: barraPos }); } catch (e) {} };
+        addEventListener('pointermove', mover); addEventListener('pointerup', soltar);
+      });
       document.documentElement.appendChild(acHost);
     }
-    const r = b.getBoundingClientRect();
-    acHost.style.display = ''; acHost.style.top = Math.round(r.bottom + 8) + 'px';
-    acHost.style.left = Math.round(r.left + r.width / 2 - (acHost.offsetWidth || 150) / 2) + 'px';
+    acRaiz.querySelector('[data-a=acred]').hidden = !bA;
+    acHost.style.display = '';
+    if (barraPos) { acHost.style.left = Math.min(barraPos.x, innerWidth - 60) + 'px'; acHost.style.top = Math.min(barraPos.y, innerHeight - 30) + 'px'; return; }
+    const ref = bA || document.querySelector('.services-stepper') || null, r = ref ? ref.getBoundingClientRect() : { bottom: 120, left: innerWidth - 300, width: 0 };
+    acHost.style.top = Math.round(bA ? r.bottom + 8 : 130) + 'px';
+    acHost.style.left = Math.round(bA ? r.left + r.width / 2 - (acHost.offsetWidth || 220) / 2 : innerWidth - (acHost.offsetWidth || 260) - 24) + 'px';
+  }
+
+  // ---------- Plan y equipo (tercera capa del Front) ----------
+  const planCards = () => [...document.querySelectorAll('.plan-card')].filter(c => c.querySelector('.plan-card__title'));
+  // Tarjeta "Móvil" de "¿Qué necesita el cliente?"
+  function queNecesita() {
+    // Se parte del ícono phone_iphone y se sube hasta el elemento cuyo texto es solo "Móvil"
+    for (const ic of document.querySelectorAll('mat-icon')) {
+      if (ic.textContent.trim() !== 'phone_iphone' || !visible(ic)) continue;
+      let el = ic; for (let k = 0; k < 4 && el.parentElement; k++) { el = el.parentElement; if (/^(phone_iphone)?\s*movil$/.test(sinTilde(el.textContent).replace(/\s+/g, ' ').trim())) return el; }
+    }
+    return null;
+  }
+  const textoBoton = b => sinTilde(b.textContent).replace(/\b[a-z]+_[a-z_]+\b/g, '').replace(/\s+/g, ' ').trim();
+  const neon = (el, ms) => { if (!el) return; el.style.boxShadow = '0 0 0 3px #fff, 0 0 0 6px #00b8e6, 0 0 22px rgba(0,184,230,.8)'; setTimeout(() => { el.style.boxShadow = ''; }, ms || 20000); };
+  async function datosPlanilla() {
+    let d = {}; try { const o = await chrome.storage.local.get('front_ultimo'); d = (o.front_ultimo && o.front_ultimo.datos) || {}; } catch (e) {}
+    const rutD = String(d.rut || '').replace(/[^0-9kK]/g, '').toUpperCase(), pagina = document.body.innerText.replace(/[^0-9kK]/g, '').toUpperCase();
+    return { d, mismo: rutD.length > 6 && pagina.includes(rutD) };
+  }
+  // Elige una opción de una lista de autocompletar (Marca, Modelo) escribiendo y tomando la que más se parece
+  async function autocompletar(ctrl, texto, puntaje) {
+    const el = document.querySelector(`input[formcontrolname="${ctrl}"]`); if (!el || !texto) return false;
+    escribir(el, texto); el.dispatchEvent(new Event('focus', { bubbles: true })); el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    let ops = []; for (let i = 0; i < 20 && !ops.length; i++) { await espera(200); ops = opcionesAbiertas(); }
+    if (!ops.length) return false;
+    const mejor = ops.map(o => [o, puntaje(sinTilde(o.textContent))]).sort((a, b) => b[1] - a[1])[0];
+    if (!mejor || mejor[1] <= 0) { cerrarLista(); return false; }
+    clic(mejor[0]); await espera(500); return mejor[0].textContent.trim();
+  }
+  let peOcupado = false;
+  async function planEquipo() {
+    if (peOcupado) return; peOcupado = true;
+    const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Cargando <b>plan y equipo</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
+    try {
+      const { d, mismo } = await datosPlanilla();
+      if (!mismo) throw new Error('este RUT no es el último cliente enviado desde ClaroGo!. Presiona "Evaluar en Front" en Mi Planilla y vuelve a intentarlo');
+      if (!d.gb) throw new Error('el cliente no tiene plan elegido en Mi Planilla. Elige el plan en la ficha y vuelve a enviarlo al Front');
+      // 1. Móvil
+      if (!planCards().length) {
+        const m = queNecesita(); if (m) clic(m.closest('button, [role=button], mat-card, .mat-card, a') || m);
+        for (let i = 0; i < 30 && !planCards().length; i++) await espera(250);
+      }
+      if (!planCards().length) throw new Error('no apareció la lista de planes. Elige "Móvil" en "¿Qué necesita el cliente?"');
+      avance('Móvil: ✓');
+      await sinCarga();
+      // 2. Plan por GB (con o sin Netflix): la tarjeta "PLAN 500 GIGAS LIBRES" puede no ser la primera
+      const tituloOk = t => new RegExp('\\b' + d.gb + ' gigas').test(t) && (d.netflix ? /netflix/.test(t) : !/netflix/.test(t));
+      const card = planCards().find(c => tituloOk(sinTilde(c.querySelector('.plan-card__title').textContent)));
+      if (!card) throw new Error(`no encontré el plan de ${d.gb} GB${d.netflix ? ' con Netflix' : ''} en el Front`);
+      const nombrePlan = card.querySelector('.plan-card__title').textContent.trim();
+      const bSel = card.querySelector('.btn-plan-select, button');
+      if (bSel && !/seleccionado/.test(sinTilde(bSel.textContent))) { clic(bSel); await espera(600); await sinCarga(); }
+      avance(`Plan: ✓ ${nombrePlan}`);
+      for (let i = 0; i < 30 && !lista('Compania donadora'); i++) await espera(250);
+      // 3. Compañía donadora (de Mi Planilla)
+      let rN = 'falta la compañía en Mi Planilla';
+      if (d.origen) { const c = sinTilde(d.origen); rN = await elegir('Compania donadora', t => !/^selecciona/.test(t) && (t.includes(c) || (t.length > 2 && c.includes(t.split(' ')[0]))), () => {}); }
+      avance(`Compañía donadora: ${rN === true ? '✓ ' + d.origen : '✗ ' + rN}`);
+      // 4. Número a portar (línea 1)
+      const rP = d.portar ? await poner('Numero celular', d.portar) : false;
+      avance(`Número a portar: ${rP ? '✓ ' + d.portar : '✗ falta en Mi Planilla'}`);
+      // 5. Validar la portabilidad: el resultado queda en la observación del cliente en Mi Planilla
+      if (rN === true && rP) {
+        const v = [...document.querySelectorAll('app-portability-data button, button')].find(b => visible(b) && textoBoton(b) === 'validar');
+        if (v && !v.disabled) { clic(v); avance('Validar: presionado (el resultado va a la observación)'); for (let i = 0; i < 40 && !dialogoValidacion(); i++) await espera(300); await espera(400); revisarValidacion(); }
+      }
+      // 6. Equipo: arriendo, marca y modelo
+      if (d.marca) {
+        const rA = await elegir('Tipo de adquisicion', t => /arriendo/.test(t), () => {}); avance(`Tipo de adquisición: ${rA === true ? '✓ Arriendo' : '✗ ' + rA}`);
+        await espera(600);
+        if (dialogoArriendo()) {
+          avance('Aviso del arriendo: léelo al cliente y marca la confirmación');
+          for (let i = 0; i < 600 && dialogoArriendo(); i++) await espera(300);   // hasta 3 minutos
+        }
+        await sinCarga();
+        const m = sinTilde(d.marca), toks = sinTilde(d.modelo).split(/\s+/).filter(x => x.length > 1);
+        const rM = await autocompletar('brand', d.marca, t => t === m ? 3 : t.includes(m) ? 2 : 0); avance(`Marca: ${rM ? '✓ ' + rM : '✗ elígela tú'}`);
+        await espera(500); await sinCarga();
+        const rMo = rM ? await autocompletar('model', d.modelo.split(/\s+/).slice(0, 2).join(' '), t => toks.filter(k => t.includes(k)).length) : false;
+        avance(`Modelo: ${rMo ? '✓ ' + rMo : '✗ elígelo tú (' + d.modelo + ')'}`);
+      }
+      const ag = [...document.querySelectorAll('button')].find(b => visible(b) && textoBoton(b) === 'agregar'); neon(ag);
+      panel(`<p>✅ Plan${d.marca ? ' y equipo' : ''} cargados.</p><small>${pasos.map(escH).join('<br>')}</small><small>Revisa y presiona tú <b>Agregar</b> (GoExt no lo presiona).</small>`); enganchar();
+    } catch (e) {
+      panel(`<p>⚠️ GoExt no pudo cargar plan y equipo: ${escH(e && e.message || e)}</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar();
+    } finally { peOcupado = false; }
+  }
+  // Cuadro "Información importante de tu equipo móvil" (arriendo): GoExt no lo confirma; marca en neón la casilla y lo pide
+  const dialogoArriendo = () => [...document.querySelectorAll('mat-dialog-container, .mat-dialog-container, [role=dialog]')].find(x => visible(x) && /informacion importante/.test(sinTilde(x.textContent))) || null;
+  let arriendoAvisado = null;
+  function revisarArriendo() {
+    const dlg = dialogoArriendo(); if (!dlg) { arriendoAvisado = null; return; }
+    if (arriendoAvisado === dlg) return; arriendoAvisado = dlg;
+    const chk = dlg.querySelector('mat-checkbox, .mat-checkbox, input[type=checkbox]');
+    const caja = chk && (chk.closest('mat-checkbox, .mat-checkbox') || chk.parentElement);
+    if (caja) { caja.style.outline = '3px solid #00b8e6'; caja.style.outlineOffset = '4px'; caja.style.borderRadius = '6px'; caja.style.boxShadow = '0 0 18px rgba(0,184,230,.7)'; }
+    panel('<p>👉 <b>Léele al cliente</b> el aviso del equipo en arriendo y marca <b>"Confirmo que he entregado esta información"</b>. Después presiona <b>Aceptar</b>.</p>'); enganchar();
+  }
+  // "RESULTADO VALIDACIÓN" de la portabilidad: se lleva a la observación del cliente en Mi Planilla
+  const dialogoValidacion = () => [...document.querySelectorAll('mat-dialog-container, .mat-dialog-container, [role=dialog]')].find(x => visible(x) && /resultado validacion/.test(sinTilde(x.textContent))) || null;
+  let validacionVista = '';
+  async function revisarValidacion() {
+    const dlg = dialogoValidacion(); if (!dlg) return;
+    const ls = String(dlg.innerText || '').split('\n').map(s => s.trim()).filter(s => s && !/^[a-z]+(_[a-z]+)*$/.test(s));
+    const tras = k => { const i = ls.findIndex(s => sinTilde(s) === k); return i >= 0 ? ls[i + 1] || '' : ''; };
+    const estado = (ls.find(s => /^(valid|invalid|valida|invalida|aprobada|rechazada)$/.test(sinTilde(s))) || '').trim();
+    const num = tras('numero a portar'), comp = tras('compania donadora'), oap = tras('mensaje oap');
+    const ir = ls.findIndex(s => /^posibles rechazos$/i.test(s)), rech = [];
+    if (ir >= 0) for (let i = ir + 1; i + 1 < ls.length; i++) { if (/^(si|no)$/i.test(ls[i + 1])) { if (/^si$/i.test(ls[i + 1])) rech.push(ls[i]); i++; } }
+    const texto = `Validación de portabilidad${estado ? ' (' + estado + ')' : ''}: ${num || 'número sin leer'}${comp ? ', ' + comp : ''}.${oap ? ' Mensaje OAP: ' + oap + '.' : ''} Posibles rechazos: ${rech.length ? rech.join(', ') : 'ninguno'}.`;
+    if (texto === validacionVista) return; validacionVista = texto;
+    const { d, mismo } = await datosPlanilla();
+    const rutPag = (document.body.innerText.match(/\b\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b/) || [''])[0];
+    const ok = !/invalid|rechaz/i.test(estado) && !rech.length;
+    try { const o = await chrome.storage.local.get('front_resultados'); const l = (o.front_resultados || []).filter(x => Date.now() - x.ts < 864e5); l.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rut: mismo ? d.rut : rutPag, tel: num.replace(/\D/g, '').slice(-9) || d.tel, texto, ok, ts: Date.now() }); await chrome.storage.local.set({ front_resultados: l.slice(-50) }); } catch (e) {}
+    panel(`<p>${ok ? '✅' : '⚠️'} <b>Resultado de la validación</b></p><small>${escH(texto)}</small><small>Quedó anotado en la observación del cliente en ClaroGo!.</small>`, ok ? 15 : 0); enganchar();
   }
   async function autorrellenar() {
     if (acOcupado) return; acOcupado = true;
-    const btn = acRaiz && acRaiz.querySelector('button'); if (btn) btn.disabled = true;
+    const btn = acRaiz && acRaiz.querySelector('[data-a=acred]'); if (btn) btn.disabled = true;
     const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Completando <b>Cambiar acreditación</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
     try {
       // Datos de Mi Planilla: sirven si el RUT de la pantalla es el del último cliente enviado
@@ -441,7 +582,7 @@
     if (loginPintado) { loginPintado = ''; cerrarPanel(); }
     if (tecleado) ofrecerGuardar();
     const h = location.hash || '';
-    capsulaAcred();
+    capsulaAcred(); revisarArriendo(); revisarValidacion();
     const enFormulario = /datos-cliente/.test(h) && !!campo('RUT');
     if (!enFormulario && panelForm && !llenando) { panelForm = ''; if (host) cerrarPanel(); }
     if (enFormulario && !pedido) { ofrecerLlenar(); return; }

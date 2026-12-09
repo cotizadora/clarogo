@@ -612,7 +612,7 @@ const OPCIONES = {
   'op-corte': ['op_corte', 'Te avisaré si el cliente corta la llamada.', 'Ya no aparecerá el aviso de llamada cortada.']
 };
 try {
-  chrome.storage.local.get(Object.values(OPCIONES).map(x => x[0])).then(o => { for (const [id, [k]] of Object.entries(OPCIONES)) $('#' + id).checked = o[k] === true; });
+  chrome.storage.local.get(Object.values(OPCIONES).map(x => x[0])).then(o => { for (const [id, [k]] of Object.entries(OPCIONES)) $('#' + id).checked = k === 'op_genesys' ? o[k] === true : o[k] !== false; });   // todo activo por defecto, menos el reloj
   for (const [id, [k, si, no]] of Object.entries(OPCIONES)) $('#' + id).addEventListener('change', e => { chrome.storage.local.set({ [k]: e.target.checked }); mostrar(e.target.checked ? si : no, 'ok'); });
 } catch (e) {}
 // Viene de la alerta de llamada cortada: el motivo "Corte de llamado" queda marcado y, si cortó apenas contestó,
