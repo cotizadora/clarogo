@@ -68,6 +68,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### GoExt 1.81.0 (09-12-2026)
+- Front: "📱 Plan y equipo" ya no sale en la zona de evaluación. Ahora aparece solo donde se elige el plan, al lado del buscador "Buscar plan..." (o de "Datos de portabilidad"), y siempre está a la vista: no tiene × para quitarlo.
+- Front: en la zona de evaluación queda solo "⚡ Evaluación", que se puede mover o quitar con la ×.
+
 ### ClaroGo! 2.79.0 (09-12-2026)
 - Mi Planilla: al abrir un cliente, el fondo de la planilla pasa a un azul muy oscuro. La fila del cliente y su ficha quedan en blanco, con un solo borde azul claro y luz alrededor, como una sola lámina.
 - Los demás clientes, la barra de filtros y los contadores se oscurecen (los otros clientes además se difuminan). Al pasar el mouse vuelven a verse.

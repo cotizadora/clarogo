@@ -359,14 +359,15 @@
   const botonAcred = () => [...document.querySelectorAll('button, a')].find(b => /cambiar acreditaci/.test(sinTilde(b.textContent)) && visible(b));
   const dialogoAcred = () => { const c = campo('Cantidad de Lineas'); return c && visible(c) ? c : null; };
   // ---------- Barra chica de GoExt en el detalle de la venta ----------
-  // Botones chicos (ícono y texto): "Evaluación" (Cambiar acreditación) y "Plan y equipo". Se puede mover arrastrando
+  // Botón chico "Evaluación" (Cambiar acreditación). Se puede mover arrastrando
   // desde el punto de agarre (la posición queda guardada) y quitar de la pantalla con la × (vuelve al recargar el Front).
   let barraOculta = false, barraPos = null;
   try { chrome.storage.local.get('front_barra_pos').then(o => { barraPos = o.front_barra_pos || null; }, () => {}); } catch (e) {}
   function capsulaAcred() {
+    botonPlan();   // "Plan y equipo" va aparte, en la zona donde se elige el plan
     const enDetalle = acActivo && !barraOculta && /sale-detail/.test(location.hash || '');
-    const bA = enDetalle ? botonAcred() : null, hayPlan = enDetalle && (!!bA || planCards().length > 0 || !!lista('Compania donadora') || !!queNecesita());
-    if (!enDetalle || dialogoAcred() || (!bA && !hayPlan)) { if (acHost) acHost.style.display = 'none'; return; }
+    const bA = enDetalle && !zonaPlan() ? botonAcred() : null;
+    if (!bA || dialogoAcred()) { if (acHost) acHost.style.display = 'none'; return; }
     if (!acHost) {
       acHost = document.createElement('div'); acHost.id = 'goext-acred';
       acHost.style.cssText = 'position:fixed;z-index:2147483645';
@@ -382,10 +383,8 @@
         button[hidden]{display:none}
       </style><div class="b"><span class="g" title="Arrastra para mover">⠿</span>
         <button type="button" data-a="acred" title="Completa Cambiar acreditación: Cliente Competencia, líneas y compañía de Mi Planilla, antigüedad 12 meses y cargo fijo 30000">⚡ Evaluación</button>
-        <button type="button" data-a="plan" title="Elige Móvil, el plan por GB, la compañía donadora, el número a portar, valida y, si hay equipo, arriendo con marca y modelo de Mi Planilla">📱 Plan y equipo</button>
         <button type="button" class="x" data-a="quitar" title="Quitar de la pantalla (vuelve al recargar el Front)">×</button></div>`;
       acRaiz.querySelector('[data-a=acred]').onclick = autorrellenar;
-      acRaiz.querySelector('[data-a=plan]').onclick = planEquipo;
       acRaiz.querySelector('[data-a=quitar]').onclick = () => { barraOculta = true; acHost.style.display = 'none'; };
       // Arrastrar
       const g = acRaiz.querySelector('.g');
@@ -397,12 +396,38 @@
       });
       document.documentElement.appendChild(acHost);
     }
-    acRaiz.querySelector('[data-a=acred]').hidden = !bA;
     acHost.style.display = '';
     if (barraPos) { acHost.style.left = Math.min(barraPos.x, innerWidth - 60) + 'px'; acHost.style.top = Math.min(barraPos.y, innerHeight - 30) + 'px'; return; }
-    const ref = bA || document.querySelector('.services-stepper') || null, r = ref ? ref.getBoundingClientRect() : { bottom: 120, left: innerWidth - 300, width: 0 };
-    acHost.style.top = Math.round(bA ? r.bottom + 8 : 130) + 'px';
-    acHost.style.left = Math.round(bA ? r.left + r.width / 2 - (acHost.offsetWidth || 220) / 2 : innerWidth - (acHost.offsetWidth || 260) - 24) + 'px';
+    const r = bA.getBoundingClientRect();
+    acHost.style.top = Math.round(r.bottom + 8) + 'px';
+    acHost.style.left = Math.round(r.left + r.width / 2 - (acHost.offsetWidth || 160) / 2) + 'px';
+  }
+  // ---------- Botón "Plan y equipo": siempre a la vista en la zona donde se elige el plan ----------
+  // Va al lado del buscador "Buscar plan..." (o de "Datos de portabilidad"). No se puede quitar de la pantalla.
+  const zonaPlan = () => planCards().length > 0 || !!document.querySelector('#filtrarPlanPorta') || !!lista('Compania donadora');
+  let peHost = null;
+  function botonPlan() {
+    const ver = acActivo && /sale-detail/.test(location.hash || '') && zonaPlan();
+    if (!ver) { if (peHost) peHost.style.display = 'none'; return; }
+    if (!peHost) {
+      peHost = document.createElement('div'); peHost.id = 'goext-plan';
+      peHost.style.cssText = 'position:fixed;z-index:2147483645';
+      const raiz = peHost.attachShadow({ mode: 'open' });
+      raiz.innerHTML = `<style>
+        button{font:700 12px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
+          background:linear-gradient(180deg,#fff27a,#ffd21f 60%,#f5b800);box-shadow:0 4px 12px rgba(180,130,0,.3)}
+        button:hover{filter:brightness(1.05)}
+      </style><button type="button" title="Elige Móvil, el plan por GB, la compañía donadora y el número a portar de Mi Planilla, valida y, si hay equipo, arriendo con marca y modelo">📱 Plan y equipo</button>`;
+      raiz.querySelector('button').onclick = planEquipo;
+      document.documentElement.appendChild(peHost);
+      addEventListener('scroll', () => botonPlan(), true);
+    }
+    peHost.style.display = '';
+    const ref = document.querySelector('#filtrarPlanPorta') || [...document.querySelectorAll('h1,h2,h3,h4,label,div')].find(x => visible(x) && sinTilde(x.textContent).trim() === 'datos de portabilidad');
+    const r = ref && visible(ref) ? ref.getBoundingClientRect() : null;
+    const w = peHost.offsetWidth || 130;
+    if (r) { const der = r.right + 10 + w < innerWidth - 8; peHost.style.top = Math.round(r.top + r.height / 2 - 14) + 'px'; peHost.style.left = Math.round(der ? r.right + 10 : Math.max(8, r.left - w - 10)) + 'px'; }   // a la derecha del buscador o, si no cabe, a su izquierda
+    else { peHost.style.top = '130px'; peHost.style.left = (innerWidth - w - 24) + 'px'; }
   }
 
   // ---------- Plan y equipo (tercera capa del Front) ----------
