@@ -1587,6 +1587,21 @@ body.fondo-claro #v-control #ct-vacio{color:#334155!important}
 body.ct-foco #ct-tabla.enfoque #ct-body > tr:not(.ficha){display:none!important}
 body.ct-foco #ct-tabla.enfoque thead{visibility:hidden}
 body.ct-foco #v-control{padding-bottom:0}
+/* 2.96: lectura guiada del Script */
+::highlight(lectura){background-color:var(--lg-color,#b9a6ee);color:#111827}
+#lg-barra{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:6px 10px;border-radius:16px;background:#1e293b;color:#e2e8f0;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:.85rem}
+#lg-barra button{border:1px solid #475569;background:#334155;color:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-weight:700;cursor:pointer}
+#lg-barra button:hover{background:#475569}
+#lg-barra .lg-on{background:#7c5cd6;border-color:#a78bfa}
+#lg-barra.apagada .lg-on{background:#334155;border-color:#475569;opacity:.85}
+#lg-barra.apagada :is([data-lg],.lg-n,.lg-cols,small){opacity:.35}
+#lg-barra .lg-n{min-width:64px;text-align:center;font-weight:700}
+#lg-barra .lg-cols{display:flex;gap:4px}
+#lg-barra .lg-col{width:22px;height:22px;padding:0!important;border:2px solid #0f172a!important}
+#lg-barra .lg-col.on{outline:3px solid #fff;outline-offset:1px}
+#lg-barra small{color:#94a3b8}
+#v-script{padding-bottom:90px}
+@media (max-width:720px){#lg-barra small{display:none}}
 </style>
 </head>
 <body data-view="inicio">
@@ -2312,7 +2327,7 @@ body.ct-foco #v-control{padding-bottom:0}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.95.0';
+const APP_VERSION = '2.96.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2572,6 +2587,9 @@ const abrir = id => { const d = $('#' + id); if (!d.open) d.showModal(); };
 const VIEWS = ['inicio', 'stock', 'oferta', 'png', 'script', 'control', 'horario', 'venta', 'enlaces', 'galeria', 'faq', 'tutoriales', 'descargas'];
 const INIT = { horario: initHorario, control: initControl, faq: initFaq, stock: initStock, oferta: initOferta, png: initPng, script: initScript, venta: initVenta, enlaces: initEnlaces, galeria: initGaleria, tutoriales: initTutoriales };
 const listo = {};
+const POS_SECC = (() => { try { return JSON.parse(sessionStorage.getItem('clarogo_pos') || '{}'); } catch (e) { return {}; } })();
+let vistaActual = '';
+addEventListener('scroll', () => { if (vistaActual && vistaActual !== 'control') { POS_SECC[vistaActual] = scrollY; clearTimeout(POS_SECC._t); POS_SECC._t = setTimeout(() => { try { const o = Object.assign({}, POS_SECC); delete o._t; sessionStorage.setItem('clarogo_pos', JSON.stringify(o)); } catch (e) {} }, 300); } }, { passive: true });
 function route() {
   let v = location.hash.slice(1) || 'inicio', admin = false;
   // Entrada directa del administrador: .../clarogo/#admin (para guardar en favoritos)
@@ -2582,7 +2600,12 @@ function route() {
   document.body.dataset.view = v;
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   if (INIT[v] && !listo[v]) { listo[v] = true; INIT[v](); }
-  window.scrollTo(0, 0);
+  vistaActual = '';   // mientras se cambia de sección no se anota la posición
+  const y = v !== 'control' ? +POS_SECC[v] || 0 : 0;
+  window.scrollTo(0, y);
+  // Vuelve a donde estabas (se reintenta mientras la sección termina de armarse)
+  [80, 300, 700].forEach(t => setTimeout(() => { if (document.body.dataset.view === v && y && Math.abs(scrollY - y) > 4 && scrollY < y) window.scrollTo(0, y); }, t));
+  setTimeout(() => { if (document.body.dataset.view === v) vistaActual = v; }, 750);
   if (admin) setTimeout(adminEntrar, 100);
 }
 // Alto del menú superior fijo, para que las filas de títulos fijas queden justo debajo
@@ -3551,7 +3574,21 @@ function rutFormato(v) {
 const SC_CAMPOS = ['nombre', 'rut', 'nac', 'mail', 'fono', 'contacto', 'medio', 'tipo', 'adic', 'eq', 'eqtotal', 'eqpie', 'eqforma', 'calle', 'num', 'int', 'comuna', 'region', 'ref', 'eta'];
 const scClave = id => id === 'tipo' ? 'tventa' : id;
 let SC_FILA = ''; try { SC_FILA = sessionStorage.getItem('clarogo_sc_fila') || ''; } catch (e) {}
-function scVincular(id) { SC_FILA = id || ''; try { if (id) sessionStorage.setItem('clarogo_sc_fila', id); else sessionStorage.removeItem('clarogo_sc_fila'); } catch (e) {} scPintaVinculo(); try { scCxPinta(); } catch (e) {} }
+// Secciones de lectura con el cliente: ningún aviso automático (Rutificador, Genesys, deuda) puede sacar al ejecutivo de aquí
+const enLectura = () => location.hash === '#script' || location.hash === '#venta';
+// Cliente que se está vendiendo: el que está en el Script. Su ficha queda siempre desplegada en Mi Planilla hasta tipificarlo como Venta
+function ventaEnCurso() {
+  let id = ''; try { id = localStorage.getItem('clarogo_venta_curso') || ''; } catch (e) {}
+  const r = id && CT.find(x => x.id === id && !x.borrado);
+  if (!r || esVentaTipo(r.tipo)) { if (id) try { localStorage.removeItem('clarogo_venta_curso'); } catch (e) {} return ''; }
+  return id;
+}
+function ventaCursoAbrir() {
+  const id = ventaEnCurso(); if (!id || ctAbierto === id || location.hash !== '#control') return;
+  ctAbierto = id; try { ctPinta(); } catch (e) {}
+}
+function scVincular(id) {
+  if (id) try { localStorage.setItem('clarogo_venta_curso', id); } catch (e) {} SC_FILA = id || ''; try { if (id) sessionStorage.setItem('clarogo_sc_fila', id); else sessionStorage.removeItem('clarogo_sc_fila'); } catch (e) {} scPintaVinculo(); try { scCxPinta(); } catch (e) {} }
 let SC_REPINTA = null;   // arma de nuevo el texto del Script (lo usan las sucursales Chilexpress)
 function scPintaVinculo() {
   const el = $('#sc-vinc'); if (!el) return;
@@ -3619,6 +3656,97 @@ function scGuardarEnFila(e) {
   }
   if (!r.telefono && (r.contacto || r.fono)) r.telefono = r.contacto || r.fono;
   r.upd = Date.now(); scFirma = r.id + ':' + r.upd; ctGuardar(); ctRepintar();
+}
+
+/* ════════ Lectura guiada del Script ════════
+   Marca la frase que estás leyendo con un fondo de color. Avanzas con ↓ → o la barra espaciadora, retrocedes con ↑ ←.
+   Un clic en cualquier frase la marca. Recuerda la frase de cada cliente y el color elegido. */
+const LG_COLORES = [['lavanda', '#b9a6ee', 'Lavanda'], ['menta', '#8fd9b6', 'Menta'], ['celeste', '#9ccbef', 'Celeste'], ['durazno', '#f7bd8f', 'Durazno'], ['amarillo', '#f3d67a', 'Amarillo'], ['rosa', '#eea9c0', 'Rosa']];
+const LG_ABREV = /(?:^|[\s/(])(?:sr|sra|srta|don|dña|n|nº|n°|av|avda|dpto|depto|aprox|etc|art|núm|num)\.$/i;
+let LG = (() => { try { return Object.assign({ on: true, color: 'lavanda', pos: {} }, JSON.parse(localStorage.getItem('clarogo_lectura') || '{}')); } catch (e) { return { on: true, color: 'lavanda', pos: {} }; } })();
+const lgGuardar = () => { try { localStorage.setItem('clarogo_lectura', JSON.stringify(LG)); } catch (e) {} };
+const lgClave = () => SC_FILA || '_';
+// Frases que se leen al cliente: párrafos y listas del guion, sin las notas 🎙️ para el ejecutivo
+function lgFrases() {
+  const out = [], caja = $('#sc-out'); if (!caja) return out;
+  caja.querySelectorAll('p, li').forEach(b => {
+    if (b.closest('.note') || b.querySelector('p, li') || !b.offsetParent) return;
+    const nodos = [], tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let n, txt = '';
+    while ((n = tw.nextNode())) { if (n.parentElement.closest('.note, button, label, input, select')) continue; nodos.push([n, txt.length]); txt += n.data; }
+    if (!txt.trim()) return;
+    const cortes = [0]; const re = /[.?!:]["”»)]?\s+/g; let m;
+    // cada dato de una lista es una sola frase
+    while (b.tagName !== 'LI' && (m = re.exec(txt))) { const fin = m.index + m[0].length; if (LG_ABREV.test(txt.slice(Math.max(0, m.index - 8), m.index + 1))) continue; if (fin < txt.length) cortes.push(fin); }
+    cortes.push(txt.length);
+    const punto = off => { for (let i = nodos.length - 1; i >= 0; i--) if (off >= nodos[i][1]) return [nodos[i][0], Math.min(off - nodos[i][1], nodos[i][0].data.length)]; return [nodos[0][0], 0]; };
+    for (let i = 0; i < cortes.length - 1; i++) {
+      let a = cortes[i], z = cortes[i + 1]; while (a < z && /\s/.test(txt[a])) a++; while (z > a && /\s/.test(txt[z - 1])) z--;
+      if (z <= a) continue;
+      const r = document.createRange(), [na, oa] = punto(a), [nz, oz] = punto(z); r.setStart(na, oa); r.setEnd(nz, oz); out.push(r);
+    }
+  });
+  return out;
+}
+function lgPinta(mover) {
+  const hl = window.CSS && CSS.highlights;
+  if (!hl) return;
+  hl.delete('lectura');
+  document.documentElement.style.setProperty('--lg-color', (LG_COLORES.find(c => c[0] === LG.color) || LG_COLORES[0])[1]);
+  if (!LG.on || location.hash !== '#script') return;
+  const fr = lgFrases(); if (!fr.length) return;
+  let i = Math.max(0, Math.min(fr.length - 1, +LG.pos[lgClave()] || 0)); LG.pos[lgClave()] = i;
+  hl.set('lectura', new Highlight(fr[i]));
+  const c = $('#lg-barra .lg-n'); if (c) c.textContent = `${i + 1} de ${fr.length}`;
+  if (mover) {
+    const b = fr[i].getBoundingClientRect(), arriba = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 0) + 20;
+    if (b.top < arriba + 40 || b.bottom > innerHeight * .62) window.scrollTo({ top: Math.max(0, scrollY + b.top - innerHeight * .38), behavior: 'smooth' });
+  }
+}
+function lgMover(d) {
+  const fr = lgFrases(); if (!fr.length) return;
+  LG.pos[lgClave()] = Math.max(0, Math.min(fr.length - 1, (+LG.pos[lgClave()] || 0) + d)); lgGuardar(); lgPinta(true);
+}
+function lgIniciar() {
+  if ($('#lg-barra')) return;
+  const v = $('#v-script'); if (!v) return;
+  v.insertAdjacentHTML('beforeend', `<div id="lg-barra" role="toolbar" aria-label="Lectura guiada">
+    <button type="button" class="lg-on" title="Activar o apagar la lectura guiada">📖 Lectura guiada</button>
+    <button type="button" data-lg="-1" title="Frase anterior (↑ o ←)">▲</button><span class="lg-n"></span><button type="button" data-lg="1" title="Frase siguiente (↓, → o espacio)">▼</button>
+    <span class="lg-cols">${LG_COLORES.map(c => `<button type="button" class="lg-col" data-col="${c[0]}" style="background:${c[1]}" title="Fondo ${c[2]}" aria-label="Fondo ${c[2]}"></button>`).join('')}</span>
+    <button type="button" data-lg="0" title="Volver a la primera frase">⟲</button>
+    <small>Avanza con ↓ → o espacio · retrocede con ↑ ← · clic en una frase para marcarla</small></div>`);
+  const barra = $('#lg-barra');
+  const marca = () => { barra.classList.toggle('apagada', !LG.on); barra.querySelectorAll('.lg-col').forEach(b => b.classList.toggle('on', b.dataset.col === LG.color)); };
+  barra.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; b.blur();
+    if (b.classList.contains('lg-on')) { LG.on = !LG.on; toast(LG.on ? '📖 Lectura guiada activada.' : 'Lectura guiada apagada.'); }
+    else if (b.dataset.col) { LG.color = b.dataset.col; LG.on = true; }
+    else if (b.dataset.lg === '0') { LG.pos[lgClave()] = 0; }
+    else if (b.dataset.lg) { lgGuardar(); marca(); return lgMover(+b.dataset.lg); }
+    lgGuardar(); marca(); lgPinta(true);
+  });
+  marca();
+  // Teclas: solo en el Script y cuando no estás escribiendo en un cuadro
+  document.addEventListener('keydown', e => {
+    if (!LG.on || location.hash !== '#script' || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (document.querySelector('.modal:not([hidden]), dialog[open]')) return;
+    const d = { ArrowDown: 1, ArrowRight: 1, ' ': 1, Spacebar: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault(); lgMover(d);
+  });
+  // Clic en una frase: queda marcada
+  $('#sc-out').addEventListener('click', e => {
+    if (!LG.on || e.target.closest('input, select, button, label, a')) return;
+    const pos = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null; if (!pos) return;
+    const fr = lgFrases(), i = fr.findIndex(r => r.isPointInRange(pos.startContainer, pos.startOffset));
+    if (i >= 0) { LG.pos[lgClave()] = i; lgGuardar(); lgPinta(false); }
+  });
+  // El guion se vuelve a armar al escribir datos: la marca se repone sobre la misma frase
+  new MutationObserver(() => { clearTimeout(lgIniciar._t); lgIniciar._t = setTimeout(() => lgPinta(false), 60); }).observe($('#sc-out'), { childList: true, subtree: true, characterData: true });
+  addEventListener('hashchange', () => setTimeout(() => lgPinta(false), 120));
+  addEventListener('resize', () => lgPinta(false));
+  lgPinta(false);
 }
 function initScript() {
   // Módulos del Script iguales a la ficha: íconos, precio de la línea 1 y plan de adicional al lado de cada línea
@@ -3729,6 +3857,7 @@ function initScript() {
   window.addEventListener('hashchange', () => { if (location.hash === '#script') { scFirma = ''; scRefrescar(); scPintaVinculo(); } });
   window.addEventListener('storage', e => { if (e.key === CT_KEY) setTimeout(scRefrescar, 0); });
   $('#sc-agente').value = agenteNombre();
+  setTimeout(() => { try { lgIniciar(); } catch (e) {} }, 0);
   setInterval(pinta, 60000);
   pinta();
 }
@@ -4680,7 +4809,7 @@ window.addEventListener('message', e => {
   // La celda del nombre se ilumina con efecto neón para mostrar que llegó completo.
   // Si la pestaña está escondida (el Rutificador está delante), espera a que vuelva a estar a la vista.
   const brillar = () => {
-    if (location.hash !== '#control') location.hash = 'control';
+    if (location.hash !== '#control') return;   // nunca cambia de sección por su cuenta: el nombre ya quedó en la planilla y en el Script
     setTimeout(() => {
       ctPinta();
       const tr = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha)`); if (!tr) return;
@@ -5654,7 +5783,8 @@ window.clarogoMensajesWA = (nombre, tel) => {
 // La extensión GoExt llama a esta función para crear una fila nueva con los datos de la llamada
 window.clarogoDesdeGenesys = (txt, extra = {}) => {
   const d = leerGenesys(txt || '');
-  if (location.hash !== '#control') location.hash = 'control';
+  const quieto = enLectura();   // leyendo el Script o el formulario: los datos llegan a la planilla, pero la pantalla no se mueve
+  if (!quieto && location.hash !== '#control') location.hash = 'control';
   if (extra && extra.plan && PLANES_WA().some(p => p.title === extra.plan)) d.plan = extra.plan;
   if (extra && String(extra.notas || '').trim()) d.notas = selloNota() + ': ' + String(extra.notas).trim().replace(/\s*\n\s*/g, ' ').slice(0, 2000);
   if (extra && String(extra.historial || '').trim()) d.histTip = 'Tipificado antes: ' + String(extra.historial).trim().slice(0, 400);
@@ -5670,11 +5800,13 @@ window.clarogoDesdeGenesys = (txt, extra = {}) => {
       if (d.notas) notaAgregar(ya, String(d.notas).replace(/^📅[^\n]*\n/, ''));
       ya.upd = Date.now(); ctGuardar();
       ya.trabajado = true; ctGuardar();
-      setTimeout(() => { agVerFila(ya.id, true); toast(`⚠️ Este cliente ya existe en tu planilla${ya.nombre ? ': ' + ya.nombre : ''}. Te llevé a su registro.`); }, 120);
+      setTimeout(() => { if (quieto) return toast(`Genesys: ${ya.nombre || 'el cliente'} ya está en tu planilla. Sigues aquí.`); agVerFila(ya.id, true); toast(`⚠️ Este cliente ya existe en tu planilla${ya.nombre ? ': ' + ya.nombre : ''}. Te llevé a su registro.`); }, 120);
       return 'ok';
     }
   }
-  setTimeout(() => { const f = ctAgregar(d); if (f && f.id) { ctAbierto = f.id; ctPinta(); }   // el cliente que llega queda con su ficha abierta (la otra se cierra)
+  setTimeout(() => { const f = ctAgregar(d), vc = ventaEnCurso();
+    // el cliente que llega queda con su ficha abierta, salvo que estés vendiendo a otro: esa ficha no se cierra hasta tipificarla como Venta
+    if (f && f.id) { if (!vc || vc === f.id) { ctAbierto = f.id; ctPinta(); } else { ctPinta(); toast(`📞 Llegó ${d.telefono || 'una llamada'} y quedó en tu planilla. Sigues con el cliente que estás vendiendo.`); } }
     if (!d.telefono) toast('Llegaron los datos de Genesys, pero sin teléfono.'); }, 120);
   return d.telefono ? 'ok' : 'sin-telefono';
 };
@@ -6105,7 +6237,7 @@ function fichaArriba() {
   [60, 250, 600, 1000].forEach(t => setTimeout(paso, t)); setTimeout(quitar, 1100);
 }
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // al recargar no vuelve a quedar abajo, en las filas difuminadas
-addEventListener('hashchange', () => { if (location.hash === '#control' && ctAbierto) fichaArriba(); });
+addEventListener('hashchange', () => { if (location.hash !== '#control') return; ventaCursoAbrir(); if (ctAbierto) fichaArriba(); });
 function ctPinta() {
   scRefrescar();
   if (!ctListo) return;

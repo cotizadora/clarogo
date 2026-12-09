@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.96.0 (09-12-2026)
+- Corregido: leyendo el Script (o el formulario de venta), la página saltaba sola a Mi Planilla cuando llegaba el nombre del Rutificador o una lectura de Genesys. Ahora nada te saca del Script: los datos llegan igual a la planilla y al Script, pero la pantalla no se mueve.
+- Cada sección recuerda dónde estabas: si vas a otra sección y vuelves al Script (u Ofertas, Stock, etc.), apareces en el mismo punto.
+- Lectura guiada del Script: la frase que lees se marca con un fondo de color (por defecto lavanda; también menta, celeste, durazno, amarillo y rosa). Avanzas con ↓, → o la barra espaciadora y retrocedes con ↑ o ←. Un clic en una frase la marca. Recuerda la frase de cada cliente y el color elegido. Se puede apagar desde su barra abajo al centro.
+- El cliente que estás vendiendo (el que está en el Script) queda siempre desplegado al volver a Mi Planilla, hasta que lo tipifiques como Venta. Si llega otra llamada mientras tanto, queda guardada en la planilla sin cerrar su ficha.
+
 ### ClaroGo! 2.95.0 (09-12-2026)
 - Con un cliente abierto ya no existe la zona difuminada: las otras filas se ocultan y la página parte en el título de la ficha, así que no se puede subir más allá de él. Al cerrar la ficha vuelven a aparecer todos los clientes.
 
