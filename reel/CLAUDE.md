@@ -7,7 +7,7 @@ Este archivo explica la sección `reel/` del repositorio ClaroGo!. Léelo antes 
 Página de una sola pieza (`reel/index.html`, todo incrustado: fuentes, logo, música, fotos y librería MP4) donde cada ejecutivo o ejecutiva de portabilidad escribe su nombre y su WhatsApp y descarga un reel MP4 para historias.
 
 - Enlace para compartir (con miniatura para WhatsApp): https://cotizadora.github.io/clarogo/reel/
-- Video: 1080x1920, 30 fps, 29,5 s, H.264 alta calidad, audio AAC (Opus si el navegador no tiene AAC).
+- Video: SIEMPRE liviano (pedido de Eduardo, 09-12-2026: el de 1080x1920 no lo aceptaban las historias de WhatsApp). 720x1280, 30 fps, H.264 Main 3.1, audio AAC 128k, sin grano, bitrate calculado para quedar cerca de 4,5 MB (5 MB en el video más largo). Si el navegador no tiene AAC, avisa en vez de exportar. `exportMp4(true)` sigue existiendo para 1080x1920 pero no tiene botón.
 - Opciones que elige cada ejecutivo (se guardan en su navegador): estilo (Noche premium, Rojo total, Blanco retail), tipografía de títulos (Bebas Neue, Anton, Archivo Black, Playfair Display), música (6 canciones de Eduardo) y velocidad (Auto 30 s, Rápida, Media, Pausada; máximo 59 s). Por defecto: Noche premium, Bebas Neue, Massive Supersaw Anthem, Auto 30 s.
 - Eduardo pidió un resultado de agencia, nada que parezca una presentación escolar. La página debe verse completa sin scroll en un PC (3 columnas: datos y descarga, vista previa, opciones; el stock va en una ventana aparte).
 - Es una herramienta no oficial de Eduardo Pérez (ClaroGo!). Debe seguir diciéndolo en la página.
@@ -63,7 +63,7 @@ cp claro_reel.html ../index.html && rm claro_reel.html
 
 **Agregar un estilo o tipografía:** estilos en `THEMES` de `reel.js` (colores de fondo, textos, insignia, panel de marca, cortina); tipografías en `FONTS` (el .ttf en `assets/`, su `@font-face` en `template.html` y su reemplazo en `build.py`; `k` iguala el tamaño visual con Bebas).
 
-**Probar la exportación:** abrir la página publicada en Chrome, escribir un nombre y teléfono de prueba y descargar. Tarda cerca de un minuto y pesa unos 35 MB.
+**Probar la exportación:** abrir la página publicada en Chrome, escribir un nombre y teléfono de prueba y descargar. Tarda cerca de un minuto y pesa unos 4,5 MB.
 
 ## 5. Reglas propias de esta sección
 

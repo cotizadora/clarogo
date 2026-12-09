@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Reel: video liviano para historias de WhatsApp (09-12-2026)
+- Pedido de Eduardo: el MP4 de `reel/` pesaba demasiado y WhatsApp no lo aceptaba. Ahora siempre se exporta en 720x1280, H.264 Main, audio AAC y cerca de 4,5 MB (máximo unos 5 MB en el video más largo).
+
 ### Reel: estilos, tipografías, música y velocidad (09-12-2026)
 - Pedido de Eduardo: en `reel/` se puede elegir estilo (Noche premium, Rojo total, Blanco retail), tipografía de títulos (Bebas Neue, Anton, Archivo Black, Playfair Display), una de 6 canciones suyas (carpeta `reel/musica/`) y velocidad (Auto 30 s, Rápida, Media, Pausada, máximo 59 s). La página se reorganizó en 3 columnas para verse completa sin scroll en PC; el stock y las fotos quedan en una ventana aparte. Sin cambios en precios ni stock.
 

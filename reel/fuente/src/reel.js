@@ -26,6 +26,7 @@ const FONTS = {
   playfair: { nombre: 'Playfair Display (elegante)', fam: 'D_playfair', k: 0.86 },
 };
 let DF = 'D_bebas', DK = 1;
+let LITE = false; // exportación liviana para WhatsApp: sin grano (el grano encarece mucho el video)
 // velocidad: segundos que se ve cada equipo (0 = ajustar todo a 30 s)
 const SPEEDS = { auto: { nombre: 'Auto 30 s', sec: 0 }, rapida: { nombre: 'Rápida', sec: 0.75 }, media: { nombre: 'Media', sec: 1.2 }, pausada: { nombre: 'Pausada', sec: 1.7 } };
 function setStyle(o) { T = THEMES[o.estilo] || THEMES.noche; const f = FONTS[o.fuente] || FONTS.bebas; DF = f.fam; DK = f.k; }
@@ -193,6 +194,7 @@ function overlayUI(ctx, A, t, slot) {
     const p = (t - INTRO * B) / ((TOTAL - OUTRO - INTRO) * B);
     ctx.fillStyle = T.track; ctx.fillRect(200, 1842, 820, 4); ctx.fillStyle = T.acc; ctx.fillRect(200, 1842, 820 * clamp(p), 4);
   }
+  if (LITE) return;
   ctx.save(); const n = noiseTex(); ctx.globalAlpha = T.noise / 12; const ox = Math.floor(t * 977) % 256, oy = Math.floor(t * 613) % 256;
   ctx.fillStyle = ctx.createPattern(n, 'repeat'); ctx.translate(-ox, -oy); ctx.fillRect(ox, oy, W, H); ctx.restore();
 }
