@@ -68,6 +68,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.83.0 (09-12-2026)
+- Mi Planilla: nuevo fondo de cristal flexible. Cintas curvas e irregulares cruzan la pantalla en diagonal, unas claras y otras oscuras, sobre un rojo vino que va de oscuro a claro. Reemplaza al rojo parejo.
+- Mi Planilla: cada cliente es una lámina blanca separada, con esquinas redondas, sombra y una franja de color a la izquierda. Entre cliente y cliente se ve el fondo, ya no es un solo bloque.
+- Mi Planilla: la barra de filtros es una lámina blanca firme. La barra de Guardar y los títulos de columnas son de cristal oscuro.
+- Mi Planilla: los cuadros de entrada tienen un gris muy claro con borde fino. Los vacíos se ven en amarillo suave con borde continuo, y el que se escribe queda blanco con borde rojo.
+
 ### ClaroGo! 2.82.0 (09-12-2026)
 - Mi Planilla: los clientes a los que solo se les envió una propuesta desde GoExt y no tienen datos (sin RUT, plan, equipo, correo ni dirección) quedan ocultos por defecto. No se borran: aparecen al buscarlos o al marcar "Con oferta enviada", que muestra cuántos hay ocultos. Siguen visibles si son favoritos, tienen agenda pendiente o son venta.
 - Mi Planilla: cada cuadro de entrada es blanco y tiene borde. Los vacíos se ven amarillo suave con borde punteado, para que se note qué falta llenar. Las celdas tienen fondo gris azulado y líneas divisorias marcadas.
