@@ -520,41 +520,65 @@
         button{font:700 12px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
           background:linear-gradient(180deg,#fff27a,#ffd21f 60%,#f5b800);box-shadow:0 4px 12px rgba(180,130,0,.3)}
         button:hover{filter:brightness(1.05)}
-      </style><button type="button" title="Elige Arriendo y busca el equipo de Mi Planilla por su SKU (marca y modelo)">📦 Equipo</button>`;
-      raiz.querySelector('button').onclick = equipoSolo;
+        .b{display:flex;align-items:center;gap:4px}
+        button.o{background:#fff;border-color:#d1d5db;color:#374151;padding:3px 8px;font-size:11px;box-shadow:none}
+        button.o:hover{border-color:#e0a800}
+      </style><div class="b"><button type="button" data-t="" title="Según Mi Planilla: sin equipo, Propio. Equipo en cuotas, Arriendo con la marca y el SKU">📦 Equipo</button>
+        <button type="button" class="o" data-t="arriendo" title="Arriendo con la marca y el SKU de Mi Planilla">Arriendo</button>
+        <button type="button" class="o" data-t="venta" title="Venta con la marca y el SKU de Mi Planilla">Venta</button>
+        <button type="button" class="o" data-t="propio" title="Equipo propio del cliente (sin equipo)">Propio</button></div>`;
+      raiz.querySelectorAll('button').forEach(b => { b.onclick = () => equipoSolo(b.dataset.t); });
       document.documentElement.appendChild(eqHost);
       addEventListener('scroll', () => botonEquipo(), true);
     }
     eqHost.style.display = '';
     const r = ref.getBoundingClientRect();
     eqHost.style.top = Math.round(r.top + r.height / 2 - 14) + 'px';
-    eqHost.style.left = Math.round(Math.min(innerWidth - (eqHost.offsetWidth || 100) - 8, r.right + 14)) + 'px';
+    eqHost.style.left = Math.round(Math.min(innerWidth - (eqHost.offsetWidth || 280) - 8, r.right + 14)) + 'px';
   }
-  async function equipoSolo() {
+  // Tipo de adquisición: Propio (sin equipo en Mi Planilla), Arriendo (equipo en cuotas) o Venta (a mano).
+  // Con equipo: luego la marca de Mi Planilla y después el SKU en Modelo, para que el ejecutivo lo agregue.
+  async function equipoSolo(tipoMano) {
     if (eqOcupado) return; eqOcupado = true;
     const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Cargando el <b>equipo</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
     try {
       const { d, mismo } = await datosPlanilla();
-      if (!mismo) throw new Error('este RUT no es el último cliente enviado desde ClaroGo!. Presiona "Evaluar en Front" en Mi Planilla y vuelve a intentarlo');
-      if (!d.marca && !d.sku) throw new Error('el cliente no tiene equipo en Mi Planilla (sin equipo). Deja el tipo de adquisición como está');
-      const rA = await elegir('Tipo de adquisicion', t => /arriendo/.test(t), () => {}); avance(`Tipo de adquisición: ${rA === true ? '✓ Arriendo' : '✗ ' + rA}`);
+      if (!mismo && !tipoMano) throw new Error('este RUT no es el último cliente enviado desde ClaroGo!. Presiona "Evaluar en Front" en Mi Planilla o usa Arriendo, Venta o Propio');
+      const conEq = !!(d.marca || d.sku);
+      const tipo = tipoMano || (d.sineq || !conEq ? 'propio' : 'arriendo');
+      const nombreT = { propio: 'Propio', arriendo: 'Arriendo', venta: 'Venta' }[tipo];
+      // 1. Tipo de adquisición
+      const rA = await elegir('Tipo de adquisicion', t => new RegExp(tipo).test(t), () => {});
+      avance(`Tipo de adquisición: ${rA === true ? '✓ ' + nombreT : '✗ ' + rA}`);
+      if (tipo === 'propio') {
+        panel(`<p>${rA === true ? '✅' : '⚠️'} Equipo propio${d.sineq ? ' (sin equipo en Mi Planilla)' : ''}.</p><small>${pasos.map(escH).join('<br>')}</small><small>Completa el IMEI si el Front lo pide y presiona tú <b>Agregar</b>.</small>`); enganchar();
+        return;
+      }
       await espera(600);
       if (dialogoArriendo()) {
-        avance('Aviso del arriendo: léelo al cliente y marca la confirmación');
+        avance('Aviso del equipo: léelo al cliente y marca la confirmación');
         for (let i = 0; i < 600 && dialogoArriendo(); i++) await espera(300);   // hasta 3 minutos
       }
       await sinCarga();
-      const sku = String(d.sku || '').trim(), m = sinTilde(d.marca || ''), toks = sinTilde(d.modelo || '').split(/\s+/).filter(x => x.length > 1);
+      if (!conEq) throw new Error('el cliente no tiene equipo en Mi Planilla. Elige la marca y el modelo tú');
+      // 2. Marca de Mi Planilla
+      const m = sinTilde(d.marca || '');
       const rM = d.marca ? await autocompletar('brand', d.marca, t => t === m ? 3 : t.includes(m) ? 2 : 0) : false;
       avance(`Marca: ${rM ? '✓ ' + rM : '✗ elígela tú' + (d.marca ? ' (' + d.marca + ')' : '')}`);
       await espera(500); await sinCarga();
-      // Modelo: primero por SKU (si la lista lo muestra); si no, por las palabras del modelo
+      // 3. SKU en Modelo: si la lista muestra una sola opción con ese SKU, se elige; si no, queda escrito para que el ejecutivo elija
+      const sku = String(d.sku || '').trim(), elM = document.querySelector('input[formcontrolname="model"]');
       let rMo = false;
-      if (sku) rMo = await autocompletar('model', sku, t => t.includes(sinTilde(sku)) ? 100 : 0);
-      if (!rMo && d.modelo) rMo = await autocompletar('model', d.modelo.split(/\s+/).slice(0, 2).join(' '), t => (sku && t.includes(sinTilde(sku)) ? 100 : 0) + toks.filter(k => t.includes(k)).length);
-      avance(`Modelo: ${rMo ? '✓ ' + rMo : '✗ elígelo tú (' + [d.modelo, sku && 'SKU ' + sku].filter(Boolean).join(', ') + ')'}`);
+      if (sku && elM) {
+        escribir(elM, sku); elM.focus(); elM.dispatchEvent(new Event('focus', { bubbles: true })); elM.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        let ops = []; for (let i = 0; i < 20 && !ops.length; i++) { await espera(200); ops = opcionesAbiertas(); }
+        const con = ops.filter(o => sinTilde(o.textContent).includes(sinTilde(sku)));
+        if (con.length === 1) { clic(con[0]); await espera(500); rMo = con[0].textContent.trim(); }
+        avance(`SKU ${sku}: ${rMo ? '✓ ' + rMo : ops.length ? 'escrito en Modelo, elige tú el equipo en la lista' : 'escrito en Modelo'}`);
+        neon(elM.closest('mat-form-field') || elM, 15000);
+      } else avance(`Modelo: ✗ ${sku ? 'no encontré el cuadro Modelo' : 'falta el SKU en Mi Planilla'}${d.modelo ? ' (' + d.modelo + ')' : ''}`);
       const ag = [...document.querySelectorAll('button')].find(b => visible(b) && textoBoton(b) === 'agregar'); neon(ag);
-      panel(`<p>${rMo ? '✅' : '⚠️'} Equipo${rMo ? ' cargado' : ': revisa'}.</p><small>${pasos.map(escH).join('<br>')}</small><small>Revisa y presiona tú <b>Agregar</b> (GoExt no lo presiona).</small>`); enganchar();
+      panel(`<p>${rMo ? '✅ Equipo cargado.' : '👉 Revisa el modelo.'}</p><small>${pasos.map(escH).join('<br>')}</small><small>Revisa y presiona tú <b>Agregar</b> (GoExt no lo presiona).</small>`); enganchar();
     } catch (e) {
       panel(`<p>⚠️ GoExt no pudo cargar el equipo: ${escH(e && e.message || e)}</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar();
     } finally { eqOcupado = false; }
