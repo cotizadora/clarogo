@@ -68,6 +68,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.94.0 (09-12-2026)
+- Con un cliente abierto, la página siempre queda con su ficha arriba (la franja con el nombre justo bajo el menú): al abrirla, al llegar una llamada, al volver a Mi Planilla desde otra sección y al recargar. Ya no queda mostrando la zona de abajo con las filas difuminadas. Si mueves la pantalla con la rueda o el teclado, se respeta lo que hiciste. Al volver del Stock sigue bajando a la zona de equipos.
+
 ### ClaroGo! 2.93.0 y GoExt 1.86.0 (09-12-2026)
 - Teléfono: un clic en el número de la franja grande o en cualquier casillero de teléfono (contacto, número a portar, otras líneas) lo copia al tiro al portapapeles y muestra al lado "📞 Llamar" para marcarlo en Genesys. En los casilleros se sigue pudiendo escribir y la ficha no se abre.
 - GoExt: los botones "📱 Plan" y "📦 Equipo" del Front tienen un agarre ⠿ para moverlos donde quieras (queda guardado; doble clic en ⠿ lo devuelve a su lugar) y una × para cerrarlos. Cerrado, no vuelve en esa pantalla y reaparece la próxima vez que entres a la zona del plan o del equipo.

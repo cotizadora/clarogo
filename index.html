@@ -2308,7 +2308,7 @@ body.fondo-claro #v-control #ct-vacio{color:#334155!important}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.93.0';
+const APP_VERSION = '2.94.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3077,6 +3077,7 @@ function stockElegirPara(id, volver) {
 }
 // Vuelve a Mi Planilla con la ficha del cliente abierta y la deja en la zona de Equipo
 function ctIrAEquipo(id) {
+  fichaArribaNo = Date.now() + 2500;   // aquí manda la zona de equipos, no la franja de arriba
   ctAbierto = id; if (location.hash !== '#control') location.hash = 'control';
   // Se repite unos instantes (la planilla termina de dibujarse y la ficha se estira) hasta que el ejecutivo mueva la pantalla
   let quieto = true; const suelta = () => { quieto = false; }; ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, suelta, { once: true, passive: true }));
@@ -6077,6 +6078,30 @@ function notaAlGrande(tr) {
   g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return true;
 }
 document.addEventListener('click', e => { const td = e.target.closest('#ct-body tr.abierta > td.c-notas'); if (td) notaAlGrande(td.parentElement); });
+// Con un cliente abierto, la página siempre queda con su ficha arriba (franja con el nombre justo bajo el menú).
+// Se reintenta mientras la ficha termina de armarse; si otra cosa mueve la pantalla (el ejecutivo o un aviso que baja a una sección), se detiene.
+let fichaArribaN = 0, fichaArribaNo = 0;
+function fichaArriba() {
+  if (Date.now() < fichaArribaNo) return;
+  const n = ++fichaArribaN; let ultimo = null;
+  const paso = () => {
+    if (n !== fichaArribaN || !ctAbierto || location.hash !== '#control') return;
+    if (ultimo !== null && Math.abs(scrollY - ultimo) > 2) return;   // alguien más movió la pantalla
+    const tr = $(`#ct-body tr.ficha[data-id="${ctAbierto}"]`) || $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`); if (!tr) return;
+    const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, th = $('#ct-tabla thead');
+    const fijo = document.body.classList.contains('ct-foco') ? v('--top-h') : innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h');
+    const y = tr.getBoundingClientRect().top;
+    if (Math.abs(y - fijo - 10) > 2) window.scrollTo({ top: Math.max(0, scrollY + y - fijo - 10), behavior: 'instant' });
+    ultimo = scrollY;
+  };
+  const corta = () => { fichaArribaN++; quitar(); };
+  const quitar = () => { removeEventListener('wheel', corta); removeEventListener('touchstart', corta); removeEventListener('keydown', teclas); };
+  const teclas = e => { if (/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End| )$/.test(e.key) && !e.target.closest('input, textarea, select')) corta(); };
+  addEventListener('wheel', corta, { passive: true }); addEventListener('touchstart', corta, { passive: true }); addEventListener('keydown', teclas);
+  [60, 250, 600, 1000].forEach(t => setTimeout(paso, t)); setTimeout(quitar, 1100);
+}
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // al recargar no vuelve a quedar abajo, en las filas difuminadas
+addEventListener('hashchange', () => { if (location.hash === '#control' && ctAbierto) fichaArriba(); });
 function ctPinta() {
   scRefrescar();
   if (!ctListo) return;
@@ -6091,7 +6116,7 @@ function ctPinta() {
   document.body.classList.toggle('ct-foco', $('#ct-tabla').classList.contains('enfoque') && location.hash === '#control');   // fondo oscuro: la lámina del cliente queda sola a la vista
   cliFlotPinta();
   // Recién abierta: el cliente sube hasta quedar justo debajo de los títulos fijos
-  if (animar) setTimeout(() => { const tr = $(`#ct-body tr.ficha[data-id="${ctAbierto}"]`) || $(`#ct-body tr[data-id="${ctAbierto}"]:not(.ficha)`), th = $('#ct-tabla thead'); if (!tr) return; const cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, fijo = document.body.classList.contains('ct-foco') ? v('--top-h') : innerWidth >= 700 ? v('--top-h') + v('--gb-h') + v('--cb-h') + (th ? th.offsetHeight : 0) : v('--top-h'), y = tr.getBoundingClientRect().top; if (y < fijo || y > innerHeight * .45) window.scrollTo({ top: scrollY + y - fijo - 10, behavior: 'smooth' }); }, 60);
+  if (animar) fichaArriba();   // recién abierta: la franja del cliente queda arriba, justo bajo el menú
   $('#ct-body').innerHTML = lista.map((r, i) => `${i ? '<tr class="sep" aria-hidden="true"><td colspan="13"></td></tr>' : ''}<tr data-id="${r.id}" class="${i % 2 ? 'alt ' : ''}${r.id === ctNuevo ? 'nuevo ' : ''}${r.id === ctNeon ? 'neon ' : ''}${esVentaTipo(r.tipo) ? 't-venta ' : ''}${tipoColor(r.tipo)} ${r.fav ? 'fav ' : ''}${r.borrado ? 'borrado ' : ''}${r.id === ctAbierto ? 'abierta' : ''}">
     <td class="c-n">${r.borrado ? '' : `<button type="button" class="fila-x" data-ct="borrar" title="Eliminar este registro (se puede recuperar en Ver borrados)" aria-label="Eliminar registro">${ICO_BASURA}</button>`}<button class="estrella" data-ct="fav" title="${r.fav ? 'Quitar de favoritos' : 'Marcar como cliente favorito'}">${r.fav ? '★' : '☆'}</button><span data-ct="ficha" title="${esc(ctSeg(r))} · ${ctExtras(r)} datos en la ficha. Clic para abrir la ficha.">${i + 1}</span>${r.histTip ? `<span class="hist-m" title="${esc('Contactado antes. ' + r.histTip)}">🔁</span>` : ''}</td>
     <td class="c-fecha"><input data-k="fecha" value="${esc(fmtF(r.fecha))}" placeholder="DD-MM-AAAA" title="${esc(fmtF(r.fecha))}"><input data-k="hora" class="hora-2" value="${esc(r.hora)}" placeholder="HH:MM" title="Hora"></td>
