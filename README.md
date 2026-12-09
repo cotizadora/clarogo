@@ -69,6 +69,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Reel: miniatura para WhatsApp y guía para Claude Code (09-12-2026)
+- `reel/` ahora muestra una miniatura (`reel/miniatura.jpg`, 1200x630) con título y descripción al compartir el enlace por WhatsApp.
+- Nuevo `reel/CLAUDE.md` con cómo funciona el generador y cómo actualizarlo; el `CLAUDE.md` de la raíz y `MIGRACION.md` apuntan a él.
+
 ### Generador de reel de portabilidad (09-12-2026)
 - Nueva página `reel/` (https://cotizadora.github.io/clarogo/reel/): cada ejecutivo o ejecutiva descarga un reel MP4 de 29,5 s para historias con los equipos de pie $0 y su nombre y WhatsApp al final. Lee el stock de `datos/stock.csv` (Stock Diario 09-12, fuente: Excel de Eduardo). No cambia el portal principal. Detalles en `reel/README.md`.
 

@@ -81,3 +81,7 @@ Al terminar cualquier cambio:
 2. Haz commit y push a GitHub.
 3. Confirma que GitHub Pages se publicó y entrega el enlace del repositorio.
 4. Resume en pocas líneas qué se cambió y qué queda pendiente.
+
+## 8. Generador de reel (`reel/`)
+
+Página aparte para que cada ejecutivo o ejecutiva descargue su reel "Pórtate a Claro" con el stock de hoy, su nombre y su WhatsApp: https://cotizadora.github.io/clarogo/reel/ . Antes de tocar esa carpeta, lee `reel/CLAUDE.md`. No cambia el portal principal ni su `APP_VERSION`.

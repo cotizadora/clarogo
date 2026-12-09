@@ -47,6 +47,7 @@ Estado al escribir esta guía:
 | Descargas (GoExt y MuteReal) | https://cotizadora.github.io/clarogo/#descargas |
 | Instalar GoExt (página simple) | https://cotizadora.github.io/clarogo/ext/ |
 | Compartir GoExt por WhatsApp (con vista previa) | https://cotizadora.github.io/clarogo/goext/ |
+| Generador de reel Pórtate a Claro (con vista previa) | https://cotizadora.github.io/clarogo/reel/ |
 | Administrador (actualizar stock desde la página) | https://cotizadora.github.io/clarogo/#admin |
 | Repositorio | https://github.com/cotizadora/clarogo |
 | Sitio antiguo (sin cambios) | https://financiamiento.neocities.org/ |
