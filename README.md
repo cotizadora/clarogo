@@ -68,11 +68,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
-### ClaroGo! 2.85.0 y GoExt 1.84.0 (09-12-2026)
-- Front, botón "📦 Equipo": si en Mi Planilla está marcado "sin equipo", elige el tipo de adquisición Propio. Si tiene equipo en cuotas, elige Arriendo.
-- Con Arriendo: espera que se confirme el aviso del equipo, elige la marca de Mi Planilla y después pega el SKU en Modelo. Si la lista muestra un solo equipo con ese SKU lo elige; si no, el ejecutivo lo elige. Agregar lo presiona el ejecutivo.
-- Al lado del botón quedan las opciones Arriendo, Venta y Propio para elegirlas a mano.
-- Evaluar en Front ahora envía también si el cliente es sin equipo.
+### ClaroGo! 2.86.0 (09-12-2026)
+- Mi Planilla: al elegir un equipo en el Stock desde la ficha del cliente y presionar "Añadir equipo", vuelves a la planilla con la ficha abierta y justo en la zona de Equipo, que se ilumina un momento.
+- Antes, ese mismo clic contaba como un clic afuera y cerraba la ficha.
 
 ### ClaroGo! 2.85.0 y GoExt 1.84.0 (09-12-2026)
 - Front, botón "📦 Equipo": si en Mi Planilla está marcado "sin equipo", elige el tipo de adquisición Propio. Si tiene equipo en cuotas, elige Arriendo.
