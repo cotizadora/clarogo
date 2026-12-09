@@ -68,6 +68,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 2.81.0 (09-12-2026)
+- Mi Planilla: nuevo fondo exterior rojo corporativo con curvas claras, líneas diagonales suaves y efecto cristal en las barras. Es el mismo con la ficha abierta o cerrada y reemplaza al azul oscuro.
+- Mi Planilla: con la ficha abierta, un clic en la zona exterior (el fondo, los títulos de columnas u otro cliente) la cierra. El botón "Cerrar ficha" sigue funcionando.
+- Mi Planilla: con la ficha abierta, la fila de títulos de columnas ya no queda fija arriba.
+
 ### ClaroGo! 2.80.0 (09-12-2026)
 - Mi Planilla: con una ficha abierta se quitan la barra de botones, los filtros y los contadores (antes quedaban oscurecidos y estorbaban). El cliente queda justo bajo los títulos de las columnas y la ficha usa toda la pantalla. Al cerrar la ficha vuelven.
 
