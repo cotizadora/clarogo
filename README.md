@@ -69,6 +69,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.0.2 + GoExt 1.94.0 (10-12-2026)
+- Menú lateral de Mi Planilla (Llamar, Enviar propuesta, Evaluar en Front y los demás): ahora tiene un tamaño proporcional a la pantalla de cada ejecutivo. En pantallas altas crece; en pantallas bajas y anchas pasa a dos columnas para que los botones y la letra se vean grandes en vez de achicarse.
+- El menú lateral queda siempre al medio de la pantalla (verticalmente), aunque se mueva el scroll, así los avisos de abajo no tapan los botones.
+- GoExt 1.94.0: botón "🌐 ClaroGo!" arriba en la ventanita, al lado de Historial. Si ClaroGo! ya está abierto, lleva a esa pestaña; si no, lo abre. Solo actúa cuando el ejecutivo lo presiona.
+
 ### 4.0.1 (10-12-2026)
 - Arreglo grave: el número de contacto ahora es uno solo. Si se cambia en la planilla, en la franja (vista reducida), en la ficha o en el Script, queda igual en todos lados, también en WhatsApp. Antes la ficha guardaba un "teléfono de contacto" aparte y WhatsApp seguía usando el número antiguo.
 - Fichas antiguas donde se había escrito otro teléfono de contacto: ese número pasa a ser el número de contacto.

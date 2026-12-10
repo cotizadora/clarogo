@@ -540,6 +540,16 @@ $('#rut-cli').addEventListener('blur', e => { if (e.target.value) e.target.value
 $('#enviar').onclick = enviar;
 // Versión instalada, tomada del manifest: así se ve de inmediato si la extensión se actualizó
 $('#version').textContent = 'v' + chrome.runtime.getManifest().version;
+// Botón ClaroGo!: va a la pestaña de ClaroGo! si ya está abierta; si no, la abre. Solo cuando el ejecutivo lo presiona.
+$('#ir-clarogo').addEventListener('click', async () => {
+  try {
+    const ts = await chrome.tabs.query({ url: PLANILLA + '*' });
+    const t = ts.find(x => x.active) || ts[0];
+    if (t) { await chrome.tabs.update(t.id, { active: true }); await chrome.windows.update(t.windowId, { focused: true }); }
+    else await chrome.tabs.create({ url: PLANILLA });
+  } catch (e) { chrome.tabs.create({ url: PLANILLA }); }
+  window.close();
+});
 $('#historial').addEventListener('click', () => { chrome.tabs.create({ url: chrome.runtime.getURL('historial.html') + (TEL_NV ? '#' + TEL_NV.slice(-9) : '') }); window.close(); });
 // Versión nueva descargada (con "Actualizar GoExt"): los archivos de la carpeta ya cambiaron pero la extensión sigue
 // usando la anterior. El botón la recarga desde la carpeta, sin pasar por la página de extensiones.

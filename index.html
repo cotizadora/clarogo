@@ -1683,6 +1683,17 @@ body.ct-foco #v-control{padding-bottom:0}
 @keyframes frNeon{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 5px #22d3ee,0 0 24px 6px rgba(34,211,238,.55)}50%{box-shadow:0 0 0 2px #fff,0 0 0 5px #a855f7,0 0 30px 8px rgba(168,85,247,.5)}}
 #ct-tabla.vf tr.ficha .ficha-in{border-radius:16px}
 #ct-tabla.vf tr.fr.activo .fr-banda{box-shadow:0 0 0 1px rgba(125,211,252,.55),0 12px 32px rgba(2,6,23,.4)}
+/* Menú lateral de Mi Planilla en PC: siempre al medio de la pantalla (vertical) y de un tamaño proporcional a la pantalla.
+   El tamaño lo ajusta railEscala(): crece en pantallas altas y se achica solo lo justo en las bajas. */
+@media (min-width:700px){#cli-flot.ficha{top:50%;bottom:auto;transform:translateY(-50%)}}
+/* Pantallas bajas y anchas: el menú pasa a dos columnas para que los botones se vean grandes en vez de achicarse */
+#cli-flot.ficha.dos-col{display:grid;grid-template-columns:repeat(2,auto);align-items:stretch;gap:7px}
+#cli-flot.ficha.dos-col .cf-sep{display:none}
+#cli-flot.ficha.dos-col .cf-mini{grid-column:1 / -1}
+#cli-flot.ficha.dos-col .cf-btn{min-width:200px;padding:5px 14px 5px 5px}
+#cli-flot.ficha.dos-col .cf-btn svg{width:32px;height:32px;padding:6px}
+#cli-flot.ficha.dos-col .cf-btn small{display:block;font-size:.7rem}
+#cli-flot.ficha.dos-col .cf-front.listo-front::before{left:auto;right:-6px;top:-10px;transform:none;font-size:1.3rem}
 #cli-flot.fr-neon{padding:10px;border-radius:24px;background:rgba(15,23,42,.30);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #cli-flot.fr-neon.fr-solo{box-shadow:0 0 0 1.5px rgba(129,140,248,.75),0 0 22px rgba(129,140,248,.35)}
 @media (max-width:900px){.fr-banda{flex-wrap:wrap}.fr-banda .fb-dirw{max-width:none}}
@@ -2917,7 +2928,7 @@ window.CG_FIESTAS = (() => {
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '4.0.1';
+const APP_VERSION = '4.0.2';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -5869,7 +5880,24 @@ function fondoIniciar() {
   document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.fondo-grad')) fondoAplicar(e.target.value); });
   fondoAplicar(v);
 }
+// Tamaño proporcional del menú lateral: ocupa hasta el 86 % del alto libre (entre la barra de arriba y el pie)
+// y como máximo un 24 % del ancho. Así se ve grande en pantallas altas y nunca se sale en las bajas.
+function railEscala() {
+  const f = $('#cli-flot'); if (!f) return;
+  if (f.hidden || !f.classList.contains('ficha') || innerWidth < 700) { f.style.zoom = ''; f.style.top = ''; return; }
+  const hdr = Math.max(0, ($('header.top') || f).getBoundingClientRect().bottom), foot = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--foot')) || 0;
+  const libre = innerHeight - hdr - foot - 16;
+  // Dos columnas si en una sola no caben a buen tamaño (unos 50 px por botón) y la pantalla es ancha
+  const nBtn = f.querySelectorAll('.cf-btn').length + 1, dos = innerWidth >= 1150 && libre < nBtn * 50;
+  if (f.classList.contains('dos-col') !== dos) f.classList.toggle('dos-col', dos);
+  f.style.zoom = '1'; f.style.top = '';
+  const b = f.getBoundingClientRect(); if (!b.height || !b.width) return;
+  const z = Math.max(.72, Math.min(1.5, libre * .86 / b.height, innerWidth * (dos ? .36 : .24) / b.width));
+  f.style.zoom = z.toFixed(3);
+  f.style.top = ((hdr + (innerHeight - foot)) / 2 / z).toFixed(1) + 'px';   // centro del espacio libre (la medida se divide por el zoom)
+}
 function railAjustar() {
+  try { railEscala(); } catch (e) {}
   const f = $('#cli-flot'), on = document.body.classList.contains('con-capsulas') && f && !f.hidden && innerWidth >= 700, hay = !!$('#ct-body tr.ficha');
   const w = on ? Math.ceil(f.getBoundingClientRect().width) + (innerWidth - Math.ceil(f.getBoundingClientRect().right)) + 18 : 0;
   if (on) document.documentElement.style.setProperty('--rail', w + 'px');
