@@ -1703,6 +1703,12 @@ body.ct-cerrando #cli-flot{pointer-events:none}
 #ct-tabla tr.fr.llega .fr-banda{animation:frLlega 1.6s cubic-bezier(.22,1,.36,1) both}
 @keyframes frLlega{from{box-shadow:0 0 0 1px rgba(125,211,252,.9),0 0 34px rgba(129,140,248,.55)}to{box-shadow:0 0 0 1px rgba(125,211,252,.55),0 12px 32px rgba(2,6,23,.4)}}
 .ct-vista[hidden]{display:none!important}
+/* 3.6.4: barras de Mi Planilla sin fijar y botón para subir */
+#v-control .gbarra,#v-control .ct-barra{position:relative!important;top:auto!important}
+#subir-flot{position:fixed;left:16px;bottom:calc(var(--foot,0px) + 62px);z-index:16;width:40px;height:40px;border-radius:50%;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.82);color:#e2e8f0;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(2,6,23,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .25s,background .25s}
+#subir-flot[hidden]{display:none}
+#subir-flot svg{width:20px;height:20px}
+#subir-flot:hover{transform:translateY(-2px);background:rgba(15,23,42,.95);color:#7dd3fc}
 </style>
 </head>
 <body data-view="inicio">
@@ -2428,7 +2434,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.6.3';
+const APP_VERSION = '3.6.4';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -6914,8 +6920,16 @@ async function ctImportarArchivo(f) {
     return ctImportarFilas(csvFilas(txt));
   } catch (e) { toast('No pude leer el archivo: ' + (e.message || e)); }
 }
+// Botón flotante pequeño para volver arriba en Mi Planilla (las barras de arriba ya no quedan fijas)
+function subirIniciar() {
+  if ($('#subir-flot')) return;
+  document.body.insertAdjacentHTML('beforeend', '<button type="button" id="subir-flot" hidden title="Volver arriba (búsqueda, filtros y Crear cliente nuevo)" aria-label="Volver arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+  const b = $('#subir-flot'), ver = () => { b.hidden = !(location.hash === '#control' && scrollY > 320); };
+  b.onclick = () => scrollSuave(0, 650);
+  addEventListener('scroll', ver, { passive: true }); addEventListener('hashchange', ver); setInterval(ver, 400); ver();
+}
 function initControl() {
-  ctListo = true; frpIniciar();
+  ctListo = true; frpIniciar(); subirIniciar();
   $('#ct-tipo').innerHTML = '<option value="">Todas las tipificaciones</option><option value="__fav">★ Solo favoritos</option><option>Sin tipificar</option>'
     + `<optgroup label="Mi Planilla">${TIPIFICACIONES.map(x => `<option value="${esc(x)}">${esc(x)}${TIPIF_EQUIV[x] ? ' → ' + esc(TIPIF_EQUIV[x]) : ''}</option>`).join('')}</optgroup>`
     + `<optgroup label="Códigos de Genesys (incluye su equivalente de la planilla)">${TIPIF_GENESYS.map(x => `<option>${esc(x)}</option>`).join('')}</optgroup>`;

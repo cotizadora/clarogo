@@ -69,6 +69,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.6.4 (10-12-2026)
+- Mi Planilla: las barras de arriba (Guardar, búsqueda y filtros) ya no quedan fijas al bajar; suben con la página y dejan toda la pantalla para los clientes.
+- Nuevo botón flotante pequeño (flecha hacia arriba, abajo a la izquierda) que aparece al bajar y lleva suave de vuelta arriba, a la búsqueda y a Crear cliente nuevo.
+
 ### ClaroGo! 3.6.3 (10-12-2026)
 - Pedido de Eduardo: Mi Planilla queda solo con la vista Franja. Se quitaron los botones Mediana y Compacta; aunque alguien los tuviera elegidos antes, la planilla entra en Franja. El código de esas vistas queda guardado, sin botón.
 
