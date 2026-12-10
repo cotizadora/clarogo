@@ -69,6 +69,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.8.0 + GoExt 1.93.0 (10-12-2026)
+- Correo del cliente: si la planilla tiene el correo del cliente, ese es el que se usa en todos lados (ficha, Script, formulario de venta y Front). Solo cuando el ejecutivo no escribió ninguno se genera uno automático con el nombre completo.
+- El correo automático queda marcado como automático y se rehace solo si el nombre cambia (por ejemplo cuando el Rutificador trae el nombre después). Apenas el ejecutivo escribe un correo en la planilla o en el Script, deja de ser automático y no se vuelve a tocar.
+- GoExt 1.93.0: si el formulario del Front ya tenía el correo automático y el ejecutivo luego escribe el del cliente en Mi Planilla, GoExt lo reemplaza en el Front (solo en el formulario de ese mismo RUT y sin pisar un correo escrito a mano en el Front).
+
 ### 3.7.9 (10-12-2026)
 - `preparar-pc-sarai.bat`: ya no pregunta nombre ni correo (los accesos publican con la sesión de GitHub del computador).
 

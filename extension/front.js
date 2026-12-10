@@ -297,6 +297,18 @@
 
   // Sin correo (es obligatorio en el Front): el nombre completo, sin espacios ni tildes, @gmail.com
   const correoRespaldo = d => { const b = String([d.nombre, d.apellido].filter(Boolean).join('') || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); return b.length >= 3 ? b + '@gmail.com' : ''; };
+  // Correo que GoExt dejó en el Front. Si después cambia en Mi Planilla (el ejecutivo escribió el del cliente),
+  // se reemplaza en el formulario, salvo que el ejecutivo lo haya escrito a mano en el Front.
+  let mailPuesto = '';
+  chrome.storage.onChanged.addListener(async (c, a) => {
+    if (a !== 'local' || !(c.front_vivo || c.front_ultimo) || llenando) return;
+    const d = ((c.front_vivo || c.front_ultimo).newValue || {}).datos; if (!d || !d.mail) return;
+    const em = campo('Email'), ru = campo('RUT'); if (!em || !visible(em)) return;
+    const rn = x => String(x || '').replace(/[^0-9kK]/g, '').toUpperCase();
+    if (!ru || rn(ru.value) !== rn(d.rut)) return;   // solo en el formulario de ese mismo cliente
+    if (em.value === d.mail || (em.value && em.value !== mailPuesto)) return;
+    try { if (await poner('Email', d.mail)) mailPuesto = d.mail; } catch (e) {}
+  });
   async function llenar(d) {
     if (llenando) return; llenando = true; panelForm = 'llenando';
     const n = [d.nombre, d.apellido].filter(Boolean).join(' ') || d.rut;
@@ -322,7 +334,7 @@
         Nombre: await poner('Nombre', d.nombre),
         Apellido: await poner('Apellido', d.apellido),
         Móvil: mov && d.tel ? await poner('Movil', /^\s*\+56/.test(mov.value) ? '+56' + d.tel : d.tel) : !d.tel,
-        Correo: await poner('Email', d.mail || correoRespaldo(d))
+        Correo: await poner('Email', mailPuesto = (d.mail || correoRespaldo(d)))
       });
       // 4. Revisión final: si el Front volvió a limpiar algo, se completa otra vez
       await espera(1200); await sinCarga();

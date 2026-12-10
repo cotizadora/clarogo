@@ -2551,7 +2551,7 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(im
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.7.9';
+const APP_VERSION = '3.8.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3868,6 +3868,7 @@ function scGuardarEnFila(e) {
   const id = (e.target.id || '').replace(/^sc-/, '');
   if (!id || id === 'agente' || !(SC_CAMPOS.includes(id) || id === 'plan')) return;
   let r = CT.find(x => x.id === SC_FILA && !x.borrado);
+  if (r && id === 'mail' && e.isTrusted) delete r.mailAuto;
   if (!r) {
     const rut = $('#sc-rut').value.trim(), nom = $('#sc-nombre').value.trim();
     if (!((rut && rutValido(rut)) || (e.type === 'change' && nom.length >= 3))) return;
@@ -4537,7 +4538,17 @@ function favPorDeuda() {
   CT.forEach(r => { if (!r.borrado && !r.fav && !r.favNo && temaDeuda(r)) { r.fav = true; r.favAuto = Date.now(); n++; } });
   return n;
 }
-function ctGuardar() { try { frontVivoAct(); } catch (e) {} contactoDefecto(); const nuevosFav = favPorDeuda(); undoRegistrar(); ctGuardarLocal(); if (nuevosFav) setTimeout(() => { try { ctRepintar(); } catch (e) {} }, 50); gMarcarGuardado(); clearTimeout(ctTimer); ctTimer = setTimeout(() => respSync('edición'), AUTO_EDIT_SEG * 1000); }
+// Correo automático: mientras el ejecutivo no escriba uno, se rehace con el nombre completo actual del cliente
+function mailAutoAlDia() {
+  CT.forEach(r => {
+    if (!r.mailAuto || r.borrado) return;
+    const m = correoDeNombre(r.nombre); if (!m || m === r.mail) return;
+    r.mail = m;
+    $$(`#ct-body tr[data-id="${r.id}"] [data-k="mail"]`).forEach(x => { if (document.activeElement !== x) { x.value = m; x.title = m; } });
+    if (SC_FILA === r.id && $('#sc-mail') && document.activeElement !== $('#sc-mail')) $('#sc-mail').value = m;
+  });
+}
+function ctGuardar() { try { mailAutoAlDia(); } catch (e) {} try { frontVivoAct(); } catch (e) {} contactoDefecto(); const nuevosFav = favPorDeuda(); undoRegistrar(); ctGuardarLocal(); if (nuevosFav) setTimeout(() => { try { ctRepintar(); } catch (e) {} }, 50); gMarcarGuardado(); clearTimeout(ctTimer); ctTimer = setTimeout(() => respSync('edición'), AUTO_EDIT_SEG * 1000); }
 
 /* ── Deshacer y Guardar ─────────────────────────────────────────────
    Antes de cada grupo de cambios (los cambios seguidos con menos de 1,2 segundos entre sí cuentan como uno)
@@ -5555,7 +5566,7 @@ function enviarFront(r) {
   // Sin correo: se crea uno con el nombre (se puede cambiar después) y queda guardado en la planilla
   if (!String(r.mail || '').trim()) {
     const m = correoDeNombre(r.nombre) || correoDeNombre('cliente' + String(r.rut || '').replace(/[^0-9kK]/g, ''));
-    if (m) { r.mail = m; r.upd = Date.now(); ctGuardar(); $$(`#ct-body tr[data-id="${r.id}"] [data-k="mail"]`).forEach(x => { x.value = m; x.title = m; }); toast(`Sin correo: se usará ${m} (puedes cambiarlo).`); }
+    if (m) { r.mail = m; r.mailAuto = true; r.upd = Date.now(); ctGuardar(); $$(`#ct-body tr[data-id="${r.id}"] [data-k="mail"]`).forEach(x => { x.value = m; x.title = m; }); toast(`Sin correo: se usará ${m} (puedes cambiarlo).`); }
   }
   // Antes de evaluar: la modalidad del equipo tiene que estar definida y, si lleva equipo, cuál es
   const modo = eqModo(r);
@@ -7301,6 +7312,7 @@ function initControl() {
     if (el.dataset.k === 'rut') { const v = e.type === 'change' ? rutPlanilla(el.value) : el.value.replace(/[.\s]/g, ''); if (v !== el.value) el.value = v; }
     if (el.dataset.k === 'mail' && el.value !== correoLimpio(el.value)) el.value = correoLimpio(el.value);
     if (el.dataset.k === 'contacto') delete r.contactoAuto;   // el ejecutivo escribió otro número de contacto
+    if (el.dataset.k === 'mail' && e.isTrusted) delete r.mailAuto;   // el ejecutivo escribió el correo del cliente: ese manda en todos lados
     if (TEL_CAMPOS.includes(el.dataset.k) && el.value !== telLimpio(el.value)) el.value = telLimpio(el.value);
     if (e.type === 'change' && el.dataset.k === 'ref') el.value = tituloCalle(el.value);
     if (e.type === 'change' && (el.dataset.k === 'direccion' || el.dataset.k === 'dirDespacho')) el.value = dirFormato(el.value);
