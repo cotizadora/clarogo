@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.7.9 (10-12-2026)
+- `preparar-pc-sarai.bat`: ya no pregunta nombre ni correo (los accesos publican con la sesión de GitHub del computador).
+
 ### 3.7.8 (10-12-2026)
 - Nuevo acceso **Actualizar oferta ClaroGo** (`herramientas/actualizar-oferta.ps1` y `Actualizar oferta ClaroGo.bat`): ventana con los precios actuales de los planes, líneas adicionales, Persona Mayor y PNG. Se cambian los que correspondan, se pueden reemplazar las láminas y la fuente es obligatoria. Publica, sube la versión, anota el cambio con su fuente en este historial y avisa cuando está en línea.
 - Traspaso a Sarai simplificado: solo actualiza oferta, stock y horario con los accesos del escritorio. Se quitó todo lo de Claude Code de `TRASPASO-SARAI.md` y de `preparar-pc-sarai.bat` (ahora crea los tres accesos), y se borró `herramientas/CLAUDE-sarai.md`.

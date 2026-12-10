@@ -50,16 +50,6 @@ echo  [2/5] Poniendo al dia el repositorio...
 set "REPOG=%REPO:\=/%"
 "%GIT%" config --global --get-all safe.directory | findstr /x /c:"%REPOG%" >nul || "%GIT%" config --global --add safe.directory "%REPOG%"
 
-echo.
-set "NOMBRE="
-set /p "NOMBRE=  Tu nombre para los cambios [Sarai]: "
-if not defined NOMBRE set "NOMBRE=Sarai"
-set "CORREO="
-set /p "CORREO=  El correo de tu cuenta de GitHub [Enter para omitir]: "
-if not defined CORREO set "CORREO=sarai@users.noreply.github.com"
-"%GIT%" -C "%REPO%" config user.name "%NOMBRE%"
-"%GIT%" -C "%REPO%" config user.email "%CORREO%"
-:nombre_ok
 
 rem 3. Programas de oferta, stock y horario (deben estar al lado de la carpeta repo)
 echo  [3/5] Preparando los programas de oferta, stock y horario...
