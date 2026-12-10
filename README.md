@@ -69,6 +69,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.5.0 (10-12-2026)
+- Mi Planilla, nueva vista "Franja" (queda por defecto): cada cliente se ve como la franja negra de la ficha, un poco más alta. Muestra el nombre en grande, el contacto, el número a portar, el RUT, el logo de su compañía actual ➜ el logo de Claro, la dirección y las sucursales Chilexpress. Un clic en cualquier parte negra abre la ficha. Escribir en los cuadros no la abre. Las vistas Mediana y Compacta siguen disponibles.
+- Número a portar: la casilla "Es el mismo" ahora parte desmarcada y el cuadro aparece en blanco para escribir el número. El ejecutivo la marca cuando el número a portar es el mismo de contacto. Los clientes anteriores conservan cómo estaban.
+- Botones de la derecha siempre a la vista en la vista Franja: actúan sobre el cliente activo, el último que se tocó o en el que se escribió (al comienzo, el primero de la lista). Ese cliente y los botones llevan el mismo marco neón, en la franja y en la ficha abierta. Con la ficha cerrada, el último botón dice "Abrir ficha".
+
 ### ClaroGo! 3.4.0 y GoExt 1.91.0 (10-12-2026)
 - GoExt: el botón de WhatsApp de la extensión ahora manda la misma propuesta completa que la ficha cuando el cliente de la llamada está en Mi Planilla (nombre, cada número con su compañía y precio, total mensual, equipo y despacho), con los precios nuevos del Plan 500. El plan del cliente queda elegido por defecto, salvo que el ejecutivo lo cambie.
 - Si el cliente no está en la planilla, el mensaje sigue como antes: saludo cordial y el plan elegido.
