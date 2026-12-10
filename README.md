@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.7.7 (10-12-2026)
+- Traspaso de la administración a Sarai: guía `TRASPASO-SARAI.md` (qué recibe, cómo preparar su PC, cómo usar Claude Code, tareas diarias, reglas y accesos, sin datos personales ni claves), el archivo `herramientas/preparar-pc-sarai.bat` (instala Git, descarga el repositorio, crea los accesos de stock y horario en el escritorio, deja las instrucciones para Claude Code y abre el inicio de sesión de GitHub con su propia cuenta) y `herramientas/CLAUDE-sarai.md`.
+
 ### 3.7.6 (10-12-2026)
 - Menú de arriba: botón grande y destacado "Guía de uso" en la segunda fila, al lado de Descargas. Es blanco con letras rojas, brilla suave para que se note y abre la guía con voz paso a paso.
 
