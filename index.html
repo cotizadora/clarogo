@@ -1110,6 +1110,8 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 #cli-flot.saliendo .cf-mini{animation:cfSale .6s cubic-bezier(.45,0,.2,1) .2s both}
 .cf-mb{width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#1f2430;font:800 .72rem/1 inherit;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.18),inset 0 0 0 1.5px #d7dce5;transition:transform .2s,box-shadow .2s}
 .cf-mb:hover{transform:translateY(-2px);box-shadow:0 0 0 3px rgba(0,184,230,.25),0 6px 16px rgba(15,23,42,.22)}
+.cf-mb svg{width:22px;height:22px;display:block;margin:auto}
+.cf-mb-borrar{box-shadow:0 4px 12px rgba(15,23,42,.18),inset 0 0 0 1.5px #f3b4b8}
 .cf-mb-borrar:hover{box-shadow:0 0 0 3px rgba(227,0,15,.25),0 6px 16px rgba(227,0,15,.3)}
 .cf-wa{background:linear-gradient(180deg,#2bd96f,#1da851);box-shadow:0 8px 20px rgba(29,168,81,.38)}
 /* Tipo de venta en la fila */
@@ -2425,7 +2427,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '3.6.1';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -5486,7 +5488,8 @@ function cliFlotPinta() {
       + cap('cf-script' + (pago ? ' pago-invita' : ''), 'script', ICO_CF.script, 'Ir al Script', pago ? 'Ya pagó: lee el contrato' : 'Script de Cierre', pago ? 'El cliente ya pagó su boleta: llámalo y léele el contrato en el Script de Cierre' : 'Abre el Script de Cierre con los datos de este cliente ya cargados')
       + '<i class="cf-sep" aria-hidden="true"></i>'
       // Acciones de la ficha: botones redondos en una sola línea, para no alargar la columna
-      + `<div class="cf-mini">${[['copiar', '📋', 'Copiar los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)'], ['archivo', '💾', 'Guardar este cliente en un archivo, para WhatsApp o para otro computador']].map(([cf, ico, tit]) => `<button type="button" class="cf-mb cf-mb-${cf}" data-cf="${cf}" title="${tit}" aria-label="${tit}">${ico}</button>`).join('')}</div>`
+      + `<div class="cf-mini">${[['copiar', '📋', 'Copiar los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)'], ['archivo', '💾', 'Guardar este cliente en un archivo, para WhatsApp o para otro computador'], ['agenda', '📅', 'Agendar una llamada a este cliente (día, hora y observación)'],
+        ['borrar', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#e3000f" stroke-width="3.2" stroke-linecap="round"/></svg>', 'Eliminar este cliente de la planilla (se puede recuperar en Ver borrados)']].map(([cf, ico, tit]) => `<button type="button" class="cf-mb cf-mb-${cf}" data-cf="${cf}" title="${tit}" aria-label="${tit}">${ico}</button>`).join('')}</div>`
       + cap('cf-borrar', 'borrar', ICO_CF.borrar, 'Eliminar registro', 'Se puede recuperar', 'Elimina este registro de la planilla. Se puede recuperar en Ver borrados.')
       + (abierta ? cap('cf-cerrar', 'cerrar', ICO_CF.cerrar, 'Cerrar ficha', 'Todo queda guardado', 'Cierra la ficha. Todo queda guardado.')
         : cap('cf-cerrar cf-abrir', 'abrir', ICO_CF.cerrar, 'Abrir ficha', 'Todos sus datos', 'Abre la ficha completa de este cliente')));
@@ -5521,6 +5524,7 @@ document.addEventListener('click', e => {
   // Rutificador y Borrar usan el mismo código que tenían en la fila
   if (cf === 'rutificador' || cf === 'borrar') { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-acc`); if (!td) return; const x = document.createElement('button'); x.dataset.ct = cf; x.hidden = true; td.appendChild(x); x.click(); x.remove(); return; }
   if (cf === 'script') return ctAScript(r);
+  if (cf === 'agenda') return agDialogo(r);
   if (cf === 'copiar') return copyText(ctResumen(r), 'Datos del cliente copiados. Pégalos en WhatsApp con Ctrl+V.');
   if (cf === 'archivo') return ctExportar([r], `clarogo-cliente-${(r.nombre || r.rut || 'sin-nombre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40)}-${hoyISO()}.txt`);
   if (cf === 'cerrar') ctCerrarFicha(r.id);

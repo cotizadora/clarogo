@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.6.1 (10-12-2026)
+- Botones de la derecha, fila de botones redondos: junto a 📋 Copiar y 💾 Guardar en archivo se agregan 📅 Agendar llamada (en la vista Franja no había cómo llegar a la agenda) y una X roja en círculo blanco para eliminar al cliente (pide confirmación y se puede recuperar en Ver borrados).
+
 ### ClaroGo! 3.6.0 (10-12-2026)
 - Vista Franja, cierre de la ficha en cámara lenta: primero la franja del cliente sube suave hasta quedar bajo el menú, después el contenido se recoge y se desvanece despacio (cerca de 2 segundos) y la franja queda exactamente en el mismo lugar de la pantalla. Los demás clientes aparecen alrededor de a poco y el cliente que se estaba trabajando queda marcado.
 - Contorno neón que une al cliente activo con el menú lateral: una sola línea fina (celeste a lila, con brillo suave que respira) rodea la franja o la ficha abierta, cruza hasta los botones de la derecha y los rodea también, con esquinas redondeadas, en forma de T acostada.
