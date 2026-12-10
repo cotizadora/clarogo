@@ -69,6 +69,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.4.0 y GoExt 1.91.0 (10-12-2026)
+- GoExt: el botón de WhatsApp de la extensión ahora manda la misma propuesta completa que la ficha cuando el cliente de la llamada está en Mi Planilla (nombre, cada número con su compañía y precio, total mensual, equipo y despacho), con los precios nuevos del Plan 500. El plan del cliente queda elegido por defecto, salvo que el ejecutivo lo cambie.
+- Si el cliente no está en la planilla, el mensaje sigue como antes: saludo cordial y el plan elegido.
+- GoExt no guarda precios propios: los mensajes y láminas los toma de ClaroGo! cada vez que se abre la página, así que basta con recargar ClaroGo! para que también tenga el Plan 500 a $10.990.
+
 ### ClaroGo! 3.3.0 (10-12-2026)
 - Cambio de precios del Plan 500. Fuente: correo "cambios en la oferta del Plan 500" que envió Eduardo el 10-12-2026, vigente desde el jueves 10-12-2026 para todos los canales. Precio full de $9.990 a $10.990. Promoción con número cerrado: de $5.994 a $5.990 por 6 meses. Líneas adicionales sin cambios ($4.990 por 6 meses, luego $8.990).
 - Actualizado en la Oferta Personas, la calculadora, el Script, la propuesta por WhatsApp, Preguntas y Respuestas, la lámina `ofertas/plan-500.webp` y la guía `herramientas/prompts-laminas.txt`.

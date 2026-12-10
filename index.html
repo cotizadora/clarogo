@@ -2373,7 +2373,7 @@ body.ct-foco #v-control{padding-bottom:0}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.4.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -5991,9 +5991,10 @@ function initAgenda() {
 window.clarogoMensajesWA = (nombre, tel) => {
   const d = String(tel || '').replace(/\D/g, '').slice(-9);
   const fila = d ? CT.filter(r => !r.borrado && String(r.telefono || '').replace(/\D/g, '').slice(-9) === d).sort((a, b) => (b.upd || 0) - (a.upd || 0))[0] : null;
-  // La extensión no tiene los datos del cliente: el mensaje va sin nombre ni género (saludo cordial)
-  const cli = {};
-  return PLANES_WA().map(p => ({ id: p.id, titulo: p.title, texto: waTexto(p.id, cli) })).concat([{ id: '', titulo: 'Solo la presentación, sin plan', texto: waTexto('', cli) }]);
+  // Si el cliente está en la planilla, va la misma propuesta completa que desde la ficha (líneas, compañías, equipo y despacho);
+  // si no está, el mensaje va sin nombre ni género (saludo cordial). El plan del cliente queda elegido por defecto.
+  const cli = fila || {};
+  return PLANES_WA().map(p => ({ id: p.id, titulo: p.title, texto: waTexto(p.id, cli), def: !!fila && fila.plan === p.title })).concat([{ id: '', titulo: 'Solo la presentación, sin plan', texto: waTexto('', cli) }]);
 };
 
 // La extensión GoExt llama a esta función para crear una fila nueva con los datos de la llamada

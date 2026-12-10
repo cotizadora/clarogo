@@ -392,9 +392,11 @@ async function piezasGuardadas(cliente) {
   return { pres: txt.charAt(0).toUpperCase() + txt.slice(1), firma };
 }
 // Selector de planes: por defecto el Plan 500 (el más barato); si el ejecutivo ya eligió otro, se respeta
-let PLAN_ELEGIDO = 'v500';
+let PLAN_ELEGIDO = 'v500', PLAN_TOCADO = false;
 function pintarPlanes() {
-  let pref = MENSAJES.findIndex(m => m.id === PLAN_ELEGIDO);
+  // El plan que el cliente tiene en Mi Planilla manda, salvo que el ejecutivo ya haya cambiado el selector
+  const delCliente = MENSAJES.findIndex(m => m.def);
+  let pref = !PLAN_TOCADO && delCliente >= 0 ? delCliente : MENSAJES.findIndex(m => m.id === PLAN_ELEGIDO);
   if (pref < 0) pref = MENSAJES.findIndex(m => m.id === 'v500');
   if (pref < 0) pref = 0;
   $('#wa-plan').innerHTML = MENSAJES.map((m, i) => `<option value="${i}"${i === pref ? ' selected' : ''}></option>`).join('');
@@ -441,7 +443,7 @@ async function prepararWhatsApp(tel, nombre) {
     }
   } catch (e) {}
 }
-$('#wa-plan').addEventListener('change', () => { const m = MENSAJES[+$('#wa-plan').value]; PLAN_ELEGIDO = m ? m.id : ''; pintarLamina(); });
+$('#wa-plan').addEventListener('change', () => { const m = MENSAJES[+$('#wa-plan').value]; PLAN_ELEGIDO = m ? m.id : ''; PLAN_TOCADO = true; pintarLamina(); });
 $('#wa-lamina').addEventListener('change', e => { try { chrome.storage.local.set({ adjuntar: e.target.checked }); } catch (x) {} });
 // Imagen para el portapapeles (solo acepta PNG): la lámina de Persona Mayor viene en JPG y se convierte
 const pngDe = d => new Promise(res => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); c.toBlob(res, 'image/png'); }; i.onerror = () => res(null); i.src = d; });
