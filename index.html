@@ -1295,7 +1295,7 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 /* Respaldo automático activo: una sola línea discreta */
 .note.resp.resp-mini{padding:6px 12px;font-size:.8rem}
 /* Ficha cerrándose: se recoge hacia arriba de a poco, sin desvanecerse */
-#ct-tabla tbody tr.ficha .ficha-in.cierra{animation:fichaSube .9s cubic-bezier(.4,0,.2,1) both !important}
+#ct-tabla tbody tr.ficha .ficha-in.cierra{animation:fichaSube 1.6s cubic-bezier(.65,0,.35,1) both !important}
 @keyframes fichaSube{from{grid-template-rows:1fr;transform:none}to{grid-template-rows:0fr;transform:translateY(-6px)}}
 .cf-planilla{background:linear-gradient(180deg,#14a094,#0f766e);box-shadow:0 8px 20px rgba(15,118,110,.35)}
 .cf-planilla:hover{box-shadow:0 0 0 3px rgba(20,160,148,.28),0 0 22px rgba(20,160,148,.6)}
@@ -1653,33 +1653,53 @@ body.ct-foco #v-control{padding-bottom:0}
 #ct-tabla.vf tr.fr-oculta{display:none!important}
 #ct-tabla.vf tr.sep td{height:0!important;padding:0!important;border:0!important}
 #ct-tabla.vf tr.fr>td{padding:7px 6px;border:0!important;background:transparent!important}
-.fr-banda{display:flex;align-items:center;gap:18px;padding:16px 20px 16px 18px;border-radius:14px;background:linear-gradient(135deg,#111827,#1e293b);color:#fff;border-left:8px solid #e3000f;box-shadow:0 8px 22px rgba(0,0,0,.25);cursor:pointer;transition:transform .15s}
-.fr-banda:hover{transform:translateY(-1px)}
+.fr-banda{display:flex;align-items:center;gap:20px;padding:16px 22px 16px 20px;border-radius:16px;background:linear-gradient(135deg,#0b1220 0%,#111a2c 55%,#16213a 100%);color:#f8fafc;border:1px solid rgba(148,163,184,.16);border-left:6px solid #e3000f;box-shadow:0 10px 28px rgba(2,6,23,.32);cursor:pointer;transition:box-shadow .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.fr-banda:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(2,6,23,.42)}
 .fr-banda .fb-quien{flex:1 1 auto}
 .fr-banda .fb-nom{font-size:clamp(1.2rem,2vw,1.8rem)}
 .fr-datos{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:10px;align-items:center}
 .fr-campo{display:flex;align-items:center;gap:8px;cursor:default}
-.fr-campo>span{font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
-.fr-campo input[data-k]{width:140px;height:38px;border-radius:9px;border:2px solid #64748b;background:#fff;color:#111827;font:inherit;font-size:1.05rem;font-weight:800;padding:0 10px;letter-spacing:.03em}
-.fr-campo input[data-k]:placeholder-shown{border-color:#fde047;background:#fffbea}
-.fr-campo input[data-k]:focus{outline:3px solid #22d3ee;outline-offset:1px}
+.fr-campo>span{font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8ea0b8}
+.fr-campo input[data-k]{width:140px;height:36px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font:inherit;font-size:1rem;font-weight:700;padding:0 11px;letter-spacing:.04em;transition:border-color .25s,box-shadow .25s,background .25s}
+.fr-campo input[data-k]:placeholder-shown{border-color:#f5d76e;background:#fffdf3}
+.fr-campo input[data-k]::placeholder{color:#a8a29e;font-weight:600}
+.fr-campo input[data-k]:focus{outline:0;border-color:#38bdf8;background:#fff;box-shadow:0 0 0 3px rgba(56,189,248,.28)}
 .fr-mismo{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:#e2e8f0;cursor:pointer;white-space:nowrap}
 .fr-mismo input{width:18px;height:18px;accent-color:#22c55e;cursor:pointer}
 .fr-port b{font-size:1.1rem;letter-spacing:.03em}
 .fr-logos{display:flex;align-items:center;gap:8px;flex:none}
-.fr-logos img,.fr-logos .fr-lt{height:50px;width:50px;object-fit:contain;border-radius:14px;background:#fff;padding:6px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.fr-logos img,.fr-logos .fr-lt{height:48px;width:48px;object-fit:contain;border-radius:13px;background:#fff;padding:6px;border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 16px rgba(2,6,23,.35)}
 .fr-logos .fr-lt{display:grid;place-items:center;width:auto;min-width:50px;padding:0 10px;font-size:.78rem;font-weight:900;color:#111827}
-.fr-logos i{font-style:normal;font-size:1.4rem;color:#94a3b8}
+.fr-logos i{font-style:normal;font-size:1.2rem;color:#64748b}
+.fr-banda .fr-abrir{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);font-weight:700;letter-spacing:.02em;transition:background .3s,border-color .3s}
+.fr-banda .fr-abrir:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.35)}
 .fr-banda .fb-dirw{flex:0 1 26%;min-width:150px;max-width:26%;margin-left:0}
 .fr-banda .fb-dir{max-width:100%}
 .fr-banda .fb-dir b{white-space:normal;overflow-wrap:anywhere;text-align:right}
 .fr-banda .fb-cx{max-width:100%;white-space:normal}
 .fr-banda .fb-dir{cursor:pointer}
 @keyframes frNeon{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 5px #22d3ee,0 0 24px 6px rgba(34,211,238,.55)}50%{box-shadow:0 0 0 2px #fff,0 0 0 5px #a855f7,0 0 30px 8px rgba(168,85,247,.5)}}
-#ct-tabla.vf tr.fr.activo .fr-banda,#ct-tabla.vf tr.ficha .ficha-in{animation:frNeon 3s ease-in-out infinite;border-radius:14px}
-#cli-flot.fr-neon{padding:10px;border-radius:22px;background:rgba(15,23,42,.18);animation:frNeon 3s ease-in-out infinite}
+#ct-tabla.vf tr.ficha .ficha-in{border-radius:16px}
+#ct-tabla.vf tr.fr.activo .fr-banda{box-shadow:0 0 0 1px rgba(125,211,252,.55),0 12px 32px rgba(2,6,23,.4)}
+#cli-flot.fr-neon{padding:10px;border-radius:24px;background:rgba(15,23,42,.30);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#cli-flot.fr-neon.fr-solo{box-shadow:0 0 0 1.5px rgba(129,140,248,.75),0 0 22px rgba(129,140,248,.35)}
 @media (max-width:900px){.fr-banda{flex-wrap:wrap}.fr-banda .fb-dirw{max-width:none}}
-@media (prefers-reduced-motion:reduce){#ct-tabla.vf tr.fr.activo .fr-banda,#ct-tabla.vf tr.ficha .ficha-in,#cli-flot.fr-neon{animation:none;box-shadow:0 0 0 2px #fff,0 0 0 5px #22d3ee}}
+@media (prefers-reduced-motion:reduce){#fr-perim path.g{animation:none}#ct-tabla.fr-revela tr.fr,#ct-tabla tr.fr.llega .fr-banda{animation:none}}
+/* 3.6: contorno neón franja + menú, cierre en cámara lenta */
+#fr-perim{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:17;opacity:0;transition:opacity .9s ease}
+#fr-perim.on{opacity:1}
+#fr-perim path.l{stroke-width:1.8;stroke-linejoin:round}
+#fr-perim path.g{stroke-width:6;opacity:.55;animation:frpRespira 4.5s ease-in-out infinite}
+@keyframes frpRespira{0%,100%{opacity:.35}50%{opacity:.75}}
+#cli-flot.sin-entrada .cf-btn,#cli-flot.sin-entrada .cf-mini{animation:none}
+#cli-flot.sin-entrada .cf-llamar{animation:cfLatido 2.4s ease-in-out infinite}
+#cli-flot.sin-entrada .cf-btn span{animation:cfTexto .6s ease both}
+@keyframes cfTexto{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+body.ct-cerrando #cli-flot{pointer-events:none}
+#ct-tabla.fr-revela tr.fr:not(.llega){animation:frRevela 1.4s cubic-bezier(.22,1,.36,1) both}
+@keyframes frRevela{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#ct-tabla tr.fr.llega .fr-banda{animation:frLlega 1.6s cubic-bezier(.22,1,.36,1) both}
+@keyframes frLlega{from{box-shadow:0 0 0 1px rgba(125,211,252,.9),0 0 34px rgba(129,140,248,.55)}to{box-shadow:0 0 0 1px rgba(125,211,252,.55),0 12px 32px rgba(2,6,23,.4)}}
 </style>
 </head>
 <body data-view="inicio">
@@ -2405,7 +2425,7 @@ body.ct-foco #v-control{padding-bottom:0}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.5.0';
+const APP_VERSION = '3.6.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -5099,7 +5119,48 @@ document.addEventListener('click', e => {
   if (window.getSelection && String(getSelection()).length) return;
   ctCerrarFicha(ctAbierto);
 });
+// Desplazamiento suave propio (funciona igual en todos los navegadores), con curva lenta al final
+function scrollSuave(y, ms) {
+  return new Promise(ok => {
+    const y0 = scrollY, dy = y - y0; if (Math.abs(dy) < 2) return ok();
+    const t0 = performance.now(), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    let listo = false; const fin = () => { if (listo) return; listo = true; window.scrollTo(0, y); ok(); };
+    const paso = now => { if (listo) return; const t = Math.min(1, (now - t0) / ms); window.scrollTo(0, y0 + dy * ease(t)); if (t < 1) requestAnimationFrame(paso); else fin(); };
+    requestAnimationFrame(paso); setTimeout(fin, ms + 300);   // respaldo si el navegador frena las animaciones
+  });
+}
+const topH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 0;
+// Vista Franja: la ficha se recoge despacio hacia su franja, la franja queda en el mismo lugar de la pantalla
+// y los demás clientes aparecen alrededor de a poco. Así el ejecutivo nunca pierde dónde estaba.
+let ctCerrando = '';
+async function ctCerrarLento(id) {
+  if (ctCerrando === id) return; ctCerrando = id;
+  const tr = $(`#ct-body tr.ficha[data-id="${id}"]`), cont = tr && tr.querySelector('.ficha-cont'), banda = tr && tr.querySelector('.fi-banda');
+  if (!tr || !cont || !banda) { ctCerrando = ''; ctAbierto = ''; ctPinta(); return; }
+  document.body.classList.add('ct-cerrando');
+  // 1. La franja de la ficha sube suave hasta quedar bajo el menú
+  const arriba = topH() + 6, yTr = scrollY + tr.getBoundingClientRect().top;
+  if (tr.getBoundingClientRect().top < arriba - 2 || tr.getBoundingClientRect().top > innerHeight * .35) await scrollSuave(Math.max(0, yTr - arriba), 700);
+  // 2. El contenido se recoge en cámara lenta y se desvanece; la franja se queda quieta
+  const h = cont.getBoundingClientRect().height;
+  cont.style.overflow = 'hidden';
+  const a = cont.animate([{ height: h + 'px', opacity: 1, filter: 'blur(0)' }, { height: (h * .35) + 'px', opacity: .35, filter: 'blur(1px)', offset: .6 }, { height: '0px', opacity: 0, filter: 'blur(2px)' }],
+    { duration: 1700, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+  await new Promise(ok => { a.onfinish = ok; setTimeout(ok, 2000); });
+  const yBanda = banda.getBoundingClientRect().top;
+  // 3. Vuelve la lista: la franja del cliente queda exactamente donde estaba la de la ficha
+  ctCerrando = ''; if (ctAbierto !== id) { document.body.classList.remove('ct-cerrando'); return; }
+  ctAbierto = ''; ctActivo = id; ctPinta();
+  const fr = $(`#ct-body tr.fr[data-id="${id}"]`);
+  if (fr) {
+    window.scrollTo(0, Math.max(0, scrollY + fr.getBoundingClientRect().top - yBanda));
+    const tabla = $('#ct-tabla'); fr.classList.add('llega'); tabla.classList.add('fr-revela');
+    setTimeout(() => { fr.classList.remove('llega'); tabla.classList.remove('fr-revela'); }, 2200);
+  }
+  document.body.classList.remove('ct-cerrando');
+}
 function ctCerrarFicha(id) {
+  if (ctVistaFranja() && !matchMedia('(prefers-reduced-motion: reduce)').matches) return ctCerrarLento(id);
   const fi = $(`#ct-body tr.ficha[data-id="${id}"] .ficha-in`);
   let hecho = false;
   const fin = () => { if (hecho) return; hecho = true; if (ctAbierto !== id) return; ctAbierto = ''; ctNeon = id; ctPinta(); ctNeonApagarAlClic(); };
@@ -5392,6 +5453,7 @@ const ICO_GEN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" c
    vinculado a un cliente. En el Script también aparece "Subir venta" (Formularios de Google). */
 function cliFlotPinta() {
   const f = $('#cli-flot'); if (!f) return;
+  const yaVisible = !f.hidden && !!f.innerHTML.trim() && !f.classList.contains('saliendo');
   const v = (location.hash || '#inicio').slice(1), script = v === 'script';
   const id = v === 'control' ? (ctAbierto || frActivoId()) : script ? SC_FILA : '';
   const r = id && CT.find(x => x.id === id && !x.borrado);
@@ -5405,6 +5467,7 @@ function cliFlotPinta() {
   const abierta = !script && ctAbierto === r.id;
   f.classList.toggle('fr-neon', v === 'control' && ctVistaFranja());
   const clave = [r.id, script, tel, r.nombre, r.deuda, pago, listoFront, abierta].join('|'); if (f.dataset.k === clave) return; f.dataset.k = clave;   // no se vuelve a dibujar si es el mismo cliente (la entrada se anima una vez)
+  f.classList.toggle('sin-entrada', yaVisible);
   f.dataset.id = r.id;
   // Mismo orden en el Script y en la ficha: Llamar, Subir venta y, en la ficha, Script, WhatsApp, archivo y Cerrar
   const cap = (cls, cf, ico, t, s, tit) => `<button type="button" class="cf-btn ${cls}" data-cf="${cf}" title="${tit}">${ico}<span><b>${t}</b><small>${s}</small></span></button>`;
@@ -6623,6 +6686,54 @@ function franjaHTML(r) {
     <div class="fb-dirw"><div class="fb-dir${dir ? '' : ' falta'}"><span>📍 Dirección</span><b>${dir ? esc(dirFormato(dir)) : 'Sin dirección'}</b></div>${cxBandaHTML(r)}</div>
     <button type="button" class="fb-cerrar fr-abrir" data-ct="ficha" title="Abre la ficha completa del cliente">▾ Abrir ficha</button></div>`;
 }
+/* Perímetro neón en forma de T acostada: rodea la franja del cliente activo (o su ficha abierta), cruza hasta el menú
+   lateral y lo rodea también, con esquinas redondeadas. Se dibuja en una capa encima de todo, sin tapar los clics. */
+const FRP = { svg: null, d: '' };
+function frpRuta(pts, rad) {
+  let q = pts.filter((p, i) => { const n = pts[(i + 1) % pts.length]; return Math.abs(p[0] - n[0]) > .5 || Math.abs(p[1] - n[1]) > .5; });
+  q = q.filter((p, i) => { const a = q[(i - 1 + q.length) % q.length], b = q[(i + 1) % q.length]; return !((Math.abs(a[0] - p[0]) < .5 && Math.abs(p[0] - b[0]) < .5) || (Math.abs(a[1] - p[1]) < .5 && Math.abs(p[1] - b[1]) < .5)); });
+  if (q.length < 4) return '';
+  const n = q.length, f = x => x.toFixed(1); let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = q[(i - 1 + n) % n], p = q[i], b = q[(i + 1) % n];
+    const la = Math.hypot(p[0] - a[0], p[1] - a[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), r = Math.min(rad, la / 2, lb / 2);
+    const p1 = [p[0] - (p[0] - a[0]) / la * r, p[1] - (p[1] - a[1]) / la * r], p2 = [p[0] + (b[0] - p[0]) / lb * r, p[1] + (b[1] - p[1]) / lb * r];
+    d += `${i ? 'L' : 'M'}${f(p1[0])},${f(p1[1])}Q${f(p[0])},${f(p[1])} ${f(p2[0])},${f(p2[1])}`;
+  }
+  return d + 'Z';
+}
+function frpPinta() { requestAnimationFrame(frpPinta); frpCalc(); }
+function frpCalc() {
+  if (!FRP.svg) return;
+  let d = '';
+  const f = $('#cli-flot');
+  if (location.hash === '#control' && ctVistaFranja() && innerWidth >= 700 && f && !f.hidden && f.dataset.id && !f.classList.contains('saliendo')) {
+    const id = f.dataset.id, el = ctAbierto === id ? $(`#ct-body tr.ficha[data-id="${id}"] .ficha-in`) : $(`#ct-body tr.fr[data-id="${id}"] .fr-banda`);
+    if (el) {
+      const a = el.getBoundingClientRect(), b = f.getBoundingClientRect(), p = 8;
+      const top = topH() + 4, bot = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--foot')) || 0) - 4;
+      const ax0 = a.left - p, ay0 = Math.max(top, a.top - p), ay1 = Math.min(bot, a.bottom + p);
+      const bx0 = b.left - p, bx1 = b.right + p, by0 = Math.min(b.top - p, ay0), by1 = Math.max(b.bottom + p, ay1);
+      if (ay1 - ay0 > 30 && b.width > 0 && bx0 > a.right + 6) d = frpRuta([[ax0, ay0], [bx0, ay0], [bx0, by0], [bx1, by0], [bx1, by1], [bx0, by1], [bx0, ay1], [ax0, ay1]], 18);
+    }
+  }
+  if (d === FRP.d) return;
+  FRP.d = d; FRP.svg.querySelectorAll('path').forEach(x => x.setAttribute('d', d));
+  FRP.svg.classList.toggle('on', !!d); if (f) f.classList.toggle('fr-solo', !d && f.classList.contains('fr-neon'));
+}
+function frpIniciar() {
+  if (FRP.svg) return;
+  document.body.insertAdjacentHTML('beforeend', `<svg id="fr-perim" aria-hidden="true"><defs><linearGradient id="frpG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${innerWidth}" y2="${innerHeight}"><stop offset="0" stop-color="#38bdf8"/><stop offset=".6" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient><filter id="frpF" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter></defs><path class="g" fill="none" stroke="url(#frpG)" filter="url(#frpF)"/><path class="l" fill="none" stroke="url(#frpG)"/></svg>`);
+  FRP.svg = $('#fr-perim'); requestAnimationFrame(frpPinta); setInterval(frpCalc, 250);
+  addEventListener('scroll', frpCalc, { passive: true });
+  addEventListener('resize', () => { const g = $('#frpG'); if (g) { g.setAttribute('x2', innerWidth); g.setAttribute('y2', innerHeight); } });
+}
+// Pasar el mouse por una franja (un instante, no de paso) la deja como cliente activo: el contorno la une al menú
+let frHoverT = 0;
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest && e.target.closest('#ct-body tr.fr'); clearTimeout(frHoverT);
+  if (t && !ctAbierto && !ctCerrando) frHoverT = setTimeout(() => frActivar(t.dataset.id), 260);
+});
 const frFilaHTML = (r, i, act) => `<tr class="fr${i % 2 ? ' alt' : ''}${r.id === act ? ' activo' : ''}${r.id === ctNeon ? ' neon' : ''}${r.id === ctNuevo ? ' nuevo' : ''}" data-id="${r.id}"><td colspan="13">${franjaHTML(r)}</td></tr>`;
 // Al tocar o escribir en una franja, ese cliente pasa a ser el activo (los botones de la derecha actúan sobre él)
 ['pointerdown', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const t = e.target.closest && e.target.closest('#ct-body tr.fr'); if (t) frActivar(t.dataset.id); }, true));
@@ -6796,7 +6907,7 @@ async function ctImportarArchivo(f) {
   } catch (e) { toast('No pude leer el archivo: ' + (e.message || e)); }
 }
 function initControl() {
-  ctListo = true;
+  ctListo = true; frpIniciar();
   $('#ct-tipo').innerHTML = '<option value="">Todas las tipificaciones</option><option value="__fav">★ Solo favoritos</option><option>Sin tipificar</option>'
     + `<optgroup label="Mi Planilla">${TIPIFICACIONES.map(x => `<option value="${esc(x)}">${esc(x)}${TIPIF_EQUIV[x] ? ' → ' + esc(TIPIF_EQUIV[x]) : ''}</option>`).join('')}</optgroup>`
     + `<optgroup label="Códigos de Genesys (incluye su equivalente de la planilla)">${TIPIF_GENESYS.map(x => `<option>${esc(x)}</option>`).join('')}</optgroup>`;

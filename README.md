@@ -69,6 +69,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.6.0 (10-12-2026)
+- Vista Franja, cierre de la ficha en cámara lenta: primero la franja del cliente sube suave hasta quedar bajo el menú, después el contenido se recoge y se desvanece despacio (cerca de 2 segundos) y la franja queda exactamente en el mismo lugar de la pantalla. Los demás clientes aparecen alrededor de a poco y el cliente que se estaba trabajando queda marcado.
+- Contorno neón que une al cliente activo con el menú lateral: una sola línea fina (celeste a lila, con brillo suave que respira) rodea la franja o la ficha abierta, cruza hasta los botones de la derecha y los rodea también, con esquinas redondeadas, en forma de T acostada.
+- Al pasar el mouse un instante por una franja, ese cliente pasa a ser el activo y el contorno lo une con el menú. Si el mouse solo pasa de largo, no cambia.
+- Los botones de la derecha ya no vuelven a entrar de golpe al cambiar de cliente: solo cambian sus textos, con un fundido suave.
+- Paleta más fina en las franjas: azul noche, borde rojo más delgado, cuadros de texto más limpios con foco celeste, logos en tarjetas blancas y botón "Abrir ficha" más sobrio.
+
 ### ClaroGo! 3.5.0 (10-12-2026)
 - Mi Planilla, nueva vista "Franja" (queda por defecto): cada cliente se ve como la franja negra de la ficha, un poco más alta. Muestra el nombre en grande, el contacto, el número a portar, el RUT, el logo de su compañía actual ➜ el logo de Claro, la dirección y las sucursales Chilexpress. Un clic en cualquier parte negra abre la ficha. Escribir en los cuadros no la abre. Las vistas Mediana y Compacta siguen disponibles.
 - Número a portar: la casilla "Es el mismo" ahora parte desmarcada y el cuadro aparece en blanco para escribir el número. El ejecutivo la marca cuando el número a portar es el mismo de contacto. Los clientes anteriores conservan cómo estaban.
