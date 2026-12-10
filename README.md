@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.7.2 (10-12-2026)
+- Despedida secreta: el piano parte junto con la voz, bajito y de fondo. Cuando termina el texto sube el volumen, aparece la foto estilo meme y la música se desvanece de a poco.
+
 ### 3.7.1 (10-12-2026)
 - Mi Planilla: se quitó la marquesina de la franja. Ahora la última nota del cliente se ve en grande, fija y con buen contraste (fecha y hora en amarillo, texto en blanco).
 - Guía de uso actualizada (tutoriales/guia): capturas nuevas con datos ficticios de la franja, el menú de la derecha, la ficha (Solo cotización y Sin equipo por defecto), la parte de arriba de Mi Planilla y la propuesta por WhatsApp para varias líneas. Capítulo nuevo 10 con modo oscuro, reel personalizado y guardar contraseña del Front.
