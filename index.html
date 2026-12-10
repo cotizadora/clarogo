@@ -1713,6 +1713,68 @@ body.ct-cerrando #cli-flot{pointer-events:none}
 .fl-solocot{text-transform:none;letter-spacing:0;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:.78rem;font-weight:700;color:#475569;cursor:pointer;padding:3px 10px;border-radius:999px;border:1px dashed #cbd5e1}
 .fl-solocot.on{color:#7c2d12;background:#fff7ed;border:1px solid #fdba74}
 .fr-solocot{display:inline-block;margin:0 0 4px;font-size:.72rem;font-weight:800;color:#fed7aa;background:rgba(251,146,60,.14);border:1px solid rgba(251,146,60,.45);border-radius:999px;padding:2px 10px}
+/* 3.7.0: franja con número, fecha y hora; RUT en la cabecera; gestiones y marquesina */
+.fb-lado{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:78px;padding:4px 16px 4px 0;border-right:1px solid rgba(148,163,184,.22);text-align:center}
+.fb-num{font-size:2.3rem;font-weight:900;line-height:1;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.fb-dia{font-size:.72rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+.fb-hora{font-size:1rem;font-weight:800;color:#e2e8f0;font-variant-numeric:tabular-nums}
+.fb-cab{display:flex;align-items:baseline;flex-wrap:nowrap;gap:4px 18px}
+.fb-cab .fb-nom{flex:0 1 auto;min-width:0}
+.fr-banda .fb-cab .fb-nom{white-space:normal}
+.fb-cab .fb-rutc,.fb-cab .fb-rutin2{flex:0 0 auto}
+.fr-banda{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto minmax(150px,250px);grid-template-areas:"lado cab cab cab" "lado datos logos dir" "lado pie pie btn";column-gap:22px;row-gap:10px;align-items:center}
+.fr-banda .fb-quien{display:contents}
+.fr-banda .fb-lado{grid-area:lado;align-self:stretch}
+.fr-banda .fb-cab{grid-area:cab;align-items:center}
+.fr-banda .fr-datos{grid-area:datos;margin-top:0}
+.fr-banda .fr-logos{grid-area:logos}
+.fr-banda .fb-dirw{grid-area:dir;max-width:none!important;min-width:0!important}
+.fr-banda .fr-abrir{grid-area:btn;justify-self:end}
+.fr-banda .fr-solocot{margin:0}
+.fb-pie{grid-area:pie;min-width:0;padding-top:10px;border-top:1px solid rgba(148,163,184,.14)}
+.fb-pie .fr-hist{margin-top:0}
+.fh-cap{display:inline-block!important}
+.fr-banda .fb-rutc{font-size:clamp(1.2rem,2vw,1.8rem);font-weight:900;line-height:1.1;color:#cbd5e1;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fb-rutin2{display:inline-flex}
+#ct-tabla tbody td .fb-rutin2 input{width:230px;height:40px!important;padding:0 12px!important;border-radius:10px!important;border:2px dashed #fde047!important;background:#fffbea!important;color:#0f172a!important;font-size:1.15rem!important;font-weight:800;letter-spacing:.02em}
+#ct-tabla tbody td .fb-rutin2 input:focus{outline:none!important;border-style:solid!important;box-shadow:0 0 0 4px rgba(253,224,71,.45)!important}
+.fr-hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fh-cap{font-size:.74rem;font-weight:700;padding:3px 11px;border-radius:999px;border:1px solid rgba(148,163,184,.3);background:rgba(255,255,255,.05);color:#cbd5e1;white-space:nowrap}
+.fh-ult{color:#bae6fd;border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.1)}
+.fh-wa{color:#bbf7d0;border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.12)}
+.fh-fr{color:#fecaca;border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.13)}
+.fh-nada{color:#94a3b8;border-style:dashed}
+.fr-marq{margin-top:8px;overflow:hidden;white-space:nowrap;font-size:.78rem;color:#94a3b8;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.fr-marq-in{display:inline-block;animation:frMarq var(--dur,30s) linear infinite}
+.fr-marq:hover .fr-marq-in{animation-play-state:paused}
+.fr-marq b{color:#e2e8f0;margin-right:4px}
+.fr-marq i{font-style:normal;margin:0 16px;color:#475569}
+@keyframes frMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.fr-marq-in{animation:none}}
+@media (max-width:900px){.fr-banda{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"lado" "cab" "datos" "logos" "dir" "btn" "pie"!important}.fb-lado{flex-direction:row;gap:10px;border-right:0;padding:0;min-width:0;justify-content:flex-start}.fb-num{font-size:1.6rem}.fb-cab{flex-wrap:wrap}.fr-banda .fr-abrir{justify-self:start}}
+/* Botón de modo claro u oscuro en la barra roja, visible en todas las secciones */
+.tema-top{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.14);color:#fff;font-size:1rem;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s}
+.tema-top:hover{background:rgba(0,0,0,.28);transform:rotate(-12deg)}
+/* Despedida */
+dialog.adios{border:0;padding:0;border-radius:22px;max-width:560px;width:calc(100% - 32px);background:transparent;box-shadow:0 30px 80px rgba(2,6,23,.55)}
+dialog.adios::backdrop{background:rgba(2,6,23,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.adios-in{position:relative;padding:34px 34px 26px;border-radius:22px;background:linear-gradient(160deg,#111a2e,#0b1220 70%);color:#e5e9f2;border:1px solid rgba(148,163,184,.22);border-top:4px solid #e3000f;animation:adiosEntra .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes adiosEntra{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.adios-x{position:absolute;top:12px;right:14px;border:0;background:none;color:#94a3b8;font-size:1.6rem;cursor:pointer}
+.adios-ico{font-size:2.4rem;text-align:center}
+.adios-in h2{text-align:center;font-size:1.35rem;margin:6px 0 16px;color:#fff}
+.adios-txt p{margin:0 0 11px;line-height:1.6;font-size:1rem;color:#cbd5e1}
+.adios-txt .adios-hola{font-size:1.2rem;font-weight:800;color:#fff}
+.adios-txt .adios-firma{margin-top:16px;font-weight:700;color:#fff;font-style:italic}
+.adios-acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.adios-acc .btn:not(.red){background:rgba(255,255,255,.08);color:#e5e9f2;border:1px solid rgba(255,255,255,.2)}
+/* Modo oscuro para todas las secciones (Inicio y Mi Planilla ya tienen el suyo) */
+/* Se invierte la sección completa (y se vuelven a invertir fotos, logos y videos): los contrastes quedan iguales que en modo claro */
+body.tema-osc:not([data-view="inicio"]):not([data-view="control"]){background:#0b0d10}
+body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) main>.view:not([hidden])>*,
+body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer{filter:invert(1) hue-rotate(180deg)}
+body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) main>.view :is(img,video,canvas,iframe,picture,object,.no-inv,.btn.red,.mute-dl),
+body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(img,.no-inv){filter:invert(1) hue-rotate(180deg)}
 </style>
 </head>
 <body data-view="inicio">
@@ -1885,6 +1947,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
   <div class="top-in">
     <a class="logo" href="#inicio" title="Inicio">ClaroGo! <span class="logo-ver" data-app-ver title="Versión de ClaroGo! que estás viendo"></span></a>
     <nav id="nav" aria-label="Secciones"></nav>
+    <button type="button" id="tema-top" class="tema-top" title="Cambiar entre modo claro y modo oscuro en todo ClaroGo!" aria-label="Cambiar entre modo claro y modo oscuro"></button>
   </div>
 </header>
 
@@ -2208,6 +2271,18 @@ body.ct-cerrando #cli-flot{pointer-events:none}
       </ol></div>
     </div>
     </div>
+    <div class="dl-bloque" id="dl-reel">
+    <div class="mute-hero">
+      <span class="mute-ico">🎬</span>
+      <div>
+        <h2 class="dl-h">Reel personalizado</h2>
+        <p class="sub">Crea tu propio reel para historias de WhatsApp con los equipos en stock y, al final, <b>tu nombre y tu WhatsApp</b>. Eliges el estilo, la tipografía, la música y la velocidad, y lo descargas en MP4 liviano (720x1280).</p>
+      </div>
+    </div>
+    <a class="mute-dl" href="reel/" target="_blank" rel="noopener">🎬 Crear mi reel</a>
+    <p class="mute-nota">Se abre en una pestaña aparte. Funciona en Chrome o Edge de computador. El stock se carga solo, el mismo de la sección Stock de Equipos.</p>
+    </div>
+
     <div class="dl-bloque" id="dl-remember">
     <div class="mute-hero">
       <span class="mute-ico">🔑</span>
@@ -2237,9 +2312,22 @@ body.ct-cerrando #cli-flot{pointer-events:none}
 </main>
 
 <footer>
-  <div class="sig"><a href="https://wa.me/56927690949" target="_blank" rel="noopener">Desarrollado por Eduardo Pérez</a> · ClaroGo! <span data-app-ver></span> · 2026</div>
+  <div class="sig"><a href="https://wa.me/56927690949" target="_blank" rel="noopener" id="firma-autor">Desarrollado por Eduardo Pérez</a> · ClaroGo! <span data-app-ver></span> · 2026</div>
   <div class="leg">Herramienta no oficial, no es de Claro Chile · <button id="cache-btn">Limpiar caché</button> · <button id="sonido-btn" title="Sonido suave al pasar el mouse por los botones"></button></div>
 </footer>
+
+<dialog id="dlg-adios" class="adios" aria-labelledby="adios-t">
+  <div class="adios-in">
+    <button type="button" class="adios-x" data-adios-cerrar aria-label="Cerrar">×</button>
+    <div class="adios-ico" aria-hidden="true">🤝</div>
+    <h2 id="adios-t">Un mensaje para ti</h2>
+    <div id="adios-txt" class="adios-txt"></div>
+    <div class="adios-acc">
+      <button type="button" class="btn" id="adios-voz">🔊 Escuchar de nuevo</button>
+      <a class="btn red" href="https://wa.me/56927690949" target="_blank" rel="noopener">💬 Escribirle a Eduardo</a>
+    </div>
+  </div>
+</dialog>
 
 <button id="sugg-btn" title="Enviar sugerencia" aria-label="Enviar sugerencia por WhatsApp">
   <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.532 5.859L.054 23.077a.75.75 0 00.91.91l5.26-1.487A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.703-.504-5.254-1.385l-.372-.217-3.863 1.093 1.107-3.77-.237-.386A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
@@ -2438,7 +2526,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.6.6';
+const APP_VERSION = '3.7.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2579,7 +2667,8 @@ const ENLACES = [
  {t:'Gestión Operativa',items:[
   ['📝','Ingreso Ventas','Formulario Oficial',FORM_VENTA],
   // Para quienes tipifican sin la extensión GoExt
-  ['📋','Formulario No Venta','Tipificar sin venta','https://docs.google.com/forms/d/e/1FAIpQLSeWwyqN1vbUn3wOvHTImDsNFbUwVvG0rijrWWggigDqOrgJHQ/viewform']]},
+  ['📋','Formulario No Venta','Tipificar sin venta','https://docs.google.com/forms/d/e/1FAIpQLSeWwyqN1vbUn3wOvHTImDsNFbUwVvG0rijrWWggigDqOrgJHQ/viewform'],
+  ['🎬','Mi reel','Reel personalizado para historias','reel/']]},
  {t:'Consultas y Herramientas',items:[
   ['📶','NPC','Compañía Portados','https://www.numerosportados.cl/'],
   ['🪪','Rutificador','Confirmación Identidad','https://www.nombrerutyfirma.com/'],
@@ -5453,6 +5542,8 @@ function enviarFront(r) {
     return toast(`RUT ${rut} copiado. Actualiza GoExt para que los datos del cliente se completen solos en el Front.`);
   }
   window.postMessage({ tipo: 'clarogo-front', datos }, location.origin);
+  { const ns = frNotas(r), u = ns[ns.length - 1];   // una sola nota aunque se presione varias veces seguidas
+    if (!(u && /^📤/.test(u.t) && Date.now() - u.d.getTime() < 10 * 60000)) { notaAgregar(r, '📤 Enviado a evaluar en Front'); r.trabajado = true; r.upd = Date.now(); ctGuardar(); try { ctRepintar(); } catch (x) {} } }
   frontVivo = r.id; frontVivoTxt = JSON.stringify(datos); try { sessionStorage.setItem('clarogo_front_vivo', r.id); } catch (e) {}
   toast(`Enviando a ${nombreCorto(r.nombre) || rut} al Front para evaluarlo…`);
 }
@@ -5755,8 +5846,9 @@ function perfilVozInicio() {
 /* Modo claro u oscuro del Inicio: se recuerda en cada navegador. Por defecto, claro. */
 function initTema() {
   const leer = () => { try { return localStorage.getItem('clarogo_tema') === 'oscuro' ? 'oscuro' : 'claro'; } catch (e) { return 'claro'; } };
-  const pinta = () => { const claro = leer() === 'claro'; document.body.classList.toggle('tema-claro', claro); $('#tema-btn').innerHTML = claro ? '🌙<span class="tb-t"> Modo oscuro</span>' : '☀️<span class="tb-t"> Modo claro</span>'; };
+  const pinta = () => { const claro = leer() === 'claro'; document.body.classList.toggle('tema-claro', claro); document.body.classList.toggle('tema-osc', !claro); const tt = $('#tema-top'); if (tt) tt.textContent = claro ? '🌙' : '☀️'; $('#tema-btn').innerHTML = claro ? '🌙<span class="tb-t"> Modo oscuro</span>' : '☀️<span class="tb-t"> Modo claro</span>'; };
   $('#tema-btn').onclick = () => { try { localStorage.setItem('clarogo_tema', leer() === 'claro' ? 'oscuro' : 'claro'); } catch (e) {} pinta(); };
+  const tt = $('#tema-top'); if (tt) tt.onclick = () => $('#tema-btn').onclick();
   pinta();
 }
 function initPerfil() {
@@ -6700,17 +6792,52 @@ function frLogos(r) {
   if (c === 'claro') return `<div class="fr-logos" title="Ya es cliente Claro">${suya}</div>`;
   return `<div class="fr-logos">${suya}<i aria-hidden="true">➜</i><img src="logos/claro.png" alt="Claro" title="Se cambia a Claro"></div>`;
 }
+// Número del cliente en la lista (el mismo de la vista compacta), para ubicarlo rápido cuando salta un aviso
+const FR_NUM = {};
+const FR_DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+function frCuando(d) {
+  const p = n => String(n).padStart(2, '0'), h = `${p(d.getHours())}:${p(d.getMinutes())}`, hoy = new Date();
+  const dia = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), dif = Math.round((dia(hoy) - dia(d)) / 864e5);
+  return dif === 0 ? `hoy ${h}` : dif === 1 ? `ayer ${h}` : `${FR_DIAS[d.getDay()]} ${p(d.getDate())}-${p(d.getMonth() + 1)} ${h}`;
+}
+function frLadoHTML(r) {
+  const f = String(r.fecha || ''), m = f.match(/^(\d{4})-(\d{2})-(\d{2})/) || f.match(/^(\d{2})-(\d{2})-(\d{4})/);
+  let dia = '';
+  if (m) { const d = m[1].length === 4 ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(+m[3], m[2] - 1, +m[1]); dia = `${FR_DIAS[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+  const n = FR_NUM[r.id] || '';
+  return `<div class="fb-lado" title="Cliente N° ${n} de la lista · contacto ${esc(dia || 'sin fecha')} ${esc(r.hora || '')}"><b class="fb-num">${n}</b><span class="fb-dia">${esc(dia || 'Sin fecha')}</span><span class="fb-hora">${esc(r.hora || '--:--')}</span></div>`;
+}
+// Gestiones del cliente leídas de sus observaciones (cada una lleva su 📅 día y hora)
+function frNotas(r) {
+  return String(r.notas || '').split('\n').map(l => { const m = l.match(/^📅 (\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}): (.*)$/); return m ? { d: new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]), t: m[6].trim() } : null; }).filter(x => x && x.t);
+}
+const frEsFront = t => /^📤/.test(t) || (/^(✅|🧾)/.test(t) && !/saldo pendiente|deuda/i.test(t));
+function frHistHTML(r) {
+  const ns = frNotas(r), ult = k => { for (let i = ns.length - 1; i >= 0; i--) if (k(ns[i].t)) return ns[i]; return null; };
+  const wa = ult(t => /WhatsApp/i.test(t)), fe = ult(frEsFront), ul = ns[ns.length - 1], caps = [];
+  if (ul) caps.push(`<span class="fh-cap fh-ult" title="${esc(ul.t)}">🕑 Último contacto · ${frCuando(ul.d)}</span>`);
+  if (wa) caps.push(`<span class="fh-cap fh-wa" title="${esc(wa.t)}">💬 Propuesta por WhatsApp · ${frCuando(wa.d)}</span>`);
+  if (fe) caps.push(`<span class="fh-cap fh-fr" title="${esc(fe.t)}">${/^📤/.test(fe.t) ? '📤 Enviado a evaluar' : '🧾 Evaluado en Front'} · ${frCuando(fe.d)}</span>`);
+  if (!caps.length) caps.push('<span class="fh-cap fh-nada">Sin gestiones registradas todavía</span>');
+  const ult6 = ns.slice(-6).reverse(), txt = ult6.map(n => n.t.length > 110 ? n.t.slice(0, 107) + '…' : n.t);
+  const mq = ult6.map((n, i) => `<span><b>${frCuando(n.d)}</b> ${esc(txt[i])}</span>`).join('<i>•</i>');
+  const dur = Math.max(16, Math.round(txt.join('').length * 0.13));
+  return `<div class="fr-hist">${caps.join('')}</div>` + (ns.length ? `<div class="fr-marq" title="Últimas gestiones con este cliente (pasa el mouse para detenerla)"><div class="fr-marq-in" style="--dur:${dur}s">${mq}<i>•</i>${mq}<i>•</i></div></div>` : '');
+}
 function franjaHTML(r) {
   const nom = String(r.nombre || '').trim(), rut = String(r.rut || '').trim(), dir = dirTexto(r);
-  const grande = nom ? esc(nom) : rut ? `RUT ${esc(rut)} <small>falta el nombre</small>` : 'PIDE EL RUT DEL CLIENTE';
+  const grande = nom ? esc(nom) : rut ? 'FALTA EL NOMBRE' : 'PIDE EL RUT DEL CLIENTE';
   const busca = RUTIF_ESPERA.has(r.id) ? '<span class="fb-busca">⏳ Buscando datos del cliente…</span>' : '';
-  const rutIn = rut && rutValido(rut) ? `<span class="fb-rut">RUT ${esc(rut)}</span>` : `<label class="fr-campo"><span>RUT</span><input data-k="rut" value="${esc(rut)}" placeholder="RUT del cliente" autocomplete="off"></label>`;
+  // El RUT encabeza la franja, en la misma fila y del mismo tamaño que el nombre
+  const rutCab = rut && rutValido(rut) ? `<span class="fb-rutc" title="RUT del cliente">${esc(rut)}</span>` : `<label class="fb-rutin2" title="RUT del cliente"><input data-k="rut" value="${esc(rut)}" placeholder="RUT del cliente" autocomplete="off"></label>`;
   return `<div class="fr-banda" title="Clic en la franja: abre la ficha completa del cliente">
-    <div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}${busca}</div>${r.solocot && nLineas(r) > 1 ? `<span class="fr-solocot" title="Aún no tienes los números de las líneas: por ahora solo se envía cotización">📝 Solo cotización · ${nLineas(r)} líneas</span>` : ''}
-      <div class="fr-datos"><label class="fr-campo"><span>📞 Contacto</span><input data-k="telefono" value="${esc(r.telefono || '')}" placeholder="9XXXXXXXX" inputmode="numeric" autocomplete="off" title="Número de contacto: el que viene en la llamada"></label>${frPortHTML(r)}${rutIn}</div></div>
+    ${frLadoHTML(r)}
+    <div class="fb-quien"><div class="fb-cab"><div class="fb-nom${nom ? '' : ' falta'}">${grande}${busca}</div>${rutCab}${r.solocot && nLineas(r) > 1 ? `<span class="fr-solocot" title="Aún no tienes los números de las líneas: por ahora solo se envía cotización">📝 Solo cotización · ${nLineas(r)} líneas</span>` : ''}</div>
+      <div class="fr-datos"><label class="fr-campo"><span>📞 Contacto</span><input data-k="telefono" value="${esc(r.telefono || '')}" placeholder="9XXXXXXXX" inputmode="numeric" autocomplete="off" title="Número de contacto: el que viene en la llamada"></label>${frPortHTML(r)}</div></div>
     ${frLogos(r)}
     <div class="fb-dirw"><div class="fb-dir${dir ? '' : ' falta'}"><span>📍 Dirección</span><b>${dir ? esc(dirFormato(dir)) : 'Sin dirección'}</b></div>${cxBandaHTML(r)}</div>
-    <button type="button" class="fb-cerrar fr-abrir" data-ct="ficha" title="Abre la ficha completa del cliente">▾ Abrir ficha</button></div>`;
+    <button type="button" class="fb-cerrar fr-abrir" data-ct="ficha" title="Abre la ficha completa del cliente">▾ Abrir ficha</button>
+    <div class="fb-pie">${frHistHTML(r)}</div></div>`;
 }
 /* Perímetro neón en forma de T acostada: rodea la franja del cliente activo (o su ficha abierta), cruza hasta el menú
    lateral y lo rodea también, con esquinas redondeadas. Se dibuja en una capa encima de todo, sin tapar los clics. */
@@ -6762,7 +6889,7 @@ document.addEventListener('mouseover', e => {
   const t = e.target.closest && e.target.closest('#ct-body tr.fr'); clearTimeout(frHoverT);
   if (t && !ctAbierto && !ctCerrando) frHoverT = setTimeout(() => frActivar(t.dataset.id), 260);
 });
-const frFilaHTML = (r, i, act) => `<tr class="fr${i % 2 ? ' alt' : ''}${r.id === act ? ' activo' : ''}${r.id === ctNeon ? ' neon' : ''}${r.id === ctNuevo ? ' nuevo' : ''}" data-id="${r.id}"><td colspan="13">${franjaHTML(r)}</td></tr>`;
+const frFilaHTML = (r, i, act) => (FR_NUM[r.id] = i + 1, `<tr class="fr${i % 2 ? ' alt' : ''}${r.id === act ? ' activo' : ''}${r.id === ctNeon ? ' neon' : ''}${r.id === ctNuevo ? ' nuevo' : ''}" data-id="${r.id}"><td colspan="13">${franjaHTML(r)}</td></tr>`);
 // Al tocar o escribir en una franja, ese cliente pasa a ser el activo (los botones de la derecha actúan sobre él)
 ['pointerdown', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const t = e.target.closest && e.target.closest('#ct-body tr.fr'); if (t) frActivar(t.dataset.id); }, true));
 const CT_TXT_COLS = [['fecha', 'Fecha'], ['hora', 'Hora'], ['campana', 'Campaña'], ['cola', 'Cola'], ['rut', 'RUT'], ['nombre', 'Nombre'], ['telefono', 'Teléfono'], ['origen', 'Compañía de origen'], ['deuda', 'Revisión de deuda'], ['histTip', 'Contactos anteriores'], ['tipo', 'Tipificación'], ['plan', 'Plan'], ['notas', 'Observaciones'],
@@ -6941,6 +7068,31 @@ function subirIniciar() {
   const b = $('#subir-flot'), ver = () => { b.hidden = !(location.hash === '#control' && scrollY > 320); };
   b.onclick = () => scrollSuave(0, 650);
   addEventListener('scroll', ver, { passive: true }); addEventListener('hashchange', ver); setInterval(ver, 400); ver();
+}
+// Mensaje secreto de despedida: se abre al hacer clic en "Desarrollado por Eduardo Pérez"
+function adiosTexto() {
+  const n = String(agenteNombre() || '').trim(), pila = n && n !== NOMBRE_DEFECTO ? n.split(/\s+/)[0] : '';
+  const nom = pila ? pila.charAt(0).toUpperCase() + pila.slice(1).toLowerCase() : '';
+  return [`Hola${nom ? ', ' + nom : ''}.`,
+    'Si estás escuchando esto, es porque encontraste mi mensaje secreto y porque ya no estoy en el equipo. Comencé una nueva etapa en otra empresa, pero una parte de mí se queda aquí, en ClaroGo!.',
+    'La hice con mucho cariño, pensando en que cada llamada y cada venta les resultara un poco más fácil. Espero de corazón que les siga siendo útil.',
+    'Fue un gusto enorme trabajar con ustedes. Les deseo muchas ventas y mucho éxito.',
+    'Si alguna vez necesitas algo, escríbeme con toda confianza.',
+    'Un abrazo fraterno,\nEduardo Pérez'];
+}
+function adiosAbrir() {
+  const t = adiosTexto(), d = $('#dlg-adios');
+  $('#adios-txt').innerHTML = t.map((x, i) => `<p${i === 0 ? ' class="adios-hola"' : i === t.length - 1 ? ' class="adios-firma"' : ''}>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
+  d.showModal(); perfilHablar(t.join(' ').replace(/\n/g, ' '));
+}
+function initAdios() {
+  const a = $('#firma-autor'); if (!a) return;
+  a.addEventListener('click', e => { e.preventDefault(); adiosAbrir(); });
+  $('#adios-voz').onclick = () => perfilHablar(adiosTexto().join(' ').replace(/\n/g, ' '));
+  const d = $('#dlg-adios');
+  d.querySelector('[data-adios-cerrar]').onclick = () => d.close();
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  d.addEventListener('close', () => { try { speechSynthesis.cancel(); } catch (e) {} });
 }
 function initControl() {
   ctListo = true; frpIniciar(); subirIniciar();
@@ -7483,7 +7635,7 @@ async function limpiarCache() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-copiar-txt]'); if (!b) return; try { navigator.clipboard.writeText(b.dataset.copiarTxt).then(() => { const t = b.textContent; b.textContent = 'Copiado'; setTimeout(() => { b.textContent = t; }, 1600); }, () => toast('No se pudo copiar')); } catch (x) {} });
 // En Chrome la página de extensiones es chrome://extensions (edge://extensions no abre en Chrome)
 if (!/Edg\//.test(navigator.userAgent)) $$('[data-copiar-txt="edge://extensions"]').forEach(b => { b.dataset.copiarTxt = 'chrome://extensions'; const c = b.previousElementSibling; if (c) c.textContent = 'chrome://extensions'; const s = b.closest('li') && b.closest('li').querySelector('small'); if (s) s.innerHTML = 'En Edge: <code>edge://extensions</code>'; });
-$$('[data-app-ver]').forEach(e => { e.textContent = 'v' + APP_VERSION; }); initMenu(); initLineas(); initExcepciones(); initExcBoleta(); initSugerencias(); iniciarRespaldo(); initWhatsApp(); initAgenda(); initPerfil(); initTema(); initDeshacer(); initSonido(); mostrarTruco(); $('#truco').onclick = mostrarTruco; window.addEventListener('hashchange', () => { if ((location.hash || '#inicio') === '#inicio') mostrarTruco(); });
+$$('[data-app-ver]').forEach(e => { e.textContent = 'v' + APP_VERSION; }); initMenu(); try { initAdios(); } catch (e) {} initLineas(); initExcepciones(); initExcBoleta(); initSugerencias(); iniciarRespaldo(); initWhatsApp(); initAgenda(); initPerfil(); initTema(); initDeshacer(); initSonido(); mostrarTruco(); $('#truco').onclick = mostrarTruco; window.addEventListener('hashchange', () => { if ((location.hash || '#inicio') === '#inicio') mostrarTruco(); });
 try { if (sessionStorage.getItem('clarogo_limpio')) { sessionStorage.removeItem('clarogo_limpio'); setTimeout(() => toast('Caché limpiada. Tu planilla está a salvo.'), 400); } } catch (e) {}
 $('#cache-btn').onclick = limpiarCache;
 window.addEventListener('hashchange', route);

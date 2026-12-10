@@ -69,6 +69,16 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.7.0 (10-12-2026)
+- Franja de cada cliente, nuevo orden en tres filas:
+  - A la izquierda, el número del cliente en la lista (en grande, para ubicarlo rápido cuando salta un aviso), el día y la hora del contacto.
+  - Arriba, el nombre y el RUT en la misma fila y del mismo tamaño. Si falta el RUT, el cuadro para escribirlo va ahí mismo.
+  - Abajo, cápsulas con la última gestión: 🕑 Último contacto, 💬 Propuesta por WhatsApp y 📤 Enviado a evaluar / 🧾 Evaluado en Front, cada una con su día y hora. Debajo, una marquesina con las últimas gestiones del cliente (se detiene al pasar el mouse).
+  - Al presionar Evaluar en Front queda anotado "📤 Enviado a evaluar en Front" en las observaciones (una sola vez aunque se presione varias veces seguidas).
+- Modo claro u oscuro en todas las secciones: botón 🌙/☀️ en la barra roja, a la derecha. En modo oscuro, Stock, Ofertas, Script, Venta, Galería, Horario, Preguntas, Tutoriales y Descargas se ven oscuras manteniendo los contrastes; las fotos, láminas, logos y botones rojos conservan sus colores. Es el mismo ajuste del botón del Inicio.
+- Reel personalizado integrado: acceso "🎬 Mi reel" en los enlaces de Gestión Operativa y un bloque nuevo en Descargas.
+- Mensaje de despedida de Eduardo: al hacer clic en "Desarrollado por Eduardo Pérez" (pie de página) se abre una ventana con un mensaje que saluda al ejecutivo por su nombre de pila (el que puso en el Inicio) y se lee en voz alta. Incluye un botón para escribirle por WhatsApp.
+
 ### ClaroGo! 3.6.6 (10-12-2026)
 - Ficha, Números a portar: nueva casilla "Solo cotización: aún no tengo los números" (aparece con 2 o más líneas). Con ella marcada, la ficha deja de marcar en rojo los números que faltan y la franja muestra "📝 Solo cotización · N líneas". Para subir la venta igual se piden todos los números.
 - WhatsApp con varias líneas, mejor ordenado: cada número conocido va en su renglón y el precio debajo; las líneas sin número ya no se repiten como "número por confirmar", se juntan en un solo renglón ("➕ 4 líneas adicionales, $4.990 cada una..."). El total va separado, y si faltan números el mensaje sale como "cotización" y cierra con una frase natural para pedirlos.
