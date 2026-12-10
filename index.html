@@ -1782,8 +1782,8 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(im
 /* Final de la despedida: la foto aparece de a poco, con las orillas difuminadas */
 .adios-meme{position:absolute;inset:0;z-index:2;border-radius:22px;overflow:hidden;background:#000;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
 .adios-meme img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) contrast(1.05);transform:scale(1.12);-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 45%,transparent 100%)}
-.adios-meme.on{opacity:1;pointer-events:auto;transition:opacity 9s ease-in}
-.adios-meme.on img{transform:scale(1);transition:transform 16s ease-out}
+.adios-meme.on{opacity:1;pointer-events:auto;transition:opacity 5s ease-in}
+.adios-meme.on img{transform:scale(1);transition:transform 9s ease-out}
 .adios-x{z-index:3;color:#fff!important;text-shadow:0 0 6px #000,0 0 2px #000}
 </style>
 </head>
@@ -2539,7 +2539,7 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(im
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.7.3';
+const APP_VERSION = '3.7.4';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -7093,7 +7093,7 @@ function adiosTexto() {
     'Un abrazo fraterno,\nEduardo Pérez'];
 }
 // Despedida: piano triste hecho con código (sin archivos de audio). Suena bajito de fondo mientras habla la voz;
-// al terminar el texto sube el volumen, aparece la foto como los memes de antes y la música se apaga de a poco
+// cerca del final del texto sube el volumen, aparece la foto como los memes de antes y la música se apaga de a poco
 let ADIOS = { ac: null, t: 0, fin: 0, ciclo: 0, master: null };
 function adiosParar() {
   clearTimeout(ADIOS.t); clearTimeout(ADIOS.fin); clearInterval(ADIOS.ciclo);
@@ -7146,25 +7146,28 @@ function adiosFinal() {
   if (ac && g) {
     // Sube el volumen, se mantiene y después se desvanece de a poquito
     const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t);
-    g.gain.exponentialRampToValueAtTime(ADIOS_FUERTE, t + 2.5); g.gain.setValueAtTime(ADIOS_FUERTE, t + 14); g.gain.exponentialRampToValueAtTime(.0001, t + 36);
+    g.gain.exponentialRampToValueAtTime(ADIOS_FUERTE, t + 1.5); g.gain.setValueAtTime(ADIOS_FUERTE, t + 9); g.gain.exponentialRampToValueAtTime(.0001, t + 22);
     clearTimeout(ADIOS.fin);
-    ADIOS.fin = setTimeout(() => { clearInterval(ADIOS.ciclo); if (ADIOS.ac === ac) { ADIOS.ac = null; ADIOS.master = null; try { ac.close(); } catch (e) {} } }, 37000);
+    ADIOS.fin = setTimeout(() => { clearInterval(ADIOS.ciclo); if (ADIOS.ac === ac) { ADIOS.ac = null; ADIOS.master = null; try { ac.close(); } catch (e) {} } }, 23000);
   }
   const m = $('#adios-meme'); if (m) { m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); }
 }
 function adiosHablar() {
   adiosParar();
   adiosPiano();   // la música parte junto con la voz, bajita
-  const txt = adiosTexto().join(' ').replace(/\n/g, ' ');
-  let listo = false; const seguir = () => { if (listo) return; listo = true; clearTimeout(ADIOS.t); ADIOS.t = setTimeout(adiosFinal, 600); };
+  const par = adiosTexto(), txt = par.join(' ').replace(/\n/g, ' ');
+  // La cara empieza a aparecer cerca del final del penúltimo párrafo, mientras la voz termina
+  const iniPen = par.slice(0, -2).join(' ').length + 1, corte = iniPen + Math.round(par[par.length - 2].length * .55);
+  let listo = false; const seguir = () => { if (listo) return; listo = true; clearTimeout(ADIOS.t); adiosFinal(); };
   try {
     const s = window.speechSynthesis; if (!s) throw 0;
     const es = s.getVoices().filter(v => /^es/i.test(v.lang));
     const voz = es.find(v => /es-CL/i.test(v.lang) && /natural/i.test(v.name)) || es.find(v => /natural/i.test(v.name)) || es.find(v => /es-CL/i.test(v.lang)) || es.find(v => /es-(419|MX|US)/i.test(v.lang)) || es[0];
-    const u = new SpeechSynthesisUtterance(txt); u.lang = voz ? voz.lang : 'es-CL'; if (voz) u.voice = voz; u.rate = 1;
+    const u = new SpeechSynthesisUtterance(txt); u.lang = voz ? voz.lang : 'es-CL'; if (voz) u.voice = voz; u.rate = 1.12;
+    u.onboundary = e => { if (e.charIndex >= corte) seguir(); };
     u.onend = seguir; u.onerror = seguir;
     s.cancel(); s.speak(u);
-    ADIOS.t = setTimeout(seguir, Math.max(20000, txt.split(/\s+/).length * 480));   // por si el navegador no avisa que terminó
+    ADIOS.t = setTimeout(seguir, Math.max(12000, txt.slice(0, corte).split(/\s+/).length * 400));   // por si el navegador no avisa por dónde va
   } catch (e) { ADIOS.t = setTimeout(seguir, 1500); }
 }
 function adiosAbrir() {

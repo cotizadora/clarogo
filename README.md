@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.7.4 (10-12-2026)
+- Despedida secreta: la cara empieza a aparecer cerca del final del penúltimo párrafo, mientras la voz termina. La voz habla un poco más rápido, la foto aparece en 5 segundos y la música sube y se apaga antes.
+
 ### 3.7.3 (10-12-2026)
 - Despedida secreta: la foto final va sola, sin texto, con las orillas difuminadas.
 
