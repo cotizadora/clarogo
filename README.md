@@ -69,6 +69,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.7.1 (10-12-2026)
+- Mi Planilla: se quitó la marquesina de la franja. Ahora la última nota del cliente se ve en grande, fija y con buen contraste (fecha y hora en amarillo, texto en blanco).
+- Guía de uso actualizada (tutoriales/guia): capturas nuevas con datos ficticios de la franja, el menú de la derecha, la ficha (Solo cotización y Sin equipo por defecto), la parte de arriba de Mi Planilla y la propuesta por WhatsApp para varias líneas. Capítulo nuevo 10 con modo oscuro, reel personalizado y guardar contraseña del Front.
+- Despedida secreta: al terminar la voz suena un piano triste hecho con código (sin archivos de audio) que se apaga de a poco, mientras aparece la foto con texto al estilo de los memes antiguos (logos/adios.jpg).
+
 ### ClaroGo! 3.7.0 (10-12-2026)
 - Franja de cada cliente, nuevo orden en tres filas:
   - A la izquierda, el número del cliente en la lista (en grande, para ubicarlo rápido cuando salta un aviso), el día y la hora del contacto.

@@ -1775,6 +1775,19 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) main>.view:no
 body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer{filter:invert(1) hue-rotate(180deg)}
 body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) main>.view :is(img,video,canvas,iframe,picture,object,.no-inv,.btn.red,.mute-dl),
 body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(img,.no-inv){filter:invert(1) hue-rotate(180deg)}
+/* 3.7.1: última anotación del cliente, grande y fija (reemplaza la marquesina) */
+.fr-ult{display:flex;align-items:baseline;gap:12px;margin-top:10px;padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-left:4px solid #fbbf24}
+.fr-ult b{flex:0 0 auto;font-size:.92rem;font-weight:800;color:#fde68a;white-space:nowrap}
+.fr-ult span{min-width:0;font-size:1.06rem;font-weight:700;line-height:1.35;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Final de la despedida: la foto aparece de a poco, con texto de meme antiguo */
+.adios-meme{position:absolute;inset:0;z-index:2;border-radius:22px;overflow:hidden;background:#000;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.adios-meme img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) contrast(1.05);transform:scale(1.12)}
+.adios-meme b{position:absolute;left:12px;right:12px;text-align:center;font:900 clamp(1.4rem,4.2vw,2.2rem)/1.05 Impact,"Arial Black",sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.01em;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;opacity:0}
+.adios-meme .am-arriba{top:16px}.adios-meme .am-abajo{bottom:18px}
+.adios-meme.on{opacity:1;pointer-events:auto;transition:opacity 9s ease-in}
+.adios-meme.on img{transform:scale(1);transition:transform 16s ease-out}
+.adios-meme.on b{opacity:1;transition:opacity 2.5s ease 9s}
+.adios-x{z-index:3;color:#fff!important;text-shadow:0 0 6px #000,0 0 2px #000}
 </style>
 </head>
 <body data-view="inicio">
@@ -2322,6 +2335,11 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(im
     <div class="adios-ico" aria-hidden="true">🤝</div>
     <h2 id="adios-t">Un mensaje para ti</h2>
     <div id="adios-txt" class="adios-txt"></div>
+    <div class="adios-meme" id="adios-meme" aria-hidden="true">
+      <img src="logos/adios.jpg" alt="">
+      <b class="am-arriba">YO DESPUÉS DE DEJARLES CLAROGO!</b>
+      <b class="am-abajo">Y AHORA LO ARREGLAN USTEDES</b>
+    </div>
     <div class="adios-acc">
       <button type="button" class="btn" id="adios-voz">🔊 Escuchar de nuevo</button>
       <a class="btn red" href="https://wa.me/56927690949" target="_blank" rel="noopener">💬 Escribirle a Eduardo</a>
@@ -2526,7 +2544,7 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(im
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.7.0';
+const APP_VERSION = '3.7.1';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -6819,10 +6837,9 @@ function frHistHTML(r) {
   if (wa) caps.push(`<span class="fh-cap fh-wa" title="${esc(wa.t)}">💬 Propuesta por WhatsApp · ${frCuando(wa.d)}</span>`);
   if (fe) caps.push(`<span class="fh-cap fh-fr" title="${esc(fe.t)}">${/^📤/.test(fe.t) ? '📤 Enviado a evaluar' : '🧾 Evaluado en Front'} · ${frCuando(fe.d)}</span>`);
   if (!caps.length) caps.push('<span class="fh-cap fh-nada">Sin gestiones registradas todavía</span>');
-  const ult6 = ns.slice(-6).reverse(), txt = ult6.map(n => n.t.length > 110 ? n.t.slice(0, 107) + '…' : n.t);
-  const mq = ult6.map((n, i) => `<span><b>${frCuando(n.d)}</b> ${esc(txt[i])}</span>`).join('<i>•</i>');
-  const dur = Math.max(16, Math.round(txt.join('').length * 0.13));
-  return `<div class="fr-hist">${caps.join('')}</div>` + (ns.length ? `<div class="fr-marq" title="Últimas gestiones con este cliente (pasa el mouse para detenerla)"><div class="fr-marq-in" style="--dur:${dur}s">${mq}<i>•</i>${mq}<i>•</i></div></div>` : '');
+  // Lo último que se escribió, grande y fijo, para leerlo de un vistazo
+  const ut = ul ? (ul.t.length > 220 ? ul.t.slice(0, 217) + '…' : ul.t) : '';
+  return `<div class="fr-hist">${caps.join('')}</div>` + (ul ? `<div class="fr-ult" title="${esc(ul.t)}"><b>📝 ${frCuando(ul.d)}</b><span>${esc(ut)}</span></div>` : '');
 }
 function franjaHTML(r) {
   const nom = String(r.nombre || '').trim(), rut = String(r.rut || '').trim(), dir = dirTexto(r);
@@ -7080,19 +7097,81 @@ function adiosTexto() {
     'Si alguna vez necesitas algo, escríbeme con toda confianza.',
     'Un abrazo fraterno,\nEduardo Pérez'];
 }
+// Al terminar la voz: piano triste hecho con código (sin archivos de audio) que se apaga de a poco,
+// mientras aparece despacio la foto, como los memes de antes
+let ADIOS = { ac: null, t: 0, fin: 0 };
+function adiosParar() {
+  clearTimeout(ADIOS.t); clearTimeout(ADIOS.fin);
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (ADIOS.ac) { const ac = ADIOS.ac; ADIOS.ac = null; try { ac.close(); } catch (e) {} }
+  const m = $('#adios-meme'); if (m) m.classList.remove('on');
+}
+function adiosPiano() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const ac = new AC(); ADIOS.ac = ac;
+  const total = 34, master = ac.createGain(), lp = ac.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 2600;
+  // Eco de sala: ruido que se apaga, como reverberación
+  const rev = ac.createConvolver(), len = ac.sampleRate * 3.2, ir = ac.createBuffer(2, len, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  rev.buffer = ir; const seco = ac.createGain(), mojado = ac.createGain(); seco.gain.value = .75; mojado.gain.value = .45;
+  lp.connect(seco).connect(master); lp.connect(rev).connect(mojado).connect(master); master.connect(ac.destination);
+  const t0 = ac.currentTime + .15;
+  master.gain.setValueAtTime(.0001, t0); master.gain.exponentialRampToValueAtTime(.9, t0 + 1.2);
+  master.gain.setValueAtTime(.9, t0 + 12); master.gain.exponentialRampToValueAtTime(.0001, t0 + total);   // se desvanece de a poquito
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  const nota = (n, cuando, dur, vol) => {
+    const t = t0 + cuando, g = ac.createGain(); g.connect(lp);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(vol * .35, t + .5); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    [[1, 'triangle', 1], [2, 'sine', .45], [3, 'sine', .18], [4.01, 'sine', .08]].forEach(([k, tipo, a]) => {
+      const o = ac.createOscillator(), ga = ac.createGain(); o.type = tipo; o.frequency.value = hz(n) * k; o.detune.value = (Math.random() - .5) * 6; ga.gain.value = a;
+      o.connect(ga).connect(g); o.start(t); o.stop(t + dur + .05);
+    });
+  };
+  // La menor, lento y dramático: Am  F  C  G  /  Am  Dm  E  Am
+  const acordes = [[45, [57, 60, 64]], [41, [57, 60, 65]], [48, [55, 60, 64]], [43, [55, 59, 62]], [45, [57, 60, 64]], [38, [57, 62, 65]], [40, [56, 59, 64]], [45, [57, 60, 64]]];
+  const melodia = [[76, 0], [74, 1.5], [72, 2], [71, 3], [72, 4.5], [69, 5], [65, 6], [69, 7.5], [67, 8], [64, 9], [67, 10.5], [71, 11], [72, 12], [71, 13.5], [69, 14], [74, 15], [72, 16.5], [71, 17], [68, 18], [71, 19.5], [69, 20], [69, 22]];
+  const pulso = 1.25;
+  acordes.forEach(([bajo, arp], i) => {
+    const b = i * 3 * pulso;
+    nota(bajo, b, 3.6, .34); nota(bajo + 12, b, 3.2, .14);
+    arp.concat([arp[1], arp[2], arp[1]]).forEach((n, j) => nota(n, b + j * pulso / 2 + .02, 2.2, .12));
+  });
+  melodia.forEach(([n, b]) => nota(n, b * pulso, 2.6, .2));
+  ADIOS.fin = setTimeout(() => { if (ADIOS.ac === ac) { ADIOS.ac = null; try { ac.close(); } catch (e) {} } }, (total + 1) * 1000);
+}
+function adiosFinal() {
+  if (!$('#dlg-adios').open) return;
+  adiosPiano();
+  const m = $('#adios-meme'); if (m) { m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); }
+}
+function adiosHablar() {
+  adiosParar();
+  const txt = adiosTexto().join(' ').replace(/\n/g, ' ');
+  let listo = false; const seguir = () => { if (listo) return; listo = true; clearTimeout(ADIOS.t); ADIOS.t = setTimeout(adiosFinal, 600); };
+  try {
+    const s = window.speechSynthesis; if (!s) throw 0;
+    const es = s.getVoices().filter(v => /^es/i.test(v.lang));
+    const voz = es.find(v => /es-CL/i.test(v.lang) && /natural/i.test(v.name)) || es.find(v => /natural/i.test(v.name)) || es.find(v => /es-CL/i.test(v.lang)) || es.find(v => /es-(419|MX|US)/i.test(v.lang)) || es[0];
+    const u = new SpeechSynthesisUtterance(txt); u.lang = voz ? voz.lang : 'es-CL'; if (voz) u.voice = voz; u.rate = 1;
+    u.onend = seguir; u.onerror = seguir;
+    s.cancel(); s.speak(u);
+    ADIOS.t = setTimeout(seguir, Math.max(20000, txt.split(/\s+/).length * 480));   // por si el navegador no avisa que terminó
+  } catch (e) { ADIOS.t = setTimeout(seguir, 1500); }
+}
 function adiosAbrir() {
   const t = adiosTexto(), d = $('#dlg-adios');
   $('#adios-txt').innerHTML = t.map((x, i) => `<p${i === 0 ? ' class="adios-hola"' : i === t.length - 1 ? ' class="adios-firma"' : ''}>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
-  d.showModal(); perfilHablar(t.join(' ').replace(/\n/g, ' '));
+  d.showModal(); adiosHablar();
 }
 function initAdios() {
   const a = $('#firma-autor'); if (!a) return;
   a.addEventListener('click', e => { e.preventDefault(); adiosAbrir(); });
-  $('#adios-voz').onclick = () => perfilHablar(adiosTexto().join(' ').replace(/\n/g, ' '));
+  $('#adios-voz').onclick = adiosHablar;
   const d = $('#dlg-adios');
   d.querySelector('[data-adios-cerrar]').onclick = () => d.close();
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
-  d.addEventListener('close', () => { try { speechSynthesis.cancel(); } catch (e) {} });
+  d.addEventListener('close', adiosParar);
 }
 function initControl() {
   ctListo = true; frpIniciar(); subirIniciar();

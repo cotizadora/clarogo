@@ -71,12 +71,13 @@ html,body{margin:0;height:100%;background:var(--fondo);color:var(--texto);font:1
     <li>Instalar GoExt en Edge o Chrome (instalador o .zip)</li>
     <li>Atender una llamada: del RUT a la planilla</li>
     <li>Nombre, dirección y deuda que se llenan solos</li>
-    <li>La ficha del cliente y cómo seguir la venta</li>
+    <li>La franja del cliente, el menú de la derecha y la ficha</li>
     <li>Stock de Equipos: búsqueda, filtros, botones y trucos</li>
     <li>Ofertas: Personas, multilínea, Persona Mayor y PNG</li>
     <li>Mi Planilla, agendado y WhatsApp</li>
     <li>Script de Cierre e Ingreso de Venta</li>
     <li>Preguntas y Respuestas y Excepciones de Boletas</li>
+    <li>Modo oscuro, reel personalizado y contraseña del Front</li>
   </ol>
   <p class="nota">Llamada simulada con un número de prueba. Los datos reales del cliente aparecen difuminados por privacidad.</p>
   <button id="empezar">▶ Comenzar la guía</button>
@@ -111,39 +112,50 @@ const GUIA = [
   { cap: '1. Instalar GoExt', img: '03-edge.jpg', pasos: [
     { cam: P(476, 630, 930, 334), mouse: [580, 826], aro: P(478, 634, 926, 322), voz: 'Para actualizar no tienes que hacer nada: GoExt se actualiza sola cada dos horas. Si quieres hacerlo al tiro, usa el acceso Actualizar GoExt de tu escritorio.' }
   ] },
-  { cap: '2. Atender una llamada', img: '10-planilla.jpg', pasos: [
-    { cam: null, mouse: [1180, 27], clic: true, aro: P(1131, 6, 98, 46), voz: 'Ahora veamos una llamada completa. Deja abierto ClaroGo! en Mi Planilla.' }
+  { cap: '2. Atender una llamada', img: '60-planilla.jpg', pasos: [
+    { cam: null, mouse: [1141, 27], clic: true, aro: P(1094, 6, 95, 46), voz: 'Ahora veamos una llamada completa. Deja abierto ClaroGo! en Mi Planilla.' }
   ] },
-  { cap: '2. Atender una llamada', img: '10-planilla.jpg', capa: '11-goext.jpg', pasos: [
+  { cap: '2. Atender una llamada', img: '60-planilla.jpg', capa: '11-goext.jpg', pasos: [
     { cam: P(1086, 6, 794, 576), mouse: [1250, 112], aro: pc(14, 79, 343, 59), voz: 'Cuando el cliente contesta en Genesys, abre GoExt con su ícono rojo. GoExt lee la llamada sola: el teléfono y la compañía de donde viene el cliente.' },
     { cam: pc(0, 30, 420, 290), mouse: [1270, 171], clic: true, aro: pc(14, 146, 343, 38), voz: 'Pregúntale el RUT al cliente y escríbelo aquí, con o sin puntos.' }
   ] },
-  { cap: '2. Atender una llamada', img: '10-planilla.jpg', capa: '12-goext-rut.jpg', pasos: [
+  { cap: '2. Atender una llamada', img: '60-planilla.jpg', capa: '12-goext-rut.jpg', pasos: [
     { cam: pc(0, 30, 420, 290), mouse: [1270, 282], clic: true, aro: pc(14, 258, 343, 36), voz: 'Presiona Enviar a Mi Planilla. Por privacidad, en esta guía el RUT y los datos del cliente aparecen difuminados.' },
     { cam: pc(355, 40, 440, 500), mouse: [1640, 600], aro: pc(369, 51, 411, 472), voz: 'Al lado tienes la no venta: si el cliente no compra, eliges el motivo y presionas Tipificar en formulario. GoExt llena el formulario por ti.' }
   ] },
   { cap: '3. Todo se llena solo', img: '13-buscando.jpg', pasos: [
-    { cam: P(128, 470, 1640, 160), mouse: [230, 590], aro: P(130, 555, 1637, 65), voz: 'GoExt crea la fila en tu planilla con el teléfono, la compañía y el RUT.' },
-    { cam: P(250, 520, 560, 120), mouse: [430, 598], aro: P(356, 555, 150, 65), voz: 'Y sin que salgas de la planilla, busca en segundo plano el nombre y la dirección en el Rutificador.' },
-    { cam: P(700, 520, 400, 120), mouse: [879, 592], aro: P(841, 555, 76, 65), voz: 'Al mismo tiempo revisa la deuda en el portal de pago de su compañía actual. Mientras busca, el botón dice Revisando.' },
-    { cam: P(560, 850, 780, 110), mouse: [1240, 903], aro: P(595, 882, 707, 42), voz: 'Tú puedes seguir trabajando mientras tanto.' }
+    { cam: P(120, 150, 1420, 200), mouse: [300, 260], aro: P(127, 158, 1389, 178), voz: 'GoExt crea al cliente en tu planilla como una franja negra, con el teléfono, la compañía y el RUT.' },
+    { cam: P(240, 150, 800, 140), mouse: [650, 195], aro: P(530, 178, 234, 34), voz: 'Y sin que salgas de la planilla, busca en segundo plano el nombre y la dirección en el Rutificador. Mientras busca, dice Buscando datos del cliente.' },
+    { cam: P(1380, 380, 500, 280), mouse: [1750, 521], aro: P(1655, 503, 210, 36), voz: 'Al mismo tiempo revisa la deuda en el portal de pago de su compañía actual. El resultado aparece en el botón Revisar deuda, en el menú de la derecha. Tú puedes seguir trabajando mientras tanto.' }
   ] },
   { cap: '3. Todo se llena solo', img: '15-wom.jpg', pasos: [
     { cam: null, mouse: [948, 160], aro: P(668, 26, 560, 146), voz: 'Esto es lo que GoExt hace por ti en una pestaña de atrás: escribe el RUT en el portal de pago, espera la verificación del portal y lee el resultado. En este ejemplo, WOM.' },
     { cam: P(380, 220, 1136, 200), mouse: [1462, 382], aro: P(1282, 362, 234, 42), voz: 'El cliente tiene una deuda total de doscientos nueve mil doscientos siete pesos.' }
   ] },
-  { cap: '3. Todo se llena solo', img: '14-deuda.jpg', pasos: [
-    { cam: P(700, 520, 640, 120), mouse: [879, 592], aro: P(841, 555, 76, 65), voz: 'De vuelta en la planilla, el botón cambió a Con deuda, en rojo.' },
-    { cam: P(900, 520, 560, 120), mouse: [1190, 592], aro: P(1067, 555, 240, 65), voz: 'Y en Observación quedó anotada la revisión, con fecha y hora. La fila se ilumina para que no la pierdas de vista.' },
-    { cam: P(250, 520, 560, 120), mouse: [430, 598], aro: P(356, 555, 390, 65), voz: 'Cuando el Rutificador responde, el nombre y la dirección se llenan solos en la fila. Confírmalos siempre con el cliente.' },
-    { cam: P(180, 520, 500, 120), mouse: [310, 590], clic: true, aro: P(266, 555, 90, 65), voz: 'Si escribes el RUT directo en la planilla, pasa lo mismo: los puntos se borran solos, y basta con presionar Enter o hacer clic afuera para que parta la búsqueda.' },
-    { cam: P(1380, 520, 400, 120), mouse: [1572, 590], clic: true, aro: P(1541, 572, 60, 32), voz: 'Para ver todo el detalle del cliente, presiona Ficha.' }
+  { cap: '3. Todo se llena solo', img: '14-franja.jpg', pasos: [
+    { cam: P(120, 150, 1380, 290), mouse: [600, 392], aro: P(253, 371, 938, 43), voz: 'De vuelta en la planilla, cada revisión queda anotada en las observaciones, con fecha y hora. Lo último que se anotó se ve siempre en grande, abajo en la franja.' },
+    { cam: P(120, 150, 1380, 290), mouse: [500, 191], aro: P(253, 170, 720, 42), voz: 'Cuando el Rutificador responde, el nombre se llena solo, y el RUT queda al lado, en la misma fila. Confírmalos siempre con el cliente.' },
+    { cam: P(120, 150, 700, 290), mouse: [192, 290], aro: P(153, 175, 78, 239), voz: 'A la izquierda ves el número del cliente en la lista, y el día y la hora del contacto. Así lo ubicas rápido cuando salta un aviso.' }
   ] },
-  { cap: '4. La ficha del cliente', img: '16-ficha.jpg', pasos: [
-    { cam: P(139, 170, 900, 110), mouse: [570, 245], aro: P(152, 223, 703, 44), voz: 'Arriba está el resultado de la deuda, y los botones para revisarla en otra compañía: Claro, Entel, Movistar o WOM.' },
-    { cam: P(139, 280, 796, 280), mouse: [634, 380], aro: P(542, 361, 184, 34), voz: 'El teléfono de contacto ya viene con el mismo número por el que llamaste al cliente.' },
-    { cam: P(139, 680, 1604, 308), mouse: [400, 805], aro: P(141, 759, 1600, 226), voz: 'En Observaciones está todo lo que pasó con el cliente, completo y con fecha y hora.' },
-    { cam: P(139, 170, 1100, 60), mouse: [270, 199], clic: true, aro: P(150, 181, 1065, 36), voz: 'Y con estos botones sigues la venta: ir al Script de Cierre con este cliente, subir la venta al formulario, copiar sus datos para WhatsApp, guardarlo en un archivo o cerrar la ficha.' }
+  { cap: '4. La franja y el menú de la derecha', img: '14-franja.jpg', pasos: [
+    { cam: null, mouse: [700, 300], aro: P(127, 158, 1359, 273), voz: 'En Mi Planilla cada cliente es una franja. Haz clic en cualquier parte negra de la franja para abrir su ficha completa.' },
+    { cam: P(120, 150, 1380, 290), mouse: [640, 265], aro: P(253, 240, 640, 50), voz: 'Aquí confirmas el número de contacto y el número a portar. Si es el mismo número, marca Es el mismo.' },
+    { cam: P(120, 150, 1380, 290), mouse: [1124, 266], aro: P(1059, 242, 131, 48), voz: 'Los logos muestran la compañía actual del cliente, y que se cambia a Claro.' },
+    { cam: P(120, 150, 1380, 290), mouse: [1335, 290], aro: P(1213, 217, 244, 98), voz: 'A la derecha están la dirección y la sucursal de Chilexpress de su comuna.' },
+    { cam: P(120, 150, 1380, 290), mouse: [600, 348], aro: P(253, 336, 938, 25), voz: 'Las cápsulas te muestran el último contacto, si ya le enviaste la propuesta por WhatsApp y si lo evaluaste en el Front, cada una con su día y hora.' },
+    { cam: null, mouse: [1600, 420], aro: P(1645, 400, 220, 464), voz: 'Al pasar el mouse por una franja, ese cliente queda activo y un contorno de luz lo une con el menú de la derecha. Todos esos botones trabajan con ese cliente.' },
+    { cam: P(1380, 380, 500, 500), mouse: [1755, 448], aro: P(1655, 410, 210, 77), voz: 'Llamar lo marca en Genesys. Enviar propuesta arma el WhatsApp con su oferta.' },
+    { cam: P(1380, 380, 500, 500), mouse: [1755, 562], aro: P(1655, 503, 210, 118), voz: 'Revisar deuda consulta su compañía. Evaluar en Front lo lleva al Front con todos sus datos; cuando el plan y el equipo están listos, se ilumina con un dedito. Y Rutificador busca su nombre y dirección.' },
+    { cam: P(1380, 380, 500, 500), mouse: [1755, 675], aro: P(1655, 637, 210, 77), voz: 'Subir venta llena el formulario de Google, e Ir al Script abre el guion de cierre con este cliente.' },
+    { cam: P(1380, 380, 500, 500), mouse: [1759, 751], aro: P(1663, 730, 192, 42), voz: 'En los botones redondos copias sus datos para WhatsApp, lo guardas en un archivo, agendas una llamada o lo eliminas con la X roja. Lo eliminado se recupera con Ver borrados.' },
+    { cam: P(1380, 380, 500, 500), mouse: [1755, 836], clic: true, aro: P(1655, 818, 210, 36), voz: 'Y Abrir ficha muestra todos sus datos.' }
+  ] },
+  { cap: '4. La franja y el menú de la derecha', img: '16-ficha.jpg', pasos: [
+    { cam: P(130, 200, 680, 600), mouse: [460, 450], aro: P(138, 212, 653, 572), voz: 'En la ficha está todo el cliente: nombre, RUT, tipificación, dirección, fecha de nacimiento, correo y el trato para WhatsApp.' },
+    { cam: P(800, 300, 660, 320), mouse: [1050, 400], aro: P(818, 330, 621, 260), voz: 'En Números a portar eliges cuántas líneas trae el cliente y escribes cada número, con su compañía y su plan. El precio de cada línea se calcula solo.' },
+    { cam: P(800, 300, 660, 320), mouse: [1190, 355], clic: true, aro: P(1135, 342, 293, 26), voz: 'Si todavía no tiene los números, marca Solo cotización. Así le mandas la oferta igual y le pides los números después.' },
+    { cam: P(130, 760, 700, 228), mouse: [408, 813], aro: P(330, 798, 160, 30), voz: 'En Equipo, todos los clientes parten Sin equipo, para que nada frene la evaluación. Si lleva un teléfono, presiona Elegir en el Stock.' },
+    { cam: P(1000, 100, 520, 120), mouse: [1397, 152], clic: true, aro: P(1335, 130, 125, 44), voz: 'Para cerrar, presiona Cerrar ficha. Se cierra despacio y vuelves a la franja donde estabas, sin perderte.' }
   ] },
   { cap: '5. Stock de Equipos', img: '20-stock.jpg', pasos: [
     { cam: null, mouse: [564, 35], clic: true, aro: P(515, 6, 98, 46), voz: 'Ahora el Stock de Equipos. Entra a la pestaña Stock de Equipos: ahí está todo el catálogo, con precios y unidades disponibles.' },
@@ -212,14 +224,11 @@ const GUIA = [
     { cam: P(361, 260, 1160, 720), mouse: [940, 953], aro: P(362, 267, 1158, 706), voz: 'Aquí está la tabla de precios de monolínea y multilínea. Con Copiar tabla de precios la mandas como imagen.' }
   ] },
   { cap: '7. Mi Planilla, agenda y WhatsApp', img: '60-planilla.jpg', pasos: [
-    { cam: P(128, 340, 1640, 130), mouse: [233, 379], clic: true, aro: P(141, 359, 185, 40), voz: 'En Mi Planilla, si no usas GoExt, copia el cliente en Genesys con Control A y Control C, y presiona Pegar desde Genesys.' },
-    { cam: P(128, 340, 1640, 130), mouse: [500, 379], aro: P(334, 359, 712, 40), voz: 'También puedes crear una fila vacía, exportar a Excel, exportar o importar clientes para llevarlos a otro computador, y crear un cliente de prueba.' },
-    { cam: P(128, 340, 1640, 130), mouse: [430, 429], aro: P(141, 407, 1614, 43), voz: 'Con el buscador encuentras a cualquier cliente por RUT, nombre, teléfono u observación. Con los filtros ves solo un período, una tipificación o un segmento.' },
-    { cam: P(128, 225, 1640, 115), mouse: [208, 307], aro: P(128, 233, 1640, 101), voz: 'Importante: elige una sola vez dónde guardar tu planilla, con Crear archivo nuevo. Desde ahí se guarda sola, y además hay copias automáticas cada hora.' },
-    { cam: P(1290, 540, 480, 80), mouse: [1406, 579], aro: P(1387, 559, 380, 40), voz: 'En cada fila tienes WhatsApp, traer el teléfono desde Genesys, copiar los datos, abrir la ficha, el Rutificador, pasar al Script y borrar. Lo borrado se recupera con Ver borrados.' },
-    { cam: P(128, 540, 400, 80), mouse: [154, 579], clic: true, aro: P(141, 563, 26, 32), voz: 'Con la estrella marcas a tus clientes favoritos.' },
-    { cam: P(800, 540, 400, 80), mouse: [990, 568], aro: P(917, 555, 150, 48), voz: 'En Tipificación eliges cómo terminó la llamada. Si eliges Volver a llamar, se abre solo el agendado.' },
-    { cam: P(1200, 540, 400, 80), mouse: [1346, 579], clic: true, aro: P(1307, 555, 80, 48), voz: 'Para agendar una llamada, presiona Agendar en la fila.' }
+    { cam: P(110, 100, 1400, 300), mouse: [180, 135], aro: P(121, 113, 1371, 44), voz: 'Arriba de Mi Planilla guardas, deshaces el último cambio, y con la barra ajustas el fondo, de claro a oscuro.' },
+    { cam: P(110, 100, 1400, 300), mouse: [225, 218], aro: P(128, 160, 1364, 86), voz: 'Importante: activa el respaldo en tiempo real eligiendo la carpeta ClaroGo una sola vez. Desde ahí tu planilla se guarda sola.' },
+    { cam: P(110, 240, 1400, 170), mouse: [230, 285], aro: P(132, 266, 402, 38), voz: 'Con Crear cliente nuevo agregas un cliente a mano. En Respaldo y archivos exportas a Excel, llevas la planilla a otro computador y creas un cliente de prueba.' },
+    { cam: P(110, 240, 1400, 170), mouse: [400, 333], aro: P(121, 305, 1371, 50), voz: 'Con el buscador encuentras a cualquier cliente por RUT, nombre, teléfono u observación. Con los filtros ves solo un período, una tipificación o un segmento.' },
+    { cam: P(110, 240, 1400, 170), mouse: [180, 383], aro: P(121, 367, 345, 33), voz: 'Estos botones cuentan tus llamadas y los clientes sin tipificar. Y cuando bajas por la lista, aparece abajo a la izquierda una flecha para volver arriba.' }
   ] },
   { cap: '7. Mi Planilla, agenda y WhatsApp', img: '61-agenda.jpg', pasos: [
     { cam: P(708, 246, 480, 497), mouse: [921, 356], clic: true, aro: P(726, 342, 444, 60), voz: 'Elige un horario rápido, como en treinta minutos, hoy a las seis o mañana a las diez. O escoge el día y la hora.' },
@@ -232,9 +241,9 @@ const GUIA = [
     { cam: P(0, 840, 520, 148), mouse: [77, 904], aro: P(16, 882, 122, 44), voz: 'A la hora agendada suena un aviso suave, y este reloj rojo parpadea en todas las secciones de ClaroGo!.' }
   ] },
   { cap: '7. Mi Planilla, agenda y WhatsApp', img: '63-whatsapp.jpg', pasos: [
-    { cam: P(668, 119, 560, 751), mouse: [814, 251], aro: P(686, 205, 524, 145), voz: 'Con el botón verde de WhatsApp de la fila se abre este cuadro. Elige el plan, y revisa el teléfono y el trato del cliente.' },
-    { cam: P(668, 119, 560, 751), mouse: [940, 500], aro: P(686, 404, 524, 298), voz: 'El mensaje se arma solo con tu nombre y el plan, y puedes editarlo antes de enviarlo. El saludo cambia solo según la hora.' },
-    { cam: P(668, 119, 560, 751), mouse: [1128, 796], clic: true, aro: P(686, 722, 524, 95), voz: 'Marca Adjuntar la lámina si quieres mandar la imagen del plan, y presiona Abrir WhatsApp Web. Con GoExt se usa la pestaña de WhatsApp que ya tienes abierta.' }
+    { cam: P(650, 100, 580, 790), mouse: [800, 243], aro: P(679, 200, 456, 70), voz: 'Con Enviar propuesta, del menú de la derecha, se abre este cuadro. Elige el plan y revisa el teléfono.' },
+    { cam: P(650, 100, 580, 790), mouse: [940, 540], aro: P(679, 395, 524, 298), voz: 'El mensaje se arma solo con tu nombre, el nombre del cliente y su propuesta completa: cada número con su compañía y su precio, el total y el equipo. Si cotiza varias líneas sin números, las junta en un solo renglón. Puedes editarlo antes de enviarlo.' },
+    { cam: P(650, 100, 580, 790), mouse: [936, 787], clic: true, aro: P(686, 714, 524, 95), voz: 'Marca Adjuntar la lámina si quieres mandar la imagen del plan, y presiona Abrir WhatsApp Web, o Abrir app de WhatsApp si usas la aplicación del computador.' }
   ] },
   { cap: '8. Script de Cierre e Ingreso de Venta', img: '50-script.jpg', pasos: [
     { cam: P(361, 225, 1160, 70), mouse: [1088, 260], aro: P(361, 233, 1160, 54), voz: 'El Script de Cierre se abre con el botón Ir al Script de la planilla, y queda vinculado al cliente: todo lo que completes aquí queda guardado en su fila.' },
@@ -260,7 +269,12 @@ const GUIA = [
   ] },
   { cap: '9. Preguntas y Excepciones', img: '71-excepciones.jpg', pasos: [
     { cam: P(688, 253, 520, 483), mouse: [1081, 411], aro: P(707, 342, 482, 322), voz: 'En Excepciones de Boletas ves la deuda máxima según las líneas portadas: con una línea, hasta dieciocho mil pesos. Sube nueve mil por cada línea, hasta sesenta y tres mil con seis o más.' },
-    { cam: P(688, 253, 520, 483), mouse: [1118, 697], aro: P(918, 677, 272, 40), voz: 'Puedes copiarla o descargarla como imagen para mandarla.' },
+    { cam: P(688, 253, 520, 483), mouse: [1118, 697], aro: P(918, 677, 272, 40), voz: 'Puedes copiarla o descargarla como imagen para mandarla.' }
+  ] },
+  { cap: '10. Modo oscuro, reel y más', img: '80-oscuro.jpg', pasos: [
+    { cam: P(1300, 0, 596, 120), mouse: [1612, 47], clic: true, aro: P(1595, 30, 34, 34), voz: 'Con la luna de la barra roja cambias todo ClaroGo! a modo oscuro. Con el sol vuelves al modo claro.' },
+    { cam: null, mouse: [948, 500], voz: 'En Descargas tienes GoExt, RememberGo y el Reel personalizado: un video para tus historias de WhatsApp con los equipos en stock, tu nombre y tu número.' },
+    { cam: null, mouse: [948, 500], voz: 'Y si GoExt te ofrece guardar tu contraseña del Front, presiona Sí, guardar. La próxima vez entras con un clic.' },
     { cam: null, mouse: [948, 500], voz: 'Eso es todo. Recuerda: escribe el RUT y GoExt hace el resto. En el Stock ofrece solo los equipos en verde. Y vuelve a esta guía cuando la necesites.' }
   ] }
 ];
