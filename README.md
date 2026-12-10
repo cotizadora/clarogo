@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.7.3 (10-12-2026)
+- Despedida secreta: la foto final va sola, sin texto, con las orillas difuminadas.
+
 ### 3.7.2 (10-12-2026)
 - Despedida secreta: el piano parte junto con la voz, bajito y de fondo. Cuando termina el texto sube el volumen, aparece la foto estilo meme y la música se desvanece de a poco.
 
