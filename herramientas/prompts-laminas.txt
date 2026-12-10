@@ -38,8 +38,8 @@ Tarjeta roja, de arriba hacia abajo:
 - Ícono wifi: "500 GB" / "de internet"
 - Ícono teléfono: "Minutos ilimitados" / "libres a 300 números"
 - Ícono mensaje: "500 SMS" / "a todo destino"
-- Precio grande: "$5.994" / "x 6 meses"
-- Franja inferior más oscura: "Luego $9.990 mensuales"
+- Precio grande: "$5.990" / "x 6 meses"
+- Franja inferior más oscura: "Luego $10.990 mensuales"
 
 =====================================================================
 PLAN 800  (copia desde aquí)

@@ -69,6 +69,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.3.0 (10-12-2026)
+- Cambio de precios del Plan 500. Fuente: correo "cambios en la oferta del Plan 500" que envió Eduardo el 10-12-2026, vigente desde el jueves 10-12-2026 para todos los canales. Precio full de $9.990 a $10.990. Promoción con número cerrado: de $5.994 a $5.990 por 6 meses. Líneas adicionales sin cambios ($4.990 por 6 meses, luego $8.990).
+- Actualizado en la Oferta Personas, la calculadora, el Script, la propuesta por WhatsApp, Preguntas y Respuestas, la lámina `ofertas/plan-500.webp` y la guía `herramientas/prompts-laminas.txt`.
+- No se tocaron el Plan 500 + Netflix ni la Oferta PNG (el correo no los menciona).
+- Propuesta por WhatsApp completa y personalizada con los datos de la planilla: el nombre del cliente, cada número a portar con la compañía de donde viene y su precio (principal y adicionales), el total mensual, el equipo (modalidad, monto total, pago inicial y forma de pago) y la dirección de despacho. El plan elegido por defecto es el del cliente.
+- Nuevo botón "Abrir app de WhatsApp" junto a "Abrir WhatsApp Web", con el mismo mensaje.
+
 ### ClaroGo! 3.2.0 (10-12-2026) Compañía de origen en la ficha
 - Pedido de Eduardo: al agregar la línea principal y las adicionales desde la ficha (vista desplegada) siempre debe poder elegirse y cambiarse la compañía de origen.
 - Ficha, "Números a portar": la línea 1 tiene su selector de compañía (en rojo mientras no se elija) y cada línea adicional tiene el suyo. Por defecto las adicionales repiten la de la línea 1; si se cambia, queda marcada.

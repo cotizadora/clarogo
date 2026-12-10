@@ -2316,7 +2316,7 @@ body.ct-foco #v-control{padding-bottom:0}
     <label for="wa-texto" style="margin-top:10px">Mensaje (puedes editarlo antes de abrir WhatsApp)</label>
     <textarea id="wa-texto" rows="12"></textarea>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="wa-lamina"> 🖼️ Adjuntar la lámina del plan</label>
-    <div class="d-foot"><button class="btn" data-close>Cancelar</button><button class="btn wa-btn" id="wa-abrir">Abrir WhatsApp Web</button></div>
+    <div class="d-foot"><button class="btn" data-close>Cancelar</button><button class="btn wa-btn" id="wa-abrir">Abrir WhatsApp Web</button><button class="btn wa-btn" id="wa-app" title="Abre la aplicación de WhatsApp instalada en el computador con el mismo mensaje">Abrir app de WhatsApp</button></div>
     <p class="dim" style="font-size:.76rem;margin:6px 0 0" id="wa-nota"></p>
   </div>
 </dialog>
@@ -2373,7 +2373,7 @@ body.ct-foco #v-control{padding-bottom:0}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2457,13 +2457,15 @@ function initExcBoleta() {
 // Planes Libres vigentes.
 // Precios: imágenes "Planes 5G Claro" y "Planes Adicionales Claro" enviadas por Eduardo el 13-11-2026.
 // Atributos (roaming, SMS, LDI, Claro Drive, uso justo): PRODUCTO MÓVIL 14082026.pdf.
+// Plan 500: correo "cambios en la oferta del Plan 500" enviado por Eduardo el 10-12-2026 (rige desde el jueves 10-12-2026):
+// precio full $10.990 y promoción con número cerrado $5.990. Líneas adicionales sin cambios.
 // promo = valor de los primeros PROMO_MESES meses; price = valor fijo desde el mes 7.
-const FUENTE_PLANES = 'Planes 5G y Planes Adicionales Claro (13-11-2026) y Producto Móvil 14-08-2026';
+const FUENTE_PLANES = 'Planes 5G y Planes Adicionales Claro (13-11-2026), cambio del Plan 500 (10-12-2026) y Producto Móvil 14-08-2026';
 const VIGENCIA_PLANES = 'Sujeto a evaluación comercial.';
 const PROMO_MESES = 6;
 const PV_MIN = 'Ilimitadas, libres a 300 números', PV_SMS = '500 SMS a todo destino';
 const PLANES_VIGENTES = [
- {id:'v500',gb:500,title:'Plan 500',img:'ofertas/plan-500.webp',data:'500 GB a alta velocidad',roaming:'40 Min + 2 GB + 40 SMS',ldi:'40 minutos',promo:5994,price:9990,puj:'Al usar la cuota baja a 256 kbps. Sobre 600 GB baja a 64 kbps.'},
+ {id:'v500',gb:500,title:'Plan 500',img:'ofertas/plan-500.webp',data:'500 GB a alta velocidad',roaming:'40 Min + 2 GB + 40 SMS',ldi:'40 minutos',promo:5990,price:10990,puj:'Al usar la cuota baja a 256 kbps. Sobre 600 GB baja a 64 kbps.'},
  {id:'v800',gb:800,title:'Plan 800',img:'ofertas/plan-800.webp',sello:'Más vendido',data:'800 GB a alta velocidad',roaming:'60 Min + 3 GB + 60 SMS',ldi:'60 minutos',promo:7923,price:12990,puj:'Al usar la cuota baja a 256 kbps. Sobre 900 GB baja a 64 kbps.'},
  {id:'v1000',gb:1000,title:'Plan 1000',img:'ofertas/plan-1000.webp',data:'1000 GB de alta velocidad',roaming:'100 Min + 5 GB + 100 SMS',ldi:'100 minutos',promo:16990,price:17990,puj:'Al usar la cuota baja a 256 kbps hasta el siguiente ciclo.'},
  {id:'v500n',gb:500,title:'Plan 500 + Netflix',img:'ofertas/plan-500-netflix.webp',sello:'Netflix Estándar',data:'500 GB a alta velocidad',roaming:'40 Min + 2 GB + 40 SMS',ldi:'40 minutos',price:17990,netflix:true,puj:'Al usar la cuota baja a 256 kbps. Sobre 600 GB baja a 64 kbps.'}
@@ -4172,7 +4174,7 @@ const FAQ_FUENTES = {
 };
 const FAQ = [
  // Planes
- ['Planes','IMG','¿Qué planes se ofrecen y cuánto cuestan?','Los <b>Planes 5G</b> con Gigas Libres y llamadas ilimitadas:<ul><li><b>Plan 500:</b> $5.994 por 6 meses, desde el mes 7 valor fijo $9.990.</li><li><b>Plan 800 (el más vendido):</b> $7.923 por 6 meses, desde el mes 7 valor fijo $12.990.</li><li><b>Plan 1000:</b> $16.990 por 6 meses, desde el mes 7 valor fijo $17.990.</li><li><b>Plan 500 + Netflix:</b> $17.990 mensual, con Netflix Estándar incluido.</li></ul>'],
+ ['Planes','IMG','¿Qué planes se ofrecen y cuánto cuestan?','Los <b>Planes 5G</b> con Gigas Libres y llamadas ilimitadas:<ul><li><b>Plan 500:</b> $5.990 por 6 meses, desde el mes 7 valor fijo $10.990.</li><li><b>Plan 800 (el más vendido):</b> $7.923 por 6 meses, desde el mes 7 valor fijo $12.990.</li><li><b>Plan 1000:</b> $16.990 por 6 meses, desde el mes 7 valor fijo $17.990.</li><li><b>Plan 500 + Netflix:</b> $17.990 mensual, con Netflix Estándar incluido.</li></ul>'],
  ['Planes','IMG','¿Cuánto cuesta una línea adicional?','Depende del plan base:<ul><li><b>Adicional a Plan 500:</b> $4.990 por 6 meses, después $8.990.</li><li><b>Adicional a Plan 800:</b> $6.990 por siempre.</li><li><b>Adicional a Plan 1000:</b> $4.990 por 6 meses, después $6.990.</li></ul>La línea adicional queda en la misma cuenta. En Oferta Personas está la calculadora para cotizar varias líneas, incluso con planes distintos.'],
  ['Planes','PM','¿Qué incluye cada Plan Libre?','Todos traen minutos libres a 300 números y 500 SMS a todo destino.<ul><li><b>Plan 500:</b> 500 GB, roaming de 40 min + 2 GB + 40 SMS y 40 minutos de larga distancia internacional.</li><li><b>Plan 800:</b> 800 GB, roaming de 60 min + 3 GB + 60 SMS y 60 minutos de larga distancia internacional.</li><li><b>Plan 1000:</b> 1000 GB, roaming de 100 min + 5 GB + 100 SMS y 100 minutos de larga distancia internacional.</li></ul>'],
  ['Planes','PM','¿Qué pasa cuando el cliente consume todos sus minutos o SMS?','El servicio no se corta. El consumo adicional se cobra en la boleta mensual: <b>$60 el minuto</b> y <b>$50 el SMS</b>.'],
@@ -5675,14 +5677,52 @@ function waLineasTexto(p, cli) {
     `➕ ${n - 1} ${n - 1 === 1 ? 'línea adicional' : 'líneas adicionales'} (Adicional ${p.title}): ${adicTxt}`,
     cambia && meses ? `💰 *Total mensual: ${clp(t1)} por ${meses} meses*\nDesde el mes ${meses + 1}: ${clp(t7)} mensual` : `💰 *Total mensual: ${clp(t7)}*`].join('\n');
 }
+// Propuesta armada con lo que está en la planilla: cada número a portar con su compañía y su precio, el equipo y el total
+const waFono = n => { const d = String(n || '').replace(/\D/g, '').slice(-9); return d.length === 9 ? `${d[0]} ${d.slice(1, 5)} ${d.slice(5)}` : d; };
+const waPlata = v => { const t = String(v || '').trim(); return /^\$?\s*[\d.]+$/.test(t) ? clp(+t.replace(/\D/g, '')) : t; };
+const WA_NUM = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+function waPropuesta(p, cli) {
+  const r = cli || {}; if (!r.id) return '';
+  const nd = sinDescuento(r.tventa), a = ADICIONALES[p.gb], ls = frontLineas(r);
+  const nombre = String(r.nombre || '').trim().split(/\s+/)[0] || '';
+  const ini = nombre ? nombre[0].toUpperCase() + nombre.slice(1).toLowerCase() : '';
+  const b1 = p.promo && !nd ? p.promo : p.price, b7 = p.price;
+  const precio = (m1, m7, meses) => meses && m1 !== m7 ? `${clp(m1)} por ${meses} meses, luego ${clp(m7)}` : `${clp(m7)} mensual`;
+  const out = [`📋 *${ini ? ini + ', esta es su propuesta' : 'Su propuesta'}*`];
+  let t1 = 0, t7 = 0, mx = 0;
+  ls.forEach((l, i) => {
+    const num = l.num ? waFono(l.num) : 'número por confirmar', de = l.origen && !/^claro$/i.test(l.origen) ? ` (hoy en ${l.origen})` : '';
+    if (i === 0 || !a) {
+      const ms = p.promo && !nd ? PROMO_MESES : 0; t1 += b1; t7 += b7; mx = Math.max(mx, ms);
+      out.push(`${WA_NUM[i] || '▪️'} ${num}${de}: ${p.title}, ${precio(b1, b7, ms)}`);
+    } else {
+      const m1 = nd ? a.luego : a.promo, ms = !nd && a.meses ? a.meses : 0; t1 += m1; t7 += a.luego; mx = Math.max(mx, ms);
+      out.push(`${WA_NUM[i] || '▪️'} ${num}${de}: línea adicional, ${precio(m1, a.luego, ms)}`);
+    }
+  });
+  if (ls.length > 1) out.push(mx && t1 !== t7 ? `💰 *Total mensual de las ${ls.length} líneas: ${clp(t1)} por ${mx} meses*\nDesde el mes ${mx + 1}: ${clp(t7)} mensual` : `💰 *Total mensual de las ${ls.length} líneas: ${clp(t7)}*`);
+  const modo = eqModo(r), eq = String(r.eq || '').trim();
+  if (eq && modo !== 'propio') {
+    const e = [`📦 *Su equipo nuevo: ${eq}*`, modo === 'venta' ? '🛒 En venta' : '🔄 En arriendo, 18 cuotas en su boleta'];
+    if (r.eqtotal) e.push(`💵 Monto total: ${waPlata(r.eqtotal)}`);
+    if (r.eqpie) e.push(`🪙 Pago inicial: ${waPlata(r.eqpie)}`);
+    if (r.eqforma) e.push(`🧾 Forma de pago: ${String(r.eqforma).trim()}`);
+    out.push('', e.join('\n'));
+  } else if (modo === 'propio') out.push('', '📱 Se queda con su equipo actual, solo cambia de compañía.');
+  const dir = String(dirDespacho(r) || '').trim();
+  if (dir && eq && modo !== 'propio') out.push(`🚚 Despacho a: ${dirFormato(dir)}`);
+  return out.join('\n');
+}
 function waTexto(planId, cli) {
   const hola = presentacion('', '', cli || {}), p = PLANES_VIGENTES.find(x => x.id === planId);
   const detalle = planId === PLAN_MAYOR.id ? mayorMensaje() : p ? vMensaje(p, sinDescuento((cli || {}).tventa)) : '';
-  const lineas = p && planId !== PLAN_MAYOR.id ? waLineasTexto(p, cli) : '';
-  return [hola, detalle, lineas, firmaTexto()].filter(Boolean).join('\n\n');
+  const prop = p && planId !== PLAN_MAYOR.id ? waPropuesta(p, cli) : '';
+  const lineas = p && planId !== PLAN_MAYOR.id && !prop ? waLineasTexto(p, cli) : '';
+  return [hola, prop, detalle, lineas, firmaTexto()].filter(Boolean).join('\n\n');
 }
-function waAbrir(tel, texto, img) {
+function waAbrir(tel, texto, img, app) {
   const n = waNumero(tel); if (!n) { toast('El teléfono no es válido. Debe tener 9 dígitos, por ejemplo 9 1234 5678.'); return false; }
+  if (app) { location.href = `whatsapp://send?phone=${n}&text=${encodeURIComponent(texto || '')}`; return true; }
   const url = `https://web.whatsapp.com/send?phone=${n}&text=${encodeURIComponent(texto || '')}`;
   if (document.documentElement.dataset.clarogoExt) window.postMessage({ tipo: 'clarogo-wa', url, img: img || '' }, location.origin);
   else window.open(url, 'clarogo-whatsapp');
@@ -5692,12 +5732,13 @@ const waAdjuntar = () => { try { return localStorage.getItem('clarogo_adjuntar')
 let waFila = '';
 function waDialogo(r) {
   waFila = r.id;
-  $('#wa-plan').innerHTML = PLANES_WA().map(p => `<option value="${p.id}"${p.id === WA_DEFECTO ? ' selected' : ''}>${esc(p.title)}</option>`).join('') + '<option value="">Solo la presentación, sin plan</option>';
+  const pDef = (PLANES_WA().find(p => p.title === r.plan) || {}).id || WA_DEFECTO;
+  $('#wa-plan').innerHTML = PLANES_WA().map(p => `<option value="${p.id}"${p.id === pDef ? ' selected' : ''}>${esc(p.title)}</option>`).join('') + '<option value="">Solo la presentación, sin plan</option>';
   $('#wa-tel').value = telLimpio(r.telefono || r.contacto || '');
   $('#wa-agente').value = agenteNombre();
   $('#wa-genero').value = ['F', 'M', 'N'].includes(r.genero) ? r.genero : '';
   $('#wa-para').textContent = r.nombre || r.telefono || 'Cliente';
-  $('#wa-texto').value = waTexto(WA_DEFECTO, r);
+  $('#wa-texto').value = waTexto(pDef, r);
   // Prepago a pospago o línea nueva: la lámina trae el precio con descuento, así que por defecto no se adjunta
   const nd = sinDescuento(r.tventa);
   $('#wa-lamina').checked = nd ? false : waAdjuntar();
@@ -5711,7 +5752,10 @@ function initWhatsApp() {
   $('#wa-genero').addEventListener('change', e => { const r = CT.find(x => x.id === waFila); if (r) { r.genero = e.target.value; r.upd = Date.now(); ctGuardar(); } $('#wa-texto').value = waTexto($('#wa-plan').value, filaWa()); });
   $('#wa-agente').addEventListener('input', e => { perfilGuardar(e.target.value || NOMBRE_DEFECTO, plantillaMsg()); $('#wa-texto').value = waTexto($('#wa-plan').value, filaWa()); });
   $('#wa-lamina').addEventListener('change', e => { try { localStorage.setItem('clarogo_adjuntar', e.target.checked ? '1' : '0'); } catch (x) {} });
+  let waEnApp = false;
+  $('#wa-app').onclick = () => { waEnApp = true; $('#wa-abrir').onclick(); };
   $('#wa-abrir').onclick = async () => {
+    const enApp = waEnApp; waEnApp = false;
     const txt = $('#wa-texto').value, planId = $('#wa-plan').value, conLamina = $('#wa-lamina').checked && !!planId;
     if (!waNumero($('#wa-tel').value)) return toast('El teléfono no es válido. Debe tener 9 dígitos, por ejemplo 912345678.');
     // Portapapeles: con lámina queda la imagen (respaldo para Ctrl+V); sin lámina queda el texto
@@ -5721,8 +5765,9 @@ function initWhatsApp() {
       try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': pImg.then(d => pngDeData(d)) })]); } catch (e) {}
       img = await pImg;
     } else { try { await navigator.clipboard.writeText(txt); } catch (e) {} }
-    if (!waAbrir($('#wa-tel').value, txt, img)) return;
-    toast(conLamina ? (document.documentElement.dataset.clarogoExt ? 'Abriendo WhatsApp con el mensaje y la lámina. Si la lámina no aparece, pégala con Ctrl+V.' : 'Abriendo WhatsApp. La lámina quedó copiada: en el chat presiona Ctrl+V para adjuntarla.') : 'Mensaje copiado. Si no aparece escrito en WhatsApp, pégalo con Ctrl+V.');
+    if (!waAbrir($('#wa-tel').value, txt, enApp ? '' : img, enApp)) return;
+    if (enApp) toast(conLamina ? 'Abriendo la app de WhatsApp con el mensaje. La lámina quedó copiada: en el chat presiona Ctrl+V.' : 'Abriendo la app de WhatsApp con el mensaje.');
+    else toast(conLamina ? (document.documentElement.dataset.clarogoExt ? 'Abriendo WhatsApp con el mensaje y la lámina. Si la lámina no aparece, pégala con Ctrl+V.' : 'Abriendo WhatsApp. La lámina quedó copiada: en el chat presiona Ctrl+V para adjuntarla.') : 'Mensaje copiado. Si no aparece escrito en WhatsApp, pégalo con Ctrl+V.');
     const r = CT.find(x => x.id === waFila), p = PLANES_WA().find(x => x.id === $('#wa-plan').value);
     if (r) {
       if (!r.telefono && waNumero($('#wa-tel').value)) r.telefono = $('#wa-tel').value.trim();
