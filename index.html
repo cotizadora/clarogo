@@ -1797,6 +1797,17 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(im
 @media (min-width:700px){#nav #nav-guia{grid-column:span 2}}
 @media (min-width:1280px){#nav #nav-guia{grid-column:span 3;margin:2px 0}}
 @media (prefers-reduced-motion:reduce){#nav #nav-guia{animation:none}}
+/* Inicio: botón grande y destacado de la guía de uso */
+.home-guia{display:flex;align-items:center;gap:14px;width:100%;max-width:980px;margin:0 auto clamp(8px,1.4vh,14px);padding:12px 14px 12px 18px;border:0;border-radius:16px;background:#fff;color:#b00020;text-align:left;cursor:pointer;flex-shrink:0;box-shadow:0 6px 18px rgba(176,0,32,.18),0 0 0 3px #e0102f;animation:hgLuz 2.6s ease-in-out infinite;font:inherit}
+.home-guia:hover{transform:translateY(-1px)}
+.home-guia .hg-i{font-size:2rem;line-height:1}
+.home-guia .hg-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.home-guia .hg-t b{font-size:1.12rem;font-weight:900}
+.home-guia .hg-t small{font-size:.84rem;color:#555;font-weight:600}
+.home-guia .hg-b{margin-left:auto;padding:9px 16px;border-radius:999px;background:linear-gradient(90deg,#b00020,#e0102f);color:#fff;font-weight:800;font-size:.9rem;white-space:nowrap}
+@keyframes hgLuz{0%,100%{box-shadow:0 6px 18px rgba(176,0,32,.18),0 0 0 3px #e0102f}50%{box-shadow:0 6px 22px rgba(176,0,32,.3),0 0 0 5px #fbbf24,0 0 22px rgba(251,191,36,.55)}}
+@media (max-width:560px){.home-guia{gap:10px;padding:10px 12px}.home-guia .hg-i{font-size:1.6rem}.home-guia .hg-t b{font-size:.98rem}.home-guia .hg-t small{font-size:.74rem}.home-guia .hg-b{padding:8px 11px;font-size:.78rem}}
+@media (prefers-reduced-motion:reduce){.home-guia{animation:none}}
 </style>
 </head>
 <body data-view="inicio">
@@ -1983,6 +1994,7 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(im
       <p class="truco" id="truco" title="Clic para ver otro truco"></p>
     </div>
     <button type="button" class="pf-alerta" id="pf-alerta" hidden><span class="pf-mano">👆</span><span class="pf-txt"><b>Falta poner TU nombre y TU teléfono.</b><span class="pf-extra"> Tus mensajes de WhatsApp salen con los datos de otra persona. Cámbialos y aprieta 💾 Guardar.</span></span><span class="pf-ir">Cambiar ahora</span></button>
+    <button type="button" class="home-guia" id="home-guia" title="Guía de uso de ClaroGo! y GoExt, con voz y paso a paso"><span class="hg-i">🎓</span><span class="hg-t"><b>Guía de uso de ClaroGo! y GoExt</b><small>Aprende todo paso a paso, con voz. Mírala en tu tiempo libre.</small></span><span class="hg-b">▶ Ver la guía</span></button>
     <a class="mute-banner" href="#descargas"><span class="mb-i">⬇️</span><span><b>Descargas</b> · GoExt, la extensión con la que ClaroGo! funciona mucho mejor, MuteReal para tu micrófono y RememberGo! para tus datos de acceso</span><span class="mb-b">Ir a Descargas</span></a>
     <div class="tiles" id="tiles"></div>
     <div id="home-links"></div>
@@ -2551,7 +2563,7 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(im
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.8.0';
+const APP_VERSION = '3.8.1';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -2867,6 +2879,7 @@ function initMenu() {
   // Botón destacado de la guía de uso, aparte del resto del menú
   $('#nav').insertAdjacentHTML('beforeend', '<button type="button" id="nav-guia" title="Guía de uso de ClaroGo! y GoExt, con voz y paso a paso"><span class="ng-i">🎓</span><span class="ng-t"><b>Guía de uso</b><small>Aprende ClaroGo! paso a paso</small></span><span class="ng-p">▶</span></button>');
   $('#nav-guia').onclick = guiaAbrir;
+  $('#home-guia').onclick = guiaAbrir;
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-modal]'); if (!b) return;
     e.preventDefault(); if (b.dataset.modal === 'guia') return guiaAbrir(); abrir(b.dataset.modal);

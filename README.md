@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.8.1 (10-12-2026)
+- Inicio: botón grande y destacado "Guía de uso de ClaroGo! y GoExt" arriba de los íconos, blanco con borde rojo y un brillo suave para que se note. Abre la guía con voz. Se ve en computador y en celular.
+
 ### 3.8.0 + GoExt 1.93.0 (10-12-2026)
 - Correo del cliente: si la planilla tiene el correo del cliente, ese es el que se usa en todos lados (ficha, Script, formulario de venta y Front). Solo cuando el ejecutivo no escribió ninguno se genera uno automático con el nombre completo.
 - El correo automático queda marcado como automático y se rehace solo si el nombre cambia (por ejemplo cuando el Rutificador trae el nombre después). Apenas el ejecutivo escribe un correo en la planilla o en el Script, deja de ser automático y no se vuelve a tocar.
