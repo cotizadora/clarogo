@@ -69,6 +69,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.1.0 y GoExt 1.90.0 (10-12-2026)
+- Franja negra: bajo la dirección aparece si hay sucursales Chilexpress en la comuna del cliente (amarillo con la cantidad, gris si no hay, o "sin revisar"). Un clic lleva directo a la zona de sucursales de la ficha y la marca; si la comuna no se ha revisado, pide la búsqueda.
+- Evaluar en Front: ClaroGo! manda todas las líneas a portar, cada una con su número y la compañía de donde viene (pueden ser distintas).
+- GoExt en el Front: con más de una línea, el botón amarillo del plan muestra una fila nueva con un botón por línea (L1, L2, L3… con número y compañía). Cada uno carga el plan, la compañía donadora y el número de esa línea con el mismo flujo de siempre y presiona Validar. Las líneas validadas quedan en verde y el botón principal pasa solo a la siguiente. Si falta el número de una línea, avisa para completarlo en Mi Planilla.
+
 ### ClaroGo! 3.0.0 (10-12-2026)
 - Ficha: al lado de "¿Tiene deuda?" aparecen tarjetas grandes con efecto cristal. La principal es la boleta en la compañía actual del cliente (logo grande, Sin deuda o Con deuda con monto y hora). Al lado, el saldo en Claro (Sin saldo pendiente o Saldo pendiente con monto). Clic en cualquiera para revisar de nuevo.
 - La deuda en Claro se revisa siempre sola, en segundo plano y en paralelo a la compañía actual, apenas hay un RUT válido o al abrir la ficha. El resultado queda en su tarjeta y en Observación, sin tocar la deuda de la compañía actual ni la excepción de boleta.

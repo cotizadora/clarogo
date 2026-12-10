@@ -444,24 +444,34 @@
         button{font:700 12px Segoe UI,Arial,sans-serif;color:#3a2a00;border:1px solid #e0a800;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
           background:linear-gradient(180deg,#fff27a,#ffd21f 60%,#f5b800);box-shadow:0 4px 12px rgba(180,130,0,.3)}
         button:hover{filter:brightness(1.05)}
-        .b{display:flex;align-items:center;gap:4px}
+        .b{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+        .f{display:flex;align-items:center;gap:4px;flex-wrap:wrap;max-width:460px}
+        .f2{padding-left:26px}
+        .f2:empty{display:none}
+        button.l{background:#fff;border-color:#d1d5db;color:#374151;padding:3px 9px;font-size:11px;box-shadow:none}
+        button.l:hover{border-color:#e0a800}
+        button.l.sig{border-color:#e0a800;background:#fff8d6;color:#3a2a00}
+        button.l.ok{border-color:#16a34a;background:#dcfce7;color:#14532d}
         ${FLOT_CSS}
-      </style><div class="b"><span class="g" title="Arrastra para mover. Doble clic: vuelve a su lugar">⠿</span><button type="button" class="p" title="Elige Móvil, el plan por GB, la compañía donadora y el número a portar de Mi Planilla, y presiona Validar">📱 Plan</button><button type="button" class="x" title="Cerrar (vuelve la próxima vez que entres a elegir el plan)">×</button></div>`;
-      raiz.querySelector('button.p').onclick = planEquipo;
+      </style><div class="b"><div class="f"><span class="g" title="Arrastra para mover. Doble clic: vuelve a su lugar">⠿</span><button type="button" class="p" title="Elige Móvil, el plan por GB, la compañía donadora y el número a portar de Mi Planilla, y presiona Validar">📱 Plan</button><button type="button" class="x" title="Cerrar (vuelve la próxima vez que entres a elegir el plan)">×</button></div><div class="f f2"></div></div>`;
+      raiz.querySelector('button.p').onclick = () => planEquipo(peSiguiente);
+      raiz.querySelector('.f2').addEventListener('click', ev => { const b = ev.target.closest('button.l'); if (b) planEquipo(+b.dataset.i); });
+      setTimeout(peEtiqueta, 0);
       flotArmar(peHost, raiz, 'plan');
       document.documentElement.appendChild(peHost);
       addEventListener('scroll', () => botonPlan(), true);
     }
     peHost.style.display = '';
     if (flotUbicar(peHost, 'plan')) return;
+    const hPe = peHost.offsetHeight || 30;
     const w = peHost.offsetWidth || 130;
     if (movil) {   // a la izquierda de la tarjeta Móvil
       const m = (movil.closest('button, [role=button], mat-card, .mat-card, a') || movil).getBoundingClientRect();
-      peHost.style.top = Math.round(m.top + m.height / 2 - 14) + 'px'; peHost.style.left = Math.round(Math.max(8, m.left - w - 14)) + 'px'; return;
+      peHost.style.top = Math.round(m.top + m.height / 2 - hPe / 2) + 'px'; peHost.style.left = Math.round(Math.max(8, m.left - w - 14)) + 'px'; return;
     }
     const ref = document.querySelector('#filtrarPlanPorta') || [...document.querySelectorAll('h1,h2,h3,h4,label,div')].find(x => visible(x) && sinTilde(x.textContent).trim() === 'datos de portabilidad');
     const r = ref && visible(ref) ? ref.getBoundingClientRect() : null;
-    if (r) { const der = r.right + 10 + w < innerWidth - 8; peHost.style.top = Math.round(r.top + r.height / 2 - 14) + 'px'; peHost.style.left = Math.round(der ? r.right + 10 : Math.max(8, r.left - w - 10)) + 'px'; }   // a la derecha del buscador o, si no cabe, a su izquierda
+    if (r) { const der = r.right + 10 + w < innerWidth - 8; peHost.style.top = Math.round(r.top + r.height / 2 - Math.min(hPe, 30) / 2) + 'px'; peHost.style.left = Math.round(der ? r.right + 10 : Math.max(8, r.left - w - 10)) + 'px'; }   // a la derecha del buscador o, si no cabe, a su izquierda
     else { peHost.style.top = '130px'; peHost.style.left = (innerWidth - w - 24) + 'px'; }
   }
 
@@ -501,12 +511,38 @@
     if (!mejor || mejor[1] <= 0) { cerrarLista(); return false; }
     clic(mejor[0]); await espera(500); return mejor[0].textContent.trim();
   }
+  // Varias líneas: cada una con su número y su compañía. Se cargan una por una con el mismo flujo; las ya validadas quedan en verde.
+  let peSiguiente = 0, peHechas = {};
+  try { chrome.storage.local.get('front_lineas_hechas').then(o => { peHechas = o.front_lineas_hechas || {}; peEtiqueta(); }, () => {}); } catch (e) {}
+  const rutK = x => String(x || '').replace(/[^0-9kK]/g, '').toUpperCase();
+  const lineasDe = d => (Array.isArray(d.lineasDet) && d.lineasDet.length ? d.lineasDet : [{ num: d.portar, origen: d.origen }]);
+  async function peEtiqueta() {
+    if (!peHost) return;
+    const d = await ultimosDatos(), raiz = peHost.shadowRoot, ls = lineasDe(d), hechas = peHechas[rutK(d.rut)] || [];
+    peSiguiente = Math.max(0, ls.findIndex((_, i) => !hechas.includes(i)));
+    const b = raiz.querySelector('button.p'), f2 = raiz.querySelector('.f2');
+    b.textContent = ls.length > 1 ? `📱 Plan línea ${peSiguiente + 1} de ${ls.length}` : '📱 Plan';
+    f2.innerHTML = ls.length > 1 ? ls.map((l, i) => `<button type="button" class="l${hechas.includes(i) ? ' ok' : i === peSiguiente ? ' sig' : ''}" data-i="${i}" title="Carga la línea ${i + 1}: plan, compañía donadora ${escH(l.origen || 'sin definir')} y número ${escH(l.num || 'sin número')}, y presiona Validar">${hechas.includes(i) ? '✓ ' : ''}L${i + 1} · ${escH(l.num || 'falta número')} · ${escH(l.origen || '¿compañía?')}</button>`).join('') : '';
+    botonPlan();
+  }
+  chrome.storage.onChanged.addListener((c, a) => { if (a === 'local' && (c.front_ultimo || c.front_vivo)) peEtiqueta(); });
+  async function peMarcar(rut, i) {
+    const k = rutK(rut); peHechas[k] = [...new Set([...(peHechas[k] || []), i])];
+    const ks = Object.keys(peHechas); if (ks.length > 30) ks.slice(0, ks.length - 30).forEach(x => delete peHechas[x]);
+    try { await chrome.storage.local.set({ front_lineas_hechas: peHechas }); } catch (e) {}
+    peEtiqueta();
+  }
   let peOcupado = false;
-  async function planEquipo() {
+  async function planEquipo(idx) {
     if (peOcupado) return; peOcupado = true;
-    const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Cargando el <b>plan</b>…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
+    idx = Number.isInteger(idx) ? idx : 0;
+    const pasos = []; const avance = t => { pasos.push(t); panel(`<p>Cargando el <b>plan</b>${idx ? ` de la <b>línea ${idx + 1}</b>` : ''}…</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar(); };
     try {
       const { d, mismo } = await datosPlanilla();
+      const ls = lineasDe(d), lin = ls[idx] || {}, varias = ls.length > 1;
+      const origenL = lin.origen || d.origen, portarL = lin.num || (idx === 0 ? d.portar : '');
+      if (!portarL && idx > 0) throw new Error(`falta el número de la línea ${idx + 1} en Mi Planilla. Escríbelo en su ficha y vuelve a presionar`);
+      if (varias) avance(`Línea ${idx + 1} de ${ls.length}: ${portarL || 'sin número'} · ${origenL || 'compañía sin definir'}`);
       if (!mismo) throw new Error('este RUT no es el último cliente enviado desde ClaroGo!. Presiona "Evaluar en Front" en Mi Planilla y vuelve a intentarlo');
       if (!d.gb) throw new Error('el cliente no tiene plan elegido en Mi Planilla. Elige el plan en la ficha y vuelve a enviarlo al Front');
       // 1. Móvil
@@ -528,17 +564,18 @@
       for (let i = 0; i < 30 && !lista('Compania donadora'); i++) await espera(250);
       // 3. Compañía donadora (de Mi Planilla)
       let rN = 'falta la compañía en Mi Planilla';
-      if (d.origen) { const c = sinTilde(d.origen); rN = await elegir('Compania donadora', t => !/^selecciona/.test(t) && (t.includes(c) || (t.length > 2 && c.includes(t.split(' ')[0]))), () => {}); }
-      avance(`Compañía donadora: ${rN === true ? '✓ ' + d.origen : '✗ ' + rN}`);
+      if (origenL) { const c = sinTilde(origenL); rN = await elegir('Compania donadora', t => !/^selecciona/.test(t) && (t.includes(c) || (t.length > 2 && c.includes(t.split(' ')[0]))), () => {}); }
+      avance(`Compañía donadora: ${rN === true ? '✓ ' + origenL : '✗ ' + rN}`);
       // 4. Número a portar (línea 1)
-      const rP = d.portar ? await poner('Numero celular', d.portar) : false;
-      avance(`Número a portar: ${rP ? '✓ ' + d.portar : '✗ falta en Mi Planilla'}`);
+      const rP = portarL ? await poner('Numero celular', portarL) : false;
+      avance(`Número a portar: ${rP ? '✓ ' + portarL : '✗ falta en Mi Planilla'}`);
       // 5. Validar la portabilidad: el resultado queda en la observación del cliente en Mi Planilla
       if (rN === true && rP) {
         const v = [...document.querySelectorAll('app-portability-data button, button')].find(b => visible(b) && textoBoton(b) === 'validar');
-        if (v && !v.disabled) { clic(v); avance('Validar: presionado (el resultado va a la observación)'); for (let i = 0; i < 40 && !dialogoValidacion(); i++) await espera(300); await espera(400); revisarValidacion(); }
+        if (v && !v.disabled) { clic(v); avance('Validar: presionado (el resultado va a la observación)'); peMarcar(d.rut, idx); for (let i = 0; i < 40 && !dialogoValidacion(); i++) await espera(300); await espera(400); revisarValidacion(); }
       }
-      panel(`<p>✅ Plan cargado.</p><small>${pasos.map(escH).join('<br>')}</small><small>${d.marca || d.sku ? 'Ahora usa <b>📦 Equipo</b> en "Seleccionar tipo de adquisición".' : 'Sin equipo en Mi Planilla: deja el tipo de adquisición como está. Revisa y presiona tú <b>Agregar</b>.'}</small>`); enganchar();
+      const prox = varias && idx + 1 < ls.length ? `<small>Después de presionar <b>Agregar</b>, usa <b>L${idx + 2}</b> en el botón amarillo para la siguiente línea (${escH(ls[idx + 1].num || 'falta número')} · ${escH(ls[idx + 1].origen || 'compañía sin definir')}).</small>` : varias ? '<small>Era la última línea del cliente.</small>' : '';
+      panel(`<p>✅ Plan cargado${varias ? ` en la línea ${idx + 1} de ${ls.length}` : ''}.</p><small>${pasos.map(escH).join('<br>')}</small><small>${(d.marca || d.sku) && idx === 0 ? 'Ahora usa <b>📦 Equipo</b> en "Seleccionar tipo de adquisición".' : 'Revisa el tipo de adquisición y presiona tú <b>Agregar</b>.'}</small>${prox}`); enganchar();
     } catch (e) {
       panel(`<p>⚠️ GoExt no pudo cargar el plan: ${escH(e && e.message || e)}</p><small>${pasos.map(escH).join('<br>')}</small>`); enganchar();
     } finally { peOcupado = false; }

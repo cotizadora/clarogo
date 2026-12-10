@@ -1635,6 +1635,18 @@ body.ct-foco #v-control{padding-bottom:0}
 #ct-tabla tbody td input.fb-edit{width:100%;min-width:220px;height:40px!important;padding:0 10px!important;border-radius:10px!important;border:2px solid #fde047!important;background:#fff!important;color:#0f172a!important;font-size:1rem!important;font-weight:700}
 .tel-chip button.ed{background:#2563eb}.tel-chip button.ed:hover{background:#1d4ed8}
 @media (max-width:900px){.bol{width:128px;min-height:120px}.fb-dir{max-width:none;margin-left:0;align-items:flex-start;text-align:left}}
+/* 3.1: Chilexpress en la franja */
+.fb-dirw{margin-left:auto;margin-right:6px;max-width:36%;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.fb-dirw .fb-dir{margin:0;max-width:none}
+.fb-cx{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer;text-align:left}
+.fb-cx svg{width:18px;height:18px;flex:none}
+.fb-cx-si{background:#facc15;color:#1f2937}
+.fb-cx-no{background:#475569;color:#f1f5f9}
+.fb-cx-nada{background:#334155;color:#e2e8f0;border:1px dashed #94a3b8}
+.fb-cx-espera{background:#334155;color:#fde047}
+.fb-cx:hover{filter:brightness(1.1)}
+.cx.cx-neon{box-shadow:0 0 0 3px #fff,0 0 0 6px #facc15,0 0 26px rgba(250,204,21,.7);border-radius:12px;transition:box-shadow .3s}
+@media (max-width:900px){.fb-dirw{max-width:none;margin-left:0;align-items:flex-start}}
 </style>
 </head>
 <body data-view="inicio">
@@ -2360,7 +2372,7 @@ body.ct-foco #v-control{padding-bottom:0}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -5201,7 +5213,7 @@ function bandaHTML(r) {
   const busca = RUTIF_ESPERA.has(r.id) ? '<span class="fb-busca">⏳ Buscando datos del cliente…</span>' : '';
   const rutOk = rut && rutValido(rut);
   const cuadro = rutOk ? '' : `<label class="fb-rutin"><span>RUT</span><input data-k="rut" value="${esc(rut)}" placeholder="Escribe o pega el RUT aquí" inputmode="text" autocomplete="off" title="Al escribir un RUT válido se buscan solos el nombre completo, la dirección y la deuda"></label>`;
-  return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}"${nom ? ' data-copia="nombre" title="Clic: copia el nombre y te ofrece editarlo"' : ''}>${grande}${busca}</div>${cuadro}<div class="fb-datos"><span class="fb-tel"${tel ? ' title="Clic: copia el número y te ofrece llamar"' : ''}>📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut" data-copia="rut" title="Clic: copia el RUT y te ofrece editarlo">RUT ${esc(rut)}</span>` : ''}</div></div>${(() => { const dir = dirTexto(r); return `<div class="fb-dir${dir ? '' : ' falta'}" data-copia="direccion" title="${dir ? 'Clic: copia la dirección y te ofrece editarla' : 'Clic para escribir la dirección del cliente'}"><span>📍 Dirección</span><b>${dir ? esc(dirFormato(dir)) : 'Sin dirección'}</b></div>`; })()}<button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
+  return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}"${nom ? ' data-copia="nombre" title="Clic: copia el nombre y te ofrece editarlo"' : ''}>${grande}${busca}</div>${cuadro}<div class="fb-datos"><span class="fb-tel"${tel ? ' title="Clic: copia el número y te ofrece llamar"' : ''}>📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut" data-copia="rut" title="Clic: copia el RUT y te ofrece editarlo">RUT ${esc(rut)}</span>` : ''}</div></div>${(() => { const dir = dirTexto(r); return `<div class="fb-dirw"><div class="fb-dir${dir ? '' : ' falta'}" data-copia="direccion" title="${dir ? 'Clic: copia la dirección y te ofrece editarla' : 'Clic para escribir la dirección del cliente'}"><span>📍 Dirección</span><b>${dir ? esc(dirFormato(dir)) : 'Sin dirección'}</b></div>${cxBandaHTML(r)}</div>`; })()}<button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
 }
 // Carril de las cápsulas de la derecha: se mide su ancho real (cambia según pantalla y zoom) y la ficha se angosta
 // lo necesario para que ningún dato del cliente quede debajo de ellas
@@ -5265,13 +5277,21 @@ function ctNeonEquipo(id, sel) {
   setTimeout(pinta, 200); setTimeout(pinta, 700);
 }
 // Datos que GoExt usa en el Front (sin efectos: también sirve para actualizar el Front en vivo)
+// Cada línea a portar con su número y la compañía de donde viene (pueden ser distintas), para cargarlas una por una en el Front
+function frontLineas(r) {
+  const n1 = String(lineasDe(r)[0] || r.fono || r.telefono || '').replace(/\D/g, '').slice(-9);
+  const nums = String(r.adic || '').split(/[,;\n]+/).map(x => x.replace(/\D/g, '').slice(-9)).filter(Boolean), ao = adicOrigenes(r);
+  const out = [{ num: n1, origen: String(r.origen || '').trim() }];
+  for (let i = 0; i < Math.max(nLineas(r) - 1, nums.length); i++) out.push({ num: nums[i] || '', origen: String(ao[i] || r.origen || '').trim() });
+  return out.slice(0, 20);
+}
 function datosFront(r) {
   const rut = frontRut(r.rut); if (!rut) return null;
   const tel = String(r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9), modo = eqModo(r), sin = modo === 'propio';
   const pl = PLANES_VIGENTES.find(x => x.title === r.plan), eqTxt = sin ? '' : String(r.eq || '').trim();
   return Object.assign({ rut, tel, mail: String(r.mail || '').trim(), tcli: 'natural', tventa: r.tventa || 'port', lineas: nLineas(r), origen: String(r.origen || '').trim(),
     gb: pl ? pl.gb : 0, netflix: !!(pl && pl.netflix), plan: r.plan || '', portar: String(lineasDe(r)[0] || r.telefono || '').replace(/\D/g, '').slice(-9),
-    marca: eqTxt.split(' ')[0] || '', modelo: eqTxt.split(' ').slice(1).join(' '), sku: sin ? '' : String(r.eqsku || '').trim(), sineq: sin, eqmodo: modo }, frontPartirNombre(r.nombre));
+    marca: eqTxt.split(' ')[0] || '', modelo: eqTxt.split(' ').slice(1).join(' '), sku: sin ? '' : String(r.eqsku || '').trim(), sineq: sin, eqmodo: modo, lineasDet: frontLineas(r) }, frontPartirNombre(r.nombre));
 }
 // Front en vivo: el último cliente enviado al Front se vuelve a mandar a GoExt cada vez que cambia en la planilla,
 // así los botones amarillos del Front usan lo nuevo sin volver a presionar Evaluar en Front ni recargar.
@@ -6067,6 +6087,30 @@ function cxHorario(h) {
 // Chilexpress escribe la comuna sin tildes ("Venezuela 4311, Maipu"): se deja con el nombre bien escrito
 const cxDir = (d, com) => { const p = String(d || '').replace(/\.$/, '').split(','); if (com && p.length > 1 && fvNorm(p[p.length - 1]) === fvNorm(com)) p[p.length - 1] = ' ' + com; return p.join(',').trim(); };
 const cxFormatoFila = r => r.cxNom ? `Sucursal Chilexpress ${r.cxNom}${r.cxTipo ? ` (${r.cxTipo})` : ''}, ${r.cxDir}${r.cxHor ? `. Horario: ${r.cxHor}` : ''}` : 'Sucursal Chilexpress (por elegir)';
+// Franja: ¿hay sucursales Chilexpress en la comuna del cliente? Clic lleva a la lista de sucursales de la ficha
+function cxBandaHTML(r) {
+  const com = cxComunaDe(r); if (!com) return '';
+  const k = cxClave(com), c = CX[k], lista = c && c.lista ? c.lista.filter(x => x.entrega !== false) : [];
+  const busc = CX_BUSCANDO[k] && Date.now() - CX_BUSCANDO[k] < 60000;
+  const [cl, txt] = busc ? ['espera', `Buscando sucursales Chilexpress en ${com}…`]
+    : lista.length ? ['si', `${lista.length} ${lista.length === 1 ? 'sucursal' : 'sucursales'} Chilexpress en ${com}`]
+    : c ? ['no', `Sin sucursales Chilexpress en ${com}`]
+    : ['nada', `Chilexpress en ${com}: sin revisar`];
+  return `<button type="button" class="fb-cx fb-cx-${cl}" data-ircx title="Ir a las sucursales Chilexpress de la ficha${c ? '' : ' (y buscarlas)'}">${ICO_CX}<span>${esc(txt)}</span></button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ircx]'); if (!b) return;
+  e.stopPropagation();
+  const tr = b.closest('tr[data-id]'), id = tr && tr.dataset.id, r = CT.find(x => x.id === id); if (!r) return;
+  const caja = $(`#ct-body tr.ficha[data-id="${id}"] .cx`); if (!caja) return;
+  const cs = getComputedStyle(document.documentElement), banda = $(`#ct-body tr.ficha[data-id="${id}"] .fi-banda`);
+  const arriba = (parseFloat(cs.getPropertyValue('--top-h')) || 0) + (banda ? banda.offsetHeight : 0) + 18;
+  const destino = Math.max(0, scrollY + caja.getBoundingClientRect().top - arriba), y0 = scrollY;
+  window.scrollTo({ top: destino, behavior: 'smooth' });
+  setTimeout(() => { if (Math.abs(scrollY - y0) < 2 && Math.abs(destino - y0) > 2) window.scrollTo(0, destino); }, 700);
+  caja.classList.remove('cx-neon'); void caja.offsetWidth; caja.classList.add('cx-neon'); setTimeout(() => caja.classList.remove('cx-neon'), 4000);
+  const k = cxClave(cxComunaDe(r)); if (k && !CX[k]) { const bb = caja.querySelector('[data-cxbuscar]'); if (bb && !bb.disabled) bb.click(); }
+}, true);
 function cxHTML(r) {
   const com = cxComunaDe(r), k = cxClave(com), c = k ? CX[k] : null, no = !!r.cxNoDom;
   const lista = c && c.lista ? c.lista.filter(s => s.entrega !== false) : [];
@@ -6094,7 +6138,7 @@ function scCxPinta() {
   box.innerHTML = r ? cxHTML(r) : '<div class="cx"><small class="cx-est">Escribe el RUT o el nombre del cliente para ver aquí las sucursales Chilexpress de su comuna.</small></div>';
 }
 function cxRepintar() {
-  $$('#ct-body .cx[data-cx-id]').forEach(el => { const r = CT.find(x => x.id === el.dataset.cxId && !x.borrado); if (r) el.outerHTML = cxHTML(r); });
+  $$('#ct-body .cx[data-cx-id]').forEach(el => { const r = CT.find(x => x.id === el.dataset.cxId && !x.borrado); if (r) { el.outerHTML = cxHTML(r); try { bandaAct(r); } catch (e) {} } });
   scCxPinta();
   if (SC_REPINTA) try { SC_REPINTA(); } catch (e) {}
 }

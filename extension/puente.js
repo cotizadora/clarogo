@@ -88,7 +88,9 @@ function limpiaFront(d) {
   return { rut: s(d.rut, 14), nombre: s(d.nombre, 60), apellido: s(d.apellido, 60), tel: s(d.tel, 9).replace(/\D/g, ''), mail: s(d.mail, 80), tcli: /^(natural)$/.test(d.tcli) ? d.tcli : 'natural', tventa: /^(port|portpre|ln|migra)$/.test(d.tventa) ? d.tventa : 'port', lineas: Math.min(20, Math.max(1, +d.lineas || 1)), origen: s(d.origen, 30),
     // Plan y equipo (tercera capa del Front): GB del plan, si lleva Netflix, número a portar de la línea 1 y equipo (marca y modelo)
     gb: Math.max(0, Math.min(5000, +d.gb || 0)), netflix: d.netflix === true, plan: s(d.plan, 60), portar: s(d.portar, 9).replace(/\D/g, ''),
-    marca: s(d.marca, 30), modelo: s(d.modelo, 80), sku: s(d.sku, 20).replace(/[^0-9A-Za-z-]/g, ''), sineq: d.sineq === true, eqmodo: /^(arriendo|venta|propio)$/.test(d.eqmodo) ? d.eqmodo : '' };
+    marca: s(d.marca, 30), modelo: s(d.modelo, 80), sku: s(d.sku, 20).replace(/[^0-9A-Za-z-]/g, ''), sineq: d.sineq === true, eqmodo: /^(arriendo|venta|propio)$/.test(d.eqmodo) ? d.eqmodo : '',
+    // Cada línea a portar con su número y la compañía de donde viene
+    lineasDet: Array.isArray(d.lineasDet) ? d.lineasDet.slice(0, 20).map(x => ({ num: s(x && x.num, 9).replace(/\D/g, ''), origen: s(x && x.origen, 30) })) : [] };
 }
 // 9. Evaluar en Front: ClaroGo! manda los datos del cliente y GoExt los completa en "Nueva intención de venta" del Front
 document.documentElement.dataset.clarogoFront = '1';
