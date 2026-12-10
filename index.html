@@ -2917,7 +2917,7 @@ window.CG_FIESTAS = (() => {
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '4.0.0';
+const APP_VERSION = '4.0.1';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3693,8 +3693,17 @@ const ICO_CARRITO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 9h
 let stockPara = null; try { stockPara = JSON.parse(sessionStorage.getItem('clarogo_stock_para') || 'null'); } catch (e) {}
 function stockParaFijar(v) { stockPara = v; try { v ? sessionStorage.setItem('clarogo_stock_para', JSON.stringify(v)) : sessionStorage.removeItem('clarogo_stock_para'); } catch (e) {} stockParaPinta(); }
 const stockParaFila = () => stockPara && CT.find(x => x.id === stockPara.id && !x.borrado) || null;
+// Si el cliente estaba "Sin equipo (propio)" y se va a buscar un equipo, pasa al tiro a Arriendo
+function eqAArriendo(r) {
+  if (!r || eqModo(r) !== 'propio') return false;
+  Object.assign(r, { eqmodo: 'arriendo', sineq: false, upd: Date.now() }); ctGuardar();
+  $$(`#ct-body [data-id="${r.id}"] [data-k="eqmodo"]`).forEach(x => { x.value = 'arriendo'; });
+  toast('Modalidad cambiada a Arriendo (18 cuotas). Elige el equipo y presiona Añadir.');
+  return true;
+}
 function stockElegirPara(id, volver) {
   const r = CT.find(x => x.id === id && !x.borrado); if (!r) return toast('Primero escribe el RUT o el nombre del cliente.');
+  eqAArriendo(r);
   stockParaFijar({ id, volver });
   location.hash = 'stock';
   setTimeout(() => { const q = $('#s-q'); if (q) q.focus(); window.scrollTo({ top: 0 }); }, 120);
@@ -4245,7 +4254,7 @@ function scGuardarEnFila(e) {
   }
   if (id === 'plan') { const p = SC_PLANES().find(x => x.id === e.target.value); if (p) r.plan = p.title; }
   else r[scClave(id)] = e.target.value.trim();
-  if (id === 'contacto' && r.contacto !== r.telefono) delete r.contactoAuto;   // otro número de contacto escrito en el Script
+  if (id === 'contacto') contactoPoner(r, e.target.value, e.target);   // el número de contacto del Script manda en todos lados
   if (id === 'rut' && e.type === 'change') { rutifAuto(r); deudaAuto(r); }
   if (id === 'rut' && e.type === 'input') { const rr = r; clearTimeout(window.__rutTeclaSc); window.__rutTeclaSc = setTimeout(() => { if (rutValido(rr.rut || '')) { rutifAuto(rr); deudaAuto(rr); } }, 700); }
   if (['calle', 'num', 'int', 'comuna', 'region'].includes(id)) {
@@ -4890,13 +4899,24 @@ let ctExtTimer = 0;
 const ctAvisarExt = () => { if (!document.documentElement.dataset.clarogoExt) return; clearTimeout(ctExtTimer); ctExtTimer = setTimeout(() => window.postMessage({ tipo: 'clarogo-ct' }, location.origin), 600); };
 const ctGuardarLocal = () => { try { const antes = JSON.stringify(CT); CT = ctMezclar(CT, ctLeerLocal()); localStorage.setItem(CT_KEY, JSON.stringify(CT)); ctAvisarExt(); if (JSON.stringify(CT) !== antes) ctRepintar(); } catch (e) { if (!ctAviso) { ctAviso = true; toast('El navegador no dejó guardar la copia local. Revisa que el archivo de respaldo esté activo.'); } } };
 // Cada cambio: copia local inmediata y guardado en el archivo a los pocos segundos
-// Teléfono de contacto: por defecto es el mismo número por el que se llegó al cliente (el de la fila).
-// Sigue a ese número mientras el ejecutivo no escriba otro en la ficha.
+// Número de contacto: es uno solo. El de la fila, la franja, la ficha, el Script y WhatsApp son siempre el mismo.
+// Desde 4.0.1: si en una ficha antigua se había escrito otro "teléfono de contacto", ese pasa a ser el número de contacto.
 const contactoDefecto = () => CT.forEach(r => {
-  if (!r || r.borrado || !r.telefono) return;
-  if (!r.contacto) { r.contacto = r.telefono; r.contactoAuto = 1; }
-  else if (r.contactoAuto && r.contacto !== r.telefono) r.contacto = r.telefono;
+  if (!r || r.borrado) return;
+  if (!r.contactoUnido) {
+    if (r.contacto && !r.contactoAuto && telLimpio(r.contacto) !== telLimpio(r.telefono)) r.telefono = r.contacto;
+    r.contactoUnido = 1; delete r.contactoAuto;
+  }
+  if ((r.telefono || '') !== (r.contacto || '')) r.contacto = r.telefono || '';
 });
+// Cambia el número de contacto en todos lados: planilla, franja, ficha, Script y la franja de la ficha
+function contactoPoner(r, v, origen) {
+  v = telLimpio(v); r.telefono = v; r.contacto = v; delete r.contactoAuto; r.contactoUnido = 1;
+  $$(`#ct-body [data-id="${r.id}"] [data-k="telefono"], #ct-body [data-id="${r.id}"] [data-k="contacto"]`).forEach(x => { if (x !== origen && x.value !== v) { x.value = v; x.title = v; } });
+  $$(`#ct-body [data-id="${r.id}"] .num-mismo`).forEach(x => { x.textContent = v || 'Sin número'; });
+  const sc = $('#sc-contacto'); if (sc && sc !== origen && typeof SC_FILA !== 'undefined' && SC_FILA === r.id && sc.value !== v) sc.value = v;
+  try { bandaAct(r, false); } catch (e) {}
+}
 /* Estrella automática: el cliente cuyo tema es la deuda (tipificación con "deuda", revisión con deuda o la palabra
    "deuda" en la observación, sin contar "sin deuda") queda como favorito. Si el ejecutivo le quita la estrella, se respeta. */
 const temaDeuda = r => /deuda/i.test(r.tipo || '') || /tiene deuda/i.test(r.deuda || '') || String(r.notas || '').split('\n').some(l => /deuda/i.test(l) && !/sin deuda/i.test(l));
@@ -5693,7 +5713,7 @@ function ctFichaHTML(r) {
   const eqSin = eqModo(r) === 'propio';
   const MOD = { Cliente: ['cliente', ICO.cliente], Venta: ['venta', ICO.venta], Equipo: ['equipo', ICO.equipo], Despacho: ['despacho', ICO.despacho] };
   const modulo = ([t, cs]) => { const [c, ico] = MOD[t] || ['cliente', ICO.cliente]; return t === 'Equipo'
-      ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin fi-modo${eqModo(r) ? '' : ' falta'}">Modalidad <select data-k="eqmodo" title="Define si el cliente lleva equipo y cómo. Es obligatorio para evaluar en el Front.">${EQ_MODOS.map(([v, t]) => `<option value="${v}"${eqModo(r) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label><button type="button" class="btn sm s-add" data-eqstock${eqSin ? ' disabled' : ''} title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar${eqSin ? ' disabled' : ''}>Pegar equipo del Stock</button></div><div class="fi-g${eqSin ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
+      ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Equipo</span><label class="fi-sin fi-modo${eqModo(r) ? '' : ' falta'}">Modalidad <select data-k="eqmodo" title="Define si el cliente lleva equipo y cómo. Es obligatorio para evaluar en el Front.">${EQ_MODOS.map(([v, t]) => `<option value="${v}"${eqModo(r) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label><button type="button" class="btn sm s-add" data-eqstock title="Abre el Stock para elegir el equipo de este cliente. Al presionar Añadir equipo vuelves aquí con todo lleno.">${ICO_CARRITO} Elegir en el Stock</button><button type="button" class="btn sm" data-eqpegar>Pegar equipo del Stock</button></div><div class="fi-g${eqSin ? ' fi-off' : ''}">${cs.map(campo).join('')}</div></section>`
       : t === 'Despacho'
       ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Despacho</span><label class="fi-sin fi-misma" title="Márcalo si el despacho va a la misma dirección del cliente. Desmárcalo para escribir otra dirección de despacho."><input type="checkbox" data-k="despMisma"${despMisma(r) ? ' checked' : ''}> Misma dirección del cliente</label></div><div class="fi-g">${cs.map(x => x[0] !== 'direccion' ? x : despMisma(r) ? ['direccion', 'Dirección de despacho (la misma del cliente)', x[2]] : ['dirDespacho', 'Dirección de despacho (distinta a la del cliente)', 'Dirección donde se entrega el equipo']).map(campo).join('')}</div>${cxHTML(r)}</section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) + excCajaHTML(r) : ''}${t === 'Despacho' ? cxHTML(r) : ''}</section>`; };
@@ -7716,7 +7736,6 @@ function initControl() {
     // RUT de la planilla: sin puntos ni espacios (el guion solo si el ejecutivo lo escribe)
     if (el.dataset.k === 'rut') { const v = e.type === 'change' ? rutPlanilla(el.value) : el.value.replace(/[.\s]/g, ''); if (v !== el.value) el.value = v; }
     if (el.dataset.k === 'mail' && el.value !== correoLimpio(el.value)) el.value = correoLimpio(el.value);
-    if (el.dataset.k === 'contacto') delete r.contactoAuto;   // el ejecutivo escribió otro número de contacto
     if (el.dataset.k === 'mail' && e.isTrusted) delete r.mailAuto;   // el ejecutivo escribió el correo del cliente: ese manda en todos lados
     if (TEL_CAMPOS.includes(el.dataset.k) && el.value !== telLimpio(el.value)) el.value = telLimpio(el.value);
     if (e.type === 'change' && el.dataset.k === 'ref') el.value = tituloCalle(el.value);
@@ -7724,6 +7743,7 @@ function initControl() {
     if (el.dataset.k === 'fecha') { const m = el.value.trim().match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (!m) return; r.fecha = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
     else if (el.type === 'checkbox') { r[el.dataset.k] = el.checked; if (el.dataset.k === 'sineq' && el.checked) Object.assign(r, { eq: '', eqsku: '', eqtotal: '', eqpie: '', eqforma: '' }); if (e.type === 'change') setTimeout(ctPinta, 0); }
     else { el.title = el.value; r[el.dataset.k] = el.value; if (el.dataset.k === 'nombre') { if (el.tagName === 'TEXTAREA') { el.value = el.value.replace(/\n/g, ' '); r.nombre = el.value; nomAlto(el); } const tn = el.closest('tr').querySelector('.tel-nom'); if (tn) tn.textContent = el.value; } $$(`#ct-body [data-id="${r.id}"] [data-k="${el.dataset.k}"]`).forEach(x => { if (x !== el) x.value = el.value; }); }
+    if (el.dataset.k === 'telefono' || el.dataset.k === 'contacto') contactoPoner(r, el.value, el);   // un solo número de contacto en todos lados
     if (el.dataset.k === 'eqmodo') {   // modalidad: sin equipo limpia el equipo; con equipo deja de ser "sin equipo"
       r.sineq = el.value === 'propio';
       if (r.sineq) Object.assign(r, { eq: '', eqsku: '', eqtotal: '', eqpie: '', eqforma: '' });
@@ -7841,7 +7861,7 @@ function initControl() {
   body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-k="rut"]')) { e.preventDefault(); e.target.blur(); } });
   body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('textarea.nom')) e.preventDefault(); });
   body.addEventListener('click', e => {
-    const pq = e.target.closest('[data-eqpegar]'); if (pq) return ctPegarEquipo(pq.closest('tr').dataset.id);
+    const pq = e.target.closest('[data-eqpegar]'); if (pq) { eqAArriendo(CT.find(x => x.id === pq.closest('tr').dataset.id)); return ctPegarEquipo(pq.closest('tr').dataset.id); }
     const qs = e.target.closest('[data-eqstock]'); if (qs) return stockElegirPara(qs.closest('tr').dataset.id, 'control');
     const o = e.target.closest('[data-obs]');
     if (o) { const r = CT.find(x => x.id === o.closest('tr').dataset.id); if (!r) return; notaAgregar(r, o.dataset.obs); r.upd = Date.now(); ctGuardar(); $$(`#ct-body [data-id="${r.id}"] [data-k="notas"]`).forEach(x => notaPoner(x, r.notas)); return; }

@@ -69,6 +69,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.0.1 (10-12-2026)
+- Arreglo grave: el número de contacto ahora es uno solo. Si se cambia en la planilla, en la franja (vista reducida), en la ficha o en el Script, queda igual en todos lados, también en WhatsApp. Antes la ficha guardaba un "teléfono de contacto" aparte y WhatsApp seguía usando el número antiguo.
+- Fichas antiguas donde se había escrito otro teléfono de contacto: ese número pasa a ser el número de contacto.
+- Si "Mismo número" está marcado, el número a portar también cambia con el contacto (se ve en la ficha).
+- Carrito "Elegir en el Stock" y "Pegar equipo": ya no se desactivan con "Sin equipo (propio)". Al presionarlos, el cliente pasa al tiro a Arriendo (18 cuotas) y se puede añadir el equipo. Por defecto el cliente sigue partiendo Sin equipo.
+
 ### 4.0.0 (10-12-2026)
 - Nueva fiesta: Día del Orgullo y la Diversidad (26 al 28 de junio), con arcoíris, nubes, corazones de colores y melodía alegre.
 - Efemérides de música y días entretenidos (48): The Beatles, The Rolling Stones, Sex Pistols, Ramones, Queen, Nirvana, Pink Floyd, Led Zeppelin, AC/DC, Metallica, Elvis, Bowie, Michael Jackson, Madonna, Cerati, Charly García, Violeta Parra, Víctor Jara, Gabriela Mistral y más, además del Día de Pi, del Café, de la Felicidad, del Orgullo Friki y Halloween. Cada una con vinilo, guitarra, cassette, micrófono, cohete, taza o estrella y notas musicales que caen.
