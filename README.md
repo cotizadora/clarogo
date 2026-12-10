@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.7.5 (10-12-2026)
+- Despedida secreta: cada vez que alguien la abre sale al azar una de dos fotos (logos/adios.jpg o logos/adios2.jpg). La voz prefiere una voz masculina en español (si el navegador no tiene, usa una más grave). Si el ejecutivo no puso su nombre, saluda con "Hola, compañero."
+
 ### 3.7.4 (10-12-2026)
 - Despedida secreta: la cara empieza a aparecer cerca del final del penúltimo párrafo, mientras la voz termina. La voz habla un poco más rápido, la foto aparece en 5 segundos y la música sube y se apaga antes.
 

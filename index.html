@@ -2539,7 +2539,7 @@ body.tema-osc:not([data-view="inicio"]):not([data-view="control"]) footer :is(im
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.7.4';
+const APP_VERSION = '3.7.5';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -7085,7 +7085,7 @@ function subirIniciar() {
 function adiosTexto() {
   const n = String(agenteNombre() || '').trim(), pila = n && n !== NOMBRE_DEFECTO ? n.split(/\s+/)[0] : '';
   const nom = pila ? pila.charAt(0).toUpperCase() + pila.slice(1).toLowerCase() : '';
-  return [`Hola${nom ? ', ' + nom : ''}.`,
+  return [`Hola, ${nom || 'compañero'}.`,
     'Si estás escuchando esto, es porque encontraste mi mensaje secreto y porque ya no estoy en el equipo. Comencé una nueva etapa en otra empresa, pero una parte de mí se queda aquí, en ClaroGo!.',
     'La hice con mucho cariño, pensando en que cada llamada y cada venta les resultara un poco más fácil. Espero de corazón que les siga siendo útil.',
     'Fue un gusto enorme trabajar con ustedes. Les deseo muchas ventas y mucho éxito.',
@@ -7152,6 +7152,10 @@ function adiosFinal() {
   }
   const m = $('#adios-meme'); if (m) { m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); }
 }
+const ADIOS_FOTOS = ['logos/adios.jpg', 'logos/adios2.jpg'];
+function adiosFoto() {   // cada vez que lo abren sale una de las fotos al azar
+  const img = $('#adios-meme img'); if (img) img.src = ADIOS_FOTOS[Math.floor(Math.random() * ADIOS_FOTOS.length)];
+}
 function adiosHablar() {
   adiosParar();
   adiosPiano();   // la música parte junto con la voz, bajita
@@ -7162,8 +7166,11 @@ function adiosHablar() {
   try {
     const s = window.speechSynthesis; if (!s) throw 0;
     const es = s.getVoices().filter(v => /^es/i.test(v.lang));
-    const voz = es.find(v => /es-CL/i.test(v.lang) && /natural/i.test(v.name)) || es.find(v => /natural/i.test(v.name)) || es.find(v => /es-CL/i.test(v.lang)) || es.find(v => /es-(419|MX|US)/i.test(v.lang)) || es[0];
-    const u = new SpeechSynthesisUtterance(txt); u.lang = voz ? voz.lang : 'es-CL'; if (voz) u.voice = voz; u.rate = 1.12;
+    // Voz masculina si el navegador tiene una (Lorenzo es la de Chile en Edge)
+    const hombre = v => /lorenzo|jorge|pablo|[áa]lvaro|ra[úu]l|gonzalo|tom[áa]s|alonso|emilio|gerardo|liberto|dar[íi]o|carlos|diego|enrique|juan|male|hombre/i.test(v.name);
+    const voz = es.find(v => /es-CL/i.test(v.lang) && hombre(v)) || es.find(v => /natural/i.test(v.name) && hombre(v)) || es.find(hombre)
+      || es.find(v => /es-CL/i.test(v.lang) && /natural/i.test(v.name)) || es.find(v => /natural/i.test(v.name)) || es.find(v => /es-CL/i.test(v.lang)) || es[0];
+    const u = new SpeechSynthesisUtterance(txt); u.lang = voz ? voz.lang : 'es-CL'; if (voz) u.voice = voz; u.rate = 1.12; if (voz && !hombre(voz)) u.pitch = .8;
     u.onboundary = e => { if (e.charIndex >= corte) seguir(); };
     u.onend = seguir; u.onerror = seguir;
     s.cancel(); s.speak(u);
@@ -7173,7 +7180,7 @@ function adiosHablar() {
 function adiosAbrir() {
   const t = adiosTexto(), d = $('#dlg-adios');
   $('#adios-txt').innerHTML = t.map((x, i) => `<p${i === 0 ? ' class="adios-hola"' : i === t.length - 1 ? ' class="adios-firma"' : ''}>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
-  d.showModal(); adiosHablar();
+  adiosFoto(); d.showModal(); adiosHablar();
 }
 function initAdios() {
   const a = $('#firma-autor'); if (!a) return;
