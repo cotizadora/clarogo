@@ -2928,7 +2928,7 @@ window.CG_FIESTAS = (() => {
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '4.0.3';
+const APP_VERSION = '4.0.4';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -5882,6 +5882,16 @@ function fondoIniciar() {
 }
 // Tamaño proporcional del menú lateral: ocupa hasta el 86 % del alto libre (entre la barra de arriba y el pie)
 // y como máximo un 24 % del ancho. Así se ve grande en pantallas altas y nunca se sale en las bajas.
+// Borde derecho mínimo que necesita la planilla: la tabla tiene columnas de ancho fijo y no se puede angostar más que su suma
+function railFichaNecesita() {
+  const t = $('#ct-tabla'), wr = t && t.closest('.ct-wrap'); if (!t || !wr || !wr.offsetParent) return 0;
+  const cols = [...t.querySelectorAll('col')]; if (!cols.length) return 0;
+  const fijo = cols.reduce((a, c) => a + (/px$/.test(c.style.width) ? parseFloat(c.style.width) : 0), 0);
+  const flex = cols.filter(c => !/px$/.test(c.style.width)).length;
+  // Si ya se midió el ancho real de la tabla sin achicar, manda esa medida
+  return Math.ceil(wr.getBoundingClientRect().left + Math.max(fijo + flex * 40, RAIL_TABLA_MIN.w || 0) + 4);
+}
+const RAIL_TABLA_MIN = { w: 0 };
 function railEscala() {
   const f = $('#cli-flot'); if (!f) return;
   if (f.hidden || !f.classList.contains('ficha') || innerWidth < 700) { f.style.transform = ''; f.style.top = ''; f.style.zoom = ''; f.classList.remove('dos-col'); return; }
@@ -5892,9 +5902,11 @@ function railEscala() {
   // Se agranda con transform (no con zoom): así el ancho que se mide es siempre el real en todas las versiones de Chrome y Edge
   f.style.zoom = ''; f.style.transform = 'translateY(-50%)'; f.style.top = '';
   const b = f.getBoundingClientRect(); if (!b.height || !b.width) return;
-  // Las fichas necesitan unos 1200 px: el menú solo crece con el ancho que sobra
-  const porAncho = Math.max(1, (innerWidth - 1200 - 34) / b.width);
-  const z = Math.max(.72, Math.min(1.5, libre * .86 / b.height, porAncho, innerWidth * (dos ? .36 : .24) / b.width));
+  // El menú nunca le quita ancho a las fichas: se mide lo mínimo que necesita cada franja (sin cortarse) y el menú
+  // usa solo lo que sobra. Si no sobra, se achica hasta un 85 % y la planilla se achica un poco (o se desliza de lado).
+  const need = railFichaNecesita();
+  const porAncho = need ? (innerWidth - need - 8 - 34) / b.width : Math.max(1, (innerWidth - 1200 - 34) / b.width);
+  const z = Math.max(.85, Math.min(1.5, libre * .86 / b.height, porAncho, innerWidth * (dos ? .36 : .24) / b.width));
   f.style.transform = `translateY(-50%) scale(${z.toFixed(3)})`;
   f.style.top = Math.round((hdr + (innerHeight - foot)) / 2) + 'px';   // centro del espacio libre
 }
@@ -5902,14 +5914,23 @@ function railAjustar() {
   try { railEscala(); } catch (e) {}
   const f = $('#cli-flot'), on = document.body.classList.contains('con-capsulas') && f && !f.hidden && innerWidth >= 700, hay = !!$('#ct-body tr.ficha');
   const w = on ? Math.ceil(f.getBoundingClientRect().width) + (innerWidth - Math.ceil(f.getBoundingClientRect().right)) + 18 : 0;
-  if (on) document.documentElement.style.setProperty('--rail', w + 'px');
+  if (on) {
+    // Se corrige con la posición real de la planilla: su borde derecho queda justo antes del menú, sin cortar ni dejar hueco
+    let px = w; const vc = $('#v-control'), wr0 = $('#ct-tabla') && $('#ct-tabla').closest('.ct-wrap');
+    if (vc && wr0 && wr0.offsetParent) {
+      const cur = parseFloat(getComputedStyle(vc).paddingRight) || 0, fl = f.getBoundingClientRect().left;
+      px = Math.round(Math.min(w * 1.6, Math.max(w * .4, cur + wr0.getBoundingClientRect().right - (fl - 14))));
+    }
+    document.documentElement.style.setProperty('--rail', px + 'px');
+  }
   // Lista sin ficha abierta: si las columnas no caben (pantalla angosta o zoom), la tabla se achica un poco
   // y, si aún no cabe, se desliza de lado. Así nunca quedan columnas escondidas a la derecha.
   const t = $('#ct-tabla'), tw = t && t.closest('.ct-wrap');
   if (t && tw) {
     t.style.zoom = ''; tw.classList.remove('desliza');
-    if (!document.body.classList.contains('ct-foco') && !t.classList.contains('vf') && innerWidth >= 721 && location.hash === '#control') {
-      const need = t.getBoundingClientRect().width, avail = tw.clientWidth;
+    if (!document.body.classList.contains('ct-foco') && innerWidth >= 721 && location.hash === '#control') {
+      const need = t.getBoundingClientRect().width, avail = (vc => { if (!on || !vc) return tw.clientWidth; const cur = parseFloat(getComputedStyle(vc).paddingRight) || 0, tgt = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail')) || cur; return tw.clientWidth + cur - tgt; })($('#v-control'));
+      if (need > tw.clientWidth + 2 && t.classList.contains('vf') && need > RAIL_TABLA_MIN.w + 1) { RAIL_TABLA_MIN.w = need; setTimeout(railAjustar, 0); }   // el menú cede espacio en la próxima vuelta
       if (need > avail + 2) { const z = Math.max(.88, avail / need); t.style.zoom = z; if (need * z > avail + 2) tw.classList.add('desliza'); }
     }
   }
@@ -5922,7 +5943,7 @@ function railAjustar() {
 }
 (() => {
   let t = 0; const pide = () => { clearTimeout(t); t = setTimeout(railAjustar, 60); };
-  addEventListener('resize', pide); addEventListener('hashchange', pide);
+  addEventListener('resize', () => { RAIL_TABLA_MIN.w = 0; pide(); }); addEventListener('hashchange', pide);
   document.addEventListener('scroll', e => { if (e.target === document || (e.target.classList && e.target.classList.contains('ct-wrap'))) pide(); }, true);
   const ini = () => { const f = $('#cli-flot'); if (!f) return setTimeout(ini, 500); if ('ResizeObserver' in window) new ResizeObserver(pide).observe(f); new MutationObserver(pide).observe(f, { attributes: true, attributeFilter: ['hidden', 'class'] }); new MutationObserver(pide).observe(document.body, { attributes: true, attributeFilter: ['class'] }); };
   ini();

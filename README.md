@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.0.4 (10-12-2026)
+- Arreglo: en Mi Planilla las fichas todavía se cortaban a la derecha en algunos computadores (por ejemplo con el zoom del navegador subido o la pantalla más angosta). Ahora ClaroGo! mide el ancho real que necesitan las fichas y la posición real del menú lateral: el menú se achica lo necesario y, si aun así no alcanza, la planilla se achica un poco o se puede deslizar de lado. Nunca queda nada cortado.
+
 ### 4.0.3 (10-12-2026)
 - Arreglo: en algunos computadores el menú lateral agrandado le quitaba demasiado espacio a las fichas y se cortaban a la derecha. Ahora el menú se agranda sin cambiar las medidas de la página (funciona igual en todas las versiones de Chrome y Edge) y solo crece con el ancho que sobra: las fichas siempre conservan su ancho completo.
 - El menú lateral queda siempre en una columna (las dos columnas de la 4.0.2 le quitaban ancho a las fichas).
