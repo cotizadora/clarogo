@@ -69,6 +69,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.9.0 (10-12-2026)
+- Entradas de fiestas que se repiten todos los años, con su propio dibujo, color, partículas y melodía corta: Navidad (1 al 29 de diciembre, antes era todo diciembre), Año Nuevo (30 de diciembre al 4 de enero), Día de los Enamorados, Día de la Mujer, Pascua, Día del Trabajador, Día de la Madre, Glorias Navales, Día del Padre, Pueblos Indígenas, Día del Niño y Fiestas Patrias (10 al 20 de septiembre). Las fechas que cambian cada año (Pascua, Día de la Madre, del Padre y del Niño) se calculan solas.
+- Panel secreto para ver todas las entradas y la despedida: 5 clics seguidos en la fecha de arriba del Inicio.
+- La despedida de Eduardo se abre sola el lunes 14 de diciembre de 2026 a las 12:30, una vez en cada navegador (solo ese día). Si nadie ha tocado la página, la voz parte con el primer clic.
+- Arreglo: en pantallas con barra de desplazamiento, la puerta de la entrada tapaba una letra del título al medio.
+
 ### 3.8.1 (10-12-2026)
 - Inicio: botón grande y destacado "Guía de uso de ClaroGo! y GoExt" arriba de los íconos, blanco con borde rojo y un brillo suave para que se note. Abre la guía con voz. Se ve en computador y en celular.
 
