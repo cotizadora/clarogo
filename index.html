@@ -1709,6 +1709,10 @@ body.ct-cerrando #cli-flot{pointer-events:none}
 #subir-flot[hidden]{display:none}
 #subir-flot svg{width:20px;height:20px}
 #subir-flot:hover{transform:translateY(-2px);background:rgba(15,23,42,.95);color:#7dd3fc}
+.fl-solocot input{width:16px!important;height:16px!important;min-width:0!important;flex:0 0 16px;margin:0;accent-color:#ea580c}
+.fl-solocot{text-transform:none;letter-spacing:0;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:.78rem;font-weight:700;color:#475569;cursor:pointer;padding:3px 10px;border-radius:999px;border:1px dashed #cbd5e1}
+.fl-solocot.on{color:#7c2d12;background:#fff7ed;border:1px solid #fdba74}
+.fr-solocot{display:inline-block;margin:0 0 4px;font-size:.72rem;font-weight:800;color:#fed7aa;background:rgba(251,146,60,.14);border:1px solid rgba(251,146,60,.45);border-radius:999px;padding:2px 10px}
 </style>
 </head>
 <body data-view="inicio">
@@ -2434,7 +2438,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.6.5';
+const APP_VERSION = '3.6.6';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4048,8 +4052,8 @@ function ofertaLinea(r, i) {
    Línea 1 (principal) con su plan para elegir; debajo cada línea adicional con su plan de adicional y su precio. */
 function fichaLineasHTML(r) {
   const planes = PLANES_WA().map(p => `<option${p.title === r.plan ? ' selected' : ''}>${esc(p.title)}</option>`).join('');
-  const faltan = nLineas(r) > 1 && lineasDe(r).length < nLineas(r);
-  return `<div class="fi-lineas${faltan ? ' neon' : ''}"><div class="fl-t"><span>📱 Números a portar</span><select data-k="nlin" class="nlin-sel fl-nlin" title="Cantidad de líneas que trae el cliente. Con 2 o más, pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'} a portar</option>`).join('')}</select>${faltan ? `<small class="fl-aviso">Escribe los números que te dicta el cliente</small>` : ''}</div>
+  const faltan = nLineas(r) > 1 && lineasDe(r).length < nLineas(r) && !r.solocot;
+  return `<div class="fi-lineas${faltan ? ' neon' : ''}"><div class="fl-t"><span>📱 Números a portar</span><select data-k="nlin" class="nlin-sel fl-nlin" title="Cantidad de líneas que trae el cliente. Con 2 o más, pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'} a portar</option>`).join('')}</select>${faltan ? `<small class="fl-aviso">Escribe los números que te dicta el cliente</small>` : ''}${nLineas(r) > 1 ? `<label class="fl-solocot${r.solocot ? ' on' : ''}" title="Márcalo si todavía no tienes los números de las líneas: el WhatsApp sale como cotización y los números se piden después"><input type="checkbox" data-k="solocot"${r.solocot ? ' checked' : ''}> Solo cotización: aún no tengo los números</label>` : ''}</div>
     <div class="fl-fila"><span class="fl-n">1</span>${portarFichaHTML(r)}
       <select data-k="origen" class="fl-comp${r.origen ? '' : ' falta'}" aria-label="Compañía de origen de la línea principal" title="Compañía de origen de la línea 1. Es la que se usa para revisar la deuda.">${origenOpciones(r.origen)}</select>
       <select data-k="plan" aria-label="Plan de la línea principal"><option value="">Elegir plan</option>${planes}</select>
@@ -4137,9 +4141,10 @@ function lineasUI(cont, oculto, etiqueta, comp) {
   const pinta = (enfocar) => {
     const nums = leer(); if (enfocar === 'nuevo') nums.push('');
     while (nums.length < req()) nums.push('');
-    const faltan = nums.slice(0, req()).filter(n => !String(n).trim()).length;
-    cont.innerHTML = nums.map((n, i) => `<span class="ln-item${!String(n).trim() && i < req() ? ' falta' : ''}"><i>${i + 2}</i><input value="${esc(n)}" data-i="${i}" inputmode="numeric" placeholder="9XXXXXXXX" aria-label="Línea ${i + 2}">${comp ? comp(i) : ''}${etiqueta ? `<small class="ln-plan">${esc(etiqueta(i))}</small>` : ''}<button type="button" data-q="${i}" title="Quitar esta línea">✕</button></span>`).join('')
-      + `<button type="button" class="btn sm ln-add" data-add>+ Agregar línea</button><span class="ln-cuenta${faltan ? ' falta' : ''}">${faltan ? `Faltan ${faltan} ${faltan === 1 ? 'número' : 'números'} de las ${req() + 1} líneas` : leer().length ? `Total: ${leer().length + 1} líneas (principal + ${leer().length})` : 'Solo la línea principal'}</span>`;
+    const cot = (() => { const r = cont.dataset.fila && CT.find(x => x.id === cont.dataset.fila); return !!(r && r.solocot); })();
+    const faltan = cot ? 0 : nums.slice(0, req()).filter(n => !String(n).trim()).length;
+    cont.innerHTML = nums.map((n, i) => `<span class="ln-item${!cot && !String(n).trim() && i < req() ? ' falta' : ''}"><i>${i + 2}</i><input value="${esc(n)}" data-i="${i}" inputmode="numeric" placeholder="9XXXXXXXX" aria-label="Línea ${i + 2}">${comp ? comp(i) : ''}${etiqueta ? `<small class="ln-plan">${esc(etiqueta(i))}</small>` : ''}<button type="button" data-q="${i}" title="Quitar esta línea">✕</button></span>`).join('')
+      + `<button type="button" class="btn sm ln-add" data-add>+ Agregar línea</button><span class="ln-cuenta${faltan ? ' falta' : ''}">${cot ? `📝 Solo cotización: ${req() + 1} líneas. Escribe los números cuando el cliente los tenga.` : faltan ? `Faltan ${faltan} ${faltan === 1 ? 'número' : 'números'} de las ${req() + 1} líneas` : leer().length ? `Total: ${leer().length + 1} líneas (principal + ${leer().length})` : 'Solo la línea principal'}</span>`;
     if (enfocar === 'nuevo') { const ins = cont.querySelectorAll('input'); ins[ins.length - 1].focus(); }
   };
   oculto._lnPinta = () => pinta();
@@ -5802,24 +5807,32 @@ const waPlata = v => { const t = String(v || '').trim(); return /^\$?\s*[\d.]+$/
 const WA_NUM = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
 function waPropuesta(p, cli) {
   const r = cli || {}; if (!r.id) return '';
-  const nd = sinDescuento(r.tventa), a = ADICIONALES[p.gb], ls = frontLineas(r);
+  const nd = sinDescuento(r.tventa), a = ADICIONALES[p.gb], ls = frontLineas(r), n = ls.length;
   const nombre = String(r.nombre || '').trim().split(/\s+/)[0] || '';
   const ini = nombre ? nombre[0].toUpperCase() + nombre.slice(1).toLowerCase() : '';
   const b1 = p.promo && !nd ? p.promo : p.price, b7 = p.price;
-  const precio = (m1, m7, meses) => meses && m1 !== m7 ? `${clp(m1)} por ${meses} meses, luego ${clp(m7)}` : `${clp(m7)} mensual`;
-  const out = [`📋 *${ini ? ini + ', esta es su propuesta' : 'Su propuesta'}*`];
+  const precio = (m1, m7, meses, cada) => meses && m1 !== m7 ? `${clp(m1)}${cada ? ' cada una' : ''} por ${meses} meses, luego ${clp(m7)}` : `${clp(m7)} mensual${cada ? ' cada una' : ''}`;
+  const de = o => o && !/^claro$/i.test(o) ? ` (hoy en ${o})` : '';
+  const sinNum = ls.filter(l => !l.num).length, cotiza = !!r.solocot || sinNum > 0;
+  const titulo = n > 1 ? `${cotiza ? 'Su cotización' : 'Su propuesta'} para ${n} líneas` : 'Su propuesta';
+  const out = [`📋 *${ini ? ini + ', ' + titulo.charAt(0).toLowerCase() + titulo.slice(1) : titulo}*`, ''];
   let t1 = 0, t7 = 0, mx = 0;
-  ls.forEach((l, i) => {
-    const num = l.num ? waFono(l.num) : 'número por confirmar', de = l.origen && !/^claro$/i.test(l.origen) ? ` (hoy en ${l.origen})` : '';
-    if (i === 0 || !a) {
-      const ms = p.promo && !nd ? PROMO_MESES : 0; t1 += b1; t7 += b7; mx = Math.max(mx, ms);
-      out.push(`${WA_NUM[i] || '▪️'} ${num}${de}: ${p.title}, ${precio(b1, b7, ms)}`);
-    } else {
-      const m1 = nd ? a.luego : a.promo, ms = !nd && a.meses ? a.meses : 0; t1 += m1; t7 += a.luego; mx = Math.max(mx, ms);
-      out.push(`${WA_NUM[i] || '▪️'} ${num}${de}: línea adicional, ${precio(m1, a.luego, ms)}`);
-    }
-  });
-  if (ls.length > 1) out.push(mx && t1 !== t7 ? `💰 *Total mensual de las ${ls.length} líneas: ${clp(t1)} por ${mx} meses*\nDesde el mes ${mx + 1}: ${clp(t7)} mensual` : `💰 *Total mensual de las ${ls.length} líneas: ${clp(t7)}*`);
+  // Línea principal
+  const l0 = ls[0] || {}, ms0 = p.promo && !nd ? PROMO_MESES : 0; t1 += b1; t7 += b7; mx = ms0;
+  out.push(`1️⃣ *${l0.num ? waFono(l0.num) : 'Línea principal'}*${de(l0.origen)}`, `      ${p.title}: ${precio(b1, b7, ms0)}`);
+  // Adicionales con número: una por una. Sin número: juntas en un solo renglón
+  const am1 = a ? (nd ? a.luego : a.promo) : b1, am7 = a ? a.luego : b7, ams = a ? (!nd && a.meses ? a.meses : 0) : ms0, nomA = a ? 'Línea adicional' : p.title;
+  const conNum = ls.slice(1).filter(l => l.num), sinN = ls.slice(1).filter(l => !l.num);
+  conNum.forEach((l, i) => { t1 += am1; t7 += am7; mx = Math.max(mx, ams); out.push(`${WA_NUM[i + 1] || '▪️'} *${waFono(l.num)}*${de(l.origen)}`, `      ${nomA}: ${precio(am1, am7, ams)}`); });
+  if (sinN.length) {
+    t1 += am1 * sinN.length; t7 += am7 * sinN.length; mx = Math.max(mx, ams);
+    const ors = [...new Set(sinN.map(l => l.origen).filter(Boolean))], k = sinN.length;
+    out.push(`➕ *${k} ${k === 1 ? (a ? 'línea adicional' : 'línea más') : (a ? 'líneas adicionales' : 'líneas más')}*${ors.length === 1 ? de(ors[0]) : ''}`, `      ${k === 1 ? precio(am1, am7, ams) : precio(am1, am7, ams, true)}`);
+  }
+  if (n > 1) out.push('', mx && t1 !== t7 ? `💰 *Total mensual de las ${n} líneas: ${clp(t1)}* por ${mx} meses\nDesde el mes ${mx + 1}: ${clp(t7)} mensual` : `💰 *Total mensual de las ${n} líneas: ${clp(t7)}*`);
+  if (n > 1 && cotiza) out.push('', r.solocot || sinNum === n - 1 && !conNum.length
+    ? '📝 Cuando tenga a mano los números que quiere traer a Claro, me los envía por aquí y dejo lista su solicitud.'
+    : `📝 Solo me falta${sinN.length === 1 ? '' : 'n'} ${sinN.length === 1 ? 'el número de la línea adicional' : 'los números de las líneas adicionales'} para dejar lista su solicitud.`);
   const modo = eqModo(r), eq = String(r.eq || '').trim();
   if (eq && modo !== 'propio') {
     const e = [`📦 *Su equipo nuevo: ${eq}*`, modo === 'venta' ? '🛒 En venta' : '🔄 En arriendo, 18 cuotas en su boleta'];
@@ -6693,7 +6706,7 @@ function franjaHTML(r) {
   const busca = RUTIF_ESPERA.has(r.id) ? '<span class="fb-busca">⏳ Buscando datos del cliente…</span>' : '';
   const rutIn = rut && rutValido(rut) ? `<span class="fb-rut">RUT ${esc(rut)}</span>` : `<label class="fr-campo"><span>RUT</span><input data-k="rut" value="${esc(rut)}" placeholder="RUT del cliente" autocomplete="off"></label>`;
   return `<div class="fr-banda" title="Clic en la franja: abre la ficha completa del cliente">
-    <div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}${busca}</div>
+    <div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}${busca}</div>${r.solocot && nLineas(r) > 1 ? `<span class="fr-solocot" title="Aún no tienes los números de las líneas: por ahora solo se envía cotización">📝 Solo cotización · ${nLineas(r)} líneas</span>` : ''}
       <div class="fr-datos"><label class="fr-campo"><span>📞 Contacto</span><input data-k="telefono" value="${esc(r.telefono || '')}" placeholder="9XXXXXXXX" inputmode="numeric" autocomplete="off" title="Número de contacto: el que viene en la llamada"></label>${frPortHTML(r)}${rutIn}</div></div>
     ${frLogos(r)}
     <div class="fb-dirw"><div class="fb-dir${dir ? '' : ' falta'}"><span>📍 Dirección</span><b>${dir ? esc(dirFormato(dir)) : 'Sin dirección'}</b></div>${cxBandaHTML(r)}</div>

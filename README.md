@@ -69,6 +69,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.6.6 (10-12-2026)
+- Ficha, Números a portar: nueva casilla "Solo cotización: aún no tengo los números" (aparece con 2 o más líneas). Con ella marcada, la ficha deja de marcar en rojo los números que faltan y la franja muestra "📝 Solo cotización · N líneas". Para subir la venta igual se piden todos los números.
+- WhatsApp con varias líneas, mejor ordenado: cada número conocido va en su renglón y el precio debajo; las líneas sin número ya no se repiten como "número por confirmar", se juntan en un solo renglón ("➕ 4 líneas adicionales, $4.990 cada una..."). El total va separado, y si faltan números el mensaje sale como "cotización" y cierra con una frase natural para pedirlos.
+
 ### ClaroGo! 3.6.5 y GoExt 1.92.0 (10-12-2026)
 - Pedido de Eduardo: todos los clientes vienen con la modalidad "Sin equipo (propio)" por defecto, también los que ya estaban en la planilla sin modalidad elegida. Así nunca frena Evaluar en Front. Si se elige un equipo del Stock, pasa solo a Arriendo, como antes.
 - GoExt, guardar contraseña del Front: si el Front recargaba la página al entrar, GoExt perdía lo que se había escrito y el aviso "Guardar contraseña" nunca aparecía. Ahora lo retiene un momento (máximo 3 minutos) dentro de GoExt, lo ofrece apenas se entra y luego lo borra.
