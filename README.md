@@ -69,6 +69,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.0.3 (10-12-2026)
+- Arreglo: en algunos computadores el menú lateral agrandado le quitaba demasiado espacio a las fichas y se cortaban a la derecha. Ahora el menú se agranda sin cambiar las medidas de la página (funciona igual en todas las versiones de Chrome y Edge) y solo crece con el ancho que sobra: las fichas siempre conservan su ancho completo.
+- El menú lateral queda siempre en una columna (las dos columnas de la 4.0.2 le quitaban ancho a las fichas).
+
 ### 4.0.2 + GoExt 1.94.0 (10-12-2026)
 - Menú lateral de Mi Planilla (Llamar, Enviar propuesta, Evaluar en Front y los demás): ahora tiene un tamaño proporcional a la pantalla de cada ejecutivo. En pantallas altas crece; en pantallas bajas y anchas pasa a dos columnas para que los botones y la letra se vean grandes en vez de achicarse.
 - El menú lateral queda siempre al medio de la pantalla (verticalmente), aunque se mueva el scroll, así los avisos de abajo no tapan los botones.

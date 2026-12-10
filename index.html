@@ -1685,7 +1685,7 @@ body.ct-foco #v-control{padding-bottom:0}
 #ct-tabla.vf tr.fr.activo .fr-banda{box-shadow:0 0 0 1px rgba(125,211,252,.55),0 12px 32px rgba(2,6,23,.4)}
 /* Menú lateral de Mi Planilla en PC: siempre al medio de la pantalla (vertical) y de un tamaño proporcional a la pantalla.
    El tamaño lo ajusta railEscala(): crece en pantallas altas y se achica solo lo justo en las bajas. */
-@media (min-width:700px){#cli-flot.ficha{top:50%;bottom:auto;transform:translateY(-50%)}}
+@media (min-width:700px){#cli-flot.ficha{top:50%;bottom:auto;transform:translateY(-50%);transform-origin:100% 50%}}
 /* Pantallas bajas y anchas: el menú pasa a dos columnas para que los botones se vean grandes en vez de achicarse */
 #cli-flot.ficha.dos-col{display:grid;grid-template-columns:repeat(2,auto);align-items:stretch;gap:7px}
 #cli-flot.ficha.dos-col .cf-sep{display:none}
@@ -2928,7 +2928,7 @@ window.CG_FIESTAS = (() => {
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '4.0.2';
+const APP_VERSION = '4.0.3';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -5884,17 +5884,19 @@ function fondoIniciar() {
 // y como máximo un 24 % del ancho. Así se ve grande en pantallas altas y nunca se sale en las bajas.
 function railEscala() {
   const f = $('#cli-flot'); if (!f) return;
-  if (f.hidden || !f.classList.contains('ficha') || innerWidth < 700) { f.style.zoom = ''; f.style.top = ''; return; }
+  if (f.hidden || !f.classList.contains('ficha') || innerWidth < 700) { f.style.transform = ''; f.style.top = ''; f.style.zoom = ''; f.classList.remove('dos-col'); return; }
   const hdr = Math.max(0, ($('header.top') || f).getBoundingClientRect().bottom), foot = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--foot')) || 0;
   const libre = innerHeight - hdr - foot - 16;
-  // Dos columnas si en una sola no caben a buen tamaño (unos 50 px por botón) y la pantalla es ancha
-  const nBtn = f.querySelectorAll('.cf-btn').length + 1, dos = innerWidth >= 1150 && libre < nBtn * 50;
+  const dos = false;   // las dos columnas le quitaban ancho a las fichas: siempre una columna
   if (f.classList.contains('dos-col') !== dos) f.classList.toggle('dos-col', dos);
-  f.style.zoom = '1'; f.style.top = '';
+  // Se agranda con transform (no con zoom): así el ancho que se mide es siempre el real en todas las versiones de Chrome y Edge
+  f.style.zoom = ''; f.style.transform = 'translateY(-50%)'; f.style.top = '';
   const b = f.getBoundingClientRect(); if (!b.height || !b.width) return;
-  const z = Math.max(.72, Math.min(1.5, libre * .86 / b.height, innerWidth * (dos ? .36 : .24) / b.width));
-  f.style.zoom = z.toFixed(3);
-  f.style.top = ((hdr + (innerHeight - foot)) / 2 / z).toFixed(1) + 'px';   // centro del espacio libre (la medida se divide por el zoom)
+  // Las fichas necesitan unos 1200 px: el menú solo crece con el ancho que sobra
+  const porAncho = Math.max(1, (innerWidth - 1200 - 34) / b.width);
+  const z = Math.max(.72, Math.min(1.5, libre * .86 / b.height, porAncho, innerWidth * (dos ? .36 : .24) / b.width));
+  f.style.transform = `translateY(-50%) scale(${z.toFixed(3)})`;
+  f.style.top = Math.round((hdr + (innerHeight - foot)) / 2) + 'px';   // centro del espacio libre
 }
 function railAjustar() {
   try { railEscala(); } catch (e) {}
