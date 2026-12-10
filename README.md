@@ -69,6 +69,14 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.0.0 (10-12-2026)
+- Nueva fiesta: Día del Orgullo y la Diversidad (26 al 28 de junio), con arcoíris, nubes, corazones de colores y melodía alegre.
+- Efemérides de música y días entretenidos (48): The Beatles, The Rolling Stones, Sex Pistols, Ramones, Queen, Nirvana, Pink Floyd, Led Zeppelin, AC/DC, Metallica, Elvis, Bowie, Michael Jackson, Madonna, Cerati, Charly García, Violeta Parra, Víctor Jara, Gabriela Mistral y más, además del Día de Pi, del Café, de la Felicidad, del Orgullo Friki y Halloween. Cada una con vinilo, guitarra, cassette, micrófono, cohete, taza o estrella y notas musicales que caen.
+- Los días sin fiesta ni efeméride sale un mensaje que va rotando (7 distintos), así siempre hay una entrada.
+- Todas las entradas llevan "Hecho por Eduardo Pérez".
+- La primera vez de cada día la entrada sale en cualquier sección. Si ClaroGo! quedó abierto de un día para otro, se recarga solo una vez para traer la versión nueva y la entrada del día, pero nunca mientras se trabaja en el Script, el Ingreso de Venta o Mi Planilla, ni con una ventana abierta o escribiendo.
+- Panel secreto (5 clics en la fecha del Inicio): ahora muestra fiestas, efemérides y mensajes del día, y se queda abierto al lado mientras se ve la entrada, hasta cerrarlo con la ×.
+
 ### 3.9.0 (10-12-2026)
 - Entradas de fiestas que se repiten todos los años, con su propio dibujo, color, partículas y melodía corta: Navidad (1 al 29 de diciembre, antes era todo diciembre), Año Nuevo (30 de diciembre al 4 de enero), Día de los Enamorados, Día de la Mujer, Pascua, Día del Trabajador, Día de la Madre, Glorias Navales, Día del Padre, Pueblos Indígenas, Día del Niño y Fiestas Patrias (10 al 20 de septiembre). Las fechas que cambian cada año (Pascua, Día de la Madre, del Padre y del Niño) se calculan solas.
 - Panel secreto para ver todas las entradas y la despedida: 5 clics seguidos en la fecha de arriba del Inicio.
