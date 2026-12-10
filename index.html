@@ -2427,7 +2427,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.6.1';
+const APP_VERSION = '3.6.2';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -6715,10 +6715,12 @@ function frpCalc() {
     const id = f.dataset.id, el = ctAbierto === id ? $(`#ct-body tr.ficha[data-id="${id}"] .ficha-in`) : $(`#ct-body tr.fr[data-id="${id}"] .fr-banda`);
     if (el) {
       const a = el.getBoundingClientRect(), b = f.getBoundingClientRect(), p = 8;
-      const top = topH() + 4, bot = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--foot')) || 0) - 4;
+      // El contorno nunca pasa por encima de las barras fijas de arriba (Guardar, búsqueda y filtros)
+      const fijas = [...document.querySelectorAll('#v-control .gbarra, #v-control .ct-barra')].map(x => x.getBoundingClientRect()).filter(x => x.height && x.top < innerHeight / 2).map(x => x.bottom);
+      const top = Math.max(topH(), ...fijas) + 4, bot = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--foot')) || 0) - 4;
       const ax0 = a.left - p, ay0 = Math.max(top, a.top - p), ay1 = Math.min(bot, a.bottom + p);
       const bx0 = b.left - p, bx1 = b.right + p, by0 = Math.min(b.top - p, ay0), by1 = Math.max(b.bottom + p, ay1);
-      if (ay1 - ay0 > 30 && b.width > 0 && bx0 > a.right + 6) d = frpRuta([[ax0, ay0], [bx0, ay0], [bx0, by0], [bx1, by0], [bx1, by1], [bx0, by1], [bx0, ay1], [ax0, ay1]], 18);
+      if (ay1 - ay0 > 48 && b.width > 0 && bx0 > a.right + 6) d = frpRuta([[ax0, ay0], [bx0, ay0], [bx0, by0], [bx1, by0], [bx1, by1], [bx0, by1], [bx0, ay1], [ax0, ay1]], 18);
     }
   }
   if (d === FRP.d) return;

@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.6.2 (10-12-2026)
+- Vista Franja: al bajar por la lista, el contorno neón ya no se dibuja encima de las barras fijas de arriba (Guardar, búsqueda y filtros). Si la franja del cliente activo queda escondida bajo esas barras, el contorno se oculta hasta que vuelve a verse.
+
 ### ClaroGo! 3.6.1 (10-12-2026)
 - Botones de la derecha, fila de botones redondos: junto a 📋 Copiar y 💾 Guardar en archivo se agregan 📅 Agendar llamada (en la vista Franja no había cómo llegar a la agenda) y una X roja en círculo blanco para eliminar al cliente (pide confirmación y se puede recuperar en Ver borrados).
 
