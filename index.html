@@ -2434,7 +2434,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.6.4';
+const APP_VERSION = '3.6.5';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4017,7 +4017,7 @@ function portarFichaHTML(r) {
 function ventaURL(r, numero) {
   const sep = !despMisma(r) ? dirSeparar(dirDespacho(r)) : r.calle || r.comuna ? r : dirSeparar(dirTexto(r));
   const planes = { 'Plan 500': 'Plan 500 GB', 'Plan 800': 'Plan 800 GB', 'Plan 1000': 'Plan 1000 GB', 'Plan Persona Mayor': 'Plan Adulto Mayor' };
-  const coneq = r.sineq ? 'No' : r.eq ? 'Si' : '';
+  const coneq = eqModo(r) === 'propio' ? 'No' : r.eq ? 'Si' : '';
   const tipo = { port: coneq === 'Si' ? 'Porta con equipo' : 'Porta Post a Post', portpre: 'Porta Pre a Post', ln: 'Venta Linea Nueva', migra: 'Migracion' }[r.tventa || 'port'] || '';
   const v = {
     fecha: r.fecha || hoyISO(), rut: r.rut, nombre: r.nombre, mail: r.mail, contrato: r.telefono, portar: numero || lineasDe(r)[0] || r.fono,
@@ -5320,7 +5320,8 @@ document.addEventListener('click', e => { const m = document.getElementById('ct-
 const EQ_MODOS = [['', '¿Con o sin equipo?'], ['arriendo', 'Arriendo (18 cuotas)'], ['venta', 'Venta'], ['propio', 'Sin equipo (propio)']];
 function eqModo(r) {
   if (r.eqmodo === 'propio' && r.eq) return 'arriendo';
-  return r.eqmodo || (r.sineq ? 'propio' : r.eq ? 'arriendo' : '');
+  // Desde 3.6.5: si no se ha elegido nada, el cliente va Sin equipo (propio), para que no frene la evaluación
+  return r.eqmodo || (r.eq ? 'arriendo' : 'propio');
 }
 // Señala en neón un control de la zona de Equipo de la ficha (modalidad o Elegir en el Stock)
 // Franja de la ficha abierta: de quién se trata, en grande (nombre o, si falta, pedir el RUT), el fono de la llamada y su compañía
@@ -6380,7 +6381,7 @@ function dirSeparar(txt) {
 function ctResumen(r) {
   const tv = (TVENTA.find(([v]) => v === (r.tventa || 'port')) || [])[1] || '';
   const fecha = String(r.fecha || '').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3-$2-$1');
-  const equipo = r.sineq ? [['Equipo', 'Sin equipo']] : [['Equipo', r.eq], ['SKU', r.eqsku], ['Pie', r.eqpie], ['Cuotas', r.eqforma], ['Precio total', r.eqtotal]];
+  const equipo = eqModo(r) === 'propio' ? [['Equipo', 'Sin equipo']] : [['Equipo', r.eq], ['SKU', r.eqsku], ['Pie', r.eqpie], ['Cuotas', r.eqforma], ['Precio total', r.eqtotal]];
   const filas = [
     ['Cliente', r.nombre], ['RUT', r.rut], ['Teléfono', r.telefono],
     ['Teléfono de contacto', r.contacto && r.contacto.replace(/\D/g, '') !== String(r.telefono || '').replace(/\D/g, '') ? r.contacto : ''],

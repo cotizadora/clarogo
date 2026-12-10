@@ -98,11 +98,26 @@
   }
 
   // Lo que se escribió a mano al iniciar sesión, para ofrecer guardarlo cuando la entrada funcione
+  // Si el Front recarga la página al entrar, lo tecleado se perdía y nunca aparecía el aviso para guardar.
+  // Ahora queda un momento en GoExt (máximo 3 minutos) y se borra apenas se ofrece.
   let tecleado = null, ofrecido = false;
   function capturar() {
     const u = $('#loginUser'), p = $('#loginPass');
-    if (u && p && u.value.trim() && p.value) tecleado = { rut: u.value.trim(), pass: p.value };
+    if (u && p && u.value.trim() && p.value) {
+      tecleado = { rut: u.value.trim(), pass: p.value };
+      try { chrome.storage.local.set({ front_tecleado: Object.assign({ ts: Date.now() }, tecleado) }); } catch (e) {}
+    }
   }
+  async function recuperarTecleado() {
+    if (tecleado) return;
+    try {
+      const t = (await chrome.storage.local.get('front_tecleado')).front_tecleado;
+      if (t && Date.now() - t.ts < 180000) tecleado = { rut: t.rut, pass: t.pass };
+      else if (t) chrome.storage.local.remove('front_tecleado');
+    } catch (e) {}
+  }
+  document.addEventListener('input', e => { if (e.target && (e.target.id === 'loginUser' || e.target.id === 'loginPass')) capturar(); }, true);
+  document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#loginBtn')) capturar(); }, true);
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#loginBtn')) capturar(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && (e.target.id === 'loginUser' || e.target.id === 'loginPass')) capturar(); }, true);
   document.addEventListener('submit', capturar, true);
@@ -110,6 +125,7 @@
   async function ofrecerGuardar() {
     if (!tecleado || ofrecido) return; ofrecido = true;
     const t = tecleado; tecleado = null;
+    try { chrome.storage.local.remove('front_tecleado'); } catch (e) {}
     const l = await cuentas(); const ya = l.find(c => c.rut === t.rut);
     if (ya && ya.pass === t.pass) { usada(t.rut); return; }
     panelGuardar(`<p>${ya ? 'Cambiaste la contraseña de' : '¿Quieres que GoExt recuerde la contraseña de'} <b>${escH(t.rut)}</b>${ya ? '. ¿La actualizo para entrar más rápido?' : ' para entrar más rápido al Front cuando se cierre la sesión?'}</p>
@@ -798,6 +814,7 @@
       return;
     }
     if (loginPintado) { loginPintado = ''; cerrarPanel(); }
+    await recuperarTecleado();
     if (tecleado) ofrecerGuardar();
     const h = location.hash || '';
     capsulaAcred(); revisarArriendo(); revisarValidacion();

@@ -69,6 +69,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.6.5 y GoExt 1.92.0 (10-12-2026)
+- Pedido de Eduardo: todos los clientes vienen con la modalidad "Sin equipo (propio)" por defecto, también los que ya estaban en la planilla sin modalidad elegida. Así nunca frena Evaluar en Front. Si se elige un equipo del Stock, pasa solo a Arriendo, como antes.
+- GoExt, guardar contraseña del Front: si el Front recargaba la página al entrar, GoExt perdía lo que se había escrito y el aviso "Guardar contraseña" nunca aparecía. Ahora lo retiene un momento (máximo 3 minutos) dentro de GoExt, lo ofrece apenas se entra y luego lo borra.
+
 ### ClaroGo! 3.6.4 (10-12-2026)
 - Mi Planilla: las barras de arriba (Guardar, búsqueda y filtros) ya no quedan fijas al bajar; suben con la página y dejan toda la pantalla para los clientes.
 - Nuevo botón flotante pequeño (flecha hacia arriba, abajo a la izquierda) que aparece al bajar y lleva suave de vuelta arriba, a la búsqueda y a Crear cliente nuevo.
