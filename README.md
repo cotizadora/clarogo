@@ -69,6 +69,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.0.0 (10-12-2026)
+- Ficha: al lado de "¿Tiene deuda?" aparecen tarjetas grandes con efecto cristal. La principal es la boleta en la compañía actual del cliente (logo grande, Sin deuda o Con deuda con monto y hora). Al lado, el saldo en Claro (Sin saldo pendiente o Saldo pendiente con monto). Clic en cualquiera para revisar de nuevo.
+- La deuda en Claro se revisa siempre sola, en segundo plano y en paralelo a la compañía actual, apenas hay un RUT válido o al abrir la ficha. El resultado queda en su tarjeta y en Observación, sin tocar la deuda de la compañía actual ni la excepción de boleta.
+- Tarjeta "Enviar por WhatsApp" siempre a la mano en la ficha, para mandar la propuesta.
+- Propuesta por WhatsApp con el cálculo de la cantidad de líneas elegida: línea principal, líneas adicionales y total mensual (con promoción y desde el mes 7).
+- Franja negra: la dirección del cliente aparece a la derecha. Un clic en el nombre, el RUT o la dirección los copia al tiro y ofrece "✏️ Editar" para cambiarlos ahí mismo (queda igual en la fila, la ficha y el Script).
+
 ### Reel: versión para celular (09-12-2026)
 - Pedido de Eduardo: `reel/` se usa cómodo en el teléfono (vista previa arriba, opciones en lista y botón Crear video fijo abajo). En el celular el video se comparte directo a WhatsApp o se guarda. Si el navegador no puede crear el MP4 rápido (iPhone), lo graba en tiempo real.
 

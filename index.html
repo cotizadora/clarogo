@@ -1602,6 +1602,39 @@ body.ct-foco #v-control{padding-bottom:0}
 #lg-barra small{color:#94a3b8}
 #v-script{padding-bottom:90px}
 @media (max-width:720px){#lg-barra small{display:none}}
+/* 3.0: estado de boletas en grande, saldo en Claro, propuesta a la mano y franja con dirección */
+.fi-top{align-items:stretch}
+.fi-top .fi-deuda{align-self:center}
+.fi-bol{display:flex;flex-wrap:wrap;gap:12px;margin-left:auto;align-items:stretch}
+.bol{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:150px;min-height:138px;padding:12px 10px;border-radius:20px;cursor:pointer;font:inherit;color:#0f172a;text-align:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.55));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 10px 26px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -10px 24px rgba(148,163,184,.12);overflow:hidden;transition:transform .15s}
+.bol::before{content:"";position:absolute;inset:0 0 55% 0;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
+.bol:hover{transform:translateY(-2px)}
+.bol-logo{width:52px;height:52px;border-radius:14px;object-fit:contain;background:#fff;padding:4px;box-shadow:0 4px 12px rgba(15,23,42,.15)}
+.bol-txt{display:grid;place-items:center;color:#fff;font-weight:900;font-size:.72rem;padding:0}
+.bol-wom{background:#3d0f6b}.bol-mundo{background:#0b7a5a}.bol-sin{display:grid;place-items:center;font-weight:900;color:#64748b}
+.bol-t{font-size:.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#475569;margin-top:4px}
+.bol-e{font-size:1.02rem;font-weight:900;line-height:1.15}
+.bol small{font-size:.72rem;color:#475569;line-height:1.2}
+.bol-ok{box-shadow:0 10px 26px rgba(22,163,74,.22),inset 0 0 0 2px rgba(22,163,74,.55)}.bol-ok .bol-e{color:#15803d}
+.bol-mal{box-shadow:0 10px 26px rgba(220,38,38,.25),inset 0 0 0 2px rgba(220,38,38,.6)}.bol-mal .bol-e{color:#b91c1c}
+.bol-espera .bol-e{color:#a16207}.bol-espera .bol-logo{animation:bolPulso 1.2s ease-in-out infinite}
+@keyframes bolPulso{50%{transform:scale(.9);opacity:.6}}
+.bol-claro{background:linear-gradient(145deg,rgba(255,235,236,.95),rgba(255,255,255,.55))}
+.bol-wa{background:linear-gradient(145deg,rgba(220,252,231,.95),rgba(255,255,255,.55))}
+.bol-walogo{display:grid;place-items:center;background:#25d366!important;color:#fff;padding:10px}
+.bol-walogo svg{width:30px;height:30px}
+.bol-wa .bol-e{color:#15803d}
+.fb-dir{margin-left:auto;margin-right:6px;max-width:34%;display:flex;flex-direction:column;align-items:flex-end;text-align:right;cursor:pointer;color:#e2e8f0}
+.fb-dir span{font-size:.75rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8}
+.fb-dir b{font-size:clamp(.95rem,1.2vw,1.15rem);line-height:1.25}
+.fb-dir.falta b{color:#fde047}
+.fb-dir:hover b,.fb-rut:hover,[data-copia].fb-nom:hover{text-decoration:underline}
+[data-copia]{cursor:pointer}
+#ct-tabla tbody td input.fb-edit{width:100%;min-width:220px;height:40px!important;padding:0 10px!important;border-radius:10px!important;border:2px solid #fde047!important;background:#fff!important;color:#0f172a!important;font-size:1rem!important;font-weight:700}
+.tel-chip button.ed{background:#2563eb}.tel-chip button.ed:hover{background:#1d4ed8}
+@media (max-width:900px){.bol{width:128px;min-height:120px}.fb-dir{max-width:none;margin-left:0;align-items:flex-start;text-align:left}}
 </style>
 </head>
 <body data-view="inicio">
@@ -2327,7 +2360,7 @@ body.ct-foco #v-control{padding-bottom:0}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '2.99.0';
+const APP_VERSION = '3.0.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -4692,6 +4725,45 @@ const ORIGENES = ['Claro', 'Entel', 'Movistar', 'WOM', 'Mundo', 'VTR', 'Virgin',
 const origenNorm = o => { const c = deudaComp({ origen: o }); return c ? { claro: 'Claro', entel: 'Entel', movistar: 'Movistar', wom: 'WOM', mundo: 'Mundo' }[c] : (ORIGENES.find(x => x.toLowerCase() === String(o || '').trim().toLowerCase()) || String(o || '').trim()); };
 const origenOpciones = o => { const v = origenNorm(o), lista = v && !ORIGENES.includes(v) ? [...ORIGENES, v] : ORIGENES; return '<option value="">Compañía</option>' + lista.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join(''); };
 const deudaBoton = r => deudaBotonSolo(r);
+/* Estado de boletas en grande, al lado de "¿Tiene deuda?": la compañía actual (lo principal) y, al lado, si tiene saldo pendiente en Claro.
+   Además, el botón para mandar la propuesta por WhatsApp siempre a la mano. */
+const CLARO_ESPERA = new Map();
+const bolLogo = c => { const port = DEUDA_PORTALES.find(x => x[0] === c); if (!port) return '<span class="bol-logo bol-sin">?</span>'; const ico = port[2];
+  return ico.startsWith('img:') ? `<img class="bol-logo" src="${esc(ico.slice(4))}" alt="${esc(port[1])}">` : `<span class="bol-logo bol-txt bol-${c}">${esc(port[1].toUpperCase())}</span>`; };
+const bolFecha = t => { const m = String(t || '').match(/\((\d{2}-\d{2} \d{2}:\d{2})\)\s*$/); return m ? m[1] : ''; };
+function boletasHTML(r) {
+  const c = deudaComp(r), port = DEUDA_PORTALES.find(x => x[0] === c), nomC = port ? port[1] : 'Compañía';
+  let est = 'nada', txt = 'Sin revisar', sub = port ? 'Clic para revisar' : 'Elige la compañía del cliente';
+  if (!rutValido(r.rut || '')) { sub = 'Falta el RUT'; }
+  if (port && deudaFondo.has(r.id)) { est = 'espera'; txt = 'Revisando…'; sub = 'En segundo plano'; }
+  else if (port && /tiene deuda/i.test(r.deuda || '')) { est = 'mal'; txt = 'Con deuda'; sub = (r.deudaMonto ? r.deudaMonto + ' · ' : '') + bolFecha(r.deuda); }
+  else if (port && r.deuda && r.deuda.toLowerCase().startsWith(c)) { est = 'ok'; txt = 'Sin deuda'; sub = 'Boleta al día · ' + bolFecha(r.deuda); }
+  const actual = `<button type="button" class="bol bol-${est}" data-deuda="${port ? c : '?'}" title="Boleta en ${esc(nomC)}, su compañía actual. Clic para revisarla de nuevo.">${bolLogo(c)}<span class="bol-t">Boleta en ${esc(nomC)}</span><b class="bol-e">${txt}</b><small>${esc(sub)}</small></button>`;
+  let claro = '';
+  if (c !== 'claro') {
+    const dc = r.deudaClaro; let e2 = 'nada', t2 = 'Sin revisar', s2 = 'Clic para revisar';
+    if (!rutValido(r.rut || '')) s2 = 'Falta el RUT';
+    if (CLARO_ESPERA.has(r.id)) { e2 = 'espera'; t2 = 'Revisando…'; s2 = 'En segundo plano'; }
+    else if (dc && dc.deuda) { e2 = 'mal'; t2 = 'Saldo pendiente'; s2 = (dc.monto ? dc.monto + ' · ' : '') + (dc.f || ''); }
+    else if (dc) { e2 = 'ok'; t2 = 'Sin saldo pendiente'; s2 = 'Nada pendiente con Claro · ' + (dc.f || ''); }
+    claro = `<button type="button" class="bol bol-claro bol-${e2}" data-bolclaro title="¿Tiene saldo pendiente con Claro? Clic para revisarlo de nuevo.">${bolLogo('claro')}<span class="bol-t">Saldo en Claro</span><b class="bol-e">${t2}</b><small>${esc(s2)}</small></button>`;
+  }
+  const wa = `<button type="button" class="bol bol-wa" data-bolwa title="Enviar la propuesta por WhatsApp a este cliente"><span class="bol-logo bol-walogo"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${ICONOS.wa}"/></svg></span><span class="bol-t">Propuesta</span><b class="bol-e">Enviar por WhatsApp</b><small>${nLineas(r) > 1 ? 'Con el cálculo de ' + nLineas(r) + ' líneas' : 'Plan y valores'}</small></button>`;
+  return `<div class="fi-bol">${actual}${claro}${wa}</div>`;
+}
+function bolRefrescar(r) { if (!r) return; $$(`#ct-body tr.ficha[data-id="${r.id}"] .fi-bol`).forEach(x => { x.outerHTML = boletasHTML(r); }); }
+// Saldo pendiente en Claro: se revisa en segundo plano, en paralelo a la compañía actual (una vez por RUT)
+function claroRevisar(r, manual) {
+  if (!r || deudaComp(r) === 'claro' || !rutValido(r.rut || '')) { if (manual && r && !rutValido(r.rut || '')) toast('Primero escribe el RUT del cliente.'); return; }
+  const rut = String(r.rut).replace(/[^0-9kK]/g, '').toUpperCase(), rutG = rut.slice(0, -1) + '-' + rut.slice(-1);
+  if (!document.documentElement.dataset.clarogoDeudaFondo) { if (manual) deudaRevisar(r.id, 'claro'); return; }
+  if (!manual && r.claroAuto === rut) return;
+  r.claroAuto = rut;
+  window.postMessage({ tipo: 'clarogo-deuda', comp: 'claro', rut: rutG, id: r.id, fondo: true }, location.origin);
+  clearTimeout(CLARO_ESPERA.get(r.id));
+  CLARO_ESPERA.set(r.id, setTimeout(() => { CLARO_ESPERA.delete(r.id); bolRefrescar(r); if (manual) toast('No se pudo revisar el saldo en Claro en segundo plano. Usa el botón Claro de "¿Tiene deuda?" para hacerlo a la vista.'); }, 90000));
+  bolRefrescar(r);
+}
 const deudaBotonSolo = r => {
   const c = deudaComp(r), port = DEUDA_PORTALES.find(x => x[0] === c), est = /tiene deuda/i.test(r.deuda || '') ? ' mal' : r.deuda && c && r.deuda.toLowerCase().startsWith(c) ? ' ok' : '';
   if (!port) return `<button type="button" class="deu-b" data-deuda="?" title="Elige la compañía del cliente para revisar su deuda"><span>Elegir</span><span>compañía</span></button>`;
@@ -4703,11 +4775,13 @@ const deudaBotonSolo = r => {
 const deudaFondo = new Map();
 function deudaEsperaMarca(id, on) {
   if (!on) { clearTimeout(deudaFondo.get(id)); deudaFondo.delete(id); }
+  setTimeout(() => bolRefrescar(CT.find(x => x.id === id)), 0);
   const b = $(`#ct-body tr[data-id="${id}"]:not(.ficha) td.c-deu .deu-b`); if (!b) return;
   b.classList.toggle('espera', on); if (on) b.lastElementChild.textContent = 'Revisando…';
 }
 function deudaAuto(r) {
   if (!r || !document.documentElement.dataset.clarogoDeudaFondo || /prueba/i.test(r.nombre || '') || !rutValido(r.rut || '')) return false;
+  setTimeout(() => claroRevisar(r), 1200);   // en paralelo: ¿tiene saldo pendiente en Claro?
   const comp = deudaComp(r);
   if (!comp) { setTimeout(() => toast('Para revisar la deuda sola, elige la compañía del cliente en la columna Teléfono.'), 2500); return false; }
   const clave = String(r.rut).replace(/[^0-9kK]/g, '').toUpperCase() + '@' + comp;
@@ -4883,6 +4957,17 @@ setTimeout(novedadesMostrar, 1800);
 window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-deuda-res') return;
   const r = CT.find(x => x.id === e.data.id); if (!r) return;
+  // Saldo en Claro de un cliente de otra compañía: va a su tarjeta, sin tocar la deuda de su compañía actual
+  if (e.data.comp === 'claro' && deudaComp(r) !== 'claro') {
+    clearTimeout(CLARO_ESPERA.get(r.id)); CLARO_ESPERA.delete(r.id);
+    const h = new Date(e.data.ts || Date.now()), f = `${String(h.getDate()).padStart(2, '0')}-${String(h.getMonth() + 1).padStart(2, '0')} ${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')}`;
+    const m = String(e.data.monto || '').replace(/\D/g, '');
+    r.deudaClaro = { deuda: !!e.data.deuda, monto: e.data.deuda && m ? clp(+m) : '', f };
+    if (r.claroNota !== e.data.ts) { notaAgregar(r, e.data.deuda ? `⚠️ Saldo pendiente en Claro${m ? ' de ' + clp(+m) : ''}` : '✅ Sin saldo pendiente en Claro'); r.claroNota = e.data.ts; }
+    r.upd = Date.now(); ctGuardar(); bolRefrescar(r);
+    $$(`#ct-body [data-id="${r.id}"] [data-k="notas"]`).forEach(x => { if (x !== document.activeElement) notaPoner(x, r.notas); });
+    return;
+  }
   const teniaDeuda = /tiene deuda/i.test(r.deuda || ''), silencioso = favSilencio.delete(r.id);
   // Revisión automática que sigue con deuda: no se anota nada ni se avisa, solo se apaga el "Revisando…"
   if (silencioso && e.data.deuda) { deudaEsperaMarca(r.id, false); const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); return; }
@@ -4901,7 +4986,7 @@ window.addEventListener('message', e => {
     r.deudaNota = e.data.ts;
   }
   r.upd = Date.now(); ctGuardar();
-  excRefrescar(r);
+  excRefrescar(r); bolRefrescar(r);
   // Revisión en segundo plano: el ejecutivo sigue en la planilla. Se actualiza solo esa fila (sin mover la pantalla ni borrar lo que está escribiendo)
   if (deudaFondo.has(r.id)) {
     deudaEsperaMarca(r.id, false);
@@ -4983,7 +5068,7 @@ function ctFichaHTML(r) {
       ? `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>Despacho</span><label class="fi-sin fi-misma" title="Márcalo si el despacho va a la misma dirección del cliente. Desmárcalo para escribir otra dirección de despacho."><input type="checkbox" data-k="despMisma"${despMisma(r) ? ' checked' : ''}> Misma dirección del cliente</label></div><div class="fi-g">${cs.map(x => x[0] !== 'direccion' ? x : despMisma(r) ? ['direccion', 'Dirección de despacho (la misma del cliente)', x[2]] : ['dirDespacho', 'Dirección de despacho (distinta a la del cliente)', 'Dirección donde se entrega el equipo']).map(campo).join('')}</div>${cxHTML(r)}</section>`
       : `<section class="fi-mod fi-m-${c}"><div class="fi-t">${ico}<span>${t}</span></div><div class="fi-g">${cs.map(campo).join('')}</div>${t === 'Venta' ? fichaLineasHTML(r) + excCajaHTML(r) : ''}${t === 'Despacho' ? cxHTML(r) : ''}</section>`; };
   return `<tr class="ficha" data-id="${r.id}"><td colspan="13"><div class="ficha-in"><div class="fi-banda">${bandaHTML(r)}</div><div class="ficha-cont">
-    <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}</div>
+    <div class="fi-top"><div class="fi-acc"><button type="button" class="btn sm red" data-ct="script" title="Abre el Script de Cierre con los datos de este cliente ya cargados">▶ Ir al Script de Cierre con este cliente</button><button type="button" class="btn sm btn-gen" data-ct="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button><button type="button" class="btn sm btn-gform" data-subir title="Abre el formulario de ventas de Google con los datos de este cliente ya escritos">${ICO_GFORM} Subir la venta al formulario</button><button type="button" class="btn sm" data-ct="copiar" title="Copia los datos del cliente para pegarlos en WhatsApp (por ejemplo, para la supervisora)">📋 Copiar datos del cliente para WhatsApp</button><button type="button" class="btn sm" data-exportar title="Archivo con todos los datos de este cliente, para WhatsApp o para otro computador">💾 Guardar cliente en un archivo</button><button type="button" class="btn sm dark" data-ct="ficha" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar esta ficha</button></div>${deudaBarra(r)}${boletasHTML(r)}</div>
     ${r.histTip ? `<div class="fi-hist">🔁 <b>Contactado antes:</b> ${esc(r.histTip)}</div>` : ''}
     <div class="fi-mods">
     <section class="fi-mod fi-m-obs"><div class="fi-t">${ICO.obs}<span>Observaciones</span></div><div class="fi-obs"><div class="fi-chips">${OBS_RAPIDAS.map(o => `<button type="button" data-obs="${esc(o)}">+ ${esc(o)}</button>`).join('')}</div><textarea data-k="notas" class="fi-obs-txt" rows="5" placeholder="Pega o escribe aquí todo lo que conversaste con el cliente">${esc(r.notas || '')}</textarea></div></section>
@@ -4992,6 +5077,13 @@ function ctFichaHTML(r) {
     <div class="fi-nota">Todo se guarda solo, sea venta o no.</div></div></div></td></tr>`;
 }
 // Completa una fila con lo leído de Genesys: solo llena lo vacío, nunca borra lo que ya escribiste
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-bolclaro], [data-bolwa]'); if (!b) return;
+  const tr = b.closest('tr[data-id]'), r = tr && CT.find(x => x.id === tr.dataset.id); if (!r) return;
+  e.stopPropagation();
+  if (b.hasAttribute('data-bolwa')) return waDialogo(r);
+  claroRevisar(r, true);
+}, true);
 /* Llamar desde Mi Planilla: el botón de Genesys de cada fila copia el número y GoExt lo marca en Genesys por la cola de salida */
 function llamarGenesys(r, numero) {
   const tel = String(numero || r.telefono || r.contacto || r.fono || '').replace(/\D/g, '').slice(-9);
@@ -5001,6 +5093,42 @@ function llamarGenesys(r, numero) {
   window.postMessage({ tipo: 'clarogo-llamar', tel }, location.origin);
   toast(`📞 Marcando ${tel} en Genesys…`);
 }
+// Franja: clic en el nombre, el RUT o la dirección los copia al tiro y aparece "✏️ Editar" para cambiarlos ahí mismo
+const COPIA_NOM = { nombre: 'Nombre', rut: 'RUT', direccion: 'Dirección' };
+document.addEventListener('click', e => {
+  const el = e.target.closest && e.target.closest('.fi-banda [data-copia]'); if (!el || el.querySelector('input')) return;
+  const tr = el.closest('tr[data-id]'), r = tr && CT.find(x => x.id === tr.dataset.id); if (!r) return;
+  const k = el.dataset.copia, val = k === 'direccion' ? dirFormato(dirTexto(r)) : String(r[k] || '').trim();
+  const editar = () => {
+    telChipCerrar();
+    el.innerHTML = `<input class="fb-edit" value="${esc(val)}" placeholder="${esc(COPIA_NOM[k])}" aria-label="${esc(COPIA_NOM[k])}">`;
+    const i = el.querySelector('input'); i.focus(); i.select();
+    let hecho = false;
+    const fin = guardar => { if (hecho) return; hecho = true;
+      const v = i.value.trim();
+      if (guardar && v !== val) {
+        if (k === 'direccion') { r.direccion = dirFormato(v); ['calle', 'num', 'int', 'comuna', 'region'].forEach(x => { delete r[x]; }); }
+        else if (k === 'rut') r.rut = rutFormato(v); else r[k] = v;
+        r.upd = Date.now(); ctGuardar();
+        $$(`#ct-body [data-id="${r.id}"] [data-k="${k}"]`).forEach(x => { x.value = k === 'direccion' ? dirTexto(r) : k === 'nombre' && !x.closest('tr.ficha') ? nombreDos(r.nombre) : r[k]; });
+        if (k === 'rut' && rutValido(r.rut)) { try { rutifAuto(r); } catch (x) {} try { deudaAuto(r); } catch (x) {} }
+        toast(`✅ ${COPIA_NOM[k]} ${k === 'direccion' ? 'actualizada' : 'actualizado'}.`);
+      }
+      setTimeout(() => bandaAct(r, true), 0);
+    };
+    i.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); fin(true); } if (ev.key === 'Escape') fin(false); });
+    i.addEventListener('blur', () => fin(true));
+  };
+  if (!val) return editar();
+  try { navigator.clipboard.writeText(val).catch(() => {}); } catch (x) {}
+  telChipCerrar();
+  telChip = document.createElement('div'); telChip.className = 'tel-chip'; telChip._y = scrollY;
+  telChip.innerHTML = `<span>✓ ${esc(COPIA_NOM[k])} ${k === 'direccion' ? 'copiada' : 'copiado'}</span><button type="button" class="ed" title="Cambiar este dato aquí mismo">✏️ Editar</button>`;
+  document.body.appendChild(telChip);
+  const b = el.getBoundingClientRect(); telChip.style.left = Math.round(Math.max(8, Math.min(innerWidth - telChip.offsetWidth - 8, b.left))) + 'px'; telChip.style.top = Math.round(b.bottom + 6) + 'px';
+  telChip.querySelector('button').onclick = editar;
+  telChipT = setTimeout(telChipCerrar, 12000);
+});
 // Clic en un número de teléfono (franja grande o casilleros): se copia al tiro y aparece "📞 Llamar" al lado
 const TEL_SEL = '.fb-tel, [data-k="telefono"], [data-k="contacto"], [data-k="fono"], [data-lmini], .fi-lineas input';
 let telChip = null, telChipT = 0;
@@ -5014,7 +5142,7 @@ document.addEventListener('click', e => {
   try { navigator.clipboard.writeText(tel).catch(() => {}); } catch (x) {}
   const tr = el.closest('tr[data-id]'), r = tr && CT.find(x => x.id === tr.dataset.id);
   telChipCerrar();
-  telChip = document.createElement('div'); telChip.className = 'tel-chip';
+  telChip = document.createElement('div'); telChip.className = 'tel-chip'; telChip._y = scrollY;
   telChip.innerHTML = `<span>✓ ${tel} copiado</span><button type="button" title="Marcar este número en Genesys">📞 Llamar</button>`;
   document.body.appendChild(telChip);
   const b = el.getBoundingClientRect(), w = telChip.offsetWidth;
@@ -5023,7 +5151,7 @@ document.addEventListener('click', e => {
   telChip.querySelector('button').onclick = () => { telChipCerrar(); llamarGenesys(r || {}, tel); };
   telChipT = setTimeout(telChipCerrar, 12000);
 }, true);
-addEventListener('scroll', () => { if (telChip) telChipCerrar(); }, true);
+addEventListener('scroll', () => { if (telChip && Math.abs(scrollY - (telChip._y || 0)) > 60) telChipCerrar(); }, { passive: true });
 window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.tipo !== 'clarogo-llamar-res') return;
   toast(e.data.ok ? `📞 Llamando a ${e.data.tel} desde Genesys` : `No se pudo marcar solo: ${e.data.paso || 'error'} El número ${e.data.tel} quedó copiado para pegarlo en Genesys.`);
@@ -5073,7 +5201,7 @@ function bandaHTML(r) {
   const busca = RUTIF_ESPERA.has(r.id) ? '<span class="fb-busca">⏳ Buscando datos del cliente…</span>' : '';
   const rutOk = rut && rutValido(rut);
   const cuadro = rutOk ? '' : `<label class="fb-rutin"><span>RUT</span><input data-k="rut" value="${esc(rut)}" placeholder="Escribe o pega el RUT aquí" inputmode="text" autocomplete="off" title="Al escribir un RUT válido se buscan solos el nombre completo, la dirección y la deuda"></label>`;
-  return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}">${grande}${busca}</div>${cuadro}<div class="fb-datos"><span class="fb-tel"${tel ? ' title="Clic: copia el número y te ofrece llamar"' : ''}>📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut">RUT ${esc(rut)}</span>` : ''}</div></div><button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
+  return `<div class="fb-quien"><div class="fb-nom${nom ? '' : ' falta'}"${nom ? ' data-copia="nombre" title="Clic: copia el nombre y te ofrece editarlo"' : ''}>${grande}${busca}</div>${cuadro}<div class="fb-datos"><span class="fb-tel"${tel ? ' title="Clic: copia el número y te ofrece llamar"' : ''}>📞 ${tel ? esc(telV) : 'Sin número'}</span><span class="fb-comp">${esc(r.origen || 'Compañía sin definir')}</span>${nom && rut ? `<span class="fb-rut" data-copia="rut" title="Clic: copia el RUT y te ofrece editarlo">RUT ${esc(rut)}</span>` : ''}</div></div>${(() => { const dir = dirTexto(r); return `<div class="fb-dir${dir ? '' : ' falta'}" data-copia="direccion" title="${dir ? 'Clic: copia la dirección y te ofrece editarla' : 'Clic para escribir la dirección del cliente'}"><span>📍 Dirección</span><b>${dir ? esc(dirFormato(dir)) : 'Sin dirección'}</b></div>`; })()}<button type="button" class="fb-cerrar" data-banda="cerrar" title="Cierra la ficha. Todo queda guardado.">▴ Cerrar ficha</button>`;
 }
 // Carril de las cápsulas de la derecha: se mide su ancho real (cambia según pantalla y zoom) y la ficha se angosta
 // lo necesario para que ningún dato del cliente quede debajo de ellas
@@ -5505,10 +5633,26 @@ function initPerfil() {
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {}
   setTimeout(perfilAvisar, 500);
 }
+// Cálculo para la cantidad de líneas que eligió el ejecutivo: plan principal + adicionales, con el total mensual
+function waLineasTexto(p, cli) {
+  const n = Math.max(+((cli || {}).nlin) || 1, 1), a = ADICIONALES[p.gb];
+  if (n < 2 || !a) return '';
+  const nd = sinDescuento((cli || {}).tventa);
+  const b1 = p.promo && !nd ? p.promo : p.price, b7 = p.price, a1 = nd ? a.luego : a.promo, a7 = a.luego;
+  const t1 = b1 + (n - 1) * a1, t7 = b7 + (n - 1) * a7, cambia = t1 !== t7;
+  const meses = Math.max(p.promo && !nd ? PROMO_MESES : 0, !nd && a.meses ? a.meses : 0);
+  const adicTxt = nd || !a.meses ? `${clp(a7)} mensual cada una` : `${clp(a1)} cada una por ${a.meses} meses, luego ${clp(a7)}`;
+  const baseTxt = p.promo && !nd ? `${clp(b1)} por ${PROMO_MESES} meses, luego ${clp(b7)}` : `${clp(b7)} mensual`;
+  return [`👥 *Tu cotización para ${n} líneas*`,
+    `1️⃣ Línea principal, ${p.title}: ${baseTxt}`,
+    `➕ ${n - 1} ${n - 1 === 1 ? 'línea adicional' : 'líneas adicionales'} (Adicional ${p.title}): ${adicTxt}`,
+    cambia && meses ? `💰 *Total mensual: ${clp(t1)} por ${meses} meses*\nDesde el mes ${meses + 1}: ${clp(t7)} mensual` : `💰 *Total mensual: ${clp(t7)}*`].join('\n');
+}
 function waTexto(planId, cli) {
   const hola = presentacion('', '', cli || {}), p = PLANES_VIGENTES.find(x => x.id === planId);
   const detalle = planId === PLAN_MAYOR.id ? mayorMensaje() : p ? vMensaje(p, sinDescuento((cli || {}).tventa)) : '';
-  return [hola, detalle, firmaTexto()].filter(Boolean).join('\n\n');
+  const lineas = p && planId !== PLAN_MAYOR.id ? waLineasTexto(p, cli) : '';
+  return [hola, detalle, lineas, firmaTexto()].filter(Boolean).join('\n\n');
 }
 function waAbrir(tel, texto, img) {
   const n = waNumero(tel); if (!n) { toast('El teléfono no es válido. Debe tener 9 dígitos, por ejemplo 9 1234 5678.'); return false; }
@@ -6252,7 +6396,7 @@ function ctPinta() {
   document.body.classList.toggle('ct-foco', $('#ct-tabla').classList.contains('enfoque') && location.hash === '#control');   // fondo oscuro: la lámina del cliente queda sola a la vista
   cliFlotPinta();
   // Recién abierta: el cliente sube hasta quedar justo debajo de los títulos fijos
-  if (animar) fichaArriba();   // recién abierta: la franja del cliente queda arriba, justo bajo el menú
+  if (animar) { fichaArriba(); const ra = CT.find(x => x.id === ctAbierto); if (ra && rutValido(ra.rut || '')) setTimeout(() => { if (!ra.deuda) deudaAuto(ra); else claroRevisar(ra); }, 900); }   // recién abierta: la franja del cliente queda arriba, justo bajo el menú
   $('#ct-body').innerHTML = lista.map((r, i) => `${i ? '<tr class="sep" aria-hidden="true"><td colspan="13"></td></tr>' : ''}<tr data-id="${r.id}" class="${i % 2 ? 'alt ' : ''}${r.id === ctNuevo ? 'nuevo ' : ''}${r.id === ctNeon ? 'neon ' : ''}${esVentaTipo(r.tipo) ? 't-venta ' : ''}${tipoColor(r.tipo)} ${r.fav ? 'fav ' : ''}${r.borrado ? 'borrado ' : ''}${r.id === ctAbierto ? 'abierta' : ''}">
     <td class="c-n">${r.borrado ? '' : `<button type="button" class="fila-x" data-ct="borrar" title="Eliminar este registro (se puede recuperar en Ver borrados)" aria-label="Eliminar registro">${ICO_BASURA}</button>`}<button class="estrella" data-ct="fav" title="${r.fav ? 'Quitar de favoritos' : 'Marcar como cliente favorito'}">${r.fav ? '★' : '☆'}</button><span data-ct="ficha" title="${esc(ctSeg(r))} · ${ctExtras(r)} datos en la ficha. Clic para abrir la ficha.">${i + 1}</span>${r.histTip ? `<span class="hist-m" title="${esc('Contactado antes. ' + r.histTip)}">🔁</span>` : ''}</td>
     <td class="c-fecha"><input data-k="fecha" value="${esc(fmtF(r.fecha))}" placeholder="DD-MM-AAAA" title="${esc(fmtF(r.fecha))}"><input data-k="hora" class="hora-2" value="${esc(r.hora)}" placeholder="HH:MM" title="Hora"></td>
