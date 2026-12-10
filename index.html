@@ -1702,6 +1702,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
 @keyframes frRevela{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #ct-tabla tr.fr.llega .fr-banda{animation:frLlega 1.6s cubic-bezier(.22,1,.36,1) both}
 @keyframes frLlega{from{box-shadow:0 0 0 1px rgba(125,211,252,.9),0 0 34px rgba(129,140,248,.55)}to{box-shadow:0 0 0 1px rgba(125,211,252,.55),0 12px 32px rgba(2,6,23,.4)}}
+.ct-vista[hidden]{display:none!important}
 </style>
 </head>
 <body data-view="inicio">
@@ -2101,7 +2102,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
         <button class="cb-btn cb-imp" id="ct-importar" title="Carga la planilla desde ClaroGo-planilla.json (o un Excel o archivo antiguo de ClaroGo!). Junta los clientes sin borrar nada. También puedes arrastrar el archivo a la planilla.">📂 Importar</button><input type="file" id="ct-imp-file" accept=".csv,.xlsx,.txt,.json,text/plain,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         <button class="cb-btn cb-suave" id="ct-prueba" title="Crea un cliente de prueba con 6 líneas para ver cómo se sube la venta línea por línea">🧪 Prueba</button>
         </div></details>
-        <div class="ct-vista" role="group" aria-label="Vista de la planilla"><button type="button" data-vista="franja" title="Cada cliente como franja: nombre, contacto, número a portar, compañías y dirección. Clic en la franja para abrir la ficha">▬ Franja</button><button type="button" data-vista="media" title="Vista mediana: cada cliente en su propia cápsula, con más espacio">▤ Mediana</button><button type="button" data-vista="compacta" title="Una sola línea por cliente, como antes">☰ Compacta</button></div>
+        <div class="ct-vista" role="group" aria-label="Vista de la planilla" hidden></div>
       </div>
       <div class="cb-fila cb-filtros">
         <input type="search" id="ct-q" placeholder="🔎 Buscar por RUT, nombre, teléfono u observación" autocomplete="off">
@@ -2427,7 +2428,7 @@ body.ct-cerrando #cli-flot{pointer-events:none}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.6.2';
+const APP_VERSION = '3.6.3';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -6652,7 +6653,8 @@ function ctAScript(r) {
    Cada cliente se ve como la franja negra de la ficha: nombre, contacto, número a portar, su compañía y Claro, y dirección.
    Un clic en la parte negra abre la ficha. El cliente activo (el que se está trabajando) lleva un marco neón,
    igual que los botones de la derecha, que quedan siempre a la vista y actúan sobre ese cliente. */
-const ctVista = () => { let v = ''; try { v = localStorage.getItem('clarogo_vista_ct2') || ''; } catch (e) {} return ['franja', 'media', 'compacta'].includes(v) ? v : 'franja'; };
+// Desde 3.6.3 Mi Planilla se ve solo como Franja (pedido de Eduardo). Las otras vistas quedan en el código, sin botón.
+const ctVista = () => 'franja';
 const ctVistaFranja = () => ctVista() === 'franja';
 let ctActivo = '';
 function frActivoId() {

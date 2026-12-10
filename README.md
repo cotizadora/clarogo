@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.6.3 (10-12-2026)
+- Pedido de Eduardo: Mi Planilla queda solo con la vista Franja. Se quitaron los botones Mediana y Compacta; aunque alguien los tuviera elegidos antes, la planilla entra en Franja. El código de esas vistas queda guardado, sin botón.
+
 ### ClaroGo! 3.6.2 (10-12-2026)
 - Vista Franja: al bajar por la lista, el contorno neón ya no se dibuja encima de las barras fijas de arriba (Guardar, búsqueda y filtros). Si la franja del cliente activo queda escondida bajo esas barras, el contorno se oculta hasta que vuelve a verse.
 
