@@ -69,6 +69,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 3.2.0 (10-12-2026) Compañía de origen en la ficha
+- Pedido de Eduardo: al agregar la línea principal y las adicionales desde la ficha (vista desplegada) siempre debe poder elegirse y cambiarse la compañía de origen.
+- Ficha, "Números a portar": la línea 1 tiene su selector de compañía (en rojo mientras no se elija) y cada línea adicional tiene el suyo. Por defecto las adicionales repiten la de la línea 1; si se cambia, queda marcada.
+- Ficha y fila chica quedan sincronizadas. Al quitar una línea adicional, su compañía se va con ella.
+- Es el mismo dato que usa el Front (GoExt carga cada línea con su compañía).
+
 ### ClaroGo! 3.1.0 y GoExt 1.90.0 (10-12-2026)
 - Franja negra: bajo la dirección aparece si hay sucursales Chilexpress en la comuna del cliente (amarillo con la cantidad, gris si no hay, o "sin revisar"). Un clic lleva directo a la zona de sucursales de la ficha y la marca; si la comuna no se ha revisado, pide la búsqueda.
 - Evaluar en Front: ClaroGo! manda todas las líneas a portar, cada una con su número y la compañía de donde viene (pueden ser distintas).

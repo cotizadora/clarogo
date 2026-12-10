@@ -704,17 +704,18 @@ body.pf-falta .mute-banner{display:none!important}
 .fi-lineas{margin-top:12px;padding-top:10px;border-top:2px dashed #6cc795}
 .fl-t{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin:0 0 9px;color:#0d6438}
 .fi-lineas .fl-cuenta{margin-left:auto;font-size:.72rem;font-weight:700;text-transform:none;letter-spacing:0;color:#0d6438}
-.fl-fila{display:grid;grid-template-columns:auto minmax(110px,150px) minmax(130px,170px) 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.fl-fila{display:grid;grid-template-columns:auto minmax(110px,150px) minmax(105px,130px) minmax(130px,170px) 1fr;gap:8px;align-items:center;margin-bottom:8px}
 .fl-n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0d6438;color:#fff;font-weight:800;font-size:.8rem}
 .fl-fila input,.fl-fila select{height:34px;border-radius:9px}
 .fl-precio{font-size:.82rem;font-weight:700;color:#1f2430}
 .ln-ui.ln-filas{flex-direction:column;align-items:stretch;gap:6px}
-.ln-ui.ln-filas .ln-item{display:grid;grid-template-columns:26px minmax(110px,150px) 1fr auto;gap:8px;align-items:center;border:0;background:transparent;overflow:visible}
+.ln-ui.ln-filas .ln-item{display:grid;grid-template-columns:26px minmax(110px,150px) minmax(105px,130px) 1fr auto;gap:8px;align-items:center;border:0;background:transparent;overflow:visible}
 .ln-ui.ln-filas .ln-item i{width:26px;height:26px;border-radius:50%;padding:0;background:#13804a;font-size:.8rem}
 .ln-ui.ln-filas .ln-item input{width:auto;height:34px;border:1px solid var(--border)!important;border-radius:9px;background:#fff}
 .ln-ui.ln-filas .ln-plan{font-size:.82rem;font-weight:700;color:#13804a}
 .ln-ui.ln-filas .ln-add{align-self:flex-start}
-@media (max-width:700px){.fl-fila{grid-template-columns:auto 1fr}.fl-fila select,.fl-precio{grid-column:2}.ln-ui.ln-filas .ln-item{grid-template-columns:26px 1fr auto}.ln-ui.ln-filas .ln-plan{grid-column:2}}
+.ln-ui.ln-filas .ln-comp{height:34px;border-radius:9px;font-size:.82rem}.ln-ui.ln-filas .ln-comp:not(.propia){color:#6b7280}.fl-comp.falta{border-color:#e3000f!important;background:#fff4f4}
+@media (max-width:700px){.fl-fila{grid-template-columns:auto 1fr}.fl-fila select,.fl-precio{grid-column:2}.ln-ui.ln-filas .ln-item{grid-template-columns:26px 1fr auto}.ln-ui.ln-filas .ln-plan,.ln-ui.ln-filas .ln-comp{grid-column:2}}
 .fi-t{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.74rem;font-weight:800;color:inherit;text-transform:uppercase;letter-spacing:.07em;margin:0 0 9px}
 .fi-t svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;padding:5px;box-sizing:content-box;background:#fff;border-radius:9px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
 .fi-hist{margin:-4px 0 12px;padding:8px 12px;border-radius:12px;background:#fff4c2;border:2px solid #f0c000;color:#5c4300;font-size:.82rem}
@@ -2372,7 +2373,7 @@ body.ct-foco #v-control{padding-bottom:0}
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3983,6 +3984,7 @@ function fichaLineasHTML(r) {
   const faltan = nLineas(r) > 1 && lineasDe(r).length < nLineas(r);
   return `<div class="fi-lineas${faltan ? ' neon' : ''}"><div class="fl-t"><span>📱 Números a portar</span><select data-k="nlin" class="nlin-sel fl-nlin" title="Cantidad de líneas que trae el cliente. Con 2 o más, pide el número de cada línea.">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<option value="${n}"${nLineas(r) === n ? ' selected' : ''}>${n} ${n === 1 ? 'línea' : 'líneas'} a portar</option>`).join('')}</select>${faltan ? `<small class="fl-aviso">Escribe los números que te dicta el cliente</small>` : ''}</div>
     <div class="fl-fila"><span class="fl-n">1</span>${portarFichaHTML(r)}
+      <select data-k="origen" class="fl-comp${r.origen ? '' : ' falta'}" aria-label="Compañía de origen de la línea principal" title="Compañía de origen de la línea 1. Es la que se usa para revisar la deuda.">${origenOpciones(r.origen)}</select>
       <select data-k="plan" aria-label="Plan de la línea principal"><option value="">Elegir plan</option>${planes}</select>
       <span class="fl-precio">${esc(ofertaLinea(r, 0) || 'Línea principal')}</span></div>
     <input type="hidden" data-k="adic" value="${esc(r.adic || '')}"><div class="ln-ui ln-filas" data-fila="${r.id}"></div></div>`;
@@ -4017,6 +4019,11 @@ function compCeldaHTML(r) {
   return `<select data-k="origen" title="Compañía de origen de la línea 1. Es la que se usa para revisar la deuda.">${origenOpciones(r.origen)}</select>`
     + Array.from({ length: extra }, (_, i) => `<select data-acomp="${i}" class="${ao[i] ? 'propia' : ''}" title="Compañía de origen de la línea ${i + 2}">${origenOpciones(ao[i] || r.origen)}</select>`).join('');
 }
+// Ficha: selector de compañía de cada línea adicional (vacío = la misma de la línea 1)
+const compFicha = id => i => { const r = CT.find(x => x.id === id); if (!r) return ''; const v = adicOrigenes(r)[i] || '';
+  return `<select data-acomp="${i}" class="ln-comp${v ? ' propia' : ''}" aria-label="Compañía de origen de la línea ${i + 2}" title="Compañía de origen de la línea ${i + 2}. Si no la cambias, es la misma de la línea 1.">${origenOpciones(v || r.origen)}</select>`; };
+// Al quitar una línea adicional, su compañía se va con ella y las de abajo suben un lugar
+function compQuitar(id, i) { const r = CT.find(x => x.id === id); if (!r) return; const ao = adicOrigenes(r); ao.splice(i, 1); while (ao.length && !ao[ao.length - 1]) ao.pop(); r.adicOrigen = ao.join('|'); }
 function compRepintar(r) { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-comp`); if (td && !td.contains(document.activeElement)) td.innerHTML = compCeldaHTML(r); }
 // Fila chica: un casillero por cada línea adicional, apenas la cantidad de líneas es 2 o más (el mismo dato "adic" de la ficha)
 function lnMiniHTML(r) {
@@ -4053,7 +4060,7 @@ function initLineas() {
 }
 /* Cuadros de líneas: un número por cuadro, botón para agregar y pegar varios de una vez.
    Escribe en un campo oculto (el mismo dato "adic" de siempre) y avisa con input/change, así planilla, Script y extensión siguen igual. */
-function lineasUI(cont, oculto, etiqueta) {
+function lineasUI(cont, oculto, etiqueta, comp) {
   if (!cont || !oculto || cont.dataset.listo) return; cont.dataset.listo = '1';
   const leer = () => String(oculto.value || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
   const escribir = (nums, tipo) => { oculto.value = nums.map(s => s.trim()).filter(Boolean).join(', '); oculto.dispatchEvent(new Event(tipo, { bubbles: true })); };
@@ -4063,7 +4070,7 @@ function lineasUI(cont, oculto, etiqueta) {
     const nums = leer(); if (enfocar === 'nuevo') nums.push('');
     while (nums.length < req()) nums.push('');
     const faltan = nums.slice(0, req()).filter(n => !String(n).trim()).length;
-    cont.innerHTML = nums.map((n, i) => `<span class="ln-item${!String(n).trim() && i < req() ? ' falta' : ''}"><i>${i + 2}</i><input value="${esc(n)}" data-i="${i}" inputmode="numeric" placeholder="9XXXXXXXX" aria-label="Línea ${i + 2}">${etiqueta ? `<small class="ln-plan">${esc(etiqueta(i))}</small>` : ''}<button type="button" data-q="${i}" title="Quitar esta línea">✕</button></span>`).join('')
+    cont.innerHTML = nums.map((n, i) => `<span class="ln-item${!String(n).trim() && i < req() ? ' falta' : ''}"><i>${i + 2}</i><input value="${esc(n)}" data-i="${i}" inputmode="numeric" placeholder="9XXXXXXXX" aria-label="Línea ${i + 2}">${comp ? comp(i) : ''}${etiqueta ? `<small class="ln-plan">${esc(etiqueta(i))}</small>` : ''}<button type="button" data-q="${i}" title="Quitar esta línea">✕</button></span>`).join('')
       + `<button type="button" class="btn sm ln-add" data-add>+ Agregar línea</button><span class="ln-cuenta${faltan ? ' falta' : ''}">${faltan ? `Faltan ${faltan} ${faltan === 1 ? 'número' : 'números'} de las ${req() + 1} líneas` : leer().length ? `Total: ${leer().length + 1} líneas (principal + ${leer().length})` : 'Solo la línea principal'}</span>`;
     if (enfocar === 'nuevo') { const ins = cont.querySelectorAll('input'); ins[ins.length - 1].focus(); }
   };
@@ -4079,7 +4086,7 @@ function lineasUI(cont, oculto, etiqueta) {
   });
   cont.addEventListener('click', e => {
     if (e.target.closest('[data-add]')) { escribir(todos(), 'change'); pinta('nuevo'); return; }
-    const q = e.target.closest('[data-q]'); if (q) { const lista = todos(); lista.splice(+q.dataset.q, 1); escribir(lista, 'change'); pinta(); }
+    const q = e.target.closest('[data-q]'); if (q) { const lista = todos(); lista.splice(+q.dataset.q, 1); if (comp) compQuitar(cont.dataset.fila, +q.dataset.q); escribir(lista, 'change'); pinta(); }
   });
   pinta();
 }
@@ -6460,7 +6467,7 @@ function ctPinta() {
   </tr>${r.id === ctAbierto && !r.borrado ? ctFichaHTML(r).replace('<tr class="ficha"', `<tr class="ficha${i % 2 ? ' alt' : ''}${animar ? ' abre' : ''}"`) : ''}`).join('');
   $$('#ct-body textarea.nom').forEach(nomAlto); if (window.__notaUbicar) window.__notaUbicar();
   setTimeout(railAjustar, 0); setTimeout(railAjustar, 1100);
-  $$('#ct-body .ln-ui').forEach(c => lineasUI(c, c.previousElementSibling, c.dataset.fila ? etiquetaAdic(c.dataset.fila) : null));
+  $$('#ct-body .ln-ui').forEach(c => lineasUI(c, c.previousElementSibling, c.dataset.fila ? etiquetaAdic(c.dataset.fila) : null, c.dataset.fila ? compFicha(c.dataset.fila) : null));
   $('#ct-vacio').hidden = lista.length > 0;
   // Si el período oculta registros, se dice cuántos hay y se ofrece verlos (los registros nunca se borran solos)
   const ocultos = verBorr ? 0 : CT.filter(r => !r.borrado).length - lista.length;
@@ -6795,7 +6802,7 @@ function initControl() {
     if (el.dataset.k === 'adic') { const mini = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) .ln-mini`); if (mini && !mini.contains(document.activeElement)) mini.innerHTML = lnMiniHTML(r); compRepintar(r); }
     if (el.dataset.k === 'adic' && nLineas(r) !== +$(`#ct-body tr[data-id="${r.id}"]:not(.ficha) [data-k="nlin"]`)?.value) { $$(`#ct-body [data-id="${r.id}"] [data-k="nlin"]`).forEach(s => { s.value = nLineas(r); }); excRefrescar(r); }
     if (el.dataset.k === 'tipo') { const tr = el.closest('tr'); tr.classList.toggle('t-venta', esVentaTipo(el.value)); el.title = tipoTitulo(el.value); tr.classList.remove('t-verde', 't-rojo', 't-amarillo'); if (tipoColor(el.value)) tr.classList.add(tipoColor(el.value)); }
-    if (el.dataset.k === 'origen') { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); excRefrescar(r); if (e.type === 'change') { $$(`#ct-body tr[data-id="${r.id}"]:not(.ficha) [data-acomp]:not(.propia)`).forEach(x => { x.innerHTML = origenOpciones(r.origen); }); } }
+    if (el.dataset.k === 'origen') { const td = $(`#ct-body tr[data-id="${r.id}"]:not(.ficha) td.c-deu`); if (td) td.innerHTML = deudaBoton(r); excRefrescar(r); if (e.type === 'change') { $$(`#ct-body tr[data-id="${r.id}"] [data-acomp]:not(.propia)`).forEach(x => { x.innerHTML = origenOpciones(r.origen); }); } $$(`#ct-body tr.ficha[data-id="${r.id}"] .fl-comp`).forEach(x => x.classList.toggle('falta', !r.origen)); }
     // RUT listo (Enter, clic afuera o cambio de celda): nombre, dirección y deuda se buscan solos en segundo plano
     if (el.dataset.k === 'rut' && e.type === 'change') { rutifAuto(r); deudaAuto(r); }
     // Mientras se escribe (en la fila o en la ficha): apenas el RUT es válido se busca el nombre completo y la deuda
@@ -6834,6 +6841,7 @@ function initControl() {
     const ao = adicOrigenes(r), i = +sel.dataset.acomp, v = sel.value === origenNorm(r.origen) ? '' : sel.value;
     ao[i] = v; while (ao.length && !ao[ao.length - 1]) ao.pop();
     r.adicOrigen = ao.join('|'); sel.classList.toggle('propia', !!v); r.upd = Date.now(); if (!r.trabajado) r.trabajado = true; ctGuardar();
+    $$(`#ct-body tr[data-id="${r.id}"] [data-acomp="${i}"]`).forEach(x => { if (x !== sel) { x.innerHTML = origenOpciones(v || r.origen); x.classList.toggle('propia', !!v); } });
     toast(`Línea ${i + 2}: ${sel.value || 'sin compañía'}`);
   });
   body.addEventListener('change', e => {
