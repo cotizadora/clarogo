@@ -69,6 +69,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 3.7.8 (10-12-2026)
+- Nuevo acceso **Actualizar oferta ClaroGo** (`herramientas/actualizar-oferta.ps1` y `Actualizar oferta ClaroGo.bat`): ventana con los precios actuales de los planes, líneas adicionales, Persona Mayor y PNG. Se cambian los que correspondan, se pueden reemplazar las láminas y la fuente es obligatoria. Publica, sube la versión, anota el cambio con su fuente en este historial y avisa cuando está en línea.
+- Traspaso a Sarai simplificado: solo actualiza oferta, stock y horario con los accesos del escritorio. Se quitó todo lo de Claude Code de `TRASPASO-SARAI.md` y de `preparar-pc-sarai.bat` (ahora crea los tres accesos), y se borró `herramientas/CLAUDE-sarai.md`.
+
 ### 3.7.7 (10-12-2026)
 - Traspaso de la administración a Sarai: guía `TRASPASO-SARAI.md` (qué recibe, cómo preparar su PC, cómo usar Claude Code, tareas diarias, reglas y accesos, sin datos personales ni claves), el archivo `herramientas/preparar-pc-sarai.bat` (instala Git, descarga el repositorio, crea los accesos de stock y horario en el escritorio, deja las instrucciones para Claude Code y abre el inicio de sesión de GitHub con su propia cuenta) y `herramientas/CLAUDE-sarai.md`.
 
