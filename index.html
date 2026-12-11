@@ -1142,6 +1142,29 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .agl-b .pago-script{background:#16a34a !important;color:#fff !important;border-color:#16a34a !important;font-weight:800}
 @media (prefers-reduced-motion:reduce){.agl-card.pago{animation:none}}
 @media (max-width:900px){.agl-dos{flex-direction:column}.agl-dos.dos .agl-pagos{padding-left:0;border-left:0;border-top:2px dashed #b7e4c7;padding-top:12px}}
+/* Láminas en cápsula: anchas y bajas, una debajo de otra (dos columnas cuando hay espacio) para ver más clientes y llamar más rápido */
+.agl-grid,.agl-pagos .agl-grid{grid-template-columns:repeat(auto-fill,minmax(430px,1fr));justify-content:stretch;gap:9px;max-height:420px}
+.agl-card{height:auto;min-height:76px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 10px 8px 12px;border-radius:999px}
+.agl-card:hover{transform:translateY(-1px)}
+.agl-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:1.25rem;background:#eef1f6;box-shadow:inset 0 0 0 2px #d5dbe6}
+.agl-card.atrasado .agl-ico{background:linear-gradient(180deg,#ff4d4d,#d0000d);box-shadow:0 0 12px rgba(255,40,40,.5)}
+.agl-card.hoy .agl-ico{background:#fff3c4;box-shadow:inset 0 0 0 2px #f0c000}
+.agl-card.pago .agl-ico{background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:0 0 12px rgba(34,197,94,.5)}
+.agl-card.atrasado{background:linear-gradient(90deg,#ffe9e9,#fff 55%)}
+.agl-card.hoy{background:linear-gradient(90deg,#fff6d6,#fff 55%)}
+.agl-card.pago{background:linear-gradient(90deg,#dcfce7,#fff 55%)}
+.agl-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+.agl-hora{font-size:.7rem}
+.agl-nom{font-size:.88rem;line-height:1.15;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.agl-tel{font-size:.76rem}
+.agl-obs{flex:none;font-size:.7rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agl-obs:empty{display:none}
+.agl-acc{display:flex;flex-direction:column;gap:4px;width:200px}
+.agl-acc .agl-llamar{height:28px;margin:0;border-radius:999px}
+.agl-acc .agl-b{display:flex;gap:4px}
+.agl-acc .agl-b button{flex:1 1 auto;height:24px;padding:0 6px;border-radius:999px;font-size:.7rem;white-space:nowrap}
+.agl-pagos .agl-t{justify-content:flex-start}
+@media (max-width:520px){.agl-grid,.agl-pagos .agl-grid{grid-template-columns:1fr}.agl-card{grid-template-columns:38px minmax(0,1fr);border-radius:24px}.agl-ico{width:38px;height:38px}.agl-acc{grid-column:1/-1;width:auto}}
 /* Ficha de un cliente que ya pagó: la cápsula "Ir al Script" invita a leerle el contrato */
 .cf-btn.cf-script.pago-invita{background:linear-gradient(180deg,#22c55e,#15803d) !important;animation:pagoNeon 2s ease-in-out infinite !important}
 /* Cuadro de agenda: lo último de la observación del cliente */
@@ -1909,9 +1932,9 @@ window.CG_FIESTAS = (() => {
       return dia(fl((h + l - 7 * m + 114) / 31), (h + l - 7 * m + 114) % 31 + 1);
     })();
     return {
-      navidad: [dia(12, 1), dia(12, 29)], anonuevo: [dia(12, 30), new Date(yr + 1, 0, 4)], enamorados: [dia(2, 12), dia(2, 15)], mujer: [dia(3, 7), dia(3, 9)],
+      navidad: [dia(12, 1), dia(12, 25)], anonuevo: [dia(12, 26), new Date(yr + 1, 0, 8)], enamorados: [dia(2, 12), dia(2, 15)], mujer: [dia(3, 7), dia(3, 9)],
       pascua: [antes(pascua, 3), pascua], trabajador: [dia(4, 30), dia(5, 1)], madre: [antes(domingo(5, 2), 3), domingo(5, 2)], glorias: [dia(5, 20), dia(5, 21)],
-      padre: [antes(domingo(6, 3), 3), domingo(6, 3)], indigena: [dia(6, 19), dia(6, 21)], nino: [antes(domingo(8, 2), 3), domingo(8, 2)], patrias: [dia(9, 10), dia(9, 20)],
+      padre: [antes(domingo(6, 3), 3), domingo(6, 3)], indigena: [dia(6, 19), dia(6, 21)], nino: [antes(domingo(8, 2), 3), domingo(8, 2)], patrias: [dia(9, 1), dia(9, 30)],
       orgullo: [dia(6, 26), dia(6, 28)]
     };
   };
@@ -1919,7 +1942,7 @@ window.CG_FIESTAS = (() => {
     trabajador: '🛠️ Día del Trabajador', madre: '💐 Día de la Madre', glorias: '⚓ Glorias Navales', padre: '👔 Día del Padre', indigena: '☀️ Pueblos Indígenas (We Tripantu)',
     nino: '🎈 Día del Niño', patrias: '🇨🇱 Fiestas Patrias', orgullo: '🏳️‍🌈 Día del Orgullo y la Diversidad' };
   const enRango = ([a, b]) => hoy0 >= a.getTime() && hoy0 <= b.getTime();
-  // El 1 al 4 de enero cae en el Año Nuevo que partió el año anterior
+  // El 1 al 8 de enero cae en el Año Nuevo que partió el año anterior
   // Efemérides: músicos, bandas, discos y días entretenidos [mmdd, título, texto, dibujo]. Si cae una fiesta ese día, manda la fiesta.
   const EF = [
     ['0108', 'ELVIS Y BOWIE', 'LOS DOS NACIERON UN 8 DE ENERO (1935 Y 1947)', 'micro'],
@@ -1983,7 +2006,7 @@ window.CG_FIESTAS = (() => {
   ];
   const mdHoy = String(M).padStart(2, '0') + String(D).padStart(2, '0');
   const doy = Math.round((hoy0 - new Date(Y, 0, 1).getTime()) / 864e5);
-  // El 1 al 4 de enero cae en el Año Nuevo que partió el año anterior
+  // El 1 al 8 de enero cae en el Año Nuevo que partió el año anterior
   const hoyFiesta = Object.keys(NOMBRES).find(k => enRango(rangos(Y)[k]) || (k === 'anonuevo' && enRango(rangos(Y - 1)[k])));
   const hoyId = qs.get('fiesta') || hoyFiesta || (EF.some(e => e[0] === mdHoy) ? 'ef_' + mdHoy : 'dia_' + (doy % DIA.length));
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -2928,7 +2951,7 @@ window.CG_FIESTAS = (() => {
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '4.0.4';
+const APP_VERSION = '4.1.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -6572,24 +6595,26 @@ function agPinta() {
   const hace = r => { const m = Math.round((Date.now() - agFecha(r.agenda)) / 60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `hace ${Math.floor(m / 1440)} día${m >= 2880 ? 's' : ''}`; };
   const caja = p.querySelector('.agl-grid'), sc = caja ? caja.scrollTop : 0;   // se repinta cada 15 segundos sin perder el desplazamiento
   const agendaHTML = !pend.length ? '' : `<div class="agl-t"><span>⏰ Llamadas agendadas <b>${pend.length}</b></span>${vencidas.length ? `<span class="agl-v">${vencidas.length} vencida${vencidas.length > 1 ? 's' : ''}</span>` : ''}</div>
-    <div class="agl-grid">${[...vencidas, ...resto].map(r => { const v = agEstado(r) === 'atrasado'; return `<div class="agl-card ${agEstado(r)}" data-ag="${r.id}" title="Clic para ir a este cliente en la planilla">
-      <span class="agl-hora">${v ? '⏰ Vencida ' + hace(r) : '🕑 ' + esc(agCuando(r))}</span>
-      <b class="agl-nom">${esc(r.nombre || 'Cliente sin nombre')}</b>
-      <span class="agl-tel">${esc(r.telefono || 'Sin teléfono')}${r.origen ? ' · ' + esc(origenNorm(r.origen)) : ''}</span>
-      <span class="agl-obs">${esc(r.agendaObs || r.tipo || '')}</span>
-      <button type="button" class="agl-llamar" data-agb="llamar" title="Llamar a este cliente desde Genesys (cola de salida)"><svg class="gico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3"/></svg> Llamar ahora</button>
-      <div class="agl-b"><button type="button" data-agb="ver">Ver cliente</button><button type="button" data-agb="mas15">+15 min</button><button type="button" data-agb="cambiar">Cambiar</button><button type="button" class="ok" data-agb="hecho">✓ Ya llamé</button></div></div>`; }).join('')}</div>`;
+    <div class="agl-grid">${[...vencidas, ...resto].map(r => { const est = agEstado(r), v = est === 'atrasado'; return `<div class="agl-card ${est}" data-ag="${r.id}" title="Clic para ir a este cliente en la planilla">
+      <span class="agl-ico" aria-hidden="true">${v ? '⏰' : est === 'hoy' ? '🕑' : '📅'}</span>
+      <div class="agl-info"><span class="agl-hora">${v ? 'Vencida ' + hace(r) : esc(agCuando(r))}</span>
+      <b class="agl-nom" title="${esc(r.nombre || '')}">${esc(r.nombre || 'Cliente sin nombre')}</b>
+      <span class="agl-tel">📞 ${esc(r.telefono || 'Sin teléfono')}${r.origen ? ' · ' + esc(origenNorm(r.origen)) : ''}</span>
+      <span class="agl-obs" title="${esc(r.agendaObs || r.tipo || '')}">${esc(r.agendaObs || r.tipo || '')}</span></div>
+      <div class="agl-acc"><button type="button" class="agl-llamar" data-agb="llamar" title="Llamar a este cliente desde Genesys (cola de salida)"><svg class="gico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="11.2" cy="2.6" r="1.8"/><rect x="4.2" y="5.4" width="6" height="9.4" rx="3"/></svg> Llamar ahora</button>
+      <div class="agl-b"><button type="button" data-agb="ver" title="Ver cliente en la planilla">Ver</button><button type="button" data-agb="mas15" title="Posponer 15 minutos">+15</button><button type="button" data-agb="cambiar" title="Cambiar la hora de la llamada">Cambiar</button><button type="button" class="ok" data-agb="hecho" title="Ya llamé a este cliente">✓ Llamé</button></div></div></div>`; }).join('')}</div>`;
   // Al otro extremo: clientes que ya pagaron su boleta (tenían deuda y la última revisión salió sin deuda)
   const hacePago = r => { const m = Math.round((Date.now() - r.pagoTs) / 60000); return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h` : `hace ${Math.floor(m / 1440)} d`; };
   const icoComp = r => { const port = DEUDA_PORTALES.find(x => x[0] === deudaComp(r)); return port ? icoEnlace(port[2]) : ''; };
   const pagosHTML = !pagados.length ? '' : `<div class="agl-t pago-t"><span>✅ Ya pagaron su boleta <b>${pagados.length}</b></span><span class="pago-sub">Llámalos y léeles el contrato</span></div>
     <div class="agl-grid">${pagados.map(r => `<div class="agl-card pago" data-ag="${r.id}" title="Clic para ir a la ficha de este cliente">
-      <span class="agl-hora">✅ Pagó ${hacePago(r)}</span>
-      <b class="agl-nom">${esc(r.nombre || 'Cliente sin nombre')}</b>
+      <span class="agl-ico" aria-hidden="true">✅</span>
+      <div class="agl-info"><span class="agl-hora">Pagó ${hacePago(r)}</span>
+      <b class="agl-nom" title="${esc(r.nombre || '')}">${esc(r.nombre || 'Cliente sin nombre')}</b>
       <span class="agl-tel pago-comp">${icoComp(r)}${esc(r.telefono || 'Sin teléfono')}${!icoComp(r) && r.origen ? ' · ' + esc(origenNorm(r.origen)) : ''}</span>
-      <span class="agl-obs">Tu cliente ya pagó su boleta</span>
-      <button type="button" class="agl-llamar" data-agb="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button>
-      <div class="agl-b"><button type="button" data-agb="ficha">Ver ficha</button><button type="button" class="pago-script" data-agb="script">▶ Ir al Script</button><button type="button" class="ok" data-agb="pagolisto" title="Ya lo atendí: sale de esta lista">✓ Listo</button></div></div>`).join('')}</div>`;
+      <span class="agl-obs">Ya pagó su boleta: léele el contrato</span></div>
+      <div class="agl-acc"><button type="button" class="agl-llamar" data-agb="llamar" title="Llamar a este cliente desde Genesys (cola de salida)">${ICO_GEN} Llamar</button>
+      <div class="agl-b"><button type="button" data-agb="ficha" title="Abrir la ficha del cliente">Ficha</button><button type="button" class="pago-script" data-agb="script" title="Ir al Script de cierre">▶ Script</button><button type="button" class="ok" data-agb="pagolisto" title="Ya lo atendí: sale de esta lista">✓ Listo</button></div></div></div>`).join('')}</div>`;
   p.innerHTML = `<div class="agl-dos${pend.length && pagados.length ? ' dos' : ''}">${pend.length ? `<section class="agl-sec">${agendaHTML}</section>` : ''}${pagados.length ? `<section class="agl-sec agl-pagos">${pagosHTML}</section>` : ''}</div>`;
   const g = p.querySelector('.agl-grid'); if (g) g.scrollTop = sc;
 }

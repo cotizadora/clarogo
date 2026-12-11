@@ -69,6 +69,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.1.0 (11-12-2026)
+- Pedido de Eduardo: en Mi Planilla, las láminas de llamadas agendadas y de clientes que ya pagaron su boleta ahora son cápsulas anchas y bajas, con puntas redondeadas. Se mantiene la distribución: agendadas a la izquierda y ya pagaron a la derecha, cada una como lista hacia abajo (si hay solo una de las dos, sus cápsulas se ordenan en dos columnas). Caben muchos más clientes y se llama más rápido con el scroll.
+- Cada cápsula tiene un círculo de color a la izquierda: rojo con reloj para las vencidas, amarillo para las de hoy, verde con ✅ para los que ya pagaron. Muestra la hora, el nombre completo (hasta dos líneas), el teléfono con la compañía y la observación, y a la derecha el botón Llamar con los botones chicos (Ver, +15, Cambiar, ✓ Llamé o Ficha, ▶ Script, ✓ Listo).
+- Entradas de fiestas más largas: Fiestas Patrias todo septiembre (1 al 30), Navidad del 1 al 25 de diciembre y Año Nuevo desde el 26 de diciembre hasta el 8 de enero.
+
 ### 4.0.4 (10-12-2026)
 - Arreglo: en Mi Planilla las fichas todavía se cortaban a la derecha en algunos computadores (por ejemplo con el zoom del navegador subido o la pantalla más angosta). Ahora ClaroGo! mide el ancho real que necesitan las fichas y la posición real del menú lateral: el menú se achica lo necesario y, si aun así no alcanza, la planilla se achica un poco o se puede deslizar de lado. Nunca queda nada cortado.
 
