@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing versión 5 (15-12-2026)
+- Cada cliente muestra a la vista el equipo que llevó o iba a llevar y su plan.
+
 ### Apps del celular (15-12-2026)
 - Administración ClaroGo! versión 5 y Remarketing versión 4: botón "Actualizar app" y aviso automático cuando hay una versión nueva. No borra la clave de GitHub ni lo trabajado.
 

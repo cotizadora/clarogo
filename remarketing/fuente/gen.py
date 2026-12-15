@@ -21,6 +21,12 @@ def cat(e):
     if 'RECHAZ' in e or 'CAP' in e: return 'porta'
     if any(k in e for k in ('RETIRO','DEVOLU','RANGO','NUEVO ENVIO')): return 'entrega'
     return 'desiste'
+def equipo(h):
+    e=S(h[7]); con=U(h[18])
+    if U(e) in ('SI','SÍ'): return 'Sí, modelo no registrado'
+    if U(e)=='NO' or (not e and con=='NO'): return 'Sin equipo'
+    if e: return e
+    return 'Sí, modelo no registrado' if con=='SI' else ''
 def tel(x):
     d=re.sub(r'\D','',str(x or ''))
     if len(d)==11 and d.startswith('56'): d=d[2:]
@@ -35,11 +41,11 @@ for r in rows:
     hs=sorted(hist[k],key=lambda h:h[0] if isinstance(h[0],datetime.datetime) else datetime.datetime.min); ult=hs[-1]
     ev=[]
     for h in hs:
-        x={'f':fecha(h[0]),'tipo':S(h[2]),'plan':S(h[6]),'equipo':S(h[7]),'estado':S(h[21]).capitalize(),'motivo':S(h[22]).capitalize(),'ffin':fecha(h[23]),'ej':S(h[1]).title(),'origen':S(h[17])}
+        x={'f':fecha(h[0]),'tipo':S(h[2]),'plan':S(h[6]),'equipo':equipo(h),'estado':S(h[21]).capitalize(),'motivo':S(h[22]).capitalize(),'ffin':fecha(h[23]),'ej':S(h[1]).title(),'origen':S(h[17])}
         if x not in ev: ev.append(x)
     clientes[k]={'nombre':S(ult[3]).title(),'rut':S(ult[4]),'tel':next((tel(h[5]) for h in reversed(hs) if tel(h[5])),''),
       'correo':next((S(h[12]).lower() for h in reversed(hs) if '@' in S(h[12])),''),'dir':S(ult[10]),'comuna':S(ult[16]).title(),'region':S(ult[15]),
-      'cat':cat(U(ult[21])),'ultima':fecha(ult[0]),'hist':ev}
+      'cat':cat(U(ult[21])),'equipo':next((x for x in (equipo(h) for h in reversed(hs)) if x and x!='Sin equipo' and 'no registrado' not in x),'') or next((x for x in (equipo(h) for h in reversed(hs)) if x),''),'ultima':fecha(ult[0]),'hist':ev}
 lista=sorted(clientes.values(),key=lambda c:datetime.datetime.strptime(c['ultima'],'%d-%m-%Y') if c['ultima'] else datetime.datetime.min,reverse=True)
 clave=os.environ['CLAVE']; sal=os.urandom(16); iv=os.urandom(12)
 key=PBKDF2HMAC(hashes.SHA256(),32,sal,250000).derive(clave.encode())
