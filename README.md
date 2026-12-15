@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing versión 7 (15-12-2026)
+- Botón "Actualizar app" también en la pantalla de la clave. Dedicatoria "Hecho para Ada✨" en la cabecera.
+
 ### Remarketing versión 6 (15-12-2026)
 - Nuevo filtro "Con equipo" para ver solo a los clientes que llevaban o iban a llevar equipo.
 
