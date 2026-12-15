@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing versión 9 (15-12-2026)
+- Barra de control arriba, en una fila: fecha de la base de clientes, Actualizar (limpia la caché y trae la versión y la base más nuevas) y Respaldo.
+
 ### Remarketing versión 8 (15-12-2026)
 - Cuando la planilla trae el SKU del equipo, se muestra el nombre según el stock publicado (actual o anterior).
 

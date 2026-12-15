@@ -6,10 +6,10 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef0f4;color:#171a21}
 header{background:#1f2937;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
-header h1{margin:0;font-size:1.1rem}header .ada{font-size:.85rem;opacity:1;color:#fde68a;font-weight:600}header small{display:block;opacity:.85;font-size:.78rem}
+header h1{margin:0;font-size:1.1rem}.control{display:flex;gap:6px;align-items:stretch;margin-top:8px}.control span{flex:1.3;font-size:.78rem;line-height:1.25;background:#374151;border-radius:10px;padding:6px 10px}.control button{flex:1;white-space:nowrap;border:0;border-radius:10px;padding:8px 6px;font:700 .82rem inherit;font-family:inherit;background:#fde68a;color:#1f2937}header .ada{font-size:.85rem;opacity:1;color:#fde68a;font-weight:600}header small{display:block;opacity:.85;font-size:.78rem}
 main{max-width:560px;margin:0 auto;padding:12px}
 .filtros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.filtros button{border:0;border-radius:10px;padding:8px 4px;font:600 .78rem inherit;font-family:inherit;background:#374151;color:#fff}
+.filtros button{border:0;border-radius:10px;padding:6px 3px;font:600 .74rem inherit;font-family:inherit;background:#374151;color:#fff}
 .filtros button.on{background:#fff;color:#1f2937}
 input[type=search],input[type=password],textarea,select{width:100%;font:inherit;padding:11px;border:1.5px solid #c9ced8;border-radius:12px;background:#fff}
 header input[type=search]{margin-top:8px;border:0}
@@ -36,28 +36,27 @@ textarea{min-height:56px;font-size:.9rem}
 .aviso-version{background:#fef3c7;color:#78350f;padding:10px 14px;font-size:.95rem;text-align:center}.aviso-version button{margin-left:6px;border:0;border-radius:10px;padding:8px 12px;font:700 .9rem inherit;font-family:inherit;background:#78350f;color:#fff}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>ClaroGo! Remarketing</h1><small class="ada">Hecho para Ada✨</small><small id="vers">versión 8 · Uso interno, no compartir</small>
+<header><h1>ClaroGo! Remarketing</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 9 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
+<div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
 <div class="filtros" id="filtros"></div></div></header>
 <main>
 <section class="card" id="login"><h2>Ingresa la clave</h2><p class="sub">Esta lista tiene datos personales de clientes. Úsala solo para llamarlos y no compartas la clave.</p>
 <form id="f"><input type="password" id="clave" placeholder="Clave" autocomplete="off">
 <label class="chk"><input type="checkbox" id="recordar" checked> Recordar la clave en este celular</label>
-<button class="btn">Abrir</button></form><div class="err" id="err"></div>
-<button class="btn gris" onclick="actualizarApp()">🔄 Actualizar app</button></section>
+<button class="btn">Abrir</button></form><div class="err" id="err"></div></section>
 <p class="cuenta" id="cuenta"></p><div id="lista"></div>
 <section class="card" id="respaldo" hidden><h2>Respaldo de lo trabajado</h2>
 <p class="sub">Las gestiones quedan guardadas en este celular. Descarga un respaldo de vez en cuando: si cambias de celular o borras los datos del navegador, lo cargas y recuperas todo.</p>
 <p class="sub" id="persist"></p>
 <button class="btn" id="bajar">Descargar respaldo</button>
 <button class="btn gris" id="subir">Cargar respaldo</button><input type="file" id="archivo" accept=".json,application/json" hidden>
-<button class="btn gris" onclick="actualizarApp()">🔄 Actualizar app</button>
 <button class="btn gris" id="salir">Cerrar sesión en este celular</button></section>
 </main>
 <script>
 'use strict';
-const VERSION_N = 8;
+const VERSION_N = 9;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -71,7 +70,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 8';
+const D=__DATOS__, VERSION='versión 9';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -95,7 +94,7 @@ async function abrir(clave){
  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(D.s),iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(D.i)},key,b64(D.d))));}
-function listo(j){C=j.c;GEN=j.gen;$('#vers').textContent=VERSION+' · lista actualizada el '+j.gen+' · Uso interno';
+function listo(j){C=j.c;GEN=j.gen;$('#vers').textContent=VERSION+' · Uso interno, no compartir';$('#base').innerHTML='📅 Base al<br><b>'+esc(j.gen)+'</b>';$('#ir-respaldo').hidden=false;
  $('#login').hidden=true;$('#barra').hidden=false;$('#respaldo').hidden=false;filtros();pinta();persistir();}
 $('#f').onsubmit=async ev=>{ev.preventDefault();$('#err').textContent='';const c=$('#clave').value.trim();
  try{const j=await abrir(c);if($('#recordar').checked)try{localStorage.setItem(KCLAVE,c)}catch(e){};$('#clave').value='';listo(j);}catch(e){$('#err').textContent='Clave incorrecta.'}};
@@ -136,6 +135,7 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
   el.querySelector('select[data-k=cia]').onchange=ev=>{const e=est();e[r]=Object.assign(e[r]||{},{cia:ev.target.value});guardarTodo(e);filtros();pinta();};
   el.querySelector('button[data-k=guardar]').onclick=()=>{const res=el.querySelector('select[data-k=r]').value;if(!res)return alert('Elige en qué terminó la llamada.');
    const e=est(),s=e[r]||{};s.g=(s.g||[]).concat({f:new Date().toISOString(),r:res,nota:el.querySelector('textarea').value.trim()});e[r]=s;guardarTodo(e);filtros();pinta();};});}
+$('#ir-respaldo').onclick=()=>$('#respaldo').scrollIntoView({behavior:'smooth'});
 $('#bajar').onclick=()=>{const blob=new Blob([JSON.stringify({app:'clarogo-remarketing',lista:GEN,guardado:new Date().toISOString(),estado:est()},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-remarketing-'+new Date().toISOString().slice(0,10)+'.json';a.click();};
 $('#subir').onclick=()=>$('#archivo').click();
