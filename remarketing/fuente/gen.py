@@ -21,11 +21,32 @@ def cat(e):
     if 'RECHAZ' in e or 'CAP' in e: return 'porta'
     if any(k in e for k in ('RETIRO','DEVOLU','RANGO','NUEVO ENVIO')): return 'entrega'
     return 'desiste'
+# Nombres de equipos por SKU, sacados del stock publicado (actual y todas sus versiones anteriores en git)
+import subprocess, csv, io
+REPO=os.path.join(AQUI,'..','..')
+SKU={}
+def _cargar_skus():
+    try: hs=subprocess.check_output(['git','-C',REPO,'log','--format=%H','--','datos/stock.csv'],text=True).split()
+    except Exception: hs=[]
+    textos=[]
+    for h in reversed(hs):
+        try: textos.append(subprocess.check_output(['git','-C',REPO,'show',h+':datos/stock.csv']).decode('utf-8-sig'))
+        except Exception: pass
+    try: textos.append(open(os.path.join(REPO,'datos','stock.csv'),encoding='utf-8-sig').read())
+    except Exception: pass
+    for t in textos:
+        for r in csv.DictReader(io.StringIO(t),delimiter=';'):
+            if r.get('sku'): SKU[r['sku'].strip()]=(r['marca'].strip().title()+' '+r['modelo'].strip()).strip()
+_cargar_skus()
+def nombre_equipo(e):
+    m=re.search(r'(?<!\d)(7\d{7})(?!\d)',e)
+    if m and m.group(1) in SKU: return SKU[m.group(1)]+' (SKU '+m.group(1)+')'
+    return e
 def equipo(h):
     e=S(h[7]); con=U(h[18])
     if U(e) in ('SI','SÍ'): return 'Sí, modelo no registrado'
     if U(e)=='NO' or (not e and con=='NO'): return 'Sin equipo'
-    if e: return e
+    if e: return nombre_equipo(e)
     return 'Sí, modelo no registrado' if con=='SI' else ''
 def tel(x):
     d=re.sub(r'\D','',str(x or ''))

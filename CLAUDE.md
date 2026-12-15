@@ -96,5 +96,6 @@ Administración ClaroGo! es la app del celular de Eduardo para mantener el porta
 
 ClaroGo! Remarketing (`remarketing/`) es para los vendedores: clientes que no terminaron en entrega. Reglas:
 - El repositorio es público: nunca subir la planilla de ventas, datos personales sin cifrar ni la clave. Solo se publica `remarketing/index.html` generado con `CLAVE=... python3 -I remarketing/fuente/gen.py "Consulta de Ventas.xlsx"`.
+- Si el equipo viene con SKU, se muestra el nombre según `datos/stock.csv` (actual y versiones anteriores en git). Por eso conviene generar desde un clon con historial.
 - Se excluyen las ventas Finalizadas o con Entrega exitosa, las que siguen en curso y los RUT que después sí compraron.
 - Lo trabajado se guarda en el celular de cada vendedor (`remk_estado`) y Limpiar caché del portal lo conserva. Sube "versión N" en la plantilla en cada cambio.

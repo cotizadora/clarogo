@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing versión 8 (15-12-2026)
+- Cuando la planilla trae el SKU del equipo, se muestra el nombre según el stock publicado (actual o anterior).
+
 ### Remarketing versión 7 (15-12-2026)
 - Botón "Actualizar app" también en la pantalla de la clave. Dedicatoria "Hecho para Ada✨" en la cabecera.
 
