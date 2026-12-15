@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.2.5 (15-12-2026)
+- Stock de Equipos: el navegador ya no puede autocompletar el buscador. Queda vacío al abrir, al recargar y cada vez que se entra a Stock.
+
 ### 4.2.4 (15-12-2026)
 - Stock de Equipos: el buscador siempre parte vacío. El navegador volvía a poner lo último escrito al recargar la página.
 

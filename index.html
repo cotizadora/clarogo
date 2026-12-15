@@ -2378,7 +2378,7 @@ window.CG_FIESTAS = (() => {
     <div class="note" style="margin-bottom:10px;border-left:4px solid var(--red)"><b>Importante:</b> en el Front solo pasan los equipos con <b>más de 60 unidades</b> en stock. En <span class="st st-hi" style="padding:1px 7px">verde</span> los que pasan y en <span class="st st-lo" style="padding:1px 7px">rojo</span> los de 60 o menos: no los ofrezcas. "Copiar lista filtrada" copia solo los verdes.</div>
     <div class="s-act mal" id="s-act"><span class="i">📅</span><div><small>Última actualización del stock</small><b>Cargando fecha…</b></div></div>
     <div class="card filters">
-      <input class="full" type="search" id="s-q" placeholder="Buscar modelo, marca o SKU" autocomplete="off">
+      <input class="full" type="search" id="s-q" name="cg-buscar-stock" placeholder="Buscar modelo, marca o SKU" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly>
       <select id="s-marca"><option value="">Todas las marcas</option></select>
       <select id="s-pie">
         <option value="">Cualquier pie</option>
@@ -2951,7 +2951,7 @@ window.CG_FIESTAS = (() => {
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '4.2.4';
+const APP_VERSION = '4.2.5';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3833,7 +3833,11 @@ function initStock() {
   $('#s-q').addEventListener('input', repintar);
   // El buscador siempre parte vacío: el navegador puede devolver lo último escrito al recargar o al volver a la página
   const sqVaciar = () => { const q = $('#s-q'); if (q && q.value) { q.value = ''; repintar(); } };
-  sqVaciar(); addEventListener('load', sqVaciar); addEventListener('pageshow', e => { if (e.persisted) sqVaciar(); });
+  sqVaciar(); addEventListener('load', sqVaciar); addEventListener('pageshow', sqVaciar);
+  // Se habilita para escribir solo cuando la persona toca el buscador: así el navegador no lo autocompleta
+  const sqHabilitar = () => $('#s-q').removeAttribute('readonly');
+  ['pointerdown', 'focus', 'keydown'].forEach(t => $('#s-q').addEventListener(t, sqHabilitar));
+  addEventListener('hashchange', () => { if (location.hash === '#stock' && document.activeElement !== $('#s-q')) sqVaciar(); });
   ['#s-marca', '#s-pie', '#s-solo'].forEach(s => $(s).addEventListener('change', repintar));
   $('#s-limpiar').onclick = () => {
     $('#s-q').value = ''; $('#s-marca').value = ''; $('#s-pie').value = ''; $('#s-solo').checked = false;
