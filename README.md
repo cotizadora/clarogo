@@ -72,7 +72,7 @@ Opción con Tampermonkey:
 ### Remarketing versión 10 (15-12-2026)
 - Botón Instalar para Android, que desaparece cuando la app ya está instalada.
 - Guía "¿Qué es esta app y cómo usarla?" para Ada y explicación por audio con la fecha de la base: suena una vez al día al primer toque y se puede repetir con el botón Escuchar explicación.
-- Limpiar caché del portal también conserva la guía y el audio del día (ClaroGo! sin cambio de versión).
+- Limpiar caché del portal también conserva la guía y el audio del día (ClaroGo! 4.3.1).
 
 ### Remarketing versión 9 (15-12-2026)
 - Barra de control arriba, en una fila: fecha de la base de clientes, Actualizar (limpia la caché y trae la versión y la base más nuevas) y Respaldo.
