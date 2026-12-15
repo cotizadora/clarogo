@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ClaroGo! Stock</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d00513">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f2f3f6;color:#171a21}
+header{background:#d00513;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+header h1{margin:0;font-size:1.35rem}header small{opacity:.9}
+main{max-width:520px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0000001a}
+.card h2{margin:0 0 8px;font-size:1.05rem}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:700 1.05rem inherit;font-family:inherit;background:#1f2937;color:#fff;text-align:center;text-decoration:none;cursor:pointer;margin-top:10px}
+.btn.red{background:#d00513}.btn.ghost{background:#e8eaef;color:#171a21}.btn:disabled{opacity:.55}
+input[type=date],input[type=password]{width:100%;font:inherit;padding:13px;border:1.5px solid #c9ced8;border-radius:12px;margin-top:6px}
+.note{border-radius:12px;padding:12px;margin-top:10px;background:#eaf1fd}.note.red{background:#fdeaea;color:#8c0009}.note.green{background:#e7f7ee;color:#0b5e2e}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
+.nums div{background:#f2f3f6;border-radius:12px;padding:10px 4px}.nums b{display:block;font-size:1.5rem}.nums span{font-size:.75rem;color:#5b6270}
+ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-left:20px;margin:8px 0}a{color:#b00410}
+</style>
+</head>
+<body>
+<header><h1>ClaroGo! Stock</h1><small>Herramienta no oficial de Eduardo Pérez</small></header>
+<main>
+  <section class="card"><h2>Stock publicado ahora</h2><div id="actual">Consultando…</div></section>
+
+  <section class="card" id="conectar" hidden>
+    <h2>Conectar este celular (una sola vez)</h2>
+    <ol>
+      <li>Entra a GitHub con la cuenta <b>cotizadora</b> y abre <a href="https://github.com/settings/personal-access-tokens/new?name=ClaroGo+stock&amp;description=Publicar+el+stock+desde+el+celular&amp;target_name=cotizadora&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">Crear clave</a>.</li>
+      <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca <b>clarogo</b>.</li>
+      <li>En <b>Permissions</b> revisa que <b>Contents</b> diga <b>Read and write</b>.</li>
+      <li>Presiona <b>Generate token</b>, copia la clave y pégala aquí.</li>
+    </ol>
+    <input type="password" id="token" placeholder="github_pat_..." autocomplete="off">
+    <button class="btn" id="guardar">Conectar</button>
+    <div id="token-msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>Actualizar stock</h2>
+    <input type="file" id="archivo" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <button class="btn red" id="elegir">📂 Elegir el Excel descargado</button>
+    <div id="revision"></div>
+    <div id="publicar-caja" hidden>
+      <label style="display:block;margin-top:12px;font-weight:700">Fecha del stock<input type="date" id="fecha"></label>
+      <button class="btn red" id="publicar">Publicar para todos</button>
+    </div>
+    <div id="estado"></div>
+  </section>
+
+  <a class="btn ghost" href="../#stock">Ver el stock en ClaroGo!</a>
+  <button class="btn ghost" id="desconectar" hidden>Desconectar este celular</button>
+</main>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const isoLocal = d => { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+async function abrirZip(buf) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf), td = new TextDecoder();
+  let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('el archivo no es un Excel .xlsx (si es .xls, ábrelo en Excel y guárdalo como .xlsx)');
+  const n = v.getUint16(e + 10, true), arch = {}; let p = v.getUint32(e + 16, true);
+  for (let i = 0; i < n; i++) {
+    const ln = v.getUint16(p + 28, true), lx = v.getUint16(p + 30, true), lc = v.getUint16(p + 32, true);
+    arch[td.decode(u8.subarray(p + 46, p + 46 + ln))] = { metodo: v.getUint16(p + 10, true), comp: v.getUint32(p + 20, true), off: v.getUint32(p + 42, true) };
+    p += 46 + ln + lx + lc;
+  }
+  return async nombre => {
+    const f = arch[nombre]; if (!f) return null;
+    const ini = f.off + 30 + v.getUint16(f.off + 26, true) + v.getUint16(f.off + 28, true), datos = u8.subarray(ini, ini + f.comp);
+    if (f.metodo === 0) return td.decode(datos);
+    return new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  };
+}
+async function leerXlsx(buf) {
+  const zip = await abrirZip(buf), xml = s => new DOMParser().parseFromString(s || '<x/>', 'application/xml');
+  const texto = el => [...el.getElementsByTagName('t')].map(t => t.textContent).join('');
+  const ss = await zip('xl/sharedStrings.xml'), S = ss ? [...xml(ss).getElementsByTagName('si')].map(texto) : [];
+  const wb = xml(await zip('xl/workbook.xml')), rels = xml(await zip('xl/_rels/workbook.xml.rels')), destino = {};
+  [...rels.getElementsByTagName('Relationship')].forEach(r => { destino[r.getAttribute('Id')] = r.getAttribute('Target'); });
+  const hojas = [];
+  for (const h of [...wb.getElementsByTagName('sheet')]) {
+    let t = destino[h.getAttribute('r:id')] || ''; t = t.startsWith('/') ? t.slice(1) : 'xl/' + t;
+    const filas = [];
+    for (const row of [...xml(await zip(t)).getElementsByTagName('row')]) {
+      const f = []; let col = -1;
+      for (const c of [...row.getElementsByTagName('c')]) {
+        const ref = c.getAttribute('r');
+        col = ref ? ref.replace(/\d+/g, '').split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : col + 1;
+        const tipo = c.getAttribute('t'), ve = c.getElementsByTagName('v')[0];
+        let val = ve ? ve.textContent : '';
+        if (tipo === 's') val = S[+val] ?? ''; else if (tipo === 'inlineStr') val = texto(c); else if (tipo === 'e') val = '#N/A';
+        f[col] = val;
+      }
+      filas[(+row.getAttribute('r') || filas.length + 1) - 1] = f;
+    }
+    hojas.push({ nombre: h.getAttribute('name') || '', filas: Array.from(filas, f => f || []) });
+  }
+  return hojas;
+}
+// Fecha desde el nombre del archivo: "... 16-11.xlsx" o "... 16-11-2026.xlsx"
+function fechaDeNombre(nombre) {
+  const m = String(nombre).match(/(?:^|\D)(\d{1,2})[-_.](\d{1,2})(?:[-_.](\d{4}|\d{2}))?(?=\D|$)/);
+  if (!m || +m[2] < 1 || +m[2] > 12 || +m[1] < 1 || +m[1] > 31) return '';
+  const hoy = new Date();
+  let y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : hoy.getFullYear();
+  if (!m[3] && new Date(y, +m[2] - 1, +m[1]) - hoy > 30 * 864e5) y--;
+  return isoLocal(new Date(y, +m[2] - 1, +m[1]));
+}
+function stockDesdeExcel(hojas, archivo) {
+  const N = s => normal(String(s ?? '')), txt = s => String(s ?? '').trim();
+  const num = s => { const x = parseFloat(String(s ?? '').replace(',', '.')); return isFinite(x) ? Math.round(x) : NaN; };
+  const cab = (h, req) => { for (let i = 0; i < Math.min(h.filas.length, 25); i++) { const f = (h.filas[i] || []).map(N); if (req.every(r => f.includes(r))) return { i, f, h }; } return null; };
+  let cS = null, cP = null;
+  for (const h of hojas) {
+    if (!cS) { const c = cab(h, ['material', 'marca', 'stockdisp', 'piereferencial', '18cuotasreferenciales']); if (c) { cS = c; continue; } }
+    if (!cP) { const c = cab(h, ['status', 'sku', 'modelocomercial', 'piereferencial', '18cuotasreferenciales']); if (c) cP = c; }
+  }
+  if (!cS) throw new Error('no encontré la hoja Stock con las columnas Material, Marca, Stock disp., Pie Referencial y 18 cuotas referenciales');
+  const S = { sku: cS.f.indexOf('material'), marca: cS.f.indexOf('marca'), modelo: cS.f.indexOf('modelo'), stock: cS.f.indexOf('stockdisp'), pie: cS.f.indexOf('piereferencial'), cuotas: cS.f.indexOf('18cuotasreferenciales') };
+  const P = cP && { status: cP.f.indexOf('status'), sku: cP.f.indexOf('sku'), marca: cP.f.indexOf('marca'), modelo: cP.f.indexOf('modelocomercial'), pie: cP.f.indexOf('piereferencial'), cuotas: cP.f.indexOf('18cuotasreferenciales') };
+  const pl = new Map();
+  if (P) cP.h.filas.slice(cP.i + 1).forEach(f => { const sku = txt(f[P.sku]); if (sku && !pl.has(sku)) pl.set(sku, f); });
+  const res = { rows: [], errores: [], avisos: [] }, vistos = new Set(), sinPrecio = [];
+  let dup = 0, conStock = 0, sinStock = 0, antiguos = 0;
+  cS.h.filas.slice(cS.i + 1).forEach(f => {
+    const sku = txt(f[S.sku]); if (!sku || !/\d/.test(sku)) return;
+    if (vistos.has(sku)) { const y = res.rows.find(r => r.sku === sku); if (y) { y.stock += Math.max(0, num(f[S.stock]) || 0); dup++; } return; }
+    const p = pl.get(sku), modelo = (p && txt(p[P.modelo])) || txt(f[S.modelo]), pie = num(f[S.pie]), cuotas = num(f[S.cuotas]);
+    if (isNaN(pie) || isNaN(cuotas)) { sinPrecio.push(modelo || sku); return; }
+    vistos.add(sku); conStock++;
+    res.rows.push({ sku, marca: txt(f[S.marca]).toUpperCase(), modelo, stock: Math.max(0, num(f[S.stock]) || 0), pie, cuotas });
+  });
+  if (P) pl.forEach((f, sku) => {
+    if (vistos.has(sku)) return;
+    if (N(f[P.status]) !== 'vigente') { antiguos++; return; }
+    const pie = num(f[P.pie]), cuotas = num(f[P.cuotas]); if (isNaN(pie) || isNaN(cuotas) || !txt(f[P.modelo])) return;
+    vistos.add(sku); sinStock++;
+    res.rows.push({ sku, marca: txt(f[P.marca]).toUpperCase(), modelo: txt(f[P.modelo]), stock: 0, pie, cuotas });
+  });
+  res.avisos.push(`${conStock} equipos de la hoja Stock y ${sinStock} vigentes sin stock de la hoja ${cP ? cP.h.nombre : 'Planilla'}.`);
+  if (!P) res.avisos.push('No encontré la hoja Planilla: los nombres quedan como vienen en la hoja Stock y no se agregan equipos sin stock.');
+  if (sinPrecio.length) res.avisos.push(`${sinPrecio.length} productos con stock no traen pie o cuota (#N/A) y no se incluyen: ${sinPrecio.slice(0, 5).join(', ')}${sinPrecio.length > 5 ? '…' : ''}`);
+  if (antiguos) res.avisos.push(`${antiguos} equipos sin stock que no están Vigentes en la planilla no se incluyen.`);
+  if (dup) res.avisos.push(`${dup} SKU vienen en más de una fila de la hoja Stock. Sumé su stock.`);
+  res.info = { fecha: fechaDeNombre(archivo), archivo, precios: cP ? cP.h.nombre : '' };
+  return res;
+}
+function aCSV(rows) {
+  const q = s => /[;"\n]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : s;
+  return '\uFEFF' + 'sku;marca;modelo;stock;pie;cuotas\r\n' + rows.map(r => [q(r.sku), q(r.marca), q(r.modelo), r.stock, r.pie, r.cuotas].join(';')).join('\r\n') + '\r\n';
+}
+const GH = { repo: 'cotizadora/clarogo', rama: 'main', key: 'clarogo_gh_token' };
+const ghToken = () => { try { return localStorage.getItem(GH.key) || ''; } catch (e) { return ''; } };
+const b64utf8 = s => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 8192) bin += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(bin); };
+async function ghFetch(url, token, opt = {}) {
+  const r = await fetch('https://api.github.com/repos/' + GH.repo + url, Object.assign({}, opt, { cache: 'no-store', headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' } }));
+  if (r.status === 401) throw new Error('La clave de GitHub no es válida o venció. Crea una nueva y vuelve a conectar.');
+  if (r.status === 403) throw new Error('La clave de GitHub no tiene permiso para escribir. Revisa que Contents tenga Read and write.');
+  return r;
+}
+async function ghGuardarArchivo(ruta, texto, mensaje, token) {
+  const r0 = await ghFetch(`/contents/${ruta}?ref=${GH.rama}&t=${Date.now()}`, token);
+  if (!r0.ok && r0.status !== 404) throw new Error('GitHub respondió ' + r0.status + ' al leer ' + ruta);
+  const sha = r0.ok ? (await r0.json()).sha : undefined;
+  const r = await ghFetch(`/contents/${ruta}`, token, { method: 'PUT', body: JSON.stringify({ message: mensaje, content: b64utf8(texto), sha, branch: GH.rama }) });
+  if (!r.ok) throw new Error(r.status === 404 ? 'La clave no tiene acceso al repositorio clarogo.' : 'GitHub respondió ' + r.status + ' al guardar ' + ruta);
+}
+
+let pendiente = null, info = null;
+const nota = (t, c = '') => `<div class="note ${c}">${t}</div>`;
+const dmy = iso => String(iso || '').split('-').reverse().join('-');
+const leerInfo = async () => { const r = await fetch('../datos/stock-info.json?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('sin datos'); return r.json(); };
+async function pintaActual() {
+  try { const j = await leerInfo(); $('#actual').innerHTML = `<b>${esc(dmy(j.fecha))}</b>: ${+j.equipos} equipos, ${+j.conStock} con stock.<br><small>${esc(j.archivo || '')}</small>`; }
+  catch (e) { $('#actual').textContent = 'No pude consultarlo. Revisa tu conexión.'; }
+}
+function pintaConexion() { const ok = !!ghToken(); $('#conectar').hidden = ok; $('#desconectar').hidden = !ok; }
+$('#guardar').onclick = async () => {
+  const t = $('#token').value.trim(), m = $('#token-msg'); if (!t) return void (m.innerHTML = nota('Pega la clave de GitHub.', 'red'));
+  $('#guardar').disabled = true;
+  try {
+    const r = await ghFetch('', t); if (!r.ok) throw new Error(r.status === 404 ? 'La clave no tiene acceso al repositorio clarogo.' : 'GitHub respondió ' + r.status);
+    localStorage.setItem(GH.key, t); $('#token').value = ''; m.innerHTML = ''; pintaConexion();
+  } catch (e) { m.innerHTML = nota(esc(e.message), 'red'); } finally { $('#guardar').disabled = false; }
+};
+$('#desconectar').onclick = () => { if (confirm('¿Borrar la clave guardada en este celular?')) { try { localStorage.removeItem(GH.key); } catch (e) {} pintaConexion(); } };
+$('#elegir').onclick = () => $('#archivo').click();
+$('#archivo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  pendiente = null; $('#publicar-caja').hidden = true; $('#estado').innerHTML = '';
+  $('#revision').innerHTML = nota('Leyendo ' + esc(f.name) + '…');
+  try {
+    const res = stockDesdeExcel(await leerXlsx(await f.arrayBuffer()), f.name);
+    if (!res.rows.length) throw new Error('no encontré equipos en el Excel');
+    pendiente = res.rows; info = res.info;
+    $('#revision').innerHTML = nota('<b>' + esc(f.name) + '</b><br>Precios: ' + esc(info.precios || 'sin hoja Planilla'), 'green')
+      + `<div class="nums"><div><b>${pendiente.length}</b><span>equipos</span></div><div><b>${pendiente.filter(r => r.stock > 0).length}</b><span>con stock</span></div><div><b>${pendiente.filter(r => r.stock > 60).length}</b><span>pasan el Front</span></div></div>`
+      + '<ul>' + res.avisos.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>';
+    $('#fecha').value = info.fecha || isoLocal(new Date()); $('#publicar-caja').hidden = false;
+  } catch (er) { $('#revision').innerHTML = nota('No pude leer el archivo: ' + esc(er.message) + '.', 'red'); }
+};
+$('#publicar').onclick = async () => {
+  const token = ghToken(), fecha = $('#fecha').value, est = $('#estado');
+  if (!token) { pintaConexion(); $('#conectar').scrollIntoView({ behavior: 'smooth' }); return void (est.innerHTML = nota('Primero conecta este celular con GitHub.', 'red')); }
+  if (!fecha) return void (est.innerHTML = nota('Indica la fecha del stock.', 'red'));
+  if (!pendiente || !confirm(`¿Publicar el stock del ${dmy(fecha)} para todos? (${pendiente.length} equipos)`)) return;
+  const nuevo = Object.assign({}, info, { fecha, publicado: new Date().toISOString(), equipos: pendiente.length, conStock: pendiente.filter(r => r.stock > 0).length });
+  const bloquear = v => { $('#publicar').disabled = $('#elegir').disabled = v; };
+  bloquear(true); est.innerHTML = nota('Publicando…');
+  try {
+    await ghGuardarArchivo('datos/stock.csv', aCSV(pendiente), `Stock del ${dmy(fecha)} (desde el celular)`, token);
+    await ghGuardarArchivo('datos/stock-info.json', JSON.stringify(nuevo, null, 1) + '\n', `Fecha del stock ${dmy(fecha)}`, token);
+  } catch (er) { bloquear(false); return void (est.innerHTML = nota(esc(er.message) + ' Vuelve a presionar Publicar.', 'red')); }
+  est.innerHTML = nota('Publicado. Esperando que el sitio se actualice (uno o dos minutos)…');
+  $('#publicar-caja').hidden = true; $('#elegir').disabled = false; $('#publicar').disabled = false;
+  for (let i = 0; i < 24; i++) {
+    await new Promise(r => setTimeout(r, 10000));
+    try { if ((await leerInfo()).publicado === nuevo.publicado) { pintaActual(); return void (est.innerHTML = nota(`✓ Listo. El stock del ${dmy(fecha)} ya está en línea.`, 'green') + '<a class="btn" href="../?stocklisto=1#stock">Compartir imagen en WhatsApp</a>'); } } catch (er) {}
+  }
+  est.innerHTML = nota('Quedó publicado, pero el sitio está tardando. Revísalo en unos minutos.');
+};
+pintaActual(); pintaConexion();
+</script>
+</body>
+</html>

@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.2.0 (15-12-2026)
+- Nueva app para actualizar el stock desde el celular: https://cotizadora.github.io/clarogo/stock/ . Se elige el Excel descargado, se revisa el resumen y se publica. Usa las mismas reglas que el portal. La primera vez pide la clave de GitHub.
+
 ### 4.1.0 (11-12-2026)
 - Pedido de Eduardo: en Mi Planilla, las láminas de llamadas agendadas y de clientes que ya pagaron su boleta ahora son cápsulas anchas y bajas, con puntas redondeadas. Se mantiene la distribución: agendadas a la izquierda y ya pagaron a la derecha, cada una como lista hacia abajo (si hay solo una de las dos, sus cápsulas se ordenan en dos columnas). Caben muchos más clientes y se llama más rápido con el scroll.
 - Cada cápsula tiene un círculo de color a la izquierda: rojo con reloj para las vencidas, amarillo para las de hoy, verde con ✅ para los que ya pagaron. Muestra la hora, el nombre completo (hasta dos líneas), el teléfono con la compañía y la observación, y a la derecha el botón Llamar con los botones chicos (Ver, +15, Cambiar, ✓ Llamé o Ficha, ▶ Script, ✓ Listo).
