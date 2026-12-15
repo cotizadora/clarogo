@@ -36,7 +36,7 @@ textarea{min-height:56px;font-size:.9rem}
 .aviso-version{background:#fef3c7;color:#78350f;padding:10px 14px;font-size:.95rem;text-align:center}.aviso-version button{margin-left:6px;border:0;border-radius:10px;padding:8px 12px;font:700 .9rem inherit;font-family:inherit;background:#78350f;color:#fff}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>ClaroGo! Remarketing</h1><small id="vers">versión 5 · Uso interno, no compartir</small>
+<header><h1>ClaroGo! Remarketing</h1><small id="vers">versión 6 · Uso interno, no compartir</small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
 <div class="filtros" id="filtros"></div></div></header>
@@ -56,7 +56,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 5;
+const VERSION_N = 6;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -70,7 +70,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 5';
+const D=__DATOS__, VERSION='versión 6';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -104,10 +104,11 @@ const q=$('#q');['pointerdown','focus','keydown'].forEach(t=>q.addEventListener(
 q.oninput=()=>pinta();
 function grupo(c,e){const u=ultimaDe(e[c.rut]);return !u?'nuevo':tipoRes(u.r)==='s'?'seg':'fin'}
 function filtros(){const e=est(),n=f=>C.filter(c=>pasa(c,f,e)).length;
- const F=[['todos','Todos'],['nuevo','Sin gestionar'],['seg','En seguimiento'],['fin','Cerrados'],...Object.entries(CAT)];
+ const F=[['todos','Todos'],['equipo','📱 Con equipo'],['nuevo','Sin gestionar'],['seg','En seguimiento'],['fin','Cerrados'],...Object.entries(CAT)];
  $('#filtros').innerHTML=F.map(([c,t])=>`<button data-c="${c}" class="${c===filtro?'on':''}">${t} (${n(c)})</button>`).join('');
  $('#filtros').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtro=b.dataset.c;filtros();pinta();scrollTo(0,0)});}
-function pasa(c,f,e){if(f==='todos')return true;if(CAT[f])return c.cat===f;return grupo(c,e)===f}
+const conEquipo=c=>!!c.equipo&&c.equipo!=='Sin equipo';
+function pasa(c,f,e){if(f==='todos')return true;if(f==='equipo')return conEquipo(c);if(CAT[f])return c.cat===f;return grupo(c,e)===f}
 function pinta(){const t=q.value.trim().toLowerCase(),e=est();
  const L=C.filter(c=>pasa(c,filtro,e)&&(!t||[c.nombre,c.rut,c.comuna].join(' ').toLowerCase().includes(t)));
  $('#cuenta').textContent=L.length+' clientes · los sin gestionar primero';

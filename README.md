@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing versión 6 (15-12-2026)
+- Nuevo filtro "Con equipo" para ver solo a los clientes que llevaban o iban a llevar equipo.
+
 ### Remarketing versión 5 (15-12-2026)
 - Cada cliente muestra a la vista el equipo que llevó o iba a llevar y su plan.
 
