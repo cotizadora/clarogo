@@ -92,9 +92,9 @@ Eduardo actualiza el stock solo desde su celular con https://cotizadora.github.i
 
 ## 10. Administración ClaroGo! y Remarketing
 
-Administración ClaroGo! es la app del celular de Eduardo para mantener el portal: hoy vive en `stock/` y tiene una botonera siempre visible (Stock, Remarketing, Oferta pronto). Las secciones nuevas que pida (por ejemplo la oferta comercial) se agregan como botones de esa botonera, siempre manejables 100% desde el celular. Sube su "versión N" en cada cambio.
+Administración ClaroGo! es la app del celular de Eduardo para mantener el portal: hoy vive en `stock/` y tiene una botonera siempre visible (Stock, Oferta pronto). Las secciones nuevas que pida (por ejemplo la oferta comercial) se agregan como botones de esa botonera, siempre manejables 100% desde el celular. Sube su "versión N" en cada cambio.
 
-ClaroGo! Remarketing (`remarketing/`) es para los vendedores: clientes que no terminaron en entrega. Reglas:
+Remarketing Ada (`remarketing/`) es una app aparte, solo para Ada: clientes que no terminaron en entrega con Claro, para ofrecerles otra compañía. No se mezcla con ClaroGo! ni con Administración: sin la marca ClaroGo!, sin enlaces desde el portal ni desde el stock, con nombre e ícono propios. Reglas:
 - El repositorio es público: nunca subir la planilla de ventas, datos personales sin cifrar ni la clave. Solo se publica `remarketing/index.html` generado con `CLAVE=... python3 -I remarketing/fuente/gen.py "Consulta de Ventas.xlsx"`.
 - Si el equipo viene con SKU, se muestra el nombre según `datos/stock.csv` (actual y versiones anteriores en git). Por eso conviene generar desde un clon con historial.
 - Se excluyen las ventas Finalizadas o con Entrega exitosa, las que siguen en curso y los RUT que después sí compraron.

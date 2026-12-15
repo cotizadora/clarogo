@@ -69,6 +69,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 11 y Administración versión 6 (15-12-2026)
+- Remarketing pasa a ser una app aparte, solo para Ada: se llama Remarketing Ada, tiene ícono propio y no lleva la marca ClaroGo!.
+- Administración ClaroGo! ya no tiene el botón de Remarketing.
+
 ### Remarketing versión 10 (15-12-2026)
 - Botón Instalar para Android, que desaparece cuando la app ya está instalada.
 - Guía "¿Qué es esta app y cómo usarla?" para Ada y explicación por audio con la fecha de la base: suena una vez al día al primer toque y se puede repetir con el botón Escuchar explicación.
