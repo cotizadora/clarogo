@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.2.4 (15-12-2026)
+- Stock de Equipos: el buscador siempre parte vacío. El navegador volvía a poner lo último escrito al recargar la página.
+
 ### 4.2.3 (15-12-2026)
 - App de stock del celular: entiende los precios que vienen como texto ("$50,000"). Se volvió a publicar el stock del 14-12-2026, que había quedado sin stock por ese error.
 
