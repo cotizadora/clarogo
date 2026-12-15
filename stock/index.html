@@ -99,7 +99,7 @@ async function leerXlsx(buf) {
         col = ref ? ref.replace(/\d+/g, '').split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1 : col + 1;
         const tipo = c.getAttribute('t'), ve = c.getElementsByTagName('v')[0];
         let val = ve ? ve.textContent : '';
-        if (tipo === 's') val = S[+val] ?? ''; else if (tipo === 'inlineStr') val = texto(c); else if (tipo === 'e') val = '#N/A';
+        if (tipo === 's') val = S[+val] ?? ''; else if (tipo === 'inlineStr') val = texto(c); else if (tipo === 'e') val = '#N/A'; else if (tipo !== 'str' && /^\d+(\.\d+)?E\+?\d+$/i.test(val)) val = String(Number(val));
         f[col] = val;
       }
       filas[(+row.getAttribute('r') || filas.length + 1) - 1] = f;
@@ -207,6 +207,7 @@ $('#archivo').onchange = async e => {
     $('#revision').innerHTML = nota('<b>' + esc(f.name) + '</b><br>Precios: ' + esc(info.precios || 'sin hoja Planilla'), 'green')
       + `<div class="nums"><div><b>${pendiente.length}</b><span>equipos</span></div><div><b>${pendiente.filter(r => r.stock > 0).length}</b><span>con stock</span></div><div><b>${pendiente.filter(r => r.stock > 60).length}</b><span>pasan el Front</span></div></div>`
       + '<ul>' + res.avisos.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>';
+    if (!pendiente.some(r => r.stock > 0)) { pendiente = null; $('#revision').innerHTML += nota('<b>No se puede publicar:</b> ningún equipo aparece con stock. Revisa que sea el Excel correcto.', 'red'); return; }
     $('#fecha').value = info.fecha || isoLocal(new Date()); $('#publicar-caja').hidden = false;
   } catch (er) { $('#revision').innerHTML = nota('No pude leer el archivo: ' + esc(er.message) + '.', 'red'); }
 };

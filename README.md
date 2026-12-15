@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.2.2 (15-12-2026)
+- App de stock del celular: lee los códigos en notación científica y no deja publicar si ningún equipo tiene stock.
+
 ### 4.2.1 (15-12-2026)
 - La app de stock del celular ahora tiene ícono grande para instalarse como aplicación.
 
