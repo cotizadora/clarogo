@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.2.3 (15-12-2026)
+- App de stock del celular: entiende los precios que vienen como texto ("$50,000"). Se volvió a publicar el stock del 14-12-2026, que había quedado sin stock por ese error.
+
 ### 4.2.2 (15-12-2026)
 - App de stock del celular: lee los códigos en notación científica y no deja publicar si ningún equipo tiene stock.
 
