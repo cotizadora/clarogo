@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.2.1 (15-12-2026)
+- La app de stock del celular ahora tiene ícono grande para instalarse como aplicación.
+
 ### 4.2.0 (15-12-2026)
 - Nueva app para actualizar el stock desde el celular: https://cotizadora.github.io/clarogo/stock/ . Se elige el Excel descargado, se revisa el resumen y se publica. Usa las mismas reglas que el portal. La primera vez pide la clave de GitHub.
 
