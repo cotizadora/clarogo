@@ -85,3 +85,7 @@ Al terminar cualquier cambio:
 ## 8. Generador de reel (`reel/`)
 
 Página aparte para que cada ejecutivo o ejecutiva descargue su reel "Pórtate a Claro" con el stock de hoy, su nombre y su WhatsApp: https://cotizadora.github.io/clarogo/reel/ . Antes de tocar esa carpeta, lee `reel/CLAUDE.md`. No cambia el portal principal ni su `APP_VERSION`.
+
+## 9. App de stock del celular (`stock/`)
+
+Eduardo actualiza el stock solo desde su celular con https://cotizadora.github.io/clarogo/stock/ . La app muestra "versión N" arriba: súbela en cada cambio de `stock/index.html`, porque Eduardo manda capturas y así se sabe de qué versión habla.
