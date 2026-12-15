@@ -1,6 +1,6 @@
 {
- "name": "ClaroGo! Stock",
- "short_name": "Stock ClaroGo",
+ "name": "Administración ClaroGo!",
+ "short_name": "Admin ClaroGo",
  "start_url": "./",
  "display": "standalone",
  "background_color": "#f2f3f6",

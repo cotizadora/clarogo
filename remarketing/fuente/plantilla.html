@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ClaroGo! Remarketing</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f2937">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef0f4;color:#171a21}
+header{background:#1f2937;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+header h1{margin:0;font-size:1.1rem}header small{display:block;opacity:.85;font-size:.78rem}
+main{max-width:560px;margin:0 auto;padding:12px}
+.filtros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.filtros button{border:0;border-radius:10px;padding:8px 4px;font:600 .78rem inherit;font-family:inherit;background:#374151;color:#fff}
+.filtros button.on{background:#fff;color:#1f2937}
+input[type=search],input[type=password],textarea,select{width:100%;font:inherit;padding:11px;border:1.5px solid #c9ced8;border-radius:12px;background:#fff}
+header input[type=search]{margin-top:8px;border:0}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0000001a;border-left:6px solid #c9ced8}
+.card.g-ok{border-left-color:#16a34a}.card.g-seg{border-left-color:#f59e0b}.card.g-fin{border-left-color:#6b7280;opacity:.7}
+.card h2{margin:0;font-size:1.08rem}.sub{color:#5b6270;font-size:.88rem}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;margin:6px 4px 0 0}
+.t-deuda{background:#fdecc8;color:#7a4b00}.t-desiste{background:#e5e7eb;color:#374151}.t-pago{background:#fde2e2;color:#8c0009}
+.t-porta{background:#dbeafe;color:#1e40af}.t-entrega{background:#ede9fe;color:#5b21b6}.t-baja{background:#fce7f3;color:#9d174d}.t-cia{background:#e0f2fe;color:#075985}
+.ultima{margin-top:8px;border-radius:12px;padding:9px 11px;font-size:.9rem;background:#f3f4f6}
+.ultima.nueva{background:#fff7ed;color:#9a3412;font-weight:700}
+a.llamar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;font-size:1.15rem;border-radius:14px;padding:14px}
+.sintel{margin-top:10px;background:#f3f4f6;border-radius:14px;padding:12px;text-align:center;color:#5b6270}
+.consejo{background:#f0f7ff;border-radius:12px;padding:10px;margin-top:10px;font-size:.9rem}
+details{margin-top:10px}summary{font-weight:700;cursor:pointer;padding:6px 0}
+.ev{border-left:3px solid #c9ced8;padding:4px 0 8px 10px;margin:6px 0 0 4px;font-size:.88rem}.ev b{display:block}.ev.mia{border-left-color:#16a34a}
+.gestion{margin-top:10px;background:#f9fafb;border-radius:12px;padding:10px}
+.gestion label{font-weight:700;font-size:.85rem;display:block;margin:6px 0 4px}
+textarea{min-height:56px;font-size:.9rem}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:700 1rem inherit;font-family:inherit;background:#1f2937;color:#fff;margin-top:10px;text-align:center;text-decoration:none}
+.btn.verde{background:#16a34a}.btn.gris{background:#e5e7eb;color:#171a21}
+.cuenta{font-size:.85rem;color:#5b6270;margin:0 0 10px}.err{color:#8c0009;margin-top:8px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
+</style></head><body>
+<header><h1>ClaroGo! Remarketing</h1><small id="vers">versión 3 · Uso interno, no compartir</small>
+<div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
+<div class="filtros" id="filtros"></div></div></header>
+<main>
+<section class="card" id="login"><h2>Ingresa la clave</h2><p class="sub">Esta lista tiene datos personales de clientes. Úsala solo para llamarlos y no compartas la clave.</p>
+<form id="f"><input type="password" id="clave" placeholder="Clave" autocomplete="off">
+<label class="chk"><input type="checkbox" id="recordar" checked> Recordar la clave en este celular</label>
+<button class="btn">Abrir</button></form><div class="err" id="err"></div></section>
+<p class="cuenta" id="cuenta"></p><div id="lista"></div>
+<section class="card" id="respaldo" hidden><h2>Respaldo de lo trabajado</h2>
+<p class="sub">Las gestiones quedan guardadas en este celular. Descarga un respaldo de vez en cuando: si cambias de celular o borras los datos del navegador, lo cargas y recuperas todo.</p>
+<p class="sub" id="persist"></p>
+<button class="btn" id="bajar">Descargar respaldo</button>
+<button class="btn gris" id="subir">Cargar respaldo</button><input type="file" id="archivo" accept=".json,application/json" hidden>
+<button class="btn gris" id="salir">Cerrar sesión en este celular</button></section>
+</main>
+<script>
+'use strict';
+const D=__DATOS__, VERSION='versión 3';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
+const CONSEJO={
+ deuda:'No se aprobó porque su deuda superaba el límite de Claro. Pregúntale si ya la pagó: las otras compañías también revisan la deuda al portar.',
+ desiste:'Se arrepintió o la orden se anuló. Pregúntale qué no le convenció (precio, cobertura, equipo o plazo) y ofrécele la alternativa que mejor lo resuelva.',
+ pago:'La venta se cayó porque no pagó el pie o la cuota del equipo. Puede servirle un plan sin equipo o un equipo con menos pie en otra compañía.',
+ porta:'La portabilidad no se concretó (rechazo o código CAP inválido). Confirma que el número esté a su nombre antes de ofrecer otra compañía.',
+ entrega:'La venta se cayó en la entrega (no retiró la SIM, devolución o fuera del rango de despacho). Confirma su dirección y ofrécele una opción con despacho o tienda cerca de su comuna.',
+ baja:'Contrató y después dio de baja el servicio. Pregúntale qué falló (señal, cobertura o cobro) y ofrécele la compañía que mejor responda a eso.'};
+// Resultado de la llamada: s = seguimiento (vuelve a la lista), ok = cerrado con venta, fin = no se vuelve a llamar
+const RES=[['No contesta','s'],['Volver a llamar','s'],['Interesado, enviar oferta','s'],['Vendido','ok'],['No le interesa','fin'],['Número equivocado','fin'],['No volver a llamar','fin']];
+const tipoRes=r=>(RES.find(x=>x[0]===r)||[])[1];
+const KEY='remk_estado', KCLAVE='remk_clave';
+let C=[], filtro='todos', GEN='';
+const est=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
+const guardarTodo=e=>{try{localStorage.setItem(KEY,JSON.stringify(e))}catch(er){alert('No se pudo guardar en este celular. Descarga un respaldo.')}};
+const fh=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})};
+const ultimaDe=s=>s&&s.g&&s.g.length?s.g[s.g.length-1]:null;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function abrir(clave){
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(D.s),iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(D.i)},key,b64(D.d))));}
+function listo(j){C=j.c;GEN=j.gen;$('#vers').textContent=VERSION+' · lista actualizada el '+j.gen+' · Uso interno';
+ $('#login').hidden=true;$('#barra').hidden=false;$('#respaldo').hidden=false;filtros();pinta();persistir();}
+$('#f').onsubmit=async ev=>{ev.preventDefault();$('#err').textContent='';const c=$('#clave').value.trim();
+ try{const j=await abrir(c);if($('#recordar').checked)try{localStorage.setItem(KCLAVE,c)}catch(e){};$('#clave').value='';listo(j);}catch(e){$('#err').textContent='Clave incorrecta.'}};
+async function persistir(){try{if(navigator.storage&&navigator.storage.persist){const ok=await navigator.storage.persisted()||await navigator.storage.persist();
+ $('#persist').textContent=ok?'✓ Este celular protege lo guardado para que el navegador no lo borre solo.':'Instala la app en la pantalla de inicio para que el celular proteja lo guardado.';}}catch(e){}}
+const q=$('#q');['pointerdown','focus','keydown'].forEach(t=>q.addEventListener(t,()=>q.removeAttribute('readonly')));
+q.oninput=()=>pinta();
+function grupo(c,e){const u=ultimaDe(e[c.rut]);return !u?'nuevo':tipoRes(u.r)==='s'?'seg':'fin'}
+function filtros(){const e=est(),n=f=>C.filter(c=>pasa(c,f,e)).length;
+ const F=[['todos','Todos'],['nuevo','Sin gestionar'],['seg','En seguimiento'],['fin','Cerrados'],...Object.entries(CAT)];
+ $('#filtros').innerHTML=F.map(([c,t])=>`<button data-c="${c}" class="${c===filtro?'on':''}">${t} (${n(c)})</button>`).join('');
+ $('#filtros').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtro=b.dataset.c;filtros();pinta();scrollTo(0,0)});}
+function pasa(c,f,e){if(f==='todos')return true;if(CAT[f])return c.cat===f;return grupo(c,e)===f}
+function pinta(){const t=q.value.trim().toLowerCase(),e=est();
+ const L=C.filter(c=>pasa(c,filtro,e)&&(!t||[c.nombre,c.rut,c.comuna].join(' ').toLowerCase().includes(t)));
+ $('#cuenta').textContent=L.length+' clientes · los sin gestionar primero';
+ L.sort((a,b)=>({nuevo:0,seg:1,fin:2}[grupo(a,e)])-({nuevo:0,seg:1,fin:2}[grupo(b,e)]));
+ $('#lista').innerHTML=L.map(c=>{const s=e[c.rut]||{},u=ultimaDe(s),tr=u&&tipoRes(u.r),bloq=tr==='fin';
+  return `<article class="card ${tr==='ok'?'g-ok':tr==='s'?'g-seg':tr==='fin'?'g-fin':''}" data-r="${esc(c.rut)}">
+  <h2>${esc(c.nombre)}</h2><div class="sub">RUT ${esc(c.rut)} · ${esc(c.comuna)}${c.region?', '+esc(c.region):''}</div>
+  <span class="tag t-${c.cat}">${CAT[c.cat]}</span>${s.cia?`<span class="tag t-cia">Viene de ${esc(s.cia)}</span>`:''}
+  ${u?`<div class="ultima">Última gestión: <b>${esc(fh(u.f))}</b> · ${esc(u.r)}${s.g.length>1?' · '+s.g.length+' gestiones':''}</div>`:'<div class="ultima nueva">Sin gestionar todavía</div>'}
+  ${bloq?'':c.tel?`<a class="llamar" href="tel:${c.tel}">📞 Llamar ${esc(c.tel.replace('+56',''))}</a>`:'<div class="sintel">Sin teléfono registrado'+(c.correo?' · '+esc(c.correo):'')+'</div>'}
+  <div class="consejo"><b>Cómo abordarlo:</b> ${CONSEJO[c.cat]}</div>
+  <details><summary>Historial (${c.hist.length+(s.g||[]).length})</summary>
+   ${(s.g||[]).slice().reverse().map(g=>`<div class="ev mia"><b>${esc(fh(g.f))} · ${esc(g.r)}</b>${g.nota?esc(g.nota):''}</div>`).join('')}
+   ${c.hist.slice().reverse().map(h=>`<div class="ev"><b>${esc(h.f||'Sin fecha')} · ${esc(h.estado||'Sin estado')}</b>
+   ${esc(h.tipo)} · ${esc(h.plan)}${h.equipo?' · Equipo: '+esc(h.equipo):''}${h.motivo?'<br>Motivo: '+esc(h.motivo):''}${h.ffin?'<br>Cierre: '+esc(h.ffin):''}
+   <br><span class="sub">Ejecutivo: ${esc(h.ej)}${h.origen?' · '+esc(h.origen):''}</span></div>`).join('')}
+   ${c.dir?`<div class="ev"><b>Dirección registrada</b>${esc(c.dir)}</div>`:''}${c.correo?`<div class="ev"><b>Correo</b>${esc(c.correo)}</div>`:''}</details>
+  <div class="gestion"><label>¿En qué terminó la llamada?</label><select data-k="r"><option value="">Elegir resultado</option>${RES.map(([r])=>`<option>${r}</option>`).join('')}</select>
+   <label>Viene de</label><select data-k="cia"><option value="">Sin confirmar</option>${['Entel','WOM','Movistar','Otra compañía'].map(o=>`<option${s.cia===o?' selected':''}>${o}</option>`).join('')}</select>
+   <label>Nota (opcional)</label><textarea data-k="nota" placeholder="Qué le ofreciste, cuándo volver a llamar, etc."></textarea>
+   <button class="btn verde" data-k="guardar">Guardar gestión</button></div></article>`}).join('')||'<p class="sub">No hay clientes con ese filtro.</p>';
+ $('#lista').querySelectorAll('.card').forEach(el=>{const r=el.dataset.r;
+  el.querySelector('select[data-k=cia]').onchange=ev=>{const e=est();e[r]=Object.assign(e[r]||{},{cia:ev.target.value});guardarTodo(e);filtros();pinta();};
+  el.querySelector('button[data-k=guardar]').onclick=()=>{const res=el.querySelector('select[data-k=r]').value;if(!res)return alert('Elige en qué terminó la llamada.');
+   const e=est(),s=e[r]||{};s.g=(s.g||[]).concat({f:new Date().toISOString(),r:res,nota:el.querySelector('textarea').value.trim()});e[r]=s;guardarTodo(e);filtros();pinta();};});}
+$('#bajar').onclick=()=>{const blob=new Blob([JSON.stringify({app:'clarogo-remarketing',lista:GEN,guardado:new Date().toISOString(),estado:est()},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-remarketing-'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+$('#subir').onclick=()=>$('#archivo').click();
+$('#archivo').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());if(j.app!=='clarogo-remarketing')throw 0;const e=est();
+  for(const[r,s]of Object.entries(j.estado||{})){const a=e[r]||{},vistos=new Set((a.g||[]).map(g=>g.f+g.r));
+   a.g=(a.g||[]).concat((s.g||[]).filter(g=>!vistos.has(g.f+g.r))).sort((x,y)=>x.f<y.f?-1:1);if(s.cia&&!a.cia)a.cia=s.cia;e[r]=a;}
+  guardarTodo(e);filtros();pinta();alert('Respaldo cargado. Se juntó con lo que ya tenías, sin borrar nada.');}catch(er){alert('Ese archivo no es un respaldo de Remarketing.')}};
+$('#salir').onclick=()=>{if(confirm('¿Cerrar sesión? Lo trabajado no se borra, solo se pedirá la clave de nuevo.')){try{localStorage.removeItem(KCLAVE)}catch(e){}location.reload();}};
+(async()=>{let c='';try{c=localStorage.getItem(KCLAVE)||''}catch(e){}if(c)try{listo(await abrir(c))}catch(e){try{localStorage.removeItem(KCLAVE)}catch(er){}}})();
+</script></body></html>

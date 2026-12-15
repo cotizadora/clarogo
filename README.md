@@ -69,6 +69,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.3.0 (15-12-2026)
+- Administración ClaroGo! (https://cotizadora.github.io/clarogo/stock/): la app del celular ahora tiene botonera con Stock, Remarketing y Oferta (pronto). Versión 4 de la app.
+- Nueva app instalable ClaroGo! Remarketing (https://cotizadora.github.io/clarogo/remarketing/): clientes que no llegaron a entrega, con botón para llamar, historial, resultado de cada llamada y respaldo. Los datos van cifrados con clave; la planilla y la clave nunca se suben al repositorio.
+- Limpiar caché ya no borra lo trabajado en Remarketing.
+
 ### 4.2.5 (15-12-2026)
 - Stock de Equipos: el navegador ya no puede autocompletar el buscador. Queda vacío al abrir, al recargar y cada vez que se entra a Stock.
 

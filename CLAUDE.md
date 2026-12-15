@@ -89,3 +89,12 @@ Página aparte para que cada ejecutivo o ejecutiva descargue su reel "Pórtate a
 ## 9. App de stock del celular (`stock/`)
 
 Eduardo actualiza el stock solo desde su celular con https://cotizadora.github.io/clarogo/stock/ . La app muestra "versión N" arriba: súbela en cada cambio de `stock/index.html`, porque Eduardo manda capturas y así se sabe de qué versión habla.
+
+## 10. Administración ClaroGo! y Remarketing
+
+Administración ClaroGo! es la app del celular de Eduardo para mantener el portal: hoy vive en `stock/` y tiene una botonera siempre visible (Stock, Remarketing, Oferta pronto). Las secciones nuevas que pida (por ejemplo la oferta comercial) se agregan como botones de esa botonera, siempre manejables 100% desde el celular. Sube su "versión N" en cada cambio.
+
+ClaroGo! Remarketing (`remarketing/`) es para los vendedores: clientes que no terminaron en entrega. Reglas:
+- El repositorio es público: nunca subir la planilla de ventas, datos personales sin cifrar ni la clave. Solo se publica `remarketing/index.html` generado con `CLAVE=... python3 -I remarketing/fuente/gen.py "Consulta de Ventas.xlsx"`.
+- Se excluyen las ventas Finalizadas o con Entrega exitosa, las que siguen en curso y los RUT que después sí compraron.
+- Lo trabajado se guarda en el celular de cada vendedor (`remk_estado`) y Limpiar caché del portal lo conserva. Sube "versión N" en la plantilla en cada cambio.

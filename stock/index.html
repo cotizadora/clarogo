@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ClaroGo! Stock</title>
+<title>Administración ClaroGo!</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#d00513">
 <link rel="manifest" href="manifest.json">
@@ -15,6 +15,9 @@ body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 header{background:#d00513;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
 header h1{margin:0;font-size:1.35rem}header small{opacity:.9}
 main{max-width:520px;margin:0 auto;padding:14px}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin:12px auto 0;padding:0 14px}
+.menu a,.menu span{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:56px;border-radius:14px;background:#fff;color:#171a21;text-decoration:none;font-weight:700;font-size:.9rem;text-align:center;box-shadow:0 1px 4px #0000001a}
+.menu a.on{background:#171a21;color:#fff}.menu .pronto{opacity:.5}.menu small{font-weight:400;font-size:.72rem}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0000001a}
 .card h2{margin:0 0 8px;font-size:1.05rem}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:700 1.05rem inherit;font-family:inherit;background:#1f2937;color:#fff;text-align:center;text-decoration:none;cursor:pointer;margin-top:10px}
@@ -27,7 +30,8 @@ ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-le
 </style>
 </head>
 <body>
-<header><h1>ClaroGo! Stock</h1><small>Herramienta no oficial de Eduardo Pérez · versión 3</small></header>
+<header><h1>Administración ClaroGo!</h1><small>Herramienta no oficial de Eduardo Pérez · versión 4</small></header>
+<nav class="menu"><a class="on" href="./">📦 Stock</a><a href="../remarketing/">📞 Remarketing</a><span class="pronto">💲 Oferta<br><small>pronto</small></span></nav>
 <main>
   <section class="card"><h2>Stock publicado ahora</h2><div id="actual">Consultando…</div></section>
 
