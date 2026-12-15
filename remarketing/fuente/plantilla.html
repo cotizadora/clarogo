@@ -32,9 +32,11 @@ textarea{min-height:56px;font-size:.9rem}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:700 1rem inherit;font-family:inherit;background:#1f2937;color:#fff;margin-top:10px;text-align:center;text-decoration:none}
 .btn.verde{background:#16a34a}.btn.gris{background:#e5e7eb;color:#171a21}
 .cuenta{font-size:.85rem;color:#5b6270;margin:0 0 10px}.err{color:#8c0009;margin-top:8px}
+.aviso-version{background:#fef3c7;color:#78350f;padding:10px 14px;font-size:.95rem;text-align:center}.aviso-version button{margin-left:6px;border:0;border-radius:10px;padding:8px 12px;font:700 .9rem inherit;font-family:inherit;background:#78350f;color:#fff}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>ClaroGo! Remarketing</h1><small id="vers">versión 3 · Uso interno, no compartir</small>
+<header><h1>ClaroGo! Remarketing</h1><small id="vers">versión 4 · Uso interno, no compartir</small>
+<div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
 <div class="filtros" id="filtros"></div></div></header>
 <main>
@@ -48,11 +50,26 @@ textarea{min-height:56px;font-size:.9rem}
 <p class="sub" id="persist"></p>
 <button class="btn" id="bajar">Descargar respaldo</button>
 <button class="btn gris" id="subir">Cargar respaldo</button><input type="file" id="archivo" accept=".json,application/json" hidden>
+<button class="btn gris" onclick="actualizarApp()">🔄 Actualizar app</button>
 <button class="btn gris" id="salir">Cerrar sesión en este celular</button></section>
 </main>
 <script>
 'use strict';
-const D=__DATOS__, VERSION='versión 3';
+const VERSION_N = 4;
+/* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
+async function actualizarApp() {
+  try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
+  try { if ('serviceWorker' in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r => r.unregister())); } catch (e) {}
+  location.replace(location.pathname + '?v=' + Date.now());
+}
+(async () => {
+  try {
+    const t = await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text();
+    const n = +((t.match(/versión (\d+)/) || [])[1] || 0);
+    if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
+  } catch (e) {}
+})();
+const D=__DATOS__, VERSION='versión 4';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={

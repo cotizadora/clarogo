@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Apps del celular (15-12-2026)
+- Administración ClaroGo! versión 5 y Remarketing versión 4: botón "Actualizar app" y aviso automático cuando hay una versión nueva. No borra la clave de GitHub ni lo trabajado.
+
 ### 4.3.0 (15-12-2026)
 - Administración ClaroGo! (https://cotizadora.github.io/clarogo/stock/): la app del celular ahora tiene botonera con Stock, Remarketing y Oferta (pronto). Versión 4 de la app.
 - Nueva app instalable ClaroGo! Remarketing (https://cotizadora.github.io/clarogo/remarketing/): clientes que no llegaron a entrega, con botón para llamar, historial, resultado de cada llamada y respaldo. Los datos van cifrados con clave; la planilla y la clave nunca se suben al repositorio.
