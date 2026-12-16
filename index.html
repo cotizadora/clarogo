@@ -2951,7 +2951,7 @@ window.CG_FIESTAS = (() => {
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '4.4.2';
+const APP_VERSION = '4.4.3';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -8244,7 +8244,7 @@ async function limpiarCache() {
   toast('Guardando tu planilla y limpiando la caché…');
   try { await respSync('limpieza'); } catch (e) {}
   // Se conservan la planilla, la clave de GitHub, el modo administrador y los datos personales del ejecutivo (nombre, teléfono, mensaje, firma y preferencias)
-  const CONSERVAR = [CT_KEY, GH.key, ADMIN.key, 'agentName', 'clarogo_telefono', 'clarogo_plantilla', 'clarogo_firma', 'clarogo_soy_autor', 'clarogo_tema', 'clarogo_vista_ct', SONIDO_KEY, 'remk_estado', 'remk_clave', 'remk_guia', 'remk_audio_dia', 'remk_terreno'];
+  const CONSERVAR = [CT_KEY, GH.key, ADMIN.key, 'agentName', 'clarogo_telefono', 'clarogo_plantilla', 'clarogo_firma', 'clarogo_soy_autor', 'clarogo_tema', 'clarogo_vista_ct', SONIDO_KEY, 'remk_estado', 'remk_clave', 'remk_guia', 'remk_audio_dia', 'remk_terreno', 'remk_wsp'];
   const guardados = {}; try { CONSERVAR.forEach(k => { const v = localStorage.getItem(k); if (v !== null) guardados[k] = v; }); } catch (e) {}
   try {
     document.cookie.split(';').forEach(c => {

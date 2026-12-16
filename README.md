@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 27 y ClaroGo! 4.4.3 (16-12-2026)
+- Los botones de mensaje abren WhatsApp Business (el del trabajo) en Android, aunque el personal sea el predeterminado. Ajuste "WhatsApp que se abre" para cambiarlo. Limpiar caché del portal conserva ese ajuste.
+
 ### Remarketing Ada versión 26 (16-12-2026)
 - Terreno: al escribir un RUT válido que ya está en la lista de clientes o en la base de terreno, se completan solos el nombre y el teléfono. No se consultan rutificadores ni sitios de terceros.
 
