@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.4.0 (16-12-2026)
+- Gráfica del stock: botón "Crear video para WhatsApp" que graba la misma animación (5 segundos) y la comparte directo o la descarga.
+
 ### Administración versión 7 (16-12-2026)
 - Botón fijo "Imagen del stock para WhatsApp" debajo del stock publicado, para compartir la gráfica cuando se quiera y no solo al terminar de publicar.
 

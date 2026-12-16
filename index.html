@@ -2788,6 +2788,8 @@ window.CG_FIESTAS = (() => {
   <div class="d-body">
     <canvas id="sl-canvas" width="1080" height="1080" style="display:block;width:100%;aspect-ratio:1;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.22)"></canvas>
     <div class="d-foot"><button class="btn" id="sl-otra">↺ Ver animación</button><button class="btn" id="sl-bajar">⬇ Descargar</button><button class="btn red" id="sl-copiar">📋 Copiar imagen para WhatsApp</button></div>
+    <div class="d-foot"><button class="btn red" id="sl-video">🎬 Crear video para WhatsApp</button><button class="btn red" id="sl-video-enviar" hidden>📤 Enviar video</button><button class="btn" id="sl-video-bajar" hidden>⬇ Descargar video</button></div>
+    <p id="sl-video-estado" style="margin:8px 0 0;font-size:.9rem;color:var(--muted,#5b6270)"></p>
   </div>
 </dialog>
 <dialog id="dlg-admin" style="max-width:min(360px,94vw)">
@@ -2951,7 +2953,7 @@ window.CG_FIESTAS = (() => {
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '4.3.1';
+const APP_VERSION = '4.4.0';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3690,6 +3692,33 @@ function stockListoDibujar(c, t, D) {
   x.font = `500 20px ${F}`; x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText('ClaroGo! · herramienta no oficial', W / 2, 1056);
   x.restore();
 }
+// Video con la misma animación: se graba un canvas aparte (2,2 s de animación + 2,8 s quieto)
+let slVideo = null;
+function slTipoVideo() {
+  if (!window.MediaRecorder) return '';
+  return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+}
+async function stockListoVideo() {
+  const tipo = slTipoVideo(), est = $('#sl-video-estado'), btn = $('#sl-video');
+  if (!tipo || !HTMLCanvasElement.prototype.captureStream) return void (est.textContent = 'Este navegador no puede crear videos. Usa la imagen.');
+  btn.disabled = true; $('#sl-video-enviar').hidden = $('#sl-video-bajar').hidden = true; slVideo = null;
+  const c = document.createElement('canvas'); c.width = c.height = 1080; const D = stockListoDatos();
+  stockListoDibujar(c, 0, D);
+  const rec = new MediaRecorder(c.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 6000000 }), partes = [];
+  rec.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
+  const fin = new Promise(r => rec.onstop = r);
+  rec.start(250); stockListoAnimar();
+  const ini = performance.now(), anim = 2200, total = 5000;
+  await new Promise(r => { const paso = ahora => { const ms = ahora - ini; stockListoDibujar(c, Math.min(1, ms / anim), D);
+    est.textContent = 'Creando video… ' + Math.max(0, Math.ceil((total - ms) / 1000)) + ' s'; if (ms < total) requestAnimationFrame(paso); else r(); }; requestAnimationFrame(paso); });
+  rec.stop(); await fin;
+  const ext = tipo.includes('mp4') ? 'mp4' : 'webm', s = stockListoDatos();
+  slVideo = new File([new Blob(partes, { type: tipo.split(';')[0] })], `stock-actualizado-${s.iso}.${ext}`, { type: tipo.split(';')[0] });
+  btn.disabled = false; btn.textContent = '🎬 Crear video de nuevo';
+  const puedeEnviar = navigator.canShare && navigator.canShare({ files: [slVideo] });
+  $('#sl-video-enviar').hidden = !puedeEnviar; $('#sl-video-bajar').hidden = false;
+  est.textContent = puedeEnviar ? 'Video listo. Toca Enviar video y elige WhatsApp.' : 'Video listo. Descárgalo y envíalo por WhatsApp.';
+}
 function stockListoAnimar() {
   const c = $('#sl-canvas'), D = stockListoDatos();
   cancelAnimationFrame(slAnim);
@@ -3868,6 +3897,9 @@ function initStock() {
   adminInit();
   $('#s-grafica').onclick = stockListoAbrir;
   $('#sl-otra').onclick = stockListoAnimar;
+  $('#sl-video').onclick = stockListoVideo;
+  $('#sl-video-enviar').onclick = async () => { if (!slVideo) return; try { await navigator.share({ files: [slVideo], title: 'Stock actualizado' }); } catch (e) {} };
+  $('#sl-video-bajar').onclick = () => { if (slVideo) downloadBlob(slVideo, slVideo.name); };
   $('#sl-copiar').onclick = () => copyCanvas(stockListoImagen(), 'stock-actualizado.png', 'Imagen copiada. Pégala en WhatsApp con Ctrl+V.');
   $('#sl-bajar').onclick = async () => { const s = stockListoDatos(); downloadBlob(await canvasBlob(stockListoImagen()), `stock-actualizado-${s.iso}.png`); };
   $('#dlg-stocklisto').addEventListener('close', () => cancelAnimationFrame(slAnim));
