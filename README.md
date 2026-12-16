@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 23 (16-12-2026)
+- App aún más independiente: sin menciones a Claro en la guía, el audio ni los consejos, ícono y vista miniatura en morado propios, y "Cotizó antes" en vez de "Plan".
+
 ### Remarketing Ada versión 22 (16-12-2026)
 - Igual que ClaroGo!: el botón de WhatsApp termina de copiar la lámina al portapapeles antes de abrir el chat, para que en Android aparezca lista para pegar.
 
