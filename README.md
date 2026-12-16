@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 24 (16-12-2026)
+- Vista miniatura de WhatsApp liviana (vista.jpg, en vez del PNG de 600 KB que WhatsApp no mostraba).
+
 ### Remarketing Ada versión 23 (16-12-2026)
 - App aún más independiente: sin menciones a Claro en la guía, el audio ni los consejos, ícono y vista miniatura en morado propios, y "Cotizó antes" en vez de "Plan".
 
