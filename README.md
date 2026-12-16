@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 20 (16-12-2026)
+- Botón Instalar con un toque: service worker mínimo (sin caché) para que Chrome permita instalar, y si la página está abierta dentro de WhatsApp u otra app, el botón la abre en Chrome.
+
 ### Remarketing Ada versión 19 (16-12-2026)
 - Las láminas de la oferta ahora son las imágenes hechas con GPT (remarketing/ofertas/W, O, M y T), recortadas de una sola imagen de 2 x 2.
 

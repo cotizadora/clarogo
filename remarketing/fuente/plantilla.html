@@ -45,14 +45,14 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 19 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 20 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
 <div class="filtros" id="filtros"></div></div></header>
 <main>
 <section class="instalar" id="instalar" hidden><div><b>📲 Instala la app en tu celular</b><br><small>Queda con su ícono en la pantalla de inicio, como cualquier aplicación.</small></div><button id="btn-instalar">Instalar</button>
-<p id="instalar-ayuda" hidden>En Chrome toca el menú <b>⋮</b> (arriba a la derecha) y elige <b>Instalar aplicación</b> o <b>Agregar a la pantalla de inicio</b>.</p></section>
+<p id="instalar-ayuda" hidden>Si no se abrió la ventana para instalar: toca el menú <b>⋮</b> de Chrome, arriba a la derecha, y elige <b>Instalar aplicación</b>.</p></section>
 <div class="audio" id="audio" hidden><button id="btn-audio">🔊 Escuchar explicación</button></div>
 <details class="card guia" id="guia"><summary>👋 Ada, ¿qué es esta app y cómo usarla?</summary>
 <p>Aquí están los clientes que intentaron portarse a <b>Claro</b> con nosotros, pero la venta no terminó: les rechazaron la portabilidad, tenían deuda, se arrepintieron, no pagaron el equipo o no lo recibieron.</p>
@@ -80,7 +80,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 19;
+const VERSION_N = 20;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -94,7 +94,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 19';
+const D=__DATOS__, VERSION='versión 20';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -242,7 +242,14 @@ const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.
 if(!instalada())$('#instalar').hidden=false;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstalar=e;if(!instalada())$('#instalar').hidden=false;});
 addEventListener('appinstalled',()=>{$('#instalar').hidden=true;});
-$('#btn-instalar').onclick=async()=>{if(promptInstalar){promptInstalar.prompt();const r=await promptInstalar.userChoice;promptInstalar=null;if(r.outcome==='accepted')$('#instalar').hidden=true;}else $('#instalar-ayuda').hidden=false;};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('#btn-instalar').onclick=async()=>{
+ if(promptInstalar){promptInstalar.prompt();const r=await promptInstalar.userChoice;promptInstalar=null;if(r.outcome==='accepted')$('#instalar').hidden=true;return;}
+ // Dentro de WhatsApp u otra app no se puede instalar: se abre la misma página en Chrome, donde el botón sí instala
+ if(/Android/i.test(navigator.userAgent)&&!sessionStorage.getItem('remk_chrome')){try{sessionStorage.setItem('remk_chrome','1')}catch(e){}
+  location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
+  setTimeout(()=>{$('#instalar-ayuda').hidden=false},2500);return;}
+ $('#instalar-ayuda').hidden=false;};
 /* La guía se ve abierta la primera vez; después queda cerrada */
 try{if(!localStorage.getItem('remk_guia')){$('#guia').open=true;localStorage.setItem('remk_guia','1');}}catch(e){}
 (async()=>{let c='';try{c=localStorage.getItem(KCLAVE)||''}catch(e){}if(c)try{listo(await abrir(c))}catch(e){try{localStorage.removeItem(KCLAVE)}catch(er){}}})();
