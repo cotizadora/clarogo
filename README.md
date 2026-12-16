@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Administración versión 11 (16-12-2026)
+- El video empieza con la gráfica completa (vista previa de WhatsApp con toda la información), luego la animación y termina 4 segundos quieto para leerlo.
+
 ### Administración versión 10 (16-12-2026)
 - Video del stock con más calidad (16 Mbps, 60 cuadros por segundo) y aviso de tocar HD en WhatsApp.
 

@@ -31,7 +31,7 @@ ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-le
 </style>
 </head>
 <body>
-<header><h1>Administración ClaroGo!</h1><small>Herramienta no oficial de Eduardo Pérez · versión 10</small></header>
+<header><h1>Administración ClaroGo!</h1><small>Herramienta no oficial de Eduardo Pérez · versión 11</small></header>
 <div class="aviso-version" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <nav class="menu"><a class="on" href="./">📦 Stock</a><span class="pronto">💲 Oferta<br><small>pronto</small></span></nav>
 <main>
@@ -74,7 +74,7 @@ ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-le
 </main>
 <script>
 'use strict';
-const VERSION_N = 10;
+const VERSION_N = 11;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -282,12 +282,13 @@ $('#v-crear').onclick = async () => {
   b.disabled = true; est.innerHTML = nota('Preparando el video…');
   try {
     const w = await cargarPortal(), D = w.stockListoDatos(), c = $('#v-canvas');
-    w.stockListoDibujar(c, 0, D);
+    // Empieza con la gráfica completa (vista previa de WhatsApp), luego la animación y al final 4 s quieta para leer
+    w.stockListoDibujar(c, 1, D);
     const rec = new MediaRecorder(c.captureStream(60), { mimeType: tipo, videoBitsPerSecond: 16000000 }), partes = [];
     rec.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
     const fin = new Promise(r => rec.onstop = r); rec.start(250);
-    const ini = performance.now(), anim = 2200, total = 5000;
-    await new Promise(r => { const paso = ahora => { const ms = ahora - ini; w.stockListoDibujar(c, Math.min(1, ms / anim), D);
+    const ini = performance.now(), portada = 700, anim = 2200, quieto = 4000, total = portada + anim + quieto;
+    await new Promise(r => { const paso = ahora => { const ms = ahora - ini; w.stockListoDibujar(c, ms < portada ? 1 : Math.min(1, (ms - portada) / anim), D);
       est.innerHTML = nota('Grabando video… ' + Math.max(0, Math.ceil((total - ms) / 1000)) + ' s'); if (ms < total) requestAnimationFrame(paso); else r(); }; requestAnimationFrame(paso); });
     rec.stop(); await fin;
     const mime = tipo.split(';')[0];
