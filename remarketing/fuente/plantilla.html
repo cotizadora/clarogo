@@ -23,6 +23,8 @@ header input[type=search]{margin-top:8px;border:0}
 .ultima{margin-top:8px;border-radius:12px;padding:9px 11px;font-size:.9rem;background:#f3f4f6}
 .ultima.nueva{background:#fff7ed;color:#9a3412;font-weight:700}
 a.llamar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;font-size:1.15rem;border-radius:14px;padding:14px}
+.wsp{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:8px}.wsp select{padding:10px;font-size:.88rem}
+.wsp button{border:0;border-radius:14px;padding:12px 8px;font-family:inherit;font-weight:800;font-size:1rem;background:#25d366;color:#073b1f}
 .sintel{margin-top:10px;background:#f3f4f6;border-radius:14px;padding:12px;text-align:center;color:#5b6270}
 .consejo{background:#f0f7ff;border-radius:12px;padding:10px;margin-top:10px;font-size:.9rem}
 details{margin-top:10px}summary{font-weight:700;cursor:pointer;padding:6px 0}
@@ -41,7 +43,7 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 11 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 12 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
@@ -59,6 +61,7 @@ textarea{min-height:56px;font-size:.9rem}
 <li>Pregúntale qué pasó y qué necesita: mejor señal, mejor precio o un equipo.</li>
 <li>Ofrécele la alternativa de otra compañía que resuelva eso. Si fue por deuda, pregúntale primero si ya la pagó, porque las otras compañías también la revisan.</li>
 <li>Si no quiere que lo llamen más, márcalo como <b>No volver a llamar</b>.</li></ol>
+<p><b>Para escribirle por WhatsApp</b> elige uno de los 3 mensajes y toca el botón verde <b>💬 WhatsApp</b>. Se abre WhatsApp con el mensaje ya escrito, con el nombre del cliente: solo tocas enviar. Queda anotado solo en el historial.</p>
 <p><b>Después de cada llamada</b> elige en qué terminó, escribe una nota si sirve y toca <b>Guardar gestión</b>. De vez en cuando toca <b>Respaldo</b> y descarga una copia.</p>
 <p>Usa el botón verde para llamar y los filtros de arriba para ver, por ejemplo, solo los que llevaban equipo o los que aún no gestionas.</p></details>
 <section class="card" id="login"><h2>Ingresa la clave</h2><p class="sub">Esta lista tiene datos personales de clientes. Úsala solo para llamarlos y no compartas la clave.</p>
@@ -75,7 +78,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 11;
+const VERSION_N = 12;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -89,7 +92,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 11';
+const D=__DATOS__, VERSION='versión 12';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -100,7 +103,15 @@ const CONSEJO={
  entrega:'La venta se cayó en la entrega (no retiró la SIM, devolución o fuera del rango de despacho). Confirma su dirección y ofrécele una opción con despacho o tienda cerca de su comuna.',
  baja:'Contrató y después dio de baja el servicio. Pregúntale qué falló (señal, cobertura o cobro) y ofrécele la compañía que mejor responda a eso.'};
 // Resultado de la llamada: s = seguimiento (vuelve a la lista), ok = cerrado con venta, fin = no se vuelve a llamar
-const RES=[['No contesta','s'],['Volver a llamar','s'],['Interesado, enviar oferta','s'],['Vendido','ok'],['No le interesa','fin'],['Número equivocado','fin'],['No volver a llamar','fin']];
+const RES=[['WhatsApp enviado','s'],['No contesta','s'],['Volver a llamar','s'],['Interesado, enviar oferta','s'],['Vendido','ok'],['No le interesa','fin'],['Número equivocado','fin'],['No volver a llamar','fin']];
+/* Mensajes de primer contacto por WhatsApp: se arman con los datos de cada cliente */
+const nombreDe=c=>{const n=String(c.nombre||'').trim().split(/\s+/)[0]||'';return /^[a-záéíóúñ]{2,}$/i.test(n)?n.charAt(0).toUpperCase()+n.slice(1).toLowerCase():''};
+const conEq=c=>!!c.equipo&&c.equipo!=='Sin equipo';
+const modelo=c=>conEq(c)&&!/no registrado/i.test(c.equipo)?c.equipo.replace(/\s*\(SKU \d+\)/,''):'';
+const MENSAJES=[
+ ['1 · Directo',c=>{const n=nombreDe(c),m=modelo(c);return (n?'Hola '+n+' 👋':'Hola, ¿cómo está? 👋')+', le saluda Ada, ejecutiva de WOM. Entiendo que está buscando mejores condiciones para su plan de telefonía móvil'+(conEq(c)?' y que le interesa un equipo'+(m?', como el '+m:''):'')+'. Hoy tengo alternativas de portabilidad a WOM que le pueden convenir'+(conEq(c)?'':', y si le interesa, también tenemos equipos')+'. ¿Le cuento las opciones que tengo para usted? Si prefiere que no le escriba más, solo dígamelo.'}],
+ ['2 · Contexto',c=>{const n=nombreDe(c),m=modelo(c);return (n?'Hola '+n:'Hola, ¿cómo está?')+', mi nombre es Ada y soy ejecutiva de WOM. Hace un tiempo usted estuvo evaluando cambiar su plan móvil'+(conEq(c)?' junto con un equipo'+(m?': '+m:''):'')+'. Entiendo que busca mejores condiciones y quería ofrecerle las alternativas que tenemos en WOM'+(conEq(c)?'':', también con equipos si le interesa')+'. ¿Tiene un minuto para que le cuente? Si no le interesa, me avisa y no lo vuelvo a contactar.'}],
+ ['3 · Breve',c=>{const n=nombreDe(c);return (n?'Hola '+n:'Hola')+', soy Ada de WOM 😊. Sé que busca un mejor plan móvil'+(conEq(c)?' y un equipo':'')+'. Tengo opciones de portabilidad que le pueden convenir. ¿Le envío el detalle? Si no desea más mensajes, me avisa.'}]];
 const tipoRes=r=>(RES.find(x=>x[0]===r)||[])[1];
 const KEY='remk_estado', KCLAVE='remk_clave';
 let C=[], filtro='todos', GEN='';
@@ -138,7 +149,8 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
   <span class="tag t-${c.cat}">${CAT[c.cat]}</span>${s.cia?`<span class="tag t-cia">Viene de ${esc(s.cia)}</span>`:''}
   <div class="equipo">📱 <b>Equipo:</b> ${esc(c.equipo||'No registrado')} · <b>Plan:</b> ${esc((c.hist[c.hist.length-1]||{}).plan||'No registrado')}</div>
   ${u?`<div class="ultima">Última gestión: <b>${esc(fh(u.f))}</b> · ${esc(u.r)}${s.g.length>1?' · '+s.g.length+' gestiones':''}</div>`:'<div class="ultima nueva">Sin gestionar todavía</div>'}
-  ${bloq?'':c.tel?`<a class="llamar" href="tel:${c.tel}">📞 Llamar ${esc(c.tel.replace('+56',''))}</a>`:'<div class="sintel">Sin teléfono registrado'+(c.correo?' · '+esc(c.correo):'')+'</div>'}
+  ${bloq?'':c.tel?`<a class="llamar" href="tel:${c.tel}">📞 Llamar ${esc(c.tel.replace('+56',''))}</a>
+   <div class="wsp"><select data-k="msj">${MENSAJES.map(([t],i)=>`<option value="${i}"${+(s.msj||0)===i?' selected':''}>${t}</option>`).join('')}</select><button data-k="wsp">💬 WhatsApp</button></div>`:'<div class="sintel">Sin teléfono registrado'+(c.correo?' · '+esc(c.correo):'')+'</div>'}
   <div class="consejo"><b>Cómo abordarlo:</b> ${CONSEJO[c.cat]}</div>
   <details><summary>Historial (${c.hist.length+(s.g||[]).length})</summary>
    ${(s.g||[]).slice().reverse().map(g=>`<div class="ev mia"><b>${esc(fh(g.f))} · ${esc(g.r)}</b>${g.nota?esc(g.nota):''}</div>`).join('')}
@@ -151,6 +163,10 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
    <label>Nota (opcional)</label><textarea data-k="nota" placeholder="Qué le ofreciste, cuándo volver a llamar, etc."></textarea>
    <button class="btn verde" data-k="guardar">Guardar gestión</button></div></article>`}).join('')||'<p class="sub">No hay clientes con ese filtro.</p>';
  $('#lista').querySelectorAll('.card').forEach(el=>{const r=el.dataset.r;
+  const bw=el.querySelector('button[data-k=wsp]');
+  if(bw)bw.onclick=()=>{const c=C.find(x=>x.rut===r),i=+el.querySelector('select[data-k=msj]').value,txt=MENSAJES[i][1](c);
+   window.open('https://wa.me/'+c.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(txt),'_blank');
+   const e=est(),s=e[r]||{};s.msj=i;s.g=(s.g||[]).concat({f:new Date().toISOString(),r:'WhatsApp enviado',nota:MENSAJES[i][0]});e[r]=s;guardarTodo(e);filtros();pinta();};
   el.querySelector('select[data-k=cia]').onchange=ev=>{const e=est();e[r]=Object.assign(e[r]||{},{cia:ev.target.value});guardarTodo(e);filtros();pinta();};
   el.querySelector('button[data-k=guardar]').onclick=()=>{const res=el.querySelector('select[data-k=r]').value;if(!res)return alert('Elige en qué terminó la llamada.');
    const e=est(),s=e[r]||{};s.g=(s.g||[]).concat({f:new Date().toISOString(),r:res,nota:el.querySelector('textarea').value.trim()});e[r]=s;guardarTodo(e);filtros();pinta();};});}
@@ -173,7 +189,7 @@ const textoAudio=()=>'Hola Ada. Te voy a explicar esta aplicación. '+
  'Tu trabajo es llamar a estas personas y ofrecerles cambiarse a otra compañía con la que también trabajamos: Entel, Wom o Movistar. '+
  'La lista de clientes se actualizó el '+fechaLarga(GEN)+'. '+
  'Antes de llamar, lee la tarjeta del cliente. Ahí dice qué pasó, qué teléfono quería y qué plan quería. '+
- 'Para llamar, toca el botón verde que dice Llamar. '+
+ 'Para llamar, toca el botón verde que dice Llamar. Para escribirle por WhatsApp, elige uno de los tres mensajes y toca el botón WhatsApp. El mensaje se abre ya escrito, y tú solo tocas enviar. '+
  'Cuando te contesten, dile que lo atendimos cuando quiso cambiarse a Claro. Pregúntale qué necesita. Y ofrécele la otra compañía. '+
  'Si la persona no quiere que la llamen más, elige: No volver a llamar. '+
  'Cuando termines cada llamada, elige cómo terminó la llamada, y toca el botón verde que dice Guardar gestión. Así no se pierde nada. '+

@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 12 (16-12-2026)
+- Botón de WhatsApp en cada cliente con 3 mensajes de primer contacto (directo, con contexto y breve) armados con su nombre y equipo. Se abre WhatsApp con el mensaje escrito y queda anotado en el historial.
+
 ### Administración versión 12 (16-12-2026)
 - Video del stock: cada cuadro se entrega a mano, también los quietos, y el archivo se guarda de una sola vez para que el celular no lo deje en 2 segundos.
 
