@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 28 (16-12-2026)
+- Envío en un solo mensaje: el botón "WhatsApp con lámina" abre el chat con el texto y deja la lámina copiada; al pegarla antes de enviar, WhatsApp la manda con el texto como descripción. "Lámina sola" queda de respaldo.
+
 ### Remarketing Ada versión 27 y ClaroGo! 4.4.3 (16-12-2026)
 - Los botones de mensaje abren WhatsApp Business (el del trabajo) en Android, aunque el personal sea el predeterminado. Ajuste "WhatsApp que se abre" para cambiarlo. Limpiar caché del portal conserva ese ajuste.
 

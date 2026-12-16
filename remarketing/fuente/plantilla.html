@@ -47,7 +47,7 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 27 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 28 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div class="tabs" id="tabs" hidden><button data-t="clientes" class="on">📞 Clientes</button><button data-t="terreno">📍 Terreno</button></div>
@@ -66,7 +66,7 @@ textarea{min-height:56px;font-size:.9rem}
 <li>Pregúntale qué pasó y qué necesita: mejor señal o mejor precio.</li>
 <li>Ofrécele el plan de otra compañía que resuelva eso. <b>No se ofrecen equipos</b>, solo planes con portabilidad. Si fue por deuda, pregúntale primero si ya la pagó, porque las otras compañías también la revisan.</li>
 <li>Si no quiere que lo llamen más, márcalo como <b>No volver a llamar</b>.</li></ol>
-<p><b>Para escribirle por WhatsApp</b> elige el plan WOM (o "Los 3 planes") y uno de los 3 mensajes. <b>Paso 1:</b> toca <b>1 · Mensaje</b>, se abre WhatsApp con el texto listo y lo envías. <b>Paso 2:</b> vuelve aquí, toca <b>2 · Enviar lámina</b>, elige WhatsApp Business y el mismo chat, que aparece primero en la lista. Así el cliente recibe el texto y la imagen de la oferta</p>
+<p><b>Para escribirle por WhatsApp</b> elige el plan y el mensaje, y toca <b>💬 WhatsApp con lámina</b>. Se abre WhatsApp Business con el texto ya escrito. <b>No lo envíes todavía:</b> toca el cuadro de escribir, elige la lámina en el portapapeles del teclado (o mantén apretado y toca <b>Pegar</b>) y WhatsApp la abre con tu texto como descripción. Ahí tocas Enviar y el cliente recibe todo en un solo mensaje. Si la lámina no aparece, usa <b>Lámina sola</b></p>
 <p><b>Después de cada llamada</b> elige en qué terminó, escribe una nota si sirve y toca <b>Guardar gestión</b>. De vez en cuando toca <b>Respaldo</b> y descarga una copia.</p>
 <p><b>Pestaña Terreno:</b> cuando conozcas a alguien en la calle, anota su teléfono, elige el plan y toca <b>Enviar oferta por WhatsApp</b>. No necesitas guardarlo en tus contactos. Queda anotado en <b>Mi base de terreno</b>, que puedes descargar como Excel.</p>
 <p>Usa el botón verde para llamar y los filtros de arriba para ver, por ejemplo, solo los que llevaban equipo o los que aún no gestionas.</p></details>
@@ -82,8 +82,8 @@ textarea{min-height:56px;font-size:.9rem}
 <label class="campo" for="t-rut">RUT (opcional: si ya está en tu lista, completa el nombre)</label><input type="text" id="t-rut" placeholder="12.345.678-9" autocomplete="off"><small id="t-rut-ok" class="sub"></small>
 <label class="campo" for="t-cia">Compañía actual</label><select id="t-cia"><option value="">Sin dato</option><option>Entel</option><option>Claro</option><option>Movistar</option><option>Otra compañía</option></select>
 <label class="campo" for="t-plan">Plan a ofrecer</label><select id="t-plan"></select>
-<button class="btn verde" id="t-enviar">💬 Enviar oferta por WhatsApp</button>
-<button class="btn" id="t-lam" style="background:#7b1fa2">🖼 Enviar lámina</button>
+<button class="btn verde" id="t-enviar">💬 Enviar oferta por WhatsApp (con lámina)</button>
+<button class="btn" id="t-lam" style="background:#7b1fa2">🖼 Lámina sola (respaldo)</button>
 <button class="btn gris" id="t-limpiar">Limpiar para otra persona</button></div>
 <div class="card"><h2>📒 Mi base de terreno (<span id="t-n">0</span>)</h2>
 <input type="search" id="t-q" placeholder="Buscar nombre, RUT o teléfono" autocomplete="off"><div id="t-lista"></div>
@@ -102,7 +102,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 27;
+const VERSION_N = 28;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -116,7 +116,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 27';
+const D=__DATOS__, VERSION='versión 28';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -151,7 +151,7 @@ function abrirWsp(num,txt){const web='https://wa.me/'+num+'?text='+encodeURIComp
  if(/Android/i.test(navigator.userAgent)){const pkg=wspPref()==='business'?'com.whatsapp.w4b':'com.whatsapp';
   location.href='intent://send/?phone='+num+'&text='+encodeURIComponent(txt)+'#Intent;scheme=whatsapp;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(web)+';end';return;}
  window.open(web,'_blank');}
-const aviso=m=>{let d=$('#aviso');if(!d){d=document.createElement('div');d.id='aviso';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;background:#1f2937;color:#fff;border-radius:14px;padding:14px;font-size:.95rem;box-shadow:0 6px 20px #0005';document.body.appendChild(d);}d.textContent=m;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,9000);};
+const aviso=m=>{let d=$('#aviso');if(!d){d=document.createElement('div');d.id='aviso';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;background:#1f2937;color:#fff;border-radius:14px;padding:14px;font-size:.95rem;box-shadow:0 6px 20px #0005';document.body.appendChild(d);}d.textContent=m;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,14000);};
 /* Mensajes de primer contacto por WhatsApp: se arman con los datos de cada cliente */
 const nombreDe=c=>{const n=String(c.nombre||'').trim().split(/\s+/)[0]||'';return /^[a-záéíóúñ]{2,}$/i.test(n)?n.charAt(0).toUpperCase()+n.slice(1).toLowerCase():''};
 const conEq=c=>!!c.equipo&&c.equipo!=='Sin equipo';
@@ -199,8 +199,8 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
   ${u?`<div class="ultima">Última gestión: <b>${esc(fh(u.f))}</b> · ${esc(u.r)}${s.g.length>1?' · '+s.g.length+' gestiones':''}</div>`:'<div class="ultima nueva">Sin gestionar todavía</div>'}
   ${bloq?'':c.tel?`<a class="llamar" href="tel:${c.tel}">📞 Llamar ${esc(c.tel.replace('+56',''))}</a>
    <select data-k="plan" style="margin-top:8px">${PLANES.map(p=>`<option value="${p.id}"${(s.plan||'O')===p.id?' selected':''}>${p.todos?'Los 3 planes (W, O y M)':p.nombre+' · '+p.gigas+' · '+(p.promo?p.promo+' x 6 meses':p.precio)}</option>`).join('')}</select>
-   <div class="wsp"><select data-k="msj">${MENSAJES.map(([t],i)=>`<option value="${i}"${+(s.msj||0)===i?' selected':''}>${t}</option>`).join('')}</select><button data-k="wsp">${ES_CEL?'1 · 💬 Mensaje':'💬 WhatsApp'}</button></div>
-   <button class="btn" data-k="lam" style="background:#7b1fa2;margin-top:8px">${ES_CEL?'2 · 🖼 Enviar lámina':'🖼 Compartir lámina'}</button>`:'<div class="sintel">Sin teléfono registrado'+(c.correo?' · '+esc(c.correo):'')+'</div>'}
+   <div class="wsp"><select data-k="msj">${MENSAJES.map(([t],i)=>`<option value="${i}"${+(s.msj||0)===i?' selected':''}>${t}</option>`).join('')}</select><button data-k="wsp">💬 WhatsApp con lámina</button></div>
+   <button class="btn" data-k="lam" style="background:#7b1fa2;margin-top:8px">🖼 Lámina sola (respaldo)</button>`:'<div class="sintel">Sin teléfono registrado'+(c.correo?' · '+esc(c.correo):'')+'</div>'}
   <div class="consejo"><b>Cómo abordarlo:</b> ${CONSEJO[c.cat]}</div>
   <details><summary>Historial (${c.hist.length+(s.g||[]).length})</summary>
    ${(s.g||[]).slice().reverse().map(g=>`<div class="ev mia"><b>${esc(fh(g.f))} · ${esc(g.r)}</b>${g.nota?esc(g.nota):''}</div>`).join('')}
@@ -223,7 +223,7 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
    // Primero se termina de copiar la lámina y recién después se abre WhatsApp
    let copiada=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':LAM[p.id]?Promise.resolve(LAM[p.id]):laminaBlob(p)})]);copiada=true;}catch(er){}
    abrirWsp(c.tel.replace(/\D/g,''),txt);
-   if(ES_CEL)aviso(copiada?'La lámina del '+p.nombre+' quedó copiada. En WhatsApp toca el cuadro de escribir y elígela en el portapapeles del teclado, o mantén apretado y toca Pegar. Si no aparece, usa "2 · Enviar lámina".':'Envía el mensaje en WhatsApp. Después vuelve aquí y toca "2 · Enviar lámina" para mandar la imagen.');
+   if(ES_CEL)aviso(copiada?'Todo en un solo mensaje: NO envíes todavía. En el chat toca el cuadro de escribir y elige la lámina en el portapapeles del teclado (o mantén apretado y toca Pegar). WhatsApp abre la imagen con tu texto como descripción: ahí recién tocas Enviar.':'Envía el mensaje en WhatsApp. Después vuelve aquí y toca "Lámina sola" para mandar la imagen.');
    else if(copiada)aviso('La lámina del '+p.nombre+' quedó copiada. En el chat de WhatsApp presiona Ctrl+V para adjuntarla.');
    const e=est(),s=e[r]||{};s.msj=i;s.plan=p.id;s.g=(s.g||[]).concat({f:new Date().toISOString(),r:'WhatsApp enviado',nota:MENSAJES[i][0]+' · '+p.nombre+' '+p.precio});e[r]=s;guardarTodo(e);filtros();pinta();};
   el.querySelector('select[data-k=cia]').onchange=ev=>{const e=est();e[r]=Object.assign(e[r]||{},{cia:ev.target.value});guardarTodo(e);filtros();pinta();};
@@ -265,7 +265,7 @@ $('#t-enviar').onclick=async()=>{const tel=telLimpio($('#t-tel').value);if(!telO
  const p=planDe($('#t-plan').value),nom=$('#t-nom').value.trim(),txt=msjTerreno(nom,p);
  let copiada=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':LAM[p.id]?Promise.resolve(LAM[p.id]):laminaBlob(p)})]);copiada=true;}catch(er){}
  abrirWsp('56'+tel,txt);
- aviso(copiada?'La lámina del '+p.nombre+' quedó copiada. En WhatsApp elígela en el portapapeles del teclado, o mantén apretado y toca Pegar. Si no aparece, usa "Enviar lámina".':'Envía el mensaje y después toca "Enviar lámina" para mandar la imagen.');
+ aviso(copiada?'Todo en un solo mensaje: NO envíes todavía. En el chat toca el cuadro de escribir y elige la lámina en el portapapeles del teclado (o mantén apretado y toca Pegar). WhatsApp abre la imagen con tu texto como descripción: ahí recién tocas Enviar.':'Envía el mensaje y después toca "Lámina sola" para mandar la imagen.');
  const l=tLeer();let x=l.find(z=>z.tel===tel);if(!x){x={tel,creado:new Date().toISOString(),envios:[]};l.unshift(x);}
  if(nom)x.nom=nom;if($('#t-rut').value.trim())x.rut=rutFmt($('#t-rut').value.trim());if($('#t-cia').value)x.cia=$('#t-cia').value;
  x.envios.push({f:new Date().toISOString(),plan:p.nombre});tGuardar(l);tPinta();};
