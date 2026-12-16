@@ -69,6 +69,12 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### 4.4.1 (16-12-2026)
+- Se quita el botón de video de la gráfica del portal: el video se crea solo desde Administración, los ejecutivos no lo ven.
+
+### Administración versión 8 (16-12-2026)
+- El video del stock para WhatsApp se crea dentro de la misma app de Administración, con vista previa y botones para enviar o descargar.
+
 ### 4.4.0 (16-12-2026)
 - Gráfica del stock: botón "Crear video para WhatsApp" que graba la misma animación (5 segundos) y la comparte directo o la descarga.
 

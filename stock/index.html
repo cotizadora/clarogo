@@ -31,12 +31,17 @@ ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-le
 </style>
 </head>
 <body>
-<header><h1>Administración ClaroGo!</h1><small>Herramienta no oficial de Eduardo Pérez · versión 7</small></header>
+<header><h1>Administración ClaroGo!</h1><small>Herramienta no oficial de Eduardo Pérez · versión 8</small></header>
 <div class="aviso-version" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <nav class="menu"><a class="on" href="./">📦 Stock</a><span class="pronto">💲 Oferta<br><small>pronto</small></span></nav>
 <main>
   <section class="card"><h2>Stock publicado ahora</h2><div id="actual">Consultando…</div>
-    <a class="btn red" href="../?stocklisto=1#stock">📣 Imagen del stock para WhatsApp</a></section>
+    <button class="btn red" id="v-crear">🎬 Video del stock para WhatsApp</button>
+    <div id="v-caja" hidden><canvas id="v-canvas" width="1080" height="1080" style="display:block;width:100%;aspect-ratio:1;border-radius:14px;margin-top:12px"></canvas>
+      <div id="v-estado"></div>
+      <button class="btn red" id="v-enviar" hidden>📤 Enviar video por WhatsApp</button>
+      <button class="btn ghost" id="v-bajar" hidden>⬇ Descargar video</button></div>
+    <a class="btn ghost" href="../?stocklisto=1#stock">🖼 Imagen del stock (foto)</a></section>
 
   <section class="card" id="conectar" hidden>
     <h2>Conectar este celular (una sola vez)</h2>
@@ -69,7 +74,7 @@ ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-le
 </main>
 <script>
 'use strict';
-const VERSION_N = 7;
+const VERSION_N = 8;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -253,6 +258,48 @@ $('#publicar').onclick = async () => {
   }
   est.innerHTML = nota('Quedó publicado, pero el sitio está tardando. Revísalo en unos minutos.');
 };
+/* Video del stock: usa el mismo dibujo animado del portal, cargado en segundo plano */
+let video = null, portal = null;
+function cargarPortal() {
+  if (portal) return portal;
+  portal = new Promise((ok, mal) => {
+    const f = document.createElement('iframe'); f.src = '../?embed=' + Date.now() + '#stock';
+    f.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;left:-10px;top:-10px'; f.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(f); let n = 0;
+    const revisar = () => { const w = f.contentWindow;
+      try { if (w && w.S_INFO && w.stockListoDatos && w.stockListoDatos().conStock > 0) return ok(w); } catch (e) {}
+      if (++n > 120) { portal = null; return mal(new Error('no se pudo cargar el stock')); } setTimeout(revisar, 250); };
+    f.onload = () => setTimeout(revisar, 300);
+  });
+  return portal;
+}
+function tipoVideo() { if (!window.MediaRecorder) return '';
+  return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || ''; }
+$('#v-crear').onclick = async () => {
+  const est = $('#v-estado'), b = $('#v-crear'), tipo = tipoVideo();
+  $('#v-caja').hidden = false; $('#v-enviar').hidden = $('#v-bajar').hidden = true; video = null;
+  if (!tipo || !HTMLCanvasElement.prototype.captureStream) return void (est.innerHTML = nota('Este navegador no puede crear videos. Usa la imagen.', 'red'));
+  b.disabled = true; est.innerHTML = nota('Preparando el video…');
+  try {
+    const w = await cargarPortal(), D = w.stockListoDatos(), c = $('#v-canvas');
+    w.stockListoDibujar(c, 0, D);
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 6000000 }), partes = [];
+    rec.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
+    const fin = new Promise(r => rec.onstop = r); rec.start(250);
+    const ini = performance.now(), anim = 2200, total = 5000;
+    await new Promise(r => { const paso = ahora => { const ms = ahora - ini; w.stockListoDibujar(c, Math.min(1, ms / anim), D);
+      est.innerHTML = nota('Grabando video… ' + Math.max(0, Math.ceil((total - ms) / 1000)) + ' s'); if (ms < total) requestAnimationFrame(paso); else r(); }; requestAnimationFrame(paso); });
+    rec.stop(); await fin;
+    const mime = tipo.split(';')[0];
+    video = new File([new Blob(partes, { type: mime })], `stock-actualizado-${D.iso}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime });
+    const puede = navigator.canShare && navigator.canShare({ files: [video] });
+    $('#v-enviar').hidden = !puede; $('#v-bajar').hidden = false;
+    est.innerHTML = nota(puede ? '✓ Video listo. Toca Enviar video por WhatsApp y elige el grupo.' : '✓ Video listo. Descárgalo y envíalo desde la galería.', 'green');
+  } catch (e) { est.innerHTML = nota('No pude crear el video: ' + esc(e.message) + '. Revisa tu conexión y vuelve a intentar.', 'red'); }
+  b.disabled = false; b.textContent = '🎬 Crear el video de nuevo';
+};
+$('#v-enviar').onclick = async () => { if (video) try { await navigator.share({ files: [video], title: 'Stock actualizado' }); } catch (e) {} };
+$('#v-bajar').onclick = () => { if (!video) return; const a = document.createElement('a'); a.href = URL.createObjectURL(video); a.download = video.name; a.click(); };
 pintaActual(); pintaConexion();
 </script>
 </body>
