@@ -31,11 +31,12 @@ ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-le
 </style>
 </head>
 <body>
-<header><h1>Administración ClaroGo!</h1><small>Herramienta no oficial de Eduardo Pérez · versión 6</small></header>
+<header><h1>Administración ClaroGo!</h1><small>Herramienta no oficial de Eduardo Pérez · versión 7</small></header>
 <div class="aviso-version" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <nav class="menu"><a class="on" href="./">📦 Stock</a><span class="pronto">💲 Oferta<br><small>pronto</small></span></nav>
 <main>
-  <section class="card"><h2>Stock publicado ahora</h2><div id="actual">Consultando…</div></section>
+  <section class="card"><h2>Stock publicado ahora</h2><div id="actual">Consultando…</div>
+    <a class="btn red" href="../?stocklisto=1#stock">📣 Imagen del stock para WhatsApp</a></section>
 
   <section class="card" id="conectar" hidden>
     <h2>Conectar este celular (una sola vez)</h2>
@@ -68,7 +69,7 @@ ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-le
 </main>
 <script>
 'use strict';
-const VERSION_N = 6;
+const VERSION_N = 7;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}

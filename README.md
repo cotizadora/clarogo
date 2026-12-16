@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Administración versión 7 (16-12-2026)
+- Botón fijo "Imagen del stock para WhatsApp" debajo del stock publicado, para compartir la gráfica cuando se quiera y no solo al terminar de publicar.
+
 ### Remarketing Ada versión 11 y Administración versión 6 (15-12-2026)
 - Remarketing pasa a ser una app aparte, solo para Ada: se llama Remarketing Ada, tiene ícono propio y no lleva la marca ClaroGo!.
 - Administración ClaroGo! ya no tiene el botón de Remarketing.
