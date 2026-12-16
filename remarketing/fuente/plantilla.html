@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Remarketing Ada</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f2937">
+<meta property="og:type" content="website"><meta property="og:title" content="Remarketing Ada ✨"><meta property="og:description" content="Tus clientes para llamar y ofrecerles WOM, con mensajes y láminas listas.">
+<meta property="og:image" content="https://cotizadora.github.io/clarogo/remarketing/vista.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icono.svg"><link rel="apple-touch-icon" href="icono-192.png">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -23,7 +25,7 @@ header input[type=search]{margin-top:8px;border:0}
 .ultima{margin-top:8px;border-radius:12px;padding:9px 11px;font-size:.9rem;background:#f3f4f6}
 .ultima.nueva{background:#fff7ed;color:#9a3412;font-weight:700}
 a.llamar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;font-size:1.15rem;border-radius:14px;padding:14px}
-.wsp{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:8px}.wsp select{padding:10px;font-size:.88rem}
+.wsp{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:8px}.wsp select{padding:10px;font-size:.88rem}
 .wsp button{border:0;border-radius:14px;padding:12px 8px;font-family:inherit;font-weight:800;font-size:1rem;background:#25d366;color:#073b1f}
 .sintel{margin-top:10px;background:#f3f4f6;border-radius:14px;padding:12px;text-align:center;color:#5b6270}
 .consejo{background:#f0f7ff;border-radius:12px;padding:10px;margin-top:10px;font-size:.9rem}
@@ -32,7 +34,7 @@ details{margin-top:10px}summary{font-weight:700;cursor:pointer;padding:6px 0}
 .gestion{margin-top:10px;background:#f9fafb;border-radius:12px;padding:10px}
 .gestion label{font-weight:700;font-size:.85rem;display:block;margin:6px 0 4px}
 textarea{min-height:56px;font-size:.9rem}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:700 1rem inherit;font-family:inherit;background:#1f2937;color:#fff;margin-top:10px;text-align:center;text-decoration:none}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-family:inherit;font-weight:700;font-size:1rem;background:#1f2937;color:#fff;margin-top:10px;text-align:center;text-decoration:none}
 .btn.verde{background:#16a34a}.btn.gris{background:#e5e7eb;color:#171a21}
 .cuenta{font-size:.85rem;color:#5b6270;margin:0 0 10px}.err{color:#8c0009;margin-top:8px}
 .aviso-version{background:#fef3c7;color:#78350f;padding:10px 14px;font-size:.95rem;text-align:center}.aviso-version button{margin-left:6px;border:0;border-radius:10px;padding:8px 12px;font:700 .9rem inherit;font-family:inherit;background:#78350f;color:#fff}
@@ -43,7 +45,7 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 17 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 18 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
@@ -61,7 +63,7 @@ textarea{min-height:56px;font-size:.9rem}
 <li>Pregúntale qué pasó y qué necesita: mejor señal o mejor precio.</li>
 <li>Ofrécele el plan de otra compañía que resuelva eso. <b>No se ofrecen equipos</b>, solo planes con portabilidad. Si fue por deuda, pregúntale primero si ya la pagó, porque las otras compañías también la revisan.</li>
 <li>Si no quiere que lo llamen más, márcalo como <b>No volver a llamar</b>.</li></ol>
-<p><b>Para escribirle por WhatsApp</b> elige el plan WOM (W, O o M) y uno de los 3 mensajes, y toca el botón verde <b>💬 WhatsApp</b>. Se abre WhatsApp con el mensaje ya escrito, con el nombre del cliente y el detalle del plan. La lámina con la oferta queda copiada: en el chat mantén apretado el cuadro de escribir, toca <b>Pegar</b> y envía. Si no se pega, usa el botón morado <b>🖼 Lámina</b> para compartirla. Queda anotado solo en el historial. Si un cliente pide que no lo contacten más, márcalo como <b>No volver a llamar</b>.</p>
+<p><b>Para escribirle por WhatsApp</b> elige el plan WOM (o "Los 3 planes") y uno de los 3 mensajes. <b>Paso 1:</b> toca <b>1 · Mensaje</b>, se abre WhatsApp con el texto listo y lo envías. <b>Paso 2:</b> vuelve aquí, toca <b>2 · Enviar lámina</b>, elige WhatsApp y el mismo chat, que aparece primero en la lista. Así el cliente recibe el texto y la imagen de la oferta</p>
 <p><b>Después de cada llamada</b> elige en qué terminó, escribe una nota si sirve y toca <b>Guardar gestión</b>. De vez en cuando toca <b>Respaldo</b> y descarga una copia.</p>
 <p>Usa el botón verde para llamar y los filtros de arriba para ver, por ejemplo, solo los que llevaban equipo o los que aún no gestionas.</p></details>
 <section class="card" id="login"><h2>Ingresa la clave</h2><p class="sub">Esta lista tiene datos personales de clientes. Úsala solo para llamarlos y no compartas la clave.</p>
@@ -78,7 +80,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 17;
+const VERSION_N = 18;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -92,7 +94,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 17';
+const D=__DATOS__, VERSION='versión 18';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -104,25 +106,38 @@ const CONSEJO={
  baja:'Contrató y después dio de baja el servicio. Pregúntale qué falló (señal, cobertura o cobro) y ofrécele la compañía que mejor responda a eso.'};
 // Resultado de la llamada: s = seguimiento (vuelve a la lista), ok = cerrado con venta, fin = no se vuelve a llamar
 const RES=[['WhatsApp enviado','s'],['No contesta','s'],['Volver a llamar','s'],['Interesado, enviar oferta','s'],['Vendido','ok'],['No le interesa','fin'],['Número equivocado','fin'],['No volver a llamar','fin']];
-/* Planes WOM para portabilidad, según el comparador oficial de wom.cl (consultado el 16-12-2026). Sin equipos. */
-const FUENTE_PLANES='wom.cl, 16-12-2026';
+/* Planes WOM según el volante "WOM Planes Simples" que entregó Ada (16-12-2026). Válido para portabilidad y línea nueva. Sin equipos. */
+const ADA_TEL='+56 9 3069 4859';
 const PLANES=[
- {id:'W',nombre:'Plan W',gigas:'450 GB',precio:'$10.990',extra:['Minutos y SMS libres','Beneficios Club WOM']},
- {id:'O',nombre:'Plan O',gigas:'800 GB',precio:'$13.990',extra:['Minutos y SMS libres','Roaming WhatsApp libre','Beneficios Club WOM']},
- {id:'M',nombre:'Plan M',gigas:'Gigas libres',precio:'$18.990',extra:['Minutos y SMS libres','Roaming WhatsApp + 3 GB','Beneficios Club WOM']}];
+ {id:'W',nombre:'Plan W',gigas:'450 GB',precio:'$11.990',extra:['Apps, SMS y minutos libres','Club WOM: Cinépolis, Ahumada, Lipigas']},
+ {id:'O',nombre:'Plan O',gigas:'800 GB',promo:'$8.990',precio:'$13.990',extra:['Apps, SMS y minutos libres','Roaming WhatsApp libre','Línea adicional $6.990 x 6 meses (luego $8.990)','Club WOM: Cinépolis, Ahumada, Lipigas']},
+ {id:'M',nombre:'Plan M',gigas:'GB libres',promo:'$13.990',precio:'$18.990',extra:['Apps, SMS y minutos libres','Roaming WhatsApp libre + 3 GB','Pedidos Ya Plus incluido','Línea adicional $6.990 x 6 meses (luego $8.990)','Club WOM: Cinépolis, Ahumada, Lipigas']},
+ {id:'T',nombre:'Los 3 planes',todos:true}];
 const planDe=id=>PLANES.find(p=>p.id===id)||PLANES[1];
-const textoPlan=p=>'\n\n📱 *'+p.nombre+' WOM con portabilidad*\n• '+p.gigas+'\n'+p.extra.map(x=>'• '+x).join('\n')+'\n💰 *'+p.precio+' al mes*\nConserva su mismo número.';
+const precioTxt=p=>p.promo?p.promo+' x 6 meses, luego '+p.precio+' al mes':p.precio+' al mes';
+const textoPlan=p=>p.todos?'\n\n'+PLANES.filter(x=>!x.todos).map(x=>'📱 *'+x.nombre+' · '+x.gigas+'*: '+precioTxt(x)).join('\n')+'\nApps, SMS y minutos libres. Conserva su mismo número.'
+ :'\n\n📱 *'+p.nombre+' WOM · '+p.gigas+'*\n💰 '+precioTxt(p)+'\n'+p.extra.slice(0,3).map(x=>'✅ '+x).join('\n')+'\nConserva su mismo número.';
 function lamina(p){const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d'),F='"Segoe UI",system-ui,Roboto,Arial,sans-serif';
  const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#3b0a6e');g.addColorStop(1,'#7b1fa2');x.fillStyle=g;x.fillRect(0,0,1080,1080);
  x.fillStyle='rgba(255,255,255,.06)';for(let i=-1080;i<1080;i+=120){x.beginPath();x.moveTo(i,0);x.lineTo(i+60,0);x.lineTo(i+1140,1080);x.lineTo(i+1080,1080);x.fill();}
- x.fillStyle='#fff';x.font='800 54px '+F;x.fillText('Pórtate a WOM',80,140);x.font='500 34px '+F;x.fillStyle='#e9d5ff';x.fillText('Conserva tu mismo número',80,192);
- x.fillStyle='#fff';x.beginPath();x.roundRect(80,250,920,560,40);x.fill();
- x.fillStyle='#5b2d8e';x.font='800 70px '+F;x.fillText(p.nombre,130,350);
- x.fillStyle='#171a21';x.font='900 '+(p.gigas.length>8?96:128)+'px '+F;x.fillText(p.gigas,130,490);
- x.font='500 38px '+F;p.extra.forEach((e,i)=>{x.fillStyle='#7b1fa2';x.beginPath();x.arc(145,568+i*58,10,0,7);x.fill();x.fillStyle='#374151';x.fillText(e,172,582+i*58);});
- x.fillStyle='#ffd23f';x.beginPath();x.roundRect(80,850,560,120,28);x.fill();x.fillStyle='#3b0a6e';x.font='900 72px '+F;x.fillText(p.precio,110,935);x.font='600 34px '+F;x.fillText('al mes',420,930);
- x.fillStyle='#fff';x.font='700 34px '+F;x.fillText('Ada Rengifo',680,895);x.font='500 28px '+F;x.fillStyle='#e9d5ff';x.fillText('Ejecutiva WOM',680,935);
- x.font='400 22px '+F;x.fillStyle='#d8b4fe';x.fillText('Valores según '+FUENTE_PLANES+'. Sujeto a evaluación comercial.',80,1035);return c;}
+ x.fillStyle='#fff';x.font='800 56px '+F;x.fillText('Pórtate a WOM',70,110);x.font='500 32px '+F;x.fillStyle='#e9d5ff';x.fillText('Conserva tu mismo número · Planes Simples',70,160);
+ // pie: datos de Ada
+ x.fillStyle='#ffd23f';x.beginPath();x.roundRect(70,950,940,96,26);x.fill();
+ x.fillStyle='#3b0a6e';x.font='800 38px '+F;x.fillText('Ada Rengifo · Ejecutiva WOM',100,996);x.font='700 32px '+F;x.fillText('WhatsApp '+ADA_TEL,100,1034);
+ if(p.todos){PLANES.filter(z=>!z.todos).forEach((z,i)=>{const y=200+i*245;x.fillStyle='#fff';x.beginPath();x.roundRect(70,y,940,225,30);x.fill();
+   x.fillStyle='#5b2d8e';x.font='800 44px '+F;x.fillText(z.nombre,105,y+62);x.fillStyle='#171a21';x.font='900 72px '+F;x.fillText(z.gigas,105,y+145);
+   x.font='500 28px '+F;x.fillStyle='#4b5563';x.fillText(z.extra[0],105,y+195);
+   x.textAlign='right';x.fillStyle='#c2185b';x.font='900 64px '+F;x.fillText(z.promo||z.precio,975,y+100);x.font='600 28px '+F;x.fillStyle='#374151';
+   x.fillText(z.promo?'x 6 meses, luego '+z.precio:'al mes',975,y+145);x.textAlign='left';});return c;}
+ x.fillStyle='#fff';x.beginPath();x.roundRect(70,200,940,560,36);x.fill();
+ x.fillStyle='#5b2d8e';x.font='800 62px '+F;x.fillText(p.nombre,110,285);
+ x.fillStyle='#171a21';x.font='900 '+(p.gigas.length>7?104:124)+'px '+F;x.fillText(p.gigas,110,410);
+ x.font='500 32px '+F;p.extra.forEach((e,i)=>{const y=480+i*55;x.fillStyle='#7b1fa2';x.beginPath();x.arc(122,y-10,9,0,7);x.fill();x.fillStyle='#374151';x.fillText(e,148,y);});
+ x.fillStyle='#fff';x.beginPath();x.roundRect(70,785,940,140,30);x.fill();
+ x.fillStyle='#c2185b';x.font='900 86px '+F;x.fillText(p.promo||p.precio,105,885);const w=x.measureText(p.promo||p.precio).width;
+ x.fillStyle='#374151';x.font='700 34px '+F;x.fillText(p.promo?'x 6 meses':'al mes',125+w,850);if(p.promo){x.font='500 30px '+F;x.fillText('luego '+p.precio+' al mes',125+w,892);}
+ return c;}
+const ES_CEL=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 const aviso=m=>{let d=$('#aviso');if(!d){d=document.createElement('div');d.id='aviso';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;background:#1f2937;color:#fff;border-radius:14px;padding:14px;font-size:.95rem;box-shadow:0 6px 20px #0005';document.body.appendChild(d);}d.textContent=m;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,9000);};
 const pngDe=c=>new Promise(r=>c.toBlob(r,'image/png'));
 /* Mensajes de primer contacto por WhatsApp: se arman con los datos de cada cliente */
@@ -171,8 +186,9 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
   <div class="equipo">📱 <b>Equipo:</b> ${esc(c.equipo||'No registrado')} · <b>Plan:</b> ${esc((c.hist[c.hist.length-1]||{}).plan||'No registrado')}</div>
   ${u?`<div class="ultima">Última gestión: <b>${esc(fh(u.f))}</b> · ${esc(u.r)}${s.g.length>1?' · '+s.g.length+' gestiones':''}</div>`:'<div class="ultima nueva">Sin gestionar todavía</div>'}
   ${bloq?'':c.tel?`<a class="llamar" href="tel:${c.tel}">📞 Llamar ${esc(c.tel.replace('+56',''))}</a>
-   <div class="wsp"><select data-k="plan">${PLANES.map(p=>`<option value="${p.id}"${(s.plan||'O')===p.id?' selected':''}>${p.nombre} · ${p.gigas} · ${p.precio}</option>`).join('')}</select><button data-k="lam" style="background:#7b1fa2;color:#fff">🖼 Lámina</button></div>
-   <div class="wsp"><select data-k="msj">${MENSAJES.map(([t],i)=>`<option value="${i}"${+(s.msj||0)===i?' selected':''}>${t}</option>`).join('')}</select><button data-k="wsp">💬 WhatsApp</button></div>`:'<div class="sintel">Sin teléfono registrado'+(c.correo?' · '+esc(c.correo):'')+'</div>'}
+   <select data-k="plan" style="margin-top:8px">${PLANES.map(p=>`<option value="${p.id}"${(s.plan||'O')===p.id?' selected':''}>${p.todos?'Los 3 planes (W, O y M)':p.nombre+' · '+p.gigas+' · '+(p.promo?p.promo+' x 6 meses':p.precio)}</option>`).join('')}</select>
+   <div class="wsp"><select data-k="msj">${MENSAJES.map(([t],i)=>`<option value="${i}"${+(s.msj||0)===i?' selected':''}>${t}</option>`).join('')}</select><button data-k="wsp">${ES_CEL?'1 · 💬 Mensaje':'💬 WhatsApp'}</button></div>
+   <button class="btn" data-k="lam" style="background:#7b1fa2;margin-top:8px">${ES_CEL?'2 · 🖼 Enviar lámina':'🖼 Compartir lámina'}</button>`:'<div class="sintel">Sin teléfono registrado'+(c.correo?' · '+esc(c.correo):'')+'</div>'}
   <div class="consejo"><b>Cómo abordarlo:</b> ${CONSEJO[c.cat]}</div>
   <details><summary>Historial (${c.hist.length+(s.g||[]).length})</summary>
    ${(s.g||[]).slice().reverse().map(g=>`<div class="ev mia"><b>${esc(fh(g.f))} · ${esc(g.r)}</b>${g.nota?esc(g.nota):''}</div>`).join('')}
@@ -192,9 +208,10 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
    if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});}catch(er){}
    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();}};
   if(bw)bw.onclick=()=>{const c=C.find(x=>x.rut===r),i=+el.querySelector('select[data-k=msj]').value,p=planDe(sp.value),txt=MENSAJES[i][1](c,p);
-   let copiada=false;try{navigator.clipboard.write([new ClipboardItem({'image/png':pngDe(lamina(p))})]).catch(()=>{});copiada=true;}catch(er){}
+   let copiada=false;if(!ES_CEL)try{navigator.clipboard.write([new ClipboardItem({'image/png':pngDe(lamina(p))})]).catch(()=>{});copiada=true;}catch(er){}
    window.open('https://wa.me/'+c.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(txt),'_blank');
-   if(copiada)aviso('La lámina del '+p.nombre+' quedó copiada. En el chat de WhatsApp mantén apretado el cuadro de escribir y toca Pegar para adjuntarla.');
+   if(ES_CEL)aviso('Paso 1 listo: envía el mensaje en WhatsApp. Después vuelve aquí y toca "2 · Enviar lámina": elige WhatsApp y el mismo chat, que aparece primero.');
+   else if(copiada)aviso('La lámina del '+p.nombre+' quedó copiada. En el chat de WhatsApp presiona Ctrl+V para adjuntarla.');
    const e=est(),s=e[r]||{};s.msj=i;s.plan=p.id;s.g=(s.g||[]).concat({f:new Date().toISOString(),r:'WhatsApp enviado',nota:MENSAJES[i][0]+' · '+p.nombre+' '+p.precio});e[r]=s;guardarTodo(e);filtros();pinta();};
   el.querySelector('select[data-k=cia]').onchange=ev=>{const e=est();e[r]=Object.assign(e[r]||{},{cia:ev.target.value});guardarTodo(e);filtros();pinta();};
   el.querySelector('button[data-k=guardar]').onclick=()=>{const res=el.querySelector('select[data-k=r]').value;if(!res)return alert('Elige en qué terminó la llamada.');

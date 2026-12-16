@@ -69,6 +69,11 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 18 (16-12-2026)
+- Planes y láminas según el volante "WOM Planes Simples" que entregó Ada: W 450 GB $11.990; O 800 GB $8.990 x 6 meses (luego $13.990); M GB libres $13.990 x 6 meses (luego $18.990); línea adicional $6.990 x 6 meses (luego $8.990). Opción "Los 3 planes". Láminas con el WhatsApp de Ada.
+- En el celular el envío es en 2 pasos (1 · Mensaje y 2 · Enviar lámina), porque WhatsApp del celular no deja pegar imágenes.
+- Vista miniatura propia para WhatsApp (remarketing/vista.png).
+
 ### Remarketing Ada versión 17 (16-12-2026)
 - Oferta WOM en cada cliente: selector de Plan W (450 GB, $10.990), O (800 GB, $13.990) o M (gigas libres, $18.990), según el comparador oficial de wom.cl consultado el 16-12-2026. Sin equipos.
 - El mensaje de WhatsApp incluye el detalle del plan y la lámina queda copiada para pegarla en el chat, igual que en ClaroGo!. Botón Lámina para compartir la imagen.
