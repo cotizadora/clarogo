@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 14 (16-12-2026)
+- Mensajes de WhatsApp con más contexto: por qué se le escribe al cliente, que la empresa también trabaja con WOM y que conserva su número.
+
 ### Remarketing Ada versión 13 (16-12-2026)
 - Mensajes de WhatsApp firmados por Ada Rengifo y sin ofrecer equipos; la guía, el audio y los consejos tampoco ofrecen equipos (solo planes con portabilidad).
 
