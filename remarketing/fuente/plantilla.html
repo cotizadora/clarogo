@@ -13,7 +13,9 @@ main{max-width:560px;margin:0 auto;padding:12px}
 .filtros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .filtros button{border:0;border-radius:10px;padding:6px 3px;font:600 .74rem inherit;font-family:inherit;background:#5b2d8e;color:#fff}
 .filtros button.on{background:#fff;color:#1f2937}
-input[type=search],input[type=password],textarea,select{width:100%;font:inherit;padding:11px;border:1.5px solid #c9ced8;border-radius:12px;background:#fff}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.tabs button{border:0;border-radius:12px;padding:12px 6px;font-family:inherit;font-weight:800;font-size:.95rem;background:#5b2d8e;color:#fff}.tabs button.on{background:#fff;color:#3b0a6e}
+.campo{display:block;font-weight:700;font-size:.88rem;margin:10px 0 4px}.t-item{border-top:1px solid #e5e7eb;padding:10px 0}.t-item b{display:block}.t-acc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.t-acc a,.t-acc button{border:0;border-radius:10px;padding:9px 4px;font-family:inherit;font-weight:700;font-size:.82rem;text-align:center;text-decoration:none;background:#f3f4f6;color:#171a21}.t-acc .v{background:#25d366;color:#073b1f}
+input[type=search],input[type=password],input[type=tel],input[type=text],textarea,select{width:100%;font:inherit;padding:11px;border:1.5px solid #c9ced8;border-radius:12px;background:#fff}
 header input[type=search]{margin-top:8px;border:0}
 .card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0000001a;border-left:6px solid #c9ced8}
 .card.g-ok{border-left-color:#16a34a}.card.g-seg{border-left-color:#f59e0b}.card.g-fin{border-left-color:#6b7280;opacity:.7}
@@ -45,9 +47,10 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 24 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 25 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
+<div class="tabs" id="tabs" hidden><button data-t="clientes" class="on">📞 Clientes</button><button data-t="terreno">📍 Terreno</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
 <div class="filtros" id="filtros"></div></div></header>
 <main>
@@ -65,12 +68,28 @@ textarea{min-height:56px;font-size:.9rem}
 <li>Si no quiere que lo llamen más, márcalo como <b>No volver a llamar</b>.</li></ol>
 <p><b>Para escribirle por WhatsApp</b> elige el plan WOM (o "Los 3 planes") y uno de los 3 mensajes. <b>Paso 1:</b> toca <b>1 · Mensaje</b>, se abre WhatsApp con el texto listo y lo envías. <b>Paso 2:</b> vuelve aquí, toca <b>2 · Enviar lámina</b>, elige WhatsApp y el mismo chat, que aparece primero en la lista. Así el cliente recibe el texto y la imagen de la oferta</p>
 <p><b>Después de cada llamada</b> elige en qué terminó, escribe una nota si sirve y toca <b>Guardar gestión</b>. De vez en cuando toca <b>Respaldo</b> y descarga una copia.</p>
+<p><b>Pestaña Terreno:</b> cuando conozcas a alguien en la calle, anota su teléfono, elige el plan y toca <b>Enviar oferta por WhatsApp</b>. No necesitas guardarlo en tus contactos. Queda anotado en <b>Mi base de terreno</b>, que puedes descargar como Excel.</p>
 <p>Usa el botón verde para llamar y los filtros de arriba para ver, por ejemplo, solo los que llevaban equipo o los que aún no gestionas.</p></details>
 <section class="card" id="login"><h2>Ingresa la clave</h2><p class="sub">Esta lista tiene datos personales de clientes. Úsala solo para llamarlos y no compartas la clave.</p>
 <form id="f"><input type="password" id="clave" placeholder="Clave" autocomplete="off">
 <label class="chk"><input type="checkbox" id="recordar" checked> Recordar la clave en este celular</label>
 <button class="btn">Abrir</button></form><div class="err" id="err"></div></section>
-<p class="cuenta" id="cuenta"></p><div id="lista"></div>
+<section id="terreno" hidden>
+<div class="card"><h2>📍 Cliente en terreno</h2>
+<p class="sub">Anota el número que te da la persona y mándale la oferta por WhatsApp al tiro, sin guardarla en tus contactos. Queda anotada en tu base.</p>
+<label class="campo" for="t-tel">Teléfono (obligatorio)</label><input type="tel" id="t-tel" inputmode="numeric" placeholder="9 1234 5678" autocomplete="off">
+<label class="campo" for="t-nom">Nombre</label><input type="text" id="t-nom" placeholder="Nombre y apellido" autocomplete="off">
+<label class="campo" for="t-rut">RUT (opcional)</label><input type="text" id="t-rut" placeholder="12.345.678-9" autocomplete="off"><small id="t-rut-ok" class="sub"></small>
+<label class="campo" for="t-cia">Compañía actual</label><select id="t-cia"><option value="">Sin dato</option><option>Entel</option><option>Claro</option><option>Movistar</option><option>Otra compañía</option></select>
+<label class="campo" for="t-plan">Plan a ofrecer</label><select id="t-plan"></select>
+<button class="btn verde" id="t-enviar">💬 Enviar oferta por WhatsApp</button>
+<button class="btn" id="t-lam" style="background:#7b1fa2">🖼 Enviar lámina</button>
+<button class="btn gris" id="t-limpiar">Limpiar para otra persona</button></div>
+<div class="card"><h2>📒 Mi base de terreno (<span id="t-n">0</span>)</h2>
+<input type="search" id="t-q" placeholder="Buscar nombre, RUT o teléfono" autocomplete="off"><div id="t-lista"></div>
+<button class="btn gris" id="t-csv">⬇ Descargar mi base (Excel)</button></div>
+</section>
+<section id="vista-clientes"><p class="cuenta" id="cuenta"></p><div id="lista"></div></section>
 <section class="card" id="respaldo" hidden><h2>Respaldo de lo trabajado</h2>
 <p class="sub">Las gestiones quedan guardadas en este celular. Descarga un respaldo de vez en cuando: si cambias de celular o borras los datos del navegador, lo cargas y recuperas todo.</p>
 <p class="sub" id="persist"></p>
@@ -80,7 +99,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 24;
+const VERSION_N = 25;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -94,7 +113,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 24';
+const D=__DATOS__, VERSION='versión 25';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -145,7 +164,7 @@ async function abrir(clave){
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(D.s),iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(D.i)},key,b64(D.d))));}
 function listo(j){C=j.c;GEN=j.gen;$('#vers').textContent=VERSION+' · Uso interno, no compartir';$('#base').innerHTML='📅 Base al<br><b>'+esc(j.gen)+'</b>';$('#ir-respaldo').hidden=false;precargarLaminas();if('speechSynthesis' in window){$('#audio').hidden=false;setTimeout(audioDelDia,400);}
- $('#login').hidden=true;$('#barra').hidden=false;$('#respaldo').hidden=false;filtros();pinta();persistir();}
+ $('#login').hidden=true;$('#barra').hidden=false;$('#tabs').hidden=false;tPlanes();tPinta();$('#respaldo').hidden=false;filtros();pinta();persistir();}
 $('#f').onsubmit=async ev=>{ev.preventDefault();$('#err').textContent='';const c=$('#clave').value.trim();
  try{const j=await abrir(c);if($('#recordar').checked)try{localStorage.setItem(KCLAVE,c)}catch(e){};$('#clave').value='';listo(j);}catch(e){$('#err').textContent='Clave incorrecta.'}};
 async function persistir(){try{if(navigator.storage&&navigator.storage.persist){const ok=await navigator.storage.persisted()||await navigator.storage.persist();
@@ -202,14 +221,54 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
   el.querySelector('button[data-k=guardar]').onclick=()=>{const res=el.querySelector('select[data-k=r]').value;if(!res)return alert('Elige en qué terminó la llamada.');
    const e=est(),s=e[r]||{};s.g=(s.g||[]).concat({f:new Date().toISOString(),r:res,nota:el.querySelector('textarea').value.trim()});e[r]=s;guardarTodo(e);filtros();pinta();};});}
 $('#ir-respaldo').onclick=()=>$('#respaldo').scrollIntoView({behavior:'smooth'});
-$('#bajar').onclick=()=>{const blob=new Blob([JSON.stringify({app:'clarogo-remarketing',lista:GEN,guardado:new Date().toISOString(),estado:est()},null,1)],{type:'application/json'});
+$('#bajar').onclick=()=>{const blob=new Blob([JSON.stringify({app:'clarogo-remarketing',lista:GEN,guardado:new Date().toISOString(),estado:est(),terreno:tLeer()},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-remarketing-'+new Date().toISOString().slice(0,10)+'.json';a.click();};
 $('#subir').onclick=()=>$('#archivo').click();
 $('#archivo').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
  try{const j=JSON.parse(await f.text());if(j.app!=='clarogo-remarketing')throw 0;const e=est();
   for(const[r,s]of Object.entries(j.estado||{})){const a=e[r]||{},vistos=new Set((a.g||[]).map(g=>g.f+g.r));
    a.g=(a.g||[]).concat((s.g||[]).filter(g=>!vistos.has(g.f+g.r))).sort((x,y)=>x.f<y.f?-1:1);if(s.cia&&!a.cia)a.cia=s.cia;e[r]=a;}
+  const tb=tLeer();(j.terreno||[]).forEach(x=>{const y=tb.find(z=>z.tel===x.tel);if(!y)tb.push(x);else{const v=new Set((y.envios||[]).map(q=>q.f));y.envios=(y.envios||[]).concat((x.envios||[]).filter(q=>!v.has(q.f)));['nom','rut','cia'].forEach(k=>{if(!y[k]&&x[k])y[k]=x[k]});}});tGuardar(tb);tPinta();
   guardarTodo(e);filtros();pinta();alert('Respaldo cargado. Se juntó con lo que ya tenías, sin borrar nada.');}catch(er){alert('Ese archivo no es un respaldo de Remarketing.')}};
+/* ===== Terreno: clientes que Ada conoce en la calle ===== */
+const KTER='remk_terreno';
+const tLeer=()=>{try{return JSON.parse(localStorage.getItem(KTER)||'[]')}catch(e){return []}};
+const tGuardar=l=>{try{localStorage.setItem(KTER,JSON.stringify(l))}catch(e){alert('No se pudo guardar en este celular. Descarga tu base.')}};
+const telLimpio=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===11&&d.startsWith('56'))d=d.slice(2);return d};
+const telOk=d=>/^9\d{8}$/.test(d);
+const rutOk=v=>{const s=String(v||'').toUpperCase().replace(/[^0-9K]/g,'');if(s.length<2)return null;const c=s.slice(0,-1),dv=s.slice(-1);let m=2,sum=0;for(let i=c.length-1;i>=0;i--){sum+=+c[i]*m;m=m===7?2:m+1}const r=11-sum%11,e=r===11?'0':r===10?'K':String(r);return e===dv};
+const rutFmt=v=>{const s=String(v||'').toUpperCase().replace(/[^0-9K]/g,'');if(s.length<2)return v;return s.slice(0,-1).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'-'+s.slice(-1)};
+const msjTerreno=(n,p)=>{const nom=String(n||'').trim().split(/\s+/)[0];return (nom?'Hola '+nom.charAt(0).toUpperCase()+nom.slice(1).toLowerCase():'Hola')+', le saluda Ada Rengifo, ejecutiva de WOM 😊\n\nComo conversamos recién, le dejo el detalle del plan para que se cambie a WOM conservando su mismo número:'+textoPlan(p)+'\n\nCualquier duda me escribe por aquí. ¡Quedo atenta!'};
+function tPlanes(){$('#t-plan').innerHTML=PLANES.map(p=>`<option value="${p.id}"${p.id==='O'?' selected':''}>${p.todos?'Los 3 planes (W, O y M)':p.nombre+' · '+p.gigas+' · '+(p.promo?p.promo+' x 6 meses':p.precio)}</option>`).join('')}
+function tPestana(cual){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===cual));const ter=cual==='terreno';
+ $('#terreno').hidden=!ter;$('#vista-clientes').hidden=ter;$('#barra').hidden=ter;$('#guia').hidden=ter;scrollTo(0,0);}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tPestana(b.dataset.t));
+$('#t-rut').oninput=()=>{const ok=rutOk($('#t-rut').value);$('#t-rut-ok').textContent=ok===null?'':ok?'✓ RUT válido':'⚠ Revisa el RUT, el dígito verificador no calza';};
+$('#t-rut').onblur=()=>{if(rutOk($('#t-rut').value))$('#t-rut').value=rutFmt($('#t-rut').value)};
+$('#t-enviar').onclick=async()=>{const tel=telLimpio($('#t-tel').value);if(!telOk(tel))return alert('Revisa el teléfono: debe tener 9 dígitos y empezar con 9.');
+ const p=planDe($('#t-plan').value),nom=$('#t-nom').value.trim(),txt=msjTerreno(nom,p);
+ let copiada=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':LAM[p.id]?Promise.resolve(LAM[p.id]):laminaBlob(p)})]);copiada=true;}catch(er){}
+ window.open('https://wa.me/56'+tel+'?text='+encodeURIComponent(txt),'_blank');
+ aviso(copiada?'La lámina del '+p.nombre+' quedó copiada. En WhatsApp elígela en el portapapeles del teclado, o mantén apretado y toca Pegar. Si no aparece, usa "Enviar lámina".':'Envía el mensaje y después toca "Enviar lámina" para mandar la imagen.');
+ const l=tLeer();let x=l.find(z=>z.tel===tel);if(!x){x={tel,creado:new Date().toISOString(),envios:[]};l.unshift(x);}
+ if(nom)x.nom=nom;if($('#t-rut').value.trim())x.rut=rutFmt($('#t-rut').value.trim());if($('#t-cia').value)x.cia=$('#t-cia').value;
+ x.envios.push({f:new Date().toISOString(),plan:p.nombre});tGuardar(l);tPinta();};
+$('#t-lam').onclick=async()=>{const p=planDe($('#t-plan').value),f=LAM[p.id]||new File([await laminaBlob(p)],'oferta-wom-'+p.id+'.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});}catch(er){if(er.name!=='AbortError')aviso('No se pudo compartir la lámina. Toca el botón otra vez.');}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();}};
+$('#t-limpiar').onclick=()=>{['#t-tel','#t-nom','#t-rut'].forEach(s=>$(s).value='');$('#t-cia').value='';$('#t-rut-ok').textContent='';$('#t-tel').focus();};
+$('#t-q').oninput=()=>tPinta();
+function tPinta(){const l=tLeer(),q=$('#t-q').value.trim().toLowerCase();$('#t-n').textContent=l.length;
+ const L=l.filter(x=>!q||[x.nom,x.rut,x.tel].join(' ').toLowerCase().includes(q));
+ $('#t-lista').innerHTML=L.map(x=>{const u=(x.envios||[])[x.envios.length-1];return `<div class="t-item"><b>${esc(x.nom||'Sin nombre')}</b>
+  <span class="sub">${esc(x.tel)}${x.rut?' · RUT '+esc(x.rut):''}${x.cia?' · Viene de '+esc(x.cia):''}</span><br>
+  <span class="sub">${u?'Último envío: '+esc(fh(u.f))+' · '+esc(u.plan)+(x.envios.length>1?' · '+x.envios.length+' envíos':''):''}</span>
+  <div class="t-acc"><a href="tel:+56${esc(x.tel)}">📞 Llamar</a><button class="v" data-tel="${esc(x.tel)}">💬 Reenviar</button><button data-borrar="${esc(x.tel)}">🗑 Borrar</button></div></div>`}).join('')||'<p class="sub">Todavía no hay personas en tu base de terreno.</p>';
+ $('#t-lista').querySelectorAll('[data-tel]').forEach(b=>b.onclick=()=>{const x=tLeer().find(z=>z.tel===b.dataset.tel);if(!x)return;$('#t-tel').value=x.tel;$('#t-nom').value=x.nom||'';$('#t-rut').value=x.rut||'';$('#t-cia').value=x.cia||'';scrollTo(0,0);aviso('Datos cargados. Elige el plan y toca Enviar oferta por WhatsApp.');});
+ $('#t-lista').querySelectorAll('[data-borrar]').forEach(b=>b.onclick=()=>{if(!confirm('¿Borrar a esta persona de tu base? No se puede deshacer.'))return;tGuardar(tLeer().filter(z=>z.tel!==b.dataset.borrar));tPinta();});}
+$('#t-csv').onclick=()=>{const l=tLeer();if(!l.length)return alert('Tu base de terreno está vacía.');const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const filas=[['Fecha primer contacto','Nombre','RUT','Teléfono','Compañía actual','Último plan ofrecido','Último envío','Envíos']].concat(l.map(x=>{const u=(x.envios||[])[x.envios.length-1]||{};return [fh(x.creado),x.nom,x.rut,'+56'+x.tel,x.cia,u.plan,fh(u.f),(x.envios||[]).length]}));
+ const blob=new Blob(['﻿'+filas.map(f=>f.map(c).join(';')).join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-base-terreno-'+new Date().toISOString().slice(0,10)+'.csv';a.click();};
 $('#salir').onclick=()=>{if(confirm('¿Cerrar sesión? Lo trabajado no se borra, solo se pedirá la clave de nuevo.')){try{localStorage.removeItem(KCLAVE)}catch(e){}location.reload();}};
 /* Explicación por audio: suena sola una vez al día (al primer toque) y con el botón cuando se quiera */
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -224,6 +283,7 @@ const textoAudio=()=>'Hola Ada. Te voy a explicar esta aplicación. '+
  'Cuando te contesten, preséntate como ejecutiva de WOM, y dile que entiendes que busca mejores condiciones para su plan. Pregúntale qué necesita. Y ofrécele un plan de la otra compañía. Recuerda: no se ofrecen teléfonos, solo planes. '+
  'Si la persona no quiere que la llamen más, elige: No volver a llamar. '+
  'Cuando termines cada llamada, elige cómo terminó la llamada, y toca el botón verde que dice Guardar gestión. Así no se pierde nada. '+
+ 'En la pestaña Terreno puedes anotar el número de una persona que conoces en la calle, y mandarle la oferta al tiro por WhatsApp, sin guardar el contacto. '+
  'Si quieres escuchar esta explicación otra vez, toca el botón amarillo que dice Escuchar explicación.';
 let hablando=false;
 function hablar(){if(!('speechSynthesis' in window)||!GEN)return false;speechSynthesis.cancel();

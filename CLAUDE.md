@@ -98,4 +98,5 @@ Remarketing Ada (`remarketing/`) es una app aparte, solo para Ada: clientes que 
 - El repositorio es público: nunca subir la planilla de ventas, datos personales sin cifrar ni la clave. Solo se publica `remarketing/index.html` generado con `CLAVE=... python3 -I remarketing/fuente/gen.py "Consulta de Ventas.xlsx"`.
 - Si el equipo viene con SKU, se muestra el nombre según `datos/stock.csv` (actual y versiones anteriores en git). Por eso conviene generar desde un clon con historial.
 - Se excluyen las ventas Finalizadas o con Entrega exitosa, las que siguen en curso y los RUT que después sí compraron.
+- La pestaña Terreno guarda la base propia de Ada solo en su celular (`remk_terreno`); nunca se sube al repositorio.
 - Lo trabajado se guarda en el celular de cada vendedor (`remk_estado`) y Limpiar caché del portal lo conserva. Sube "versión N" en la plantilla en cada cambio.
