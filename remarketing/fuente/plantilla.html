@@ -47,7 +47,7 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 29 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 30 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div class="tabs" id="tabs" hidden><button data-t="clientes" class="on">📞 Clientes</button><button data-t="terreno">📍 Terreno</button></div>
@@ -105,7 +105,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 29;
+const VERSION_N = 30;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -119,7 +119,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 29';
+const D=__DATOS__, VERSION='versión 30';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={

@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 30 (16-12-2026)
+- Ícono adaptado a Android (maskable) para que al instalar quede en la pantalla de inicio sin bordes blancos ni recortes.
+
 ### Remarketing Ada versión 29 y ClaroGo! 4.4.4 (16-12-2026)
 - Protección de lo trabajado: copia interna automática en otra base del celular (IndexedDB remk-respaldo, últimas 30 copias) que se restaura sola si se borra lo principal; aviso diario para guardar un respaldo en Descargas con un toque; aviso para cargar el respaldo si la app aparece vacía. El respaldo incluye la base de terreno.
 - Limpiar caché del portal tampoco borra la copia interna de Remarketing (ClaroGo! 4.4.4).
