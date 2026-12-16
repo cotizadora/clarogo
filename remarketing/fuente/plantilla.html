@@ -47,7 +47,7 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 25 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 26 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div class="tabs" id="tabs" hidden><button data-t="clientes" class="on">📞 Clientes</button><button data-t="terreno">📍 Terreno</button></div>
@@ -79,7 +79,7 @@ textarea{min-height:56px;font-size:.9rem}
 <p class="sub">Anota el número que te da la persona y mándale la oferta por WhatsApp al tiro, sin guardarla en tus contactos. Queda anotada en tu base.</p>
 <label class="campo" for="t-tel">Teléfono (obligatorio)</label><input type="tel" id="t-tel" inputmode="numeric" placeholder="9 1234 5678" autocomplete="off">
 <label class="campo" for="t-nom">Nombre</label><input type="text" id="t-nom" placeholder="Nombre y apellido" autocomplete="off">
-<label class="campo" for="t-rut">RUT (opcional)</label><input type="text" id="t-rut" placeholder="12.345.678-9" autocomplete="off"><small id="t-rut-ok" class="sub"></small>
+<label class="campo" for="t-rut">RUT (opcional: si ya está en tu lista, completa el nombre)</label><input type="text" id="t-rut" placeholder="12.345.678-9" autocomplete="off"><small id="t-rut-ok" class="sub"></small>
 <label class="campo" for="t-cia">Compañía actual</label><select id="t-cia"><option value="">Sin dato</option><option>Entel</option><option>Claro</option><option>Movistar</option><option>Otra compañía</option></select>
 <label class="campo" for="t-plan">Plan a ofrecer</label><select id="t-plan"></select>
 <button class="btn verde" id="t-enviar">💬 Enviar oferta por WhatsApp</button>
@@ -99,7 +99,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 25;
+const VERSION_N = 26;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -113,7 +113,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 25';
+const D=__DATOS__, VERSION='versión 26';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -243,7 +243,13 @@ function tPlanes(){$('#t-plan').innerHTML=PLANES.map(p=>`<option value="${p.id}"
 function tPestana(cual){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===cual));const ter=cual==='terreno';
  $('#terreno').hidden=!ter;$('#vista-clientes').hidden=ter;$('#barra').hidden=ter;$('#guia').hidden=ter;scrollTo(0,0);}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tPestana(b.dataset.t));
-$('#t-rut').oninput=()=>{const ok=rutOk($('#t-rut').value);$('#t-rut-ok').textContent=ok===null?'':ok?'✓ RUT válido':'⚠ Revisa el RUT, el dígito verificador no calza';};
+// Si el RUT es de alguien que ya está en la lista de Ada (clientes o base de terreno), se completan sus datos
+const rutNorm=v=>String(v||'').toUpperCase().replace(/[^0-9K]/g,'');
+$('#t-rut').oninput=()=>{const v=$('#t-rut').value,ok=rutOk(v);let msg=ok===null?'':ok?'✓ RUT válido':'⚠ Revisa el RUT, el dígito verificador no calza';
+ if(ok){const k=rutNorm(v),c=C.find(x=>rutNorm(x.rut)===k),tb=tLeer().find(x=>rutNorm(x.rut)===k),nom=(tb&&tb.nom)||(c&&c.nombre);
+  if(nom){if(!$('#t-nom').value.trim())$('#t-nom').value=nom;if(!$('#t-tel').value.trim()){const tel=(tb&&tb.tel)||(c&&c.tel?c.tel.replace('+56',''):'');if(tel)$('#t-tel').value=tel;}
+   msg='✓ RUT válido · '+(c?'está en tu lista de clientes':'ya está en tu base de terreno')+': '+nom;}}
+ $('#t-rut-ok').textContent=msg;};
 $('#t-rut').onblur=()=>{if(rutOk($('#t-rut').value))$('#t-rut').value=rutFmt($('#t-rut').value)};
 $('#t-enviar').onclick=async()=>{const tel=telLimpio($('#t-tel').value);if(!telOk(tel))return alert('Revisa el teléfono: debe tener 9 dígitos y empezar con 9.');
  const p=planDe($('#t-plan').value),nom=$('#t-nom').value.trim(),txt=msjTerreno(nom,p);

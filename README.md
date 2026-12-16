@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 26 (16-12-2026)
+- Terreno: al escribir un RUT válido que ya está en la lista de clientes o en la base de terreno, se completan solos el nombre y el teléfono. No se consultan rutificadores ni sitios de terceros.
+
 ### Remarketing Ada versión 25 y ClaroGo! 4.4.2 (16-12-2026)
 - Nueva pestaña Terreno: Ada anota el teléfono (y si quiere nombre, RUT con validación del dígito verificador y compañía actual), elige el plan y envía la oferta por WhatsApp sin guardar el contacto. Cada persona queda en "Mi base de terreno", con búsqueda, reenvío, llamada y descarga en Excel (CSV). La base va también en el respaldo.
 - La base de terreno se guarda solo en el celular de Ada (remk_terreno) y Limpiar caché del portal la conserva (ClaroGo! 4.4.2).
