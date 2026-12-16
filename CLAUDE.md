@@ -88,7 +88,7 @@ Página aparte para que cada ejecutivo o ejecutiva descargue su reel "Pórtate a
 
 ## 9. App de stock del celular (`stock/`)
 
-Eduardo actualiza el stock solo desde su celular con https://cotizadora.github.io/clarogo/stock/ . La app muestra "versión N" arriba: súbela en cada cambio de `stock/index.html`, porque Eduardo manda capturas y así se sabe de qué versión habla.
+Eduardo actualiza el stock solo desde su celular con https://cotizadora.github.io/clarogo/stock/ . La fecha del stock publicado es siempre el día en que se publica, no la del nombre del Excel. La app muestra "versión N" arriba: súbela en cada cambio de `stock/index.html`, porque Eduardo manda capturas y así se sabe de qué versión habla.
 
 ## 10. Administración ClaroGo! y Remarketing
 

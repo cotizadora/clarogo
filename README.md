@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Administración versión 9 (16-12-2026)
+- La fecha del stock que se publica es siempre el día de la publicación (antes se tomaba del nombre del Excel). Se corrigió el stock publicado hoy al 16-12-2026.
+
 ### 4.4.1 (16-12-2026)
 - Se quita el botón de video de la gráfica del portal: el video se crea solo desde Administración, los ejecutivos no lo ven.
 
