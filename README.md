@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 22 (16-12-2026)
+- Igual que ClaroGo!: el botón de WhatsApp termina de copiar la lámina al portapapeles antes de abrir el chat, para que en Android aparezca lista para pegar.
+
 ### Remarketing Ada versión 21 (16-12-2026)
 - Las láminas se cargan al abrir la app, para que "2 · Enviar lámina" abra la lista de compartir al instante. En el celular también se intenta copiar la lámina al portapapeles en el paso 1.
 

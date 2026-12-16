@@ -45,7 +45,7 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 21 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 22 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
@@ -80,7 +80,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 21;
+const VERSION_N = 22;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -94,7 +94,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 21';
+const D=__DATOS__, VERSION='versión 22';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -191,10 +191,11 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
   if(bl)bl.onclick=async()=>{const p=planDe(sp.value),f=LAM[p.id]||new File([await laminaBlob(p)],'oferta-wom-'+p.id+'.png',{type:'image/png'});
    if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});}catch(er){if(er.name!=='AbortError')aviso('No se pudo compartir la lámina ('+er.name+'). Toca el botón otra vez.');}
    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();}};
-  if(bw)bw.onclick=()=>{const c=C.find(x=>x.rut===r),i=+el.querySelector('select[data-k=msj]').value,p=planDe(sp.value),txt=MENSAJES[i][1](c,p);
-   let copiada=false;try{navigator.clipboard.write([new ClipboardItem({'image/png':LAM[p.id]||laminaBlob(p)})]).catch(()=>{});copiada=true;}catch(er){}
+  if(bw)bw.onclick=async()=>{const c=C.find(x=>x.rut===r),i=+el.querySelector('select[data-k=msj]').value,p=planDe(sp.value),txt=MENSAJES[i][1](c,p);
+   // Igual que ClaroGo!: primero se termina de copiar la lámina y recién después se abre WhatsApp
+   let copiada=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':LAM[p.id]?Promise.resolve(LAM[p.id]):laminaBlob(p)})]);copiada=true;}catch(er){}
    window.open('https://wa.me/'+c.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(txt),'_blank');
-   if(ES_CEL)aviso('Paso 1 listo: envía el mensaje en WhatsApp. Después vuelve aquí y toca "2 · Enviar lámina": elige WhatsApp y el mismo chat, que aparece primero.');
+   if(ES_CEL)aviso(copiada?'La lámina del '+p.nombre+' quedó copiada. En WhatsApp toca el cuadro de escribir y elígela en el portapapeles del teclado, o mantén apretado y toca Pegar. Si no aparece, usa "2 · Enviar lámina".':'Envía el mensaje en WhatsApp. Después vuelve aquí y toca "2 · Enviar lámina" para mandar la imagen.');
    else if(copiada)aviso('La lámina del '+p.nombre+' quedó copiada. En el chat de WhatsApp presiona Ctrl+V para adjuntarla.');
    const e=est(),s=e[r]||{};s.msj=i;s.plan=p.id;s.g=(s.g||[]).concat({f:new Date().toISOString(),r:'WhatsApp enviado',nota:MENSAJES[i][0]+' · '+p.nombre+' '+p.precio});e[r]=s;guardarTodo(e);filtros();pinta();};
   el.querySelector('select[data-k=cia]').onchange=ev=>{const e=est();e[r]=Object.assign(e[r]||{},{cia:ev.target.value});guardarTodo(e);filtros();pinta();};
