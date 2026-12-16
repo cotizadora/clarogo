@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Administración versión 10 (16-12-2026)
+- Video del stock con más calidad (16 Mbps, 60 cuadros por segundo) y aviso de tocar HD en WhatsApp.
+
 ### Administración versión 9 (16-12-2026)
 - La fecha del stock que se publica es siempre el día de la publicación (antes se tomaba del nombre del Excel). Se corrigió el stock publicado hoy al 16-12-2026.
 
