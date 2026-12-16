@@ -69,6 +69,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 17 (16-12-2026)
+- Oferta WOM en cada cliente: selector de Plan W (450 GB, $10.990), O (800 GB, $13.990) o M (gigas libres, $18.990), según el comparador oficial de wom.cl consultado el 16-12-2026. Sin equipos.
+- El mensaje de WhatsApp incluye el detalle del plan y la lámina queda copiada para pegarla en el chat, igual que en ClaroGo!. Botón Lámina para compartir la imagen.
+
 ### Remarketing Ada versión 16 (16-12-2026)
 - Los mensajes de WhatsApp cierran en positivo ("Quedo atenta"), sin la frase de no volver a escribir.
 
