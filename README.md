@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 15 (16-12-2026)
+- Mensajes, guía y audio genéricos: Ada se presenta como ejecutiva de WOM y dice que entiende que el cliente busca mejores condiciones para su plan móvil, sin mencionar a Claro.
+
 ### Remarketing Ada versión 14 (16-12-2026)
 - Mensajes de WhatsApp con más contexto: por qué se le escribe al cliente, que la empresa también trabaja con WOM y que conserva su número.
 
