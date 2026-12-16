@@ -45,7 +45,7 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 18 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 19 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
@@ -80,7 +80,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 18;
+const VERSION_N = 19;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -94,7 +94,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 18';
+const D=__DATOS__, VERSION='versión 19';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -117,29 +117,10 @@ const planDe=id=>PLANES.find(p=>p.id===id)||PLANES[1];
 const precioTxt=p=>p.promo?p.promo+' x 6 meses, luego '+p.precio+' al mes':p.precio+' al mes';
 const textoPlan=p=>p.todos?'\n\n'+PLANES.filter(x=>!x.todos).map(x=>'📱 *'+x.nombre+' · '+x.gigas+'*: '+precioTxt(x)).join('\n')+'\nApps, SMS y minutos libres. Conserva su mismo número.'
  :'\n\n📱 *'+p.nombre+' WOM · '+p.gigas+'*\n💰 '+precioTxt(p)+'\n'+p.extra.slice(0,3).map(x=>'✅ '+x).join('\n')+'\nConserva su mismo número.';
-function lamina(p){const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d'),F='"Segoe UI",system-ui,Roboto,Arial,sans-serif';
- const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#3b0a6e');g.addColorStop(1,'#7b1fa2');x.fillStyle=g;x.fillRect(0,0,1080,1080);
- x.fillStyle='rgba(255,255,255,.06)';for(let i=-1080;i<1080;i+=120){x.beginPath();x.moveTo(i,0);x.lineTo(i+60,0);x.lineTo(i+1140,1080);x.lineTo(i+1080,1080);x.fill();}
- x.fillStyle='#fff';x.font='800 56px '+F;x.fillText('Pórtate a WOM',70,110);x.font='500 32px '+F;x.fillStyle='#e9d5ff';x.fillText('Conserva tu mismo número · Planes Simples',70,160);
- // pie: datos de Ada
- x.fillStyle='#ffd23f';x.beginPath();x.roundRect(70,950,940,96,26);x.fill();
- x.fillStyle='#3b0a6e';x.font='800 38px '+F;x.fillText('Ada Rengifo · Ejecutiva WOM',100,996);x.font='700 32px '+F;x.fillText('WhatsApp '+ADA_TEL,100,1034);
- if(p.todos){PLANES.filter(z=>!z.todos).forEach((z,i)=>{const y=200+i*245;x.fillStyle='#fff';x.beginPath();x.roundRect(70,y,940,225,30);x.fill();
-   x.fillStyle='#5b2d8e';x.font='800 44px '+F;x.fillText(z.nombre,105,y+62);x.fillStyle='#171a21';x.font='900 72px '+F;x.fillText(z.gigas,105,y+145);
-   x.font='500 28px '+F;x.fillStyle='#4b5563';x.fillText(z.extra[0],105,y+195);
-   x.textAlign='right';x.fillStyle='#c2185b';x.font='900 64px '+F;x.fillText(z.promo||z.precio,975,y+100);x.font='600 28px '+F;x.fillStyle='#374151';
-   x.fillText(z.promo?'x 6 meses, luego '+z.precio:'al mes',975,y+145);x.textAlign='left';});return c;}
- x.fillStyle='#fff';x.beginPath();x.roundRect(70,200,940,560,36);x.fill();
- x.fillStyle='#5b2d8e';x.font='800 62px '+F;x.fillText(p.nombre,110,285);
- x.fillStyle='#171a21';x.font='900 '+(p.gigas.length>7?104:124)+'px '+F;x.fillText(p.gigas,110,410);
- x.font='500 32px '+F;p.extra.forEach((e,i)=>{const y=480+i*55;x.fillStyle='#7b1fa2';x.beginPath();x.arc(122,y-10,9,0,7);x.fill();x.fillStyle='#374151';x.fillText(e,148,y);});
- x.fillStyle='#fff';x.beginPath();x.roundRect(70,785,940,140,30);x.fill();
- x.fillStyle='#c2185b';x.font='900 86px '+F;x.fillText(p.promo||p.precio,105,885);const w=x.measureText(p.promo||p.precio).width;
- x.fillStyle='#374151';x.font='700 34px '+F;x.fillText(p.promo?'x 6 meses':'al mes',125+w,850);if(p.promo){x.font='500 30px '+F;x.fillText('luego '+p.precio+' al mes',125+w,892);}
- return c;}
+/* Láminas hechas con GPT a partir del volante de Ada, recortadas en remarketing/ofertas/ (W, O, M y T = los 3 planes) */
+const laminaBlob=async p=>(await fetch('ofertas/'+p.id+'.png?v='+VERSION_N)).blob();
 const ES_CEL=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 const aviso=m=>{let d=$('#aviso');if(!d){d=document.createElement('div');d.id='aviso';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;background:#1f2937;color:#fff;border-radius:14px;padding:14px;font-size:.95rem;box-shadow:0 6px 20px #0005';document.body.appendChild(d);}d.textContent=m;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,9000);};
-const pngDe=c=>new Promise(r=>c.toBlob(r,'image/png'));
 /* Mensajes de primer contacto por WhatsApp: se arman con los datos de cada cliente */
 const nombreDe=c=>{const n=String(c.nombre||'').trim().split(/\s+/)[0]||'';return /^[a-záéíóúñ]{2,}$/i.test(n)?n.charAt(0).toUpperCase()+n.slice(1).toLowerCase():''};
 const conEq=c=>!!c.equipo&&c.equipo!=='Sin equipo';
@@ -204,11 +185,11 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
   const bw=el.querySelector('button[data-k=wsp]');
   const sp=el.querySelector('select[data-k=plan]');if(sp)sp.onchange=()=>{const e=est();e[r]=Object.assign(e[r]||{},{plan:sp.value});guardarTodo(e);};
   const bl=el.querySelector('button[data-k=lam]');
-  if(bl)bl.onclick=async()=>{const p=planDe(sp.value),f=new File([await pngDe(lamina(p))],'oferta-wom-'+p.id+'.png',{type:'image/png'});
+  if(bl)bl.onclick=async()=>{const p=planDe(sp.value),f=new File([await laminaBlob(p)],'oferta-wom-'+p.id+'.png',{type:'image/png'});
    if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});}catch(er){}
    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();}};
   if(bw)bw.onclick=()=>{const c=C.find(x=>x.rut===r),i=+el.querySelector('select[data-k=msj]').value,p=planDe(sp.value),txt=MENSAJES[i][1](c,p);
-   let copiada=false;if(!ES_CEL)try{navigator.clipboard.write([new ClipboardItem({'image/png':pngDe(lamina(p))})]).catch(()=>{});copiada=true;}catch(er){}
+   let copiada=false;if(!ES_CEL)try{navigator.clipboard.write([new ClipboardItem({'image/png':laminaBlob(p)})]).catch(()=>{});copiada=true;}catch(er){}
    window.open('https://wa.me/'+c.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(txt),'_blank');
    if(ES_CEL)aviso('Paso 1 listo: envía el mensaje en WhatsApp. Después vuelve aquí y toca "2 · Enviar lámina": elige WhatsApp y el mismo chat, que aparece primero.');
    else if(copiada)aviso('La lámina del '+p.nombre+' quedó copiada. En el chat de WhatsApp presiona Ctrl+V para adjuntarla.');

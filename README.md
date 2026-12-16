@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 19 (16-12-2026)
+- Las láminas de la oferta ahora son las imágenes hechas con GPT (remarketing/ofertas/W, O, M y T), recortadas de una sola imagen de 2 x 2.
+
 ### Remarketing Ada versión 18 (16-12-2026)
 - Planes y láminas según el volante "WOM Planes Simples" que entregó Ada: W 450 GB $11.990; O 800 GB $8.990 x 6 meses (luego $13.990); M GB libres $13.990 x 6 meses (luego $18.990); línea adicional $6.990 x 6 meses (luego $8.990). Opción "Los 3 planes". Láminas con el WhatsApp de Ada.
 - En el celular el envío es en 2 pasos (1 · Mensaje y 2 · Enviar lámina), porque WhatsApp del celular no deja pegar imágenes.
