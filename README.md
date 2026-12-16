@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 16 (16-12-2026)
+- Los mensajes de WhatsApp cierran en positivo ("Quedo atenta"), sin la frase de no volver a escribir.
+
 ### Remarketing Ada versión 15 (16-12-2026)
 - Mensajes, guía y audio genéricos: Ada se presenta como ejecutiva de WOM y dice que entiende que el cliente busca mejores condiciones para su plan móvil, sin mencionar a Claro.
 
