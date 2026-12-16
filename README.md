@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Administración versión 12 (16-12-2026)
+- Video del stock: cada cuadro se entrega a mano, también los quietos, y el archivo se guarda de una sola vez para que el celular no lo deje en 2 segundos.
+
 ### Administración versión 11 (16-12-2026)
 - El video empieza con la gráfica completa (vista previa de WhatsApp con toda la información), luego la animación y termina 4 segundos quieto para leerlo.
 

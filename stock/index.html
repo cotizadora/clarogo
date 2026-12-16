@@ -31,7 +31,7 @@ ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-le
 </style>
 </head>
 <body>
-<header><h1>Administración ClaroGo!</h1><small>Herramienta no oficial de Eduardo Pérez · versión 11</small></header>
+<header><h1>Administración ClaroGo!</h1><small>Herramienta no oficial de Eduardo Pérez · versión 12</small></header>
 <div class="aviso-version" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <nav class="menu"><a class="on" href="./">📦 Stock</a><span class="pronto">💲 Oferta<br><small>pronto</small></span></nav>
 <main>
@@ -74,7 +74,7 @@ ul{margin:10px 0 0;padding-left:20px;font-size:.9rem;color:#444b59}ol{padding-le
 </main>
 <script>
 'use strict';
-const VERSION_N = 11;
+const VERSION_N = 12;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -284,18 +284,28 @@ $('#v-crear').onclick = async () => {
     const w = await cargarPortal(), D = w.stockListoDatos(), c = $('#v-canvas');
     // Empieza con la gráfica completa (vista previa de WhatsApp), luego la animación y al final 4 s quieta para leer
     w.stockListoDibujar(c, 1, D);
-    const rec = new MediaRecorder(c.captureStream(60), { mimeType: tipo, videoBitsPerSecond: 16000000 }), partes = [];
+    // Cada cuadro se entrega a mano (requestFrame), así los cuadros quietos también quedan grabados
+    const flujo = c.captureStream(0), pista = flujo.getVideoTracks()[0], ctx = c.getContext('2d');
+    const rec = new MediaRecorder(flujo, { mimeType: tipo, videoBitsPerSecond: 16000000 }), partes = [];
     rec.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
-    const fin = new Promise(r => rec.onstop = r); rec.start(250);
+    rec.onerror = e => console.error(e);
+    const fin = new Promise(r => rec.onstop = r); rec.start();
     const ini = performance.now(), portada = 700, anim = 2200, quieto = 4000, total = portada + anim + quieto;
-    await new Promise(r => { const paso = ahora => { const ms = ahora - ini; w.stockListoDibujar(c, ms < portada ? 1 : Math.min(1, (ms - portada) / anim), D);
-      est.innerHTML = nota('Grabando video… ' + Math.max(0, Math.ceil((total - ms) / 1000)) + ' s'); if (ms < total) requestAnimationFrame(paso); else r(); }; requestAnimationFrame(paso); });
+    let n = 0;
+    await new Promise(r => { const reloj = setInterval(() => { const ms = performance.now() - ini;
+      w.stockListoDibujar(c, ms < portada ? 1 : Math.min(1, (ms - portada) / anim), D);
+      ctx.fillStyle = (n++ % 2) ? 'rgba(0,0,0,0.004)' : 'rgba(255,255,255,0.004)'; ctx.fillRect(0, 0, 1, 1);   // cambio invisible para que el celular no descarte cuadros iguales
+      if (pista.requestFrame) pista.requestFrame();
+      est.innerHTML = nota('Grabando video… ' + Math.max(0, Math.ceil((total - ms) / 1000)) + ' s. No cambies de pantalla.');
+      if (ms >= total) { clearInterval(reloj); r(); } }, 1000 / 30); });
+    await new Promise(r => setTimeout(r, 200));
     rec.stop(); await fin;
     const mime = tipo.split(';')[0];
     video = new File([new Blob(partes, { type: mime })], `stock-actualizado-${D.iso}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime });
+    const info = ` (${mime.includes('mp4') ? 'MP4' : 'WebM'}, ${(video.size / 1048576).toFixed(1)} MB)`;
     const puede = navigator.canShare && navigator.canShare({ files: [video] });
     $('#v-enviar').hidden = !puede; $('#v-bajar').hidden = false;
-    est.innerHTML = nota(puede ? '✓ Video listo. Toca Enviar video por WhatsApp y elige el grupo. En WhatsApp, antes de enviar, toca <b>HD</b> arriba para que no le baje la calidad.' : '✓ Video listo. Descárgalo y envíalo desde la galería. En WhatsApp, antes de enviar, toca <b>HD</b> arriba para que no le baje la calidad.', 'green');
+    est.innerHTML = nota(puede ? '✓ Video listo' + info + '. Toca Enviar video por WhatsApp y elige el grupo. En WhatsApp, antes de enviar, toca <b>HD</b> arriba para que no le baje la calidad.' : '✓ Video listo' + info + '. Descárgalo y envíalo desde la galería. En WhatsApp, antes de enviar, toca <b>HD</b> arriba para que no le baje la calidad.', 'green');
   } catch (e) { est.innerHTML = nota('No pude crear el video: ' + esc(e.message) + '. Revisa tu conexión y vuelve a intentar.', 'red'); }
   b.disabled = false; b.textContent = '🎬 Crear el video de nuevo';
 };
