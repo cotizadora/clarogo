@@ -45,7 +45,7 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 20 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 21 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
@@ -80,7 +80,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 20;
+const VERSION_N = 21;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -94,7 +94,7 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 20';
+const D=__DATOS__, VERSION='versión 21';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
@@ -119,6 +119,9 @@ const textoPlan=p=>p.todos?'\n\n'+PLANES.filter(x=>!x.todos).map(x=>'📱 *'+x.n
  :'\n\n📱 *'+p.nombre+' WOM · '+p.gigas+'*\n💰 '+precioTxt(p)+'\n'+p.extra.slice(0,3).map(x=>'✅ '+x).join('\n')+'\nConserva su mismo número.';
 /* Láminas hechas con GPT a partir del volante de Ada, recortadas en remarketing/ofertas/ (W, O, M y T = los 3 planes) */
 const laminaBlob=async p=>(await fetch('ofertas/'+p.id+'.png?v='+VERSION_N)).blob();
+// Las láminas se cargan apenas se abre la app: así, al tocar el botón, se comparten al instante (el celular exige que sea inmediato)
+const LAM={};
+function precargarLaminas(){PLANES.forEach(p=>{if(!LAM[p.id])laminaBlob(p).then(b=>{LAM[p.id]=new File([b],'oferta-wom-'+p.id+'.png',{type:'image/png'})}).catch(()=>{});});}
 const ES_CEL=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 const aviso=m=>{let d=$('#aviso');if(!d){d=document.createElement('div');d.id='aviso';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;background:#1f2937;color:#fff;border-radius:14px;padding:14px;font-size:.95rem;box-shadow:0 6px 20px #0005';document.body.appendChild(d);}d.textContent=m;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,9000);};
 /* Mensajes de primer contacto por WhatsApp: se arman con los datos de cada cliente */
@@ -141,7 +144,7 @@ async function abrir(clave){
  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(D.s),iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(D.i)},key,b64(D.d))));}
-function listo(j){C=j.c;GEN=j.gen;$('#vers').textContent=VERSION+' · Uso interno, no compartir';$('#base').innerHTML='📅 Base al<br><b>'+esc(j.gen)+'</b>';$('#ir-respaldo').hidden=false;if('speechSynthesis' in window){$('#audio').hidden=false;setTimeout(audioDelDia,400);}
+function listo(j){C=j.c;GEN=j.gen;$('#vers').textContent=VERSION+' · Uso interno, no compartir';$('#base').innerHTML='📅 Base al<br><b>'+esc(j.gen)+'</b>';$('#ir-respaldo').hidden=false;precargarLaminas();if('speechSynthesis' in window){$('#audio').hidden=false;setTimeout(audioDelDia,400);}
  $('#login').hidden=true;$('#barra').hidden=false;$('#respaldo').hidden=false;filtros();pinta();persistir();}
 $('#f').onsubmit=async ev=>{ev.preventDefault();$('#err').textContent='';const c=$('#clave').value.trim();
  try{const j=await abrir(c);if($('#recordar').checked)try{localStorage.setItem(KCLAVE,c)}catch(e){};$('#clave').value='';listo(j);}catch(e){$('#err').textContent='Clave incorrecta.'}};
@@ -185,11 +188,11 @@ function pinta(){const t=q.value.trim().toLowerCase(),e=est();
   const bw=el.querySelector('button[data-k=wsp]');
   const sp=el.querySelector('select[data-k=plan]');if(sp)sp.onchange=()=>{const e=est();e[r]=Object.assign(e[r]||{},{plan:sp.value});guardarTodo(e);};
   const bl=el.querySelector('button[data-k=lam]');
-  if(bl)bl.onclick=async()=>{const p=planDe(sp.value),f=new File([await laminaBlob(p)],'oferta-wom-'+p.id+'.png',{type:'image/png'});
-   if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});}catch(er){}
+  if(bl)bl.onclick=async()=>{const p=planDe(sp.value),f=LAM[p.id]||new File([await laminaBlob(p)],'oferta-wom-'+p.id+'.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});}catch(er){if(er.name!=='AbortError')aviso('No se pudo compartir la lámina ('+er.name+'). Toca el botón otra vez.');}
    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();}};
   if(bw)bw.onclick=()=>{const c=C.find(x=>x.rut===r),i=+el.querySelector('select[data-k=msj]').value,p=planDe(sp.value),txt=MENSAJES[i][1](c,p);
-   let copiada=false;if(!ES_CEL)try{navigator.clipboard.write([new ClipboardItem({'image/png':laminaBlob(p)})]).catch(()=>{});copiada=true;}catch(er){}
+   let copiada=false;try{navigator.clipboard.write([new ClipboardItem({'image/png':LAM[p.id]||laminaBlob(p)})]).catch(()=>{});copiada=true;}catch(er){}
    window.open('https://wa.me/'+c.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(txt),'_blank');
    if(ES_CEL)aviso('Paso 1 listo: envía el mensaje en WhatsApp. Después vuelve aquí y toca "2 · Enviar lámina": elige WhatsApp y el mismo chat, que aparece primero.');
    else if(copiada)aviso('La lámina del '+p.nombre+' quedó copiada. En el chat de WhatsApp presiona Ctrl+V para adjuntarla.');

@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 21 (16-12-2026)
+- Las láminas se cargan al abrir la app, para que "2 · Enviar lámina" abra la lista de compartir al instante. En el celular también se intenta copiar la lámina al portapapeles en el paso 1.
+
 ### Remarketing Ada versión 20 (16-12-2026)
 - Botón Instalar con un toque: service worker mínimo (sin caché) para que Chrome permita instalar, y si la página está abierta dentro de WhatsApp u otra app, el botón la abre en Chrome.
 
