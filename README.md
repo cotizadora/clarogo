@@ -69,6 +69,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 13 (16-12-2026)
+- Mensajes de WhatsApp firmados por Ada Rengifo y sin ofrecer equipos; la guía, el audio y los consejos tampoco ofrecen equipos (solo planes con portabilidad).
+
 ### Remarketing Ada versión 12 (16-12-2026)
 - Botón de WhatsApp en cada cliente con 3 mensajes de primer contacto (directo, con contexto y breve) armados con su nombre y equipo. Se abre WhatsApp con el mensaje escrito y queda anotado en el historial.
 

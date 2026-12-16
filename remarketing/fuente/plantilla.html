@@ -43,7 +43,7 @@ textarea{min-height:56px;font-size:.9rem}
 .guia summary{font-size:1rem}.guia p,.guia li{font-size:.92rem}.guia ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}
 </style></head><body>
-<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 12 · Uso interno, no compartir</span></small>
+<header><h1>Remarketing Ada</h1><small><span class="ada">Hecho para Ada✨</span> · <span id="vers">versión 13 · Uso interno, no compartir</span></small>
 <div class="aviso-version" style="margin:8px -12px -10px" id="aviso-version" hidden>Hay una <b></b> disponible. <button onclick="actualizarApp()">Actualizar ahora</button></div>
 <div class="control"><span id="base">📅 Base de clientes</span><button onclick="actualizarApp()">🔄 Actualizar</button><button id="ir-respaldo" hidden>💾 Respaldo</button></div>
 <div id="barra" hidden><input type="search" id="q" placeholder="Buscar nombre, RUT o comuna" autocomplete="off" readonly>
@@ -58,8 +58,8 @@ textarea{min-height:56px;font-size:.9rem}
 <p><b>Cómo abordarlos</b></p>
 <ol><li>Antes de llamar, mira la tarjeta: el motivo, el equipo y el plan que quería, y el historial.</li>
 <li>Preséntate y recuérdale que lo atendimos cuando quiso cambiarse a Claro.</li>
-<li>Pregúntale qué pasó y qué necesita: mejor señal, mejor precio o un equipo.</li>
-<li>Ofrécele la alternativa de otra compañía que resuelva eso. Si fue por deuda, pregúntale primero si ya la pagó, porque las otras compañías también la revisan.</li>
+<li>Pregúntale qué pasó y qué necesita: mejor señal o mejor precio.</li>
+<li>Ofrécele el plan de otra compañía que resuelva eso. <b>No se ofrecen equipos</b>, solo planes con portabilidad. Si fue por deuda, pregúntale primero si ya la pagó, porque las otras compañías también la revisan.</li>
 <li>Si no quiere que lo llamen más, márcalo como <b>No volver a llamar</b>.</li></ol>
 <p><b>Para escribirle por WhatsApp</b> elige uno de los 3 mensajes y toca el botón verde <b>💬 WhatsApp</b>. Se abre WhatsApp con el mensaje ya escrito, con el nombre del cliente: solo tocas enviar. Queda anotado solo en el historial.</p>
 <p><b>Después de cada llamada</b> elige en qué terminó, escribe una nota si sirve y toca <b>Guardar gestión</b>. De vez en cuando toca <b>Respaldo</b> y descarga una copia.</p>
@@ -78,7 +78,7 @@ textarea{min-height:56px;font-size:.9rem}
 </main>
 <script>
 'use strict';
-const VERSION_N = 12;
+const VERSION_N = 13;
 /* Actualizar app: borra solo la caché del navegador (no las claves ni lo guardado) y recarga la versión nueva */
 async function actualizarApp() {
   try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
@@ -92,15 +92,15 @@ async function actualizarApp() {
     if (n > VERSION_N) { const a = document.getElementById('aviso-version'); a.hidden = false; a.querySelector('b').textContent = 'versión ' + n; }
   } catch (e) {}
 })();
-const D=__DATOS__, VERSION='versión 12';
+const D=__DATOS__, VERSION='versión 13';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={deuda:'Deuda',desiste:'Desistió',pago:'No pagó equipo',porta:'Portabilidad',entrega:'Entrega',baja:'Dio de baja'};
 const CONSEJO={
  deuda:'No se aprobó porque su deuda superaba el límite de Claro. Pregúntale si ya la pagó: las otras compañías también revisan la deuda al portar.',
- desiste:'Se arrepintió o la orden se anuló. Pregúntale qué no le convenció (precio, cobertura, equipo o plazo) y ofrécele la alternativa que mejor lo resuelva.',
- pago:'La venta se cayó porque no pagó el pie o la cuota del equipo. Puede servirle un plan sin equipo o un equipo con menos pie en otra compañía.',
+ desiste:'Se arrepintió o la orden se anuló. Pregúntale qué no le convenció (precio, cobertura o plazo) y ofrécele el plan que mejor lo resuelva.',
+ pago:'La venta se cayó porque no pagó el pie o la cuota del equipo. Ofrécele solo el plan con portabilidad: no se ofrecen equipos.',
  porta:'La portabilidad no se concretó (rechazo o código CAP inválido). Confirma que el número esté a su nombre antes de ofrecer otra compañía.',
- entrega:'La venta se cayó en la entrega (no retiró la SIM, devolución o fuera del rango de despacho). Confirma su dirección y ofrécele una opción con despacho o tienda cerca de su comuna.',
+ entrega:'La venta se cayó en la entrega (no retiró la SIM, devolución o fuera del rango de despacho). Confirma su dirección y ofrécele el plan con una opción de entrega o tienda cerca de su comuna.',
  baja:'Contrató y después dio de baja el servicio. Pregúntale qué falló (señal, cobertura o cobro) y ofrécele la compañía que mejor responda a eso.'};
 // Resultado de la llamada: s = seguimiento (vuelve a la lista), ok = cerrado con venta, fin = no se vuelve a llamar
 const RES=[['WhatsApp enviado','s'],['No contesta','s'],['Volver a llamar','s'],['Interesado, enviar oferta','s'],['Vendido','ok'],['No le interesa','fin'],['Número equivocado','fin'],['No volver a llamar','fin']];
@@ -109,9 +109,9 @@ const nombreDe=c=>{const n=String(c.nombre||'').trim().split(/\s+/)[0]||'';retur
 const conEq=c=>!!c.equipo&&c.equipo!=='Sin equipo';
 const modelo=c=>conEq(c)&&!/no registrado/i.test(c.equipo)?c.equipo.replace(/\s*\(SKU \d+\)/,''):'';
 const MENSAJES=[
- ['1 · Directo',c=>{const n=nombreDe(c),m=modelo(c);return (n?'Hola '+n+' 👋':'Hola, ¿cómo está? 👋')+', le saluda Ada, ejecutiva de WOM. Entiendo que está buscando mejores condiciones para su plan de telefonía móvil'+(conEq(c)?' y que le interesa un equipo'+(m?', como el '+m:''):'')+'. Hoy tengo alternativas de portabilidad a WOM que le pueden convenir'+(conEq(c)?'':', y si le interesa, también tenemos equipos')+'. ¿Le cuento las opciones que tengo para usted? Si prefiere que no le escriba más, solo dígamelo.'}],
- ['2 · Contexto',c=>{const n=nombreDe(c),m=modelo(c);return (n?'Hola '+n:'Hola, ¿cómo está?')+', mi nombre es Ada y soy ejecutiva de WOM. Hace un tiempo usted estuvo evaluando cambiar su plan móvil'+(conEq(c)?' junto con un equipo'+(m?': '+m:''):'')+'. Entiendo que busca mejores condiciones y quería ofrecerle las alternativas que tenemos en WOM'+(conEq(c)?'':', también con equipos si le interesa')+'. ¿Tiene un minuto para que le cuente? Si no le interesa, me avisa y no lo vuelvo a contactar.'}],
- ['3 · Breve',c=>{const n=nombreDe(c);return (n?'Hola '+n:'Hola')+', soy Ada de WOM 😊. Sé que busca un mejor plan móvil'+(conEq(c)?' y un equipo':'')+'. Tengo opciones de portabilidad que le pueden convenir. ¿Le envío el detalle? Si no desea más mensajes, me avisa.'}]];
+ ['1 · Directo',c=>{const n=nombreDe(c);return (n?'Hola '+n+' 👋':'Hola, ¿cómo está? 👋')+', le saluda Ada Rengifo, ejecutiva de WOM. Entiendo que está buscando mejores condiciones para su plan de telefonía móvil. Hoy tengo alternativas de portabilidad a WOM que le pueden convenir. ¿Le cuento las opciones que tengo para usted? Si prefiere que no le escriba más, solo dígamelo.'}],
+ ['2 · Contexto',c=>{const n=nombreDe(c);return (n?'Hola '+n:'Hola, ¿cómo está?')+', mi nombre es Ada Rengifo y soy ejecutiva de WOM. Hace un tiempo usted estuvo evaluando cambiar su plan móvil. Entiendo que busca mejores condiciones y quería ofrecerle los planes que tenemos en WOM con portabilidad. ¿Tiene un minuto para que le cuente? Si no le interesa, me avisa y no lo vuelvo a contactar.'}],
+ ['3 · Breve',c=>{const n=nombreDe(c);return (n?'Hola '+n:'Hola')+', soy Ada Rengifo de WOM 😊. Sé que busca un mejor plan móvil. Tengo opciones de portabilidad que le pueden convenir. ¿Le envío el detalle? Si no desea más mensajes, me avisa.'}]];
 const tipoRes=r=>(RES.find(x=>x[0]===r)||[])[1];
 const KEY='remk_estado', KCLAVE='remk_clave';
 let C=[], filtro='todos', GEN='';
@@ -190,7 +190,7 @@ const textoAudio=()=>'Hola Ada. Te voy a explicar esta aplicación. '+
  'La lista de clientes se actualizó el '+fechaLarga(GEN)+'. '+
  'Antes de llamar, lee la tarjeta del cliente. Ahí dice qué pasó, qué teléfono quería y qué plan quería. '+
  'Para llamar, toca el botón verde que dice Llamar. Para escribirle por WhatsApp, elige uno de los tres mensajes y toca el botón WhatsApp. El mensaje se abre ya escrito, y tú solo tocas enviar. '+
- 'Cuando te contesten, dile que lo atendimos cuando quiso cambiarse a Claro. Pregúntale qué necesita. Y ofrécele la otra compañía. '+
+ 'Cuando te contesten, dile que lo atendimos cuando quiso cambiarse a Claro. Pregúntale qué necesita. Y ofrécele un plan de la otra compañía. Recuerda: no se ofrecen teléfonos, solo planes. '+
  'Si la persona no quiere que la llamen más, elige: No volver a llamar. '+
  'Cuando termines cada llamada, elige cómo terminó la llamada, y toca el botón verde que dice Guardar gestión. Así no se pierde nada. '+
  'Si quieres escuchar esta explicación otra vez, toca el botón amarillo que dice Escuchar explicación.';
