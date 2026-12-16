@@ -69,6 +69,10 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### Remarketing Ada versión 29 y ClaroGo! 4.4.4 (16-12-2026)
+- Protección de lo trabajado: copia interna automática en otra base del celular (IndexedDB remk-respaldo, últimas 30 copias) que se restaura sola si se borra lo principal; aviso diario para guardar un respaldo en Descargas con un toque; aviso para cargar el respaldo si la app aparece vacía. El respaldo incluye la base de terreno.
+- Limpiar caché del portal tampoco borra la copia interna de Remarketing (ClaroGo! 4.4.4).
+
 ### Remarketing Ada versión 28 (16-12-2026)
 - Envío en un solo mensaje: el botón "WhatsApp con lámina" abre el chat con el texto y deja la lámina copiada; al pegarla antes de enviar, WhatsApp la manda con el texto como descripción. "Lámina sola" queda de respaldo.
 
