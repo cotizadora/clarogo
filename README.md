@@ -69,6 +69,13 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### BLOQUEO TEMPORAL y ClaroGo! 4.4.5 (24-12-2026)
+- A pedido de Eduardo, todos los archivos .html llevan un guion bajo al final del nombre (index_.html, popup_.html, etc.) para que la página quede bloqueada mientras tanto. Incluye el portal, la app de stock, el reel, Remarketing Ada, los tutoriales y las páginas de GoExt.
+- Se agregó `.nojekyll` para que GitHub no muestre este README en lugar de la portada.
+- Para desbloquear: quitar el guion bajo final a todos los .html y borrar `.nojekyll`. Los enlaces internos no se tocaron, así que vuelven a funcionar solos.
+- Mientras dure el bloqueo no usar los programas de `herramientas/` que leen index.html (oferta) ni armar el zip de GoExt.
+- Se eliminó del portal la sección Horario Ejecutivos completa, con los turnos y nombres que traía cargados.
+
 ### Remarketing Ada versión 30 (16-12-2026)
 - Ícono adaptado a Android (maskable) para que al instalar quede en la pantalla de inicio sin bordes blancos ni recortes.
 

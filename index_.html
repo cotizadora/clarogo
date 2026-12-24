@@ -487,49 +487,6 @@ body.pf-falta .mute-banner{display:none!important}
   .tile-t{font-size:clamp(.62rem,1.7vh,.82rem);line-height:1.1}
   .tile-b{font-size:.44rem;padding:1px 5px;top:3px;right:3px}
 }
-/* Horario ejecutivos: hoja de cálculo sin scroll horizontal */
-#hz-tabla{width:100%;table-layout:fixed;border-collapse:collapse;font-family:"Segoe UI",Calibri,Arial,sans-serif}
-#hz-tabla th,#hz-tabla td{border:1px solid #d4d7dc;height:28px;padding:0 5px;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-#hz-tabla th{background:#f3f3f3;color:#333;font-weight:600;font-size:.72rem;line-height:1.15;padding:4px;border-bottom:2px solid #b9bcc2}
-#hz-tabla th small{font-weight:400;color:#6b6f76}
-#hz-tabla th.hoy{background:#fde2e2;color:var(--red-dk)}
-#hz-tabla .h-n{width:30px;background:#f3f3f3;color:#6b6f76;font-size:.7rem}
-#hz-tabla .h-nom{text-align:left;width:auto}
-#hz-tabla .h-dia{width:70px}
-#hz-tabla .h-hrs{width:62px;font-weight:700}
-#hz-tabla .h-est{width:150px;font-size:.74rem}
-#hz-tabla td.libre{background:#fff59a;color:#5a4d00;font-weight:600}
-#hz-tabla td.sin{background:#f6f7f9;color:#b3b7be}
-#hz-tabla td.raro{background:#fde2e2;color:var(--red-dk)}
-#hz-tabla td.ok{background:#d8f0dd;color:#1b6b33}
-#hz-tabla td.falta{background:#fff1cc;color:#8a5a00}
-#hz-tabla td.sobra{background:#fde2e2;color:var(--red-dk)}
-#hz-tabla td.inc{color:#8b93a7}
-#hz-tabla tbody tr:hover td{filter:brightness(.97)}
-@media (max-width:900px){#hz-tabla .h-dia{width:52px;font-size:.7rem}#hz-tabla .h-est{width:110px}}
-/* Teléfono: se ven todos los días. La tabla se desliza hacia el lado y el ejecutivo queda fijo a la izquierda */
-#hz-zona{overflow-x:auto;-webkit-overflow-scrolling:touch}
-#hz-girar{display:none}
-@media (max-width:900px){
-  #hz-tabla{min-width:760px}
-  #hz-tabla .h-n{position:sticky;left:0;z-index:2}
-  #hz-tabla .h-nom{position:sticky;left:30px;z-index:2;width:130px;background:#fff;box-shadow:2px 0 0 #d4d7dc}
-  #hz-tabla th.h-nom{background:#f3f3f3}
-  #hz-tabla .h-dia{width:62px;font-size:.72rem}
-  #hz-tabla .h-est{width:118px}
-}
-/* Teléfono vertical: aviso para girar (en Android se gira solo al entrar) */
-@media (max-width:640px) and (orientation:portrait){
-  #hz-girar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
-}
-/* Teléfono horizontal: todo más compacto para que quepa la semana completa */
-@media (max-height:500px) and (orientation:landscape){
-  body[data-view="horario"] .top{position:static}
-  body[data-view="horario"] #sugg-btn,body[data-view="horario"] #ag-reloj{display:none!important}
-  #v-horario .h,#v-horario .sub,#v-horario > .note.blue{display:none}
-  #hz-tabla th,#hz-tabla td{height:24px;font-size:.7rem;padding:0 3px}
-  #hz-tabla{min-width:0}
-}
 /* Mi planilla de control *//* Estilo hoja de cálculo: una línea por registro, sin scroll horizontal */
 .ct-wrap{overflow:hidden;background:#fff;border:1px solid #c6c9cf;border-radius:4px;box-shadow:var(--shadow)}
 #ct-tabla{width:100%;table-layout:fixed;border-collapse:collapse;font-family:"Segoe UI",Calibri,Arial,sans-serif}
@@ -1020,16 +977,6 @@ body[data-view="inicio"].tema-claro .pf-alerta{box-shadow:0 6px 16px rgba(255,18
 .ct-barra .cb-filtros input[type=search]{flex:1 1 220px;min-width:180px;height:34px;font-size:.82rem}
 .ct-barra .cb-filtros select{min-width:0;max-width:200px;height:34px;font-size:.8rem}
 .ct-barra .cb-filtros .chk{height:34px;padding:0 9px;font-size:.78rem}
-/* Semanas del Horario como botones */
-.hz-semanas{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1 !important}
-.hz-sem{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:132px;padding:8px 14px;border:1.5px solid #cfd6e2;border-radius:12px;background:#fff;color:#1f2430;font:inherit;cursor:pointer;text-align:left;transition:box-shadow .2s,transform .15s,border-color .2s}
-.hz-sem small{font-size:.68rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
-.hz-sem b{font-size:.92rem}
-.hz-sem.pasada{opacity:.7}
-.hz-sem.hoy small{color:#e3000f}
-.hz-sem:hover{border-color:#e3000f;transform:translateY(-1px);box-shadow:0 0 0 2px rgba(227,0,15,.14),0 0 14px rgba(227,0,15,.35);opacity:1}
-.hz-sem.on{background:linear-gradient(180deg,#ff2b2b,#d0000d);border-color:#d0000d;color:#fff;box-shadow:0 5px 14px rgba(208,0,13,.35);opacity:1}
-.hz-sem.on small{color:#ffe1e1}
 /* Ficha abierta: los demás clientes se atenúan para que quede claro con quién se trabaja */
 #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta) > td{opacity:.3;filter:grayscale(.75);transition:opacity .45s ease,filter .45s ease}
 #ct-tabla.enfoque tbody tr[data-id]:not(.abierta):not(.ficha):not(.nota-abierta):hover > td{opacity:.75;filter:none}
@@ -2537,32 +2484,6 @@ window.CG_FIESTAS = (() => {
     <div class="empty" id="f-none" hidden>No hay preguntas que coincidan con la búsqueda.</div>
   </section>
 
-  <!-- HORARIO EJECUTIVOS -->
-  <section id="v-horario" class="view" hidden>
-    <h1 class="h">Horario Ejecutivos</h1>
-    <p class="sub">Turnos de la semana y horas trabajadas. La meta es de 42 horas semanales.</p>
-    <div class="note blue" style="margin-bottom:12px">📋 En la planilla de turnos selecciona desde la fila de los días y fechas hasta el último ejecutivo, copia con <b>Ctrl+C</b> y presiona <b>"Pegar horario"</b>. 🔒 Queda guardado solo en este navegador y el RUT no se guarda. <span id="hz-info"></span></div>
-    <div class="card filters">
-      <div class="f-actions">
-        <button class="btn red" id="hz-pegar">📋 Pegar horario</button>
-        <button class="btn sm" id="hz-borrar">Borrar horario</button>
-      </div>
-      <select id="hz-semana" hidden></select>
-      <div class="hz-semanas full" id="hz-sem-btns" role="group" aria-label="Elige la semana"></div>
-      <input type="search" id="hz-q" placeholder="Buscar ejecutivo" autocomplete="off">
-      <label class="chk" title="Horas que se descuentan por cada día trabajado">Colación por día <input type="number" id="hz-colacion" min="0" max="3" step="0.5" style="width:64px;margin-left:6px"> h</label>
-    </div>
-    <div class="note" id="hz-aviso" hidden style="margin-bottom:10px"></div>
-    <div class="chips" id="hz-resumen"></div>
-    <div class="note blue" id="hz-girar"><span>📱↻ Gira el teléfono para ver la semana completa, o desliza la tabla hacia el lado.</span><button type="button" class="btn sm red" id="hz-horizontal">↻ Ver en horizontal</button></div>
-    <div class="ct-wrap" id="hz-zona"><table id="hz-tabla">
-      <thead id="hz-head"></thead>
-      <tbody id="hz-body"></tbody>
-    </table></div>
-    <div class="empty" id="hz-vacio">Todavía no hay horario cargado. Copia los turnos desde la planilla y presiona "Pegar horario".</div>
-    <p class="sub" style="margin-top:10px;font-size:.78rem">Horas trabajadas = duración del turno menos la colación de cada día trabajado. Pasa el mouse sobre un turno para ver sus horas.</p>
-  </section>
-
   <!-- MI PLANILLA DE CONTROL -->
   <section id="v-control" class="view" hidden>
     <h1 class="h">Mi Planilla de Control</h1>
@@ -2841,15 +2762,6 @@ window.CG_FIESTAS = (() => {
   <div class="g-act"><button class="btn" id="g-copy">Copiar imagen</button><button class="btn" id="g-dl">Descargar</button><button class="btn dark" data-close>Cerrar</button></div>
 </dialog>
 
-<dialog id="dlg-horario">
-  <div class="d-head"><div><h2>Pegar horario</h2><p>Este navegador no permitió leer el portapapeles</p></div><button class="d-x" data-close>✕</button></div>
-  <div class="d-body">
-    <p style="font-size:.86rem">Haz clic en el cuadro, presiona <b>Ctrl+V</b> y luego "Cargar horario".</p>
-    <textarea id="hz-texto" rows="7" placeholder="Pega aquí los turnos copiados desde la planilla"></textarea>
-    <div class="d-foot"><button class="btn" data-close>Cancelar</button><button class="btn red" id="hz-procesar">Cargar horario</button></div>
-  </div>
-</dialog>
-
 <button id="ag-reloj" hidden title="Llamadas agendadas"></button>
 <div id="cli-flot" hidden></div>
 <div id="novedades" hidden role="status"><button type="button" class="nv-x" title="Cerrar">✕</button><h3>✨ Novedades de ClaroGo!</h3><div class="nv-ver" id="nv-ver"></div><ul id="nv-lista"></ul><div class="nv-barra"></div></div>
@@ -2951,7 +2863,7 @@ window.CG_FIESTAS = (() => {
    ════════════════════════════════════════════════════════════════ */
 const WSP = '56927690949';
 // Versión de ClaroGo!: se ve arriba en todas las secciones. Subirla en cada cambio publicado (como la extensión).
-const APP_VERSION = '4.4.4';
+const APP_VERSION = '4.4.5';
 const FORM_VENTA = 'https://docs.google.com/forms/d/e/1FAIpQLSe3nbhazUn9YVJqTLlP6tOdMZum-VkfEa9wTE8yAGPTqVuRsw/viewform';
 const GITHUB_SUBIR = 'https://github.com/cotizadora/clarogo/upload/main/datos';
 
@@ -3124,7 +3036,6 @@ const MENU = [
  {v:'enlaces',t:'Enlaces',i:'<path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>'},
  {v:'galeria',t:'Galería',i:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>'},
  {v:'control',t:'Mi Planilla',badge:'Nuevo',i:'<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>'},
- {v:'horario',t:'Horario Ejecutivos',badge:'Nuevo',i:'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>'},
  {v:'faq',t:'Preguntas y Respuestas',badge:'Nuevo',i:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'},
  {m:'dlg-exc',t:'Excepciones de Boletas',i:'<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>'},
  {v:'tutoriales',t:'Tutoriales',badge:'Nuevo',i:'<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>'},
@@ -3211,8 +3122,8 @@ const abrir = id => { const d = $('#' + id); if (!d.open) d.showModal(); };
 /* ════════════════════════════════════════════════════════════════
    NAVEGACIÓN
    ════════════════════════════════════════════════════════════════ */
-const VIEWS = ['inicio', 'stock', 'oferta', 'png', 'script', 'control', 'horario', 'venta', 'enlaces', 'galeria', 'faq', 'tutoriales', 'descargas'];
-const INIT = { horario: initHorario, control: initControl, faq: initFaq, stock: initStock, oferta: initOferta, png: initPng, script: initScript, venta: initVenta, enlaces: initEnlaces, galeria: initGaleria, tutoriales: initTutoriales };
+const VIEWS = ['inicio', 'stock', 'oferta', 'png', 'script', 'control', 'venta', 'enlaces', 'galeria', 'faq', 'tutoriales', 'descargas'];
+const INIT = { control: initControl, faq: initFaq, stock: initStock, oferta: initOferta, png: initPng, script: initScript, venta: initVenta, enlaces: initEnlaces, galeria: initGaleria, tutoriales: initTutoriales };
 const listo = {};
 const POS_SECC = (() => { try { return JSON.parse(sessionStorage.getItem('clarogo_pos') || '{}'); } catch (e) { return {}; } })();
 let vistaActual = '';
@@ -5588,8 +5499,7 @@ const NOVEDADES = [
   '⏰ Agenda: el aviso de siempre te lleva a tus llamadas agendadas, ahora en láminas cuadradas. Un clic te lleva al cliente.',
   '👁️ Ficha más clara: al abrirla, los demás clientes se atenúan.',
   '📝 Nuevo botón con el ícono de Formularios de Google para subir la venta, en la ficha y en el Script.',
-  '📋 Mi Planilla: controles fijos arriba, "Crear cliente nuevo" y cada cliente en su propia cápsula.',
-  '📅 Horario de diciembre cargado, con semanas en botones.'
+  '📋 Mi Planilla: controles fijos arriba, "Crear cliente nuevo" y cada cliente en su propia cápsula.'
 ];
 function novedadesMostrar() {
   const hoy = isoLocal(new Date()); let visto = ''; try { visto = localStorage.getItem('clarogo_novedades_dia') || ''; } catch (e) {}
@@ -6306,7 +6216,6 @@ const TRUCOS = [
   'Las filas se pintan verde, amarillo o rojo según la tipificación, para ver de un vistazo cómo vas.',
   'El botón Genesys de una fila reemplaza su teléfono por el de la llamada que tengas copiada.',
   'Lo que completes en Ver Script queda guardado también en la fila del cliente en tu planilla.',
-  'Horario Ejecutivos calcula si cada persona cumple las 42 horas de la semana.',
   'En el cuadro de WhatsApp de la planilla puedes elegir otro plan y adjuntar su lámina antes de enviar.',
   'El botón 💾 Guardar muestra la hora del último guardado, aunque todo se guarda solo con cada cambio.'
 ];
@@ -7979,235 +7888,6 @@ Queda guardado: puedes recuperarlo cuando quieras en "🗑 Ver borrados".`)) ret
   });
   respPinta();
   ctPinta();
-}
-
-/* ════════════════════════════════════════════════════════════════
-   HORARIO EJECUTIVOS
-   Se pega desde la planilla de turnos. Se guarda solo en este navegador.
-   El RUT no se guarda. Horas = duración del turno menos la colación diaria.
-   ════════════════════════════════════════════════════════════════ */
-const HZ_KEY = 'clarogo_horario_v1';
-const HZ_META = 42;
-const HZ_DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-// Horario base: transcrito de la planilla de turnos enviada por Eduardo el 13-11-2026 (12-11 al 29-11).
-// Códigos: '11-20' = 11:00 a 20:00, '10-19:30' = 10:00 a 19:30, 'L' = Libre, '' = sin turno. Pegar un horario nuevo reemplaza estos datos.
-const HZ_BASE_FECHA = '2026-11-26T17:00:00';   // fecha del último horario oficial incluido (diciembre)
-const HZ_BASE_DIAS = ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'];
-const HZ_A = ['10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L'];          // semana tipo A: 42 h
-const HZ_B = ['10-18', '10-18', '10-18', '11-20', '11-20', '10-16', 'L'];      // semana tipo B: 42 h
-const HZ_BASE = [
-  ['CONSTANZA VALENTINA FUENTES YEVENES', '11-20', '11-20', '10-16', 'L', ...HZ_A, ...HZ_A],
-  ['VICTOR MIGUEL GONZALEZ SALGADO', '11-20', '11-20', 'L', 'L', ...HZ_A, ...HZ_A],
-  ['JENNIFER KAREN MORALES OLIVARES', '11-20', '11-20', '10-16', 'L', ...HZ_A, ...HZ_A],
-  ['CRISTOPHER ZYON BONFORT BARRIENTOS', '11-20', '11-20', 'L', 'L', '12-20', '12-20', '12-20', '11-20', '11-20', '10-16', 'L', ...HZ_A],
-  ['CAROLINA ANDRES GUZMAN CARO', '11-20', '11-20', 'L', 'L', ...HZ_A, ...HZ_A],
-  ['GENESIS GOMEZ BRUNA', '11-20', '11-20', 'L', 'L', ...HZ_B, ...HZ_A],
-  ['NATALIA LISSETTE MORALES MARTINEZ', '11-20', '11-20', 'L', 'L', ...HZ_A, ...HZ_A],
-  ['JULIA MAGLEN URIBE POQUET', '10-19:30', '10-19', 'L', 'L', '10-19:30', '10-19:30', '10-19:30', '10-19:30', '10-19', 'L', 'L', '10-19:30', '10-19:30', '10-19:30', '10-19:30', '10-19', 'L', 'L'],
-  ['CLAUDIA ALEXANDRA HIDALGO MONTECINO', '10-20', '11-20', 'L', 'L', ...HZ_B, '10-20', '10-19', '10-19', '10-20', '11-20', 'L', 'L'],
-  ['AGUEDA KARINA CARDENAS CONSTANCIO', '11-20', '11-20', 'L', 'L', ...HZ_A, ...HZ_B],
-  ['CARLA DANIELA GOMEZ LAZON', '11-20', '11-20', 'L', 'L', ...HZ_A, ...HZ_B],
-  ['EDUARDO RODRIGO PEREZ MOYA', '', '', '', '', '10-20', '10-20', '11-20', '11-20', '11-20', '', '', '10-18', '10-18', '10-18', '11-20', '11-20', '10-16', ''],
-  ['SANDRA ELIZABETH GARAVITO LUENGO', '', '', '', '', '10-20', '10-20', '11-20', '11-20', '11-20', '', '', '10-18', '10-18', '10-18', '11-20', '11-20', '10-16', ''],
-  ['MARIA ELIZABETH MUÑOZ MIRANDA', '', '', '', '', '10-18', '10-18', '10-18', '11-20', '11-20', '10-16', '', ...HZ_A],
-  ['ANDREA PAZ MUÑOZ IVAÑEZ', '', '', '', '', '10-18', '10-18', '10-18', '11-20', '11-20', '10-16', '', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', '']
-];
-// Diciembre: transcrito de la planilla de turnos enviada por Eduardo el 26-11-2026 (01-12-2026 al 02-01-2027). Sin la columna de grupos.
-const HZ_DIC_DIAS = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'];
-const HZ_DIC = [
-  ['NATALIA LISSETTE MORALES MARTINEZ', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16'],
-  ['SANDRA ELIZABETH GARAVITO LUENGO', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16'],
-  ['ANDREA PAZ MUÑOZ IVAÑEZ', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16'],
-  ['HUMBERTO JESUS ACEVEDO GARCIA', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16'],
-  ['CONSTANZA VALENTINA FUENTES YEVENES', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L'],
-  ['VICTOR MIGUEL GONZALEZ SALGADO', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L'],
-  ['EDUARDO RODRIGO PEREZ MOYA', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L'],
-  ['MARIA ELIZABETH MUÑOZ MIRANDA', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L'],
-  ['JENNIFER KAREN MORALES OLIVARES', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L'],
-  ['CRISTOPHER ZYON BONFORT BARRIENTOS', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L'],
-  ['CARLA DANIELA GOMEZ LAZON', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L'],
-  ['CLAUDIA ALEXANDRA HIDALGO MONTECINO', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L'],
-  ['CAROLINA ANDRES GUZMAN CARO', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L'],
-  ['AGUEDA KARINA CARDENAS CONSTANCIO', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L'],
-  ['GENESIS GOMEZ BRUNA', '11-20', '11-20', '10-20', '10-20', 'L', 'L', '10-19', '10-19', '10-18', '10-18', '10-18', '10-16', 'L', '10-20', '10-20', '11-20', '11-20', '11-20', 'L', 'L', '10-20', '10-20', '10-19', '10-19', '10-19', 'L', 'L', '11-20', '11-20', '11-20', '10-20', '10-20', 'L']
-];
-function hzExpandirBase() {
-  const largo = c => { if (c === 'L') return 'Libre'; if (!c) return ''; const [a, b] = c.split('-'); const h = x => x.includes(':') ? x.padStart(5, '0') : x.padStart(2, '0') + ':00'; return `${h(a)} a ${h(b)}`; };
-  // Noviembre y diciembre juntos, por nombre (quien aparece solo en un mes queda con sus días de ese mes)
-  const clave = n => n.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const out = [];
-  [[HZ_BASE, HZ_BASE_DIAS], [HZ_DIC, HZ_DIC_DIAS]].forEach(([filas, dias]) => filas.forEach(([nombre, ...t]) => {
-    let e = out.find(x => clave(x.nombre) === clave(nombre)); if (!e) out.push(e = { nombre, turnos: {} });
-    dias.forEach((d, i) => { e.turnos[d] = largo(t[i] || ''); });
-  }));
-  return out;
-}
-let HZ = { ejecutivos: [], colacion: 1 }, hzSemana = '';
-const hzLeer = () => {
-  try { const v = JSON.parse(localStorage.getItem(HZ_KEY) || 'null'); if (v && Array.isArray(v.ejecutivos) && v.ejecutivos.length) HZ = Object.assign({ colacion: 1 }, v); } catch (e) {}
-  if (!HZ.ejecutivos.length) { HZ.ejecutivos = hzExpandirBase(); HZ.cargado = HZ_BASE_FECHA; HZ.base = true; return; }
-  // Quien ya tenía un horario guardado recibe el horario oficial nuevo (diciembre) una vez: se agregan los días que trae
-  if (String(HZ.baseAplicada || '') < HZ_BASE_FECHA) {
-    const clave = n => n.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const dic = new Set(HZ_DIC_DIAS);
-    hzExpandirBase().forEach(n => { const t = Object.fromEntries(Object.entries(n.turnos).filter(([d]) => dic.has(d))); if (!Object.keys(t).length) return; const x = HZ.ejecutivos.find(e => clave(e.nombre) === clave(n.nombre)); if (x) Object.assign(x.turnos, t); else HZ.ejecutivos.push({ nombre: n.nombre, turnos: t }); });
-    HZ.baseAplicada = HZ_BASE_FECHA; hzGuardar();
-  }
-};
-const hzGuardar = () => { try { localStorage.setItem(HZ_KEY, JSON.stringify(HZ)); } catch (e) { toast('No se pudo guardar el horario en este navegador'); } };
-const isoDe = d => { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
-const fechaDe = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
-const lunesDe = iso => { const d = fechaDe(iso), dia = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dia); return isoDe(d); };
-const masDias = (iso, n) => { const d = fechaDe(iso); d.setDate(d.getDate() + n); return isoDe(d); };
-const ddmm = iso => iso.slice(8, 10) + '-' + iso.slice(5, 7);
-
-// Lee un turno: "10:00 a 20:00" → { tipo:'turno', horas }, "Libre" → libre, vacío → sin dato
-function hzTurno(txt) {
-  const s = String(txt || '').trim();
-  if (!s) return { tipo: 'vacio', horas: 0 };
-  if (/^(libre|sin turno)/i.test(s)) return { tipo: 'libre', horas: 0 };
-  const m = s.match(/(\d{1,2})[:.](\d{2})\s*(?:a|-|–|hasta)\s*(\d{1,2})[:.](\d{2})/i);
-  if (!m) return { tipo: 'otro', horas: 0 };
-  let ini = +m[1] * 60 + +m[2], fin = +m[3] * 60 + +m[4]; if (fin <= ini) fin += 1440;
-  const bruto = (fin - ini) / 60;
-  return { tipo: 'turno', bruto, horas: Math.max(0, bruto - (+HZ.colacion || 0)), ini: `${m[1].padStart(2, '0')}:${m[2]}`, fin: `${m[3].padStart(2, '0')}:${m[4]}` };
-}
-
-// Lee lo copiado desde la planilla: busca la fila de fechas (DD-MM-AAAA) y luego una fila por ejecutivo
-function hzLeerPegado(txt) {
-  const filas = txt.replace(/\r/g, '').split('\n').map(l => l.split('\t'));
-  const rFecha = /^(\d{1,2})-(\d{1,2})-(\d{4})$/;
-  const iFila = filas.findIndex(f => f.filter(c => rFecha.test(c.trim())).length >= 3);
-  if (iFila < 0) return { error: 'No encontré la fila de fechas. Copia también los encabezados con los días y las fechas.' };
-  const cols = {};
-  filas[iFila].forEach((c, i) => { const m = c.trim().match(rFecha); if (m) cols[i] = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; });
-  const primeraFecha = Math.min(...Object.keys(cols).map(Number));
-  const esRut = c => /^\d{7,8}-?[\dkK]$/.test(c.replace(/\./g, '').trim());
-  const ejecutivos = [];
-  filas.slice(iFila + 1).forEach(f => {
-    const nombre = (f.slice(0, primeraFecha).find(c => /[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}/.test(c) && !esRut(c)) || '').trim().replace(/\s+/g, ' ');
-    if (!nombre) return;
-    const turnos = {}; Object.entries(cols).forEach(([i, iso]) => { turnos[iso] = (f[i] || '').trim(); });
-    ejecutivos.push({ nombre, turnos });
-  });
-  if (!ejecutivos.length) return { error: 'No encontré ejecutivos debajo de la fila de fechas.' };
-  return { ejecutivos, dias: Object.values(cols) };
-}
-
-// Combina: el nuevo pegado reemplaza solo los días que trae, por nombre
-function hzCombinar(nuevo) {
-  const clave = n => n.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  nuevo.ejecutivos.forEach(n => {
-    const x = HZ.ejecutivos.find(e => clave(e.nombre) === clave(n.nombre));
-    if (x) Object.assign(x.turnos, n.turnos); else HZ.ejecutivos.push(n);
-  });
-  HZ.cargado = new Date().toISOString(); HZ.base = false;
-  hzGuardar();
-}
-
-function hzSemanas() {
-  const s = new Set(); HZ.ejecutivos.forEach(e => Object.keys(e.turnos).forEach(iso => s.add(lunesDe(iso))));
-  return [...s].sort();
-}
-
-function hzPinta() {
-  const semanas = hzSemanas(), sel = $('#hz-semana'), hoyLun = lunesDe(isoDe(new Date()));
-  if (!semanas.includes(hzSemana)) hzSemana = semanas.includes(hoyLun) ? hoyLun : (semanas.find(s => s > hoyLun) || semanas[semanas.length - 1] || '');
-  sel.innerHTML = semanas.map(s => `<option value="${s}"${s === hzSemana ? ' selected' : ''}>${s === hoyLun ? 'Esta semana · ' : ''}${ddmm(s)} al ${ddmm(masDias(s, 6))}</option>`).join('') || '<option value="">Sin horario cargado</option>';
-  // Semanas como botones (más fácil que un menú): la elegida queda marcada en rojo y la actual dice "Esta semana"
-  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  $('#hz-sem-btns').innerHTML = semanas.map(s => { const f = masDias(s, 6); return `<button type="button" class="hz-sem${s === hzSemana ? ' on' : ''}${s === hoyLun ? ' hoy' : ''}${s < hoyLun ? ' pasada' : ''}" data-sem="${s}"><small>${s === hoyLun ? '★ Esta semana' : s < hoyLun ? 'Semana pasada' : 'Semana del'}</small><b>${+s.slice(8)} ${MES[+s.slice(5, 7) - 1]} al ${+f.slice(8)} ${MES[+f.slice(5, 7) - 1]}</b></button>`; }).join('') || '<span class="dim">Sin horario cargado</span>';
-  $('#hz-colacion').value = HZ.colacion;
-  const dias = hzSemana ? [0, 1, 2, 3, 4, 5, 6].map(i => masDias(hzSemana, i)) : [];
-  $('#hz-head').innerHTML = `<tr><th class="h-n"></th><th class="h-nom">Ejecutivo</th>${dias.map((d, i) => `<th class="h-dia${d === isoDe(new Date()) ? ' hoy' : ''}">${HZ_DIAS[i]}<br><small>${ddmm(d)}</small></th>`).join('')}<th class="h-hrs">Horas</th><th class="h-est">Estado</th></tr>`;
-  const q = $('#hz-q').value.trim().toLowerCase();
-  const lista = HZ.ejecutivos.filter(e => !q || e.nombre.toLowerCase().includes(q));
-  const cuenta = { ok: 0, falta: 0, sobra: 0, inc: 0 };
-  $('#hz-body').innerHTML = lista.map((e, n) => {
-    let horas = 0, incompleta = 0, raro = 0, trabajados = 0;
-    const celdas = dias.map(d => {
-      const tieneDia = Object.prototype.hasOwnProperty.call(e.turnos, d), t = hzTurno(e.turnos[d]);
-      if (!tieneDia) { incompleta++; return `<td class="h-dia sin" title="La planilla no trae este día">·</td>`; }
-      if (t.tipo === 'vacio') return `<td class="h-dia sin" title="Sin turno">—</td>`;
-      if (t.tipo === 'libre') return `<td class="h-dia libre">Libre</td>`;
-      if (t.tipo === 'otro') { raro++; return `<td class="h-dia raro" title="${esc(e.turnos[d])}">${esc(e.turnos[d])}</td>`; }
-      horas += t.horas; trabajados++;
-      return `<td class="h-dia" title="${t.ini} a ${t.fin} · ${String(t.horas).replace('.', ',')} h trabajadas">${t.ini.replace(':00', '')}–${t.fin.replace(':00', '')}</td>`;
-    }).join('');
-    const h = Math.round(horas * 100) / 100, dif = Math.round((h - HZ_META) * 100) / 100, hTxt = String(h).replace('.', ',');
-    let est, cls;
-    if (raro) { est = 'Revisar turno'; cls = 'inc'; cuenta.inc++; }
-    else if (!trabajados) { est = 'Sin turnos'; cls = 'inc'; cuenta.inc++; }
-    else if (incompleta) { est = `Parcial (${7 - incompleta} días en planilla)`; cls = 'inc'; cuenta.inc++; }
-    else if (dif === 0) { est = '✓ 42 h'; cls = 'ok'; cuenta.ok++; }
-    else if (dif < 0) { est = `Faltan ${String(-dif).replace('.', ',')} h`; cls = 'falta'; cuenta.falta++; }
-    else { est = `Sobran ${String(dif).replace('.', ',')} h`; cls = 'sobra'; cuenta.sobra++; }
-    return `<tr><td class="h-n">${n + 1}</td><td class="h-nom" title="${esc(e.nombre)}">${esc(e.nombre)}</td>${celdas}<td class="h-hrs ${cls}">${hTxt} h</td><td class="h-est ${cls}">${est}</td></tr>`;
-  }).join('');
-  $('#hz-vacio').hidden = HZ.ejecutivos.length > 0;
-  $('#hz-tabla').hidden = !HZ.ejecutivos.length;
-  $('#hz-resumen').innerHTML = HZ.ejecutivos.length ? `<span class="chip on">Ejecutivos<b>${lista.length}</b></span><span class="chip">✓ Cumplen 42 h<b>${cuenta.ok}</b></span><span class="chip">Faltan horas<b>${cuenta.falta}</b></span><span class="chip">Sobran horas<b>${cuenta.sobra}</b></span><span class="chip">Incompletas<b>${cuenta.inc}</b></span>` : '';
-  const faltan = dias.filter(d => !HZ.ejecutivos.some(e => Object.prototype.hasOwnProperty.call(e.turnos, d)));
-  $('#hz-aviso').hidden = !HZ.ejecutivos.length || !faltan.length || faltan.length === 7;
-  $('#hz-aviso').textContent = `La planilla no trae ` + faltan.map(d => HZ_DIAS[dias.indexOf(d)] + ' ' + ddmm(d)).join(', ') + `: las horas de esta semana son solo de los días cargados.`;
-  $('#hz-info').textContent = HZ.remoto ? `Horario oficial publicado el ${new Date(HZ.remoto).toLocaleDateString('es-CL')}${HZ.remotoDesde ? ` (turnos del ${ddmm(HZ.remotoDesde)} al ${ddmm(HZ.remotoHasta)})` : ''}. Se actualiza solo cuando se publica uno nuevo.` : HZ.base ? 'Horario de la planilla del 13-11-2026 (12-11 al 29-11). Para actualizarlo, pega el horario nuevo.' : HZ.cargado ? `Horario cargado el ${new Date(HZ.cargado).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.` : '';
-}
-
-/* Horario publicado desde el escritorio ("Actualizar horario ClaroGo"): datos/horario.json.
-   Cada navegador lo agrega una vez por publicación, por nombre y solo en los días que trae. */
-const hzClave = n => String(n || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
-// Mismo ejecutivo: mismo nombre, o los mismos tres primeros nombres con la misma cantidad de palabras (por ejemplo Lazon / Lanzon)
-const hzMismo = (a, b) => { const x = hzClave(a), y = hzClave(b); if (x === y) return true; const p = x.split(' '), q = y.split(' '); return p.length >= 3 && p.length === q.length && p.slice(0, 3).join(' ') === q.slice(0, 3).join(' '); };
-async function hzRemoto() {
-  try {
-    const r = await fetch('datos/horario.json?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
-    const j = await r.json(); if (!j || !Array.isArray(j.ejecutivos) || !j.publicado || String(HZ.remoto || '') >= j.publicado) return;
-    j.ejecutivos.forEach(n => {
-      if (!n || !n.nombre || !n.turnos || typeof n.turnos !== 'object') return;
-      const t = {}; Object.entries(n.turnos).forEach(([d, v]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) t[d] = String(v || '').slice(0, 40); });
-      const x = HZ.ejecutivos.find(e => hzMismo(e.nombre, n.nombre));
-      if (x) Object.assign(x.turnos, t); else HZ.ejecutivos.push({ nombre: String(n.nombre).slice(0, 80), turnos: t });
-    });
-    Object.assign(HZ, { remoto: j.publicado, remotoDesde: j.desde || '', remotoHasta: j.hasta || '', base: false, cargado: j.publicado });
-    hzGuardar(); hzSemana = ''; hzPinta();
-  } catch (e) {}
-}
-function initHorario() {
-  hzLeer();
-  setTimeout(hzRemoto, 300);
-  const procesar = txt => {
-    const r = hzLeerPegado(txt || '');
-    if (r.error) return toast(r.error);
-    hzCombinar(r); hzSemana = ''; hzPinta();
-    toast(`Horario cargado: ${r.ejecutivos.length} ejecutivos, ${r.dias.length} días`);
-  };
-  $('#hz-pegar').onclick = async () => {
-    try { const txt = await navigator.clipboard.readText(); if (!txt.trim()) throw new Error('vacío'); procesar(txt); }
-    catch (e) { $('#hz-texto').value = ''; abrir('dlg-horario'); setTimeout(() => $('#hz-texto').focus(), 50); }
-  };
-  $('#hz-procesar').onclick = () => { const txt = $('#hz-texto').value; $('#dlg-horario').close(); procesar(txt); };
-  $('#hz-semana').addEventListener('change', e => { hzSemana = e.target.value; hzPinta(); });
-  $('#hz-sem-btns').addEventListener('click', e => { const b = e.target.closest('[data-sem]'); if (!b) return; hzSemana = b.dataset.sem; hzPinta(); });
-  $('#hz-colacion').addEventListener('change', e => { const v = parseFloat(String(e.target.value).replace(',', '.')); HZ.colacion = isNaN(v) || v < 0 ? 1 : v; hzGuardar(); hzPinta(); });
-  $('#hz-q').addEventListener('input', hzPinta);
-  // Teléfono: vista apaisada. Pantalla completa + giro horizontal (Android con Chrome o Edge).
-  // En iPhone el navegador no deja girar la pantalla: queda el aviso y la tabla que se desliza.
-  const esTelVertical = () => matchMedia('(max-width:640px) and (orientation:portrait)').matches && matchMedia('(pointer:coarse)').matches;
-  const horizontal = async () => {
-    try {
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
-    } catch (e) { if (!esTelVertical()) return; toast('Tu teléfono no deja girar la pantalla desde la página: gíralo con la mano (y activa la rotación automática).'); }
-  };
-  $('#hz-horizontal').onclick = horizontal;
-  // Al entrar a Horario desde el menú (el toque cuenta como permiso) se gira solo; al salir vuelve a la normalidad
-  window.addEventListener('hashchange', () => {
-    if (location.hash === '#horario') { if (esTelVertical()) horizontal(); }
-    else if (document.fullscreenElement) { try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} document.exitFullscreen().catch(() => {}); }
-  });
-  if (location.hash === '#horario' && esTelVertical()) document.addEventListener('click', function una() { document.removeEventListener('click', una, true); horizontal(); }, true);
-  $('#hz-borrar').onclick = () => { if (HZ.ejecutivos.length && confirm('¿Borrar el horario cargado en este navegador? Lo puedes volver a pegar desde la planilla.')) { HZ.ejecutivos = []; HZ.cargado = ''; hzGuardar(); hzPinta(); } };
-  hzPinta();
 }
 
 /* ════════════════════════════════════════════════════════════════
