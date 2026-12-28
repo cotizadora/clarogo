@@ -4,7 +4,6 @@ Portal de apoyo para ventas de equipos y planes con portabilidad. Es una herrami
 
 - Sitio publicado: https://cotizadora.github.io/clarogo/
 - Repositorio: https://github.com/cotizadora/clarogo
-- Sitio anterior (sin cambios): https://financiamiento.neocities.org/
 
 ## Estructura
 
