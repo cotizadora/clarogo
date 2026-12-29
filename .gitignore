@@ -1,2 +1,5 @@
 original/galeria/
 .claude/
+
+# Notas privadas: no se publican en el repositorio
+*.md
