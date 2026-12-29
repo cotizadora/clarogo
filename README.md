@@ -68,6 +68,9 @@ Opción con Tampermonkey:
 
 ## Historial de cambios
 
+### ClaroGo! 4.4.6: desbloqueo (29-12-2026)
+- A pedido de Eduardo se restablece el sitio: los .html vuelven a su nombre original (sin guion bajo) y se borra `.nojekyll`. La sección Horario Ejecutivos sigue eliminada.
+
 ### BLOQUEO TEMPORAL y ClaroGo! 4.4.5 (24-12-2026)
 - A pedido de Eduardo, todos los archivos .html llevan un guion bajo al final del nombre (index_.html, popup_.html, etc.) para que la página quede bloqueada mientras tanto. Incluye el portal, la app de stock, el reel, Remarketing Ada, los tutoriales y las páginas de GoExt.
 - Se agregó `.nojekyll` para que GitHub no muestre este README en lugar de la portada.
